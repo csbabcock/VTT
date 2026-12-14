@@ -82,6 +82,7 @@ namespace GameCore.Tests.EditMode
                 DataService = dataService;
             }
 
+            public ulong ActorId { get; } = GameCore.Actors.ActorIdentity.CreateLocal();
             public int OwnerId { get; }
             public bool IsLocalPlayer => OwnerId == 1;
             public string DisplayName => Sheet?.CharacterName ?? $"Player {OwnerId}";

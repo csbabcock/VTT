@@ -90,6 +90,8 @@ namespace GameCore.UI.MainMenu
             _view.CharacterSelected += HandleCharacterSelected;
             _view.CreateCharacterClicked += HandleCreateCharacterClicked;
             _view.JoinSessionClicked += HandleJoinSessionClicked;
+            if (_characterCreationPresenter != null)
+                _characterCreationPresenter.CharacterCreated += HandleCharacterCreated;
 
             Model.StateChanged += HandleModelStateChanged;
 
@@ -113,6 +115,9 @@ namespace GameCore.UI.MainMenu
         {
             if (!_initialized)
                 return;
+
+            if (_characterCreationPresenter != null)
+                _characterCreationPresenter.CharacterCreated -= HandleCharacterCreated;
 
             if (_view != null)
             {
@@ -249,11 +254,20 @@ namespace GameCore.UI.MainMenu
             Model.SetSelectedCharacter(characterFileName);
         }
 
+        private void HandleCharacterCreated(CharacterFileService.CharacterFileInfo fileInfo)
+        {
+            Model.SetCurrentSection("join");
+            InitializeAvailableCharacters();
+            Model.SetSelectedCharacter(fileInfo.FileName);
+            _view.ShowCharacterStatus($"Saved {CharacterFileService.GetCharacterDisplayName(fileInfo)}. Ready to join.");
+        }
+
         private void HandleCreateCharacterClicked()
         {
             // Show character creation UI
             if (_characterCreationPresenter != null)
             {
+                _view.ShowCharacterStatus(string.Empty);
                 _characterCreationPresenter.Show();
                 Debug.Log("MainMenuPresenter: Showing character creation UI");
             }

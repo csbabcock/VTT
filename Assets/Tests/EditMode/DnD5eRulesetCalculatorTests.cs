@@ -22,7 +22,13 @@ namespace GameCore.Tests.EditMode
         }
 
         [TestCase(10, 0)]
+        [TestCase(1, -5)]
+        [TestCase(3, -4)]
+        [TestCase(5, -3)]
+        [TestCase(7, -2)]
+        [TestCase(9, -1)]
         [TestCase(8, -1)]
+        [TestCase(11, 0)]
         [TestCase(12, 1)]
         [TestCase(14, 2)]
         [TestCase(16, 3)]
@@ -30,6 +36,9 @@ namespace GameCore.Tests.EditMode
         public void AbilityModifier_MatchesDnD5eRules(int score, int expected)
         {
             Assert.AreEqual(expected, _calc.CalculateAbilityModifier(score));
+            var character = new GameCore.PlayerData.DnD5eCharacterData { strength = score };
+            Assert.AreEqual(expected, character.strengthModifier);
+            Assert.AreEqual(expected, character.GetAbilityModifier("STR"));
         }
 
         [TestCase(1, 2)]

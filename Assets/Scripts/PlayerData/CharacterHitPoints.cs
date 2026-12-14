@@ -18,6 +18,9 @@ namespace GameCore.PlayerData
             if (data == null)
                 return 1;
 
+            if (data.useAuthoredMaxHitPoints)
+                return Mathf.Max(1, data.maxHitPoints);
+
             IRulesetContentQuery query = RulesetContentQueryProvider.GetOrCreate("DnD5e");
             ClassDefinition classDef = null;
             if (!string.IsNullOrWhiteSpace(data.characterClass))

@@ -34,14 +34,14 @@ namespace GameCore.PlayerData.Rulesets
             return false;
         }
 
-        /// <summary>D&amp;D 5e: max hit die + CON at 1st level, then rounded-up average + CON per level thereafter.</summary>
+        /// <summary>D&amp;D 5e: max hit die + CON at 1st level, then rounded-up average + CON (minimum 1) per level thereafter.</summary>
         public static int CalculateMaxHitPointsForLevel(ClassDefinition classDef, int conModifier, int level)
         {
             if (classDef == null || level < 1)
                 return Mathf.Max(1, 8 + conModifier);
             int die = classDef.hitDie >= 4 ? classDef.hitDie : 8;
             int avg = AverageHitDieIncreasePerLevel(die);
-            return die + conModifier + (level - 1) * (avg + conModifier);
+            return Mathf.Max(1, die + conModifier) + (level - 1) * Mathf.Max(1, avg + conModifier);
         }
 
         public static int AverageHitDieIncreasePerLevel(int hitDie)

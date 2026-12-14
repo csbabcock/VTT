@@ -63,6 +63,7 @@ namespace GameCore.Tests.EditMode
         {
             public StubActor(Transform transform) => Transform = transform;
 
+            public ulong ActorId { get; } = GameCore.Actors.ActorIdentity.CreateLocal();
             public int OwnerId => 0;
 
             public bool IsLocalPlayer => true;

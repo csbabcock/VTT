@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "fixtureKind": "party-source-and-target",
+  "characterId": "gideon",
+  "displayName": "Gideon Alexandros",
+  "source": {
+    "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Gideon.pdf",
+    "sha256": "EC0B22C85FF94E131E7F40701BD55CA38796617973BF1E2847D5B075B0B39986",
+    "pageCount": 7,
+    "valuesReadFrom": "PDF widget annotations",
+    "olderProjectPdf": "Assets/GameData/CharacterSheets/Gideon.pdf",
+    "olderProjectPdfSha256": "9242D5C4DFC8DAD282984222553CDFF55E17317E7E0A39AF8D3E7CF3A38D18E8",
+    "olderProjectTemplate": "Assets/StreamingAssets/Characters/Gideon.json",
+    "olderProjectTemplateSha256": "DA08701E9B1417CF1A95CE6C3C62C6D45C7B295DC3709E1B9EE136D86784DF83",
+    "olderSnapshot": "Paladin 8, 76 HP, 8d10; stale versus the supplied level-9 source"
+  },
+  "sourceSnapshot": {
+    "classLevels": { "Paladin": 9 },
+    "level": 9,
+    "subclass": "Oath of Redemption",
+    "species": "Variant Human",
+    "background": "Custom Background",
+    "abilities": { "STR": 19, "DEX": 8, "CON": 16, "INT": 8, "WIS": 8, "CHA": 18 },
+    "armorClass": 20,
+    "maxHitPoints": 85,
+    "walkingSpeed": 30,
+    "hitDice": "9d10"
+  },
+  "releaseTarget": { "classLevels": { "Paladin": 9 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "coverageCatalog": {
+    "document": "docs/PARTY_FEATURE_COVERAGE.md",
+    "section": "Gideon",
+    "catalogMappingStatus": "Pending"
+  }
+}

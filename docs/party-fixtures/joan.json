@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "fixtureKind": "party-source-and-target",
+  "characterId": "joan",
+  "displayName": "Joan Springheel",
+  "source": {
+    "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Joan.pdf",
+    "sha256": "C36A5B496B5D7C6E4ADC3BCA7C527009C973EFE22B740A9430EBD339E72AC68D",
+    "pageCount": 7,
+    "valuesReadFrom": "PDF widget annotations",
+    "olderProjectPdf": "Assets/GameData/CharacterSheets/Joan.pdf",
+    "olderProjectPdfSha256": "4FC835CB419AE1313B0F9322392EA7FC3FDF2F7880101E34E65C7D6AA0115DF3",
+    "olderProjectTemplate": "Assets/StreamingAssets/Characters/Joan.json",
+    "olderProjectTemplateSha256": "E020650501565CDAEC009100264ECE16B0308E404675B8D0C29F30EB270E2D46",
+    "olderSnapshot": "Cleric 2 / Wizard 6, 53 HP, 2d8 + 6d6; stale versus the supplied level-9 source"
+  },
+  "sourceSnapshot": {
+    "classLevels": { "Cleric": 3, "Wizard": 6 },
+    "level": 9,
+    "subclasses": { "Cleric": "Twilight Domain", "Wizard": "Chronurgy" },
+    "species": "Harengon",
+    "background": "Sage",
+    "abilities": { "STR": 8, "DEX": 14, "CON": 14, "INT": 17, "WIS": 14, "CHA": 8 },
+    "armorClass": 18,
+    "maxHitPoints": 60,
+    "walkingSpeed": 30,
+    "hitDice": "3d8 + 6d6"
+  },
+  "releaseTarget": { "classLevels": { "Cleric": 3, "Wizard": 6 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "coverageCatalog": {
+    "document": "docs/PARTY_FEATURE_COVERAGE.md",
+    "section": "Joan",
+    "catalogMappingStatus": "Pending"
+  }
+}

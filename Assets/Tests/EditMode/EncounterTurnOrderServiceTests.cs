@@ -14,9 +14,9 @@ namespace GameCore.Tests.EditMode
             public int Roll() => _values.Count > 0 ? _values.Dequeue() : 0;
         }
 
-        private static List<(int, int)> Participants(params (int ownerId, int mod)[] entries)
+        private static List<(ulong, int)> Participants(params (ulong actorId, int mod)[] entries)
         {
-            return new List<(int, int)>(entries);
+            return new List<(ulong, int)>(entries);
         }
 
         [Test]
@@ -29,7 +29,7 @@ namespace GameCore.Tests.EditMode
                 new QueueRoller(5, 15, 10));
 
             CollectionAssert.AreEqual(new[] { 20, 30, 10 }, service.Order);
-            Assert.AreEqual(20, service.CurrentOwnerId);
+            Assert.AreEqual(20, service.CurrentActorId);
             Assert.IsTrue(service.HasTurns);
         }
 
@@ -57,7 +57,7 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
-        public void Advance_SingleParticipant_ReturnsSameOwner()
+        public void Advance_SingleParticipant_ReturnsSameActor()
         {
             var service = new EncounterTurnOrderService();
             service.RollInitiative(Participants((42, 0)), new QueueRoller(10));
@@ -67,11 +67,11 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
-        public void Advance_EmptyOrder_ReturnsNoTurnOwner()
+        public void Advance_EmptyOrder_ReturnsNoTurnActor()
         {
             var service = new EncounterTurnOrderService();
 
-            Assert.AreEqual(EncounterTurnOrderService.NoTurnOwner, service.Advance());
+            Assert.AreEqual(EncounterTurnOrderService.NoTurnActor, service.Advance());
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace GameCore.Tests.EditMode
             service.Clear();
 
             Assert.IsFalse(service.HasTurns);
-            Assert.AreEqual(EncounterTurnOrderService.NoTurnOwner, service.CurrentOwnerId);
+            Assert.AreEqual(EncounterTurnOrderService.NoTurnActor, service.CurrentActorId);
         }
 
         [Test]
@@ -97,24 +97,54 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
-        public void TryAddOwner_AppendsMissingOwner()
+        public void TryAddActor_AppendsMissingActor()
         {
             var service = new EncounterTurnOrderService();
             service.RollInitiative(Participants((10, 0), (20, 0)), new QueueRoller(5, 15));
 
-            Assert.IsTrue(service.TryAddOwner(30));
+            Assert.IsTrue(service.TryAddActor(30));
             CollectionAssert.AreEqual(new[] { 20, 10, 30 }, service.Order);
         }
 
         [Test]
-        public void TryAddOwner_ReturnsFalseForDuplicateOrInvalid()
+        public void TryAddActor_ReturnsFalseForDuplicateOrInvalid()
         {
             var service = new EncounterTurnOrderService();
             service.RollInitiative(Participants((10, 0)), new QueueRoller(5));
 
-            Assert.IsFalse(service.TryAddOwner(10));
-            Assert.IsFalse(service.TryAddOwner(EncounterTurnOrderService.NoTurnOwner));
+            Assert.IsFalse(service.TryAddActor(10));
+            Assert.IsFalse(service.TryAddActor(EncounterTurnOrderService.NoTurnActor));
             CollectionAssert.AreEqual(new[] { 10 }, service.Order);
+        }
+
+        [Test]
+        public void RemovingActorBeforeCurrent_KeepsCurrentActor()
+        {
+            var service = new EncounterTurnOrderService();
+            service.RollInitiative(Participants((10, 0), (20, 0), (30, 0)), new QueueRoller(20, 15, 10));
+            service.Advance();
+            service.RemoveActor(10);
+            Assert.AreEqual(20, service.CurrentActorId);
+            Assert.AreEqual(30, service.Advance());
+        }
+
+        [Test]
+        public void RemovingCurrentLastActor_WrapsToFirst()
+        {
+            var service = new EncounterTurnOrderService();
+            service.RollInitiative(Participants((10, 0), (20, 0)), new QueueRoller(20, 15));
+            service.Advance();
+            service.RemoveActor(20);
+            Assert.AreEqual(10, service.CurrentActorId);
+            Assert.IsFalse(service.RemoveActor(99));
+        }
+
+        [Test]
+        public void Initiative_IgnoresDuplicateAndUnresolvedActorIds()
+        {
+            var service = new EncounterTurnOrderService();
+            service.RollInitiative(Participants((10, 0), (10, 99), (0, 99), (20, 0)), new QueueRoller(5, 15));
+            CollectionAssert.AreEqual(new[] { 20, 10 }, service.Order);
         }
     }
 }

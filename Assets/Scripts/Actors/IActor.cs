@@ -15,6 +15,9 @@ namespace GameCore.Actors
     /// </summary>
     public interface IActor
     {
+        /// <summary>Unique actor identity for this session, independent of its controlling client.</summary>
+        ulong ActorId { get; }
+
         /// <summary>
         /// Identifier of the owner/seat controlling this actor.
         /// 0 is treated as the local/host owner until networking assigns real ids.

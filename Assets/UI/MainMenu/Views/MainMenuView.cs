@@ -67,6 +67,18 @@ namespace GameCore.UI.MainMenu
         private ScrollView _characterGridScroll;
         private VisualElement _characterGridContainer;
         private Label _selectedCharacterNameLabel;
+        private string _characterStatus = string.Empty;
+
+        public void ShowCharacterStatus(string message)
+        {
+            _characterStatus = message ?? string.Empty;
+            var label = _root?.Q<Label>("character-status");
+            if (label != null)
+            {
+                label.text = _characterStatus;
+                label.style.display = string.IsNullOrEmpty(_characterStatus) ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+        }
         private Button _createCharacterButton;
         private Button _joinSessionButton;
         private TextField _joinIpField;
@@ -233,6 +245,7 @@ namespace GameCore.UI.MainMenu
 
             // Query UI Elements
             QueryUIElements();
+            ShowCharacterStatus(_characterStatus);
 
             // Apply Fonts
             ApplyFonts();

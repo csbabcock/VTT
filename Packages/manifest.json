@@ -11,7 +11,7 @@
     "com.unity.multiplayer.playmode": "3.0.0",
     "com.unity.netcode.gameobjects": "2.13.1",
     "com.unity.nuget.mono-cecil": "1.11.6",
-    "com.unity.pipeline": "0.4.0-exp.1",
+    "com.unity.pipeline": "1.0.1",
     "com.unity.render-pipelines.core": "17.7.0",
     "com.unity.render-pipelines.universal": "17.7.0",
     "com.unity.render-pipelines.universal-config": "17.7.0",

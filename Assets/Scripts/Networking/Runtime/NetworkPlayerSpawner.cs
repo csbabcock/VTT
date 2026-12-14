@@ -41,6 +41,8 @@ namespace GameCore.Networking
         private bool _prefabRegistered;
         private int _spawnIndex;
 
+        public GameObject RegisteredActorPrefab => _playerPrefab;
+
         private void Awake()
         {
             _networkManager = GetComponent<NetworkManager>();

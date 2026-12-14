@@ -76,11 +76,12 @@ namespace GameCore.EncounterMode
             get
             {
                 var authority = EncounterSessionLocator.Authority;
-                if (authority == null || !authority.HasActiveTurnOrder)
+                if (authority == null)
                     return true;
 
                 var localActor = ActorRegistry.LocalActor;
-                return localActor != null && localActor.OwnerId == authority.CurrentTurnOwnerId;
+                return localActor != null && EncounterTurnPolicy.CanAct(authority.IsEncounterActive,
+                    authority.CurrentTurnActorId, localActor.ActorId);
             }
         }
 
@@ -299,12 +300,33 @@ namespace GameCore.EncounterMode
         public void SetDashActive(bool isActive) => _coordinator.SetDashActive(isActive);
 
         /// <summary>Applies server-approved movement state on the owning client after validation.</summary>
-        public void ApplyApprovedNetworkMove(GridCell cell, int elevation, int remainingFeet, bool dashActive)
-            => _coordinator.ApplyApprovedNetworkMove(cell, elevation, remainingFeet, dashActive);
+        public void ApplyApprovedNetworkMove(ulong actorId, GridCell cell, int elevation, int remainingFeet, bool dashActive)
+        {
+            // A delayed approval for another owned actor must never move the currently selected actor.
+            var actor = ActorRegistry.GetById(actorId);
+            if (actor == null || !actor.IsLocalPlayer)
+                return;
+            if (!ReferenceEquals(ActorRegistry.LocalActor, actor))
+            {
+                if (cell != null)
+                    actor.Transform?.GetComponent<IEncounterLocomotion>()?.ApplyMove(cell, elevation);
+                return;
+            }
+            _coordinator.ApplyApprovedNetworkMove(cell, elevation, remainingFeet, dashActive);
+        }
 
         public bool IsCellReachable(GridCell cell) => _coordinator != null && _coordinator.IsCellReachable(cell);
 
         public void RefreshMovementDisplay() => _coordinator?.RefreshMovementDisplay();
+
+        public void RefreshControlledActor()
+        {
+            _coordinator.DisableMovementMode();
+            _coordinator.ResetForEncounterStart();
+            var participant = GetLocalParticipant();
+            if (participant != null)
+                _coordinator.ApplyApprovedNetworkMove(null, 0, participant.RemainingMovementFeet, participant.IsDashActive);
+        }
 
         public bool TryApproachMeleeRange(Transform targetTransform)
         {

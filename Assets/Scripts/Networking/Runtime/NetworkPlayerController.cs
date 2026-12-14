@@ -43,18 +43,21 @@ namespace GameCore.Networking
             // Tag the actor with its owning client so the registry and DM tools can
             // distinguish participants. OwnerClientId is the NGO client id.
             if (_playerActor != null)
-                _playerActor.SetOwner((int)OwnerClientId, isOwner);
+                _playerActor.BindNetworkIdentity(NetworkObjectId, (int)OwnerClientId, isOwner, NetworkObject.IsPlayerObject);
 
             // Only the owning client reads input and drives the camera/movement.
             if (_playerController != null)
+            {
+                _playerController.DirectInputEnabled = isOwner && NetworkObject.IsPlayerObject;
                 _playerController.enabled = isOwner;
+            }
 
             if (_ownerOnlyBehaviours != null)
             {
                 foreach (var behaviour in _ownerOnlyBehaviours)
                 {
                     if (behaviour != null)
-                        behaviour.enabled = isOwner;
+                        behaviour.enabled = isOwner && NetworkObject.IsPlayerObject;
                 }
             }
 

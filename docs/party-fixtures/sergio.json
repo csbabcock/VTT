@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "fixtureKind": "party-source-and-target",
+  "characterId": "sergio",
+  "displayName": "Sergio",
+  "source": {
+    "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Sergio.pdf",
+    "sha256": "CA68A407D745D6834729CC40D73F54FD9BF37F964EE90D3A7B659CB388AA4219",
+    "pageCount": 6,
+    "valuesReadFrom": "PDF widget annotations",
+    "olderProjectPdf": "Assets/GameData/CharacterSheets/Sergio.pdf",
+    "olderProjectPdfSha256": "EE9CE3460B0DD69B4F5D8A52F0AB4A9AD6CD04B34D6418AF720AA8D4662F5E57",
+    "olderProjectTemplate": "Assets/StreamingAssets/Characters/Sergio.json",
+    "olderProjectTemplateSha256": "27E166CB55D728DABC32D406908010F6E9AA402B479FE74387DABFDBC21CDEBB",
+    "olderSnapshot": "Fighter 8, 76 HP, 8d10; stale versus the supplied level-9 source"
+  },
+  "sourceSnapshot": {
+    "classLevels": { "Fighter": 9 },
+    "level": 9,
+    "subclass": "Battle Master",
+    "species": "Orc",
+    "background": "Soldier",
+    "abilities": { "STR": 20, "DEX": 16, "CON": 16, "INT": 11, "WIS": 15, "CHA": 12 },
+    "armorClass": 17,
+    "maxHitPoints": 85,
+    "walkingSpeed": 30,
+    "hitDice": "9d10"
+  },
+  "releaseTarget": { "classLevels": { "Fighter": 9 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "coverageCatalog": {
+    "document": "docs/PARTY_FEATURE_COVERAGE.md",
+    "section": "Sergio",
+    "catalogMappingStatus": "Pending"
+  }
+}

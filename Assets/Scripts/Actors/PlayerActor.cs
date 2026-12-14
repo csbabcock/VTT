@@ -29,6 +29,11 @@ namespace GameCore.Actors
         private string _displayNameOverride;
         private bool _ownershipResolved;
         private bool _attemptedOfflineOwnership;
+        private ulong _actorId = ActorIdentity.CreateLocal();
+        private bool _hasNetworkIdentity;
+        private bool _allowGlobalDataService = true;
+
+        public ulong ActorId => _actorId;
 
         public int OwnerId => _ownerId;
 
@@ -70,7 +75,8 @@ namespace GameCore.Actors
             }
         }
 
-        private bool CanUseGlobalDataService => _ownershipResolved && _isLocalPlayer;
+        private bool CanUseGlobalDataService => _ownershipResolved && _isLocalPlayer && _allowGlobalDataService;
+        public bool UsesLocalPlayerSheet => CanUseGlobalDataService;
 
         public Transform Transform => transform;
 
@@ -104,8 +110,43 @@ namespace GameCore.Actors
             ActorRegistry.NotifyActorUpdated(this);
         }
 
+        /// <summary>Called by networking with the server-assigned spawned object identity.</summary>
+        public void BindNetworkIdentity(ulong networkObjectId, int ownerId, bool isLocalPlayer, bool isPlayerObject = true)
+        {
+            _allowGlobalDataService = isPlayerObject;
+            ulong id = ActorIdentity.FromNetworkObject(networkObjectId);
+            if (_hasNetworkIdentity && _actorId == id)
+            {
+                SetOwner(ownerId, isLocalPlayer);
+                return;
+            }
+            var existing = ActorRegistry.GetById(id);
+            if (existing != null && !ReferenceEquals(existing, this))
+                throw new System.InvalidOperationException($"Actor ID {id} is already registered.");
+
+            ActorRegistry.Unregister(this);
+            _actorId = id;
+            _hasNetworkIdentity = true;
+            _ownerId = ownerId;
+            _isLocalPlayer = isLocalPlayer;
+            _ownershipResolved = true;
+            if (isActiveAndEnabled) ActorRegistry.Register(this);
+        }
+
+        public void UnbindNetworkIdentity()
+        {
+            ActorRegistry.Unregister(this);
+            _actorId = ActorIdentity.None;
+            _hasNetworkIdentity = false;
+            _ownershipResolved = false;
+        }
+
         private void OnEnable()
         {
+            if (!_hasNetworkIdentity && NetworkSessionProbe.IsNetworkListening())
+                _actorId = ActorIdentity.None; // Do not register a temporary identity before network spawn.
+            else if (_actorId == ActorIdentity.None)
+                _actorId = ActorIdentity.CreateLocal();
             ActorRegistry.Register(this);
         }
 

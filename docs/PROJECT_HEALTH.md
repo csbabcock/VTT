@@ -1,5 +1,85 @@
 # Project Health
 
+## F-05 host runtime and authored enemy HP - 2026-12-13
+
+Connected pinned Unity 6000.7.0a6 Editor runtime: hosted Playground, spawned two
+DM-owned enemies with unique actor IDs, selected both, verified host control, cycled
+turns, removed the active enemy and observed turn advance. Reset returned the
+remaining enemy to its spawn position and cleared encounter/turn state. This exposed
+that class-derived HP clamped an authored 20 HP enemy to 8. Added an opt-in
+`useAuthoredMaxHitPoints` data flag for enemy sheets; authored HP now survives combat
+state and the same JSON reset copy used in runtime. Focused results: 17/17
+`EnemyEncounterTests` and 4/4 `CharacterHitPoints` tests; reports are in
+`Logs/F-05/enemy-hp-fix-enemy-tests.json` and
+`Logs/F-05/enemy-hp-fix-hitpoints-tests.json`. Remote client permissions, replication,
+and live multiplayer remain unverified. See `docs/tasks/2026-12-13-f05-host-runtime.md`.
+
+## S-01a party source audit - 2026-12-13
+
+Imported byte-identical copies of all five current level-9 source PDFs into
+`Assets/GameData/CharacterSheets/PartyReleaseSource/` and recorded their SHA-256
+values in `docs/party-fixtures/*.json`. The four older bundled PDFs and JSON
+templates are lower-level snapshots; Rowan had no bundled template. Five authoring
+fixtures distinguish source snapshot from release target. Fixture JSON and PDF
+hashes were checked on 2026-12-13; this is source normalization evidence, not
+gameplay validation. The per-entry rules-source/disposition/evidence map is still
+pending, along with targeted spellbook and loadout reconciliations. See
+`docs/ACTIVE_TASK.md`.
+
+## S-02a character creation and persistence - 2026-12-13
+
+Pinned Unity 6000.7.0a6 connected Editor: EditMode passed 383/383. The creation
+flow now builds a named sheet, saves uniquely without replacing existing files,
+refreshes/selects it in the menu, and survived a Play mode restart/reload in the
+Editor. A temporary test save with two background language choices reloaded intact
+and was removed afterward. `RulesetContentService` parses the 47 DnD5e background
+text sources; the build processor includes them in StreamingAssets. The standalone
+Windows build has not yet verified this new text inclusion. Runtime write failure,
+F-05 host integration, and live multiplayer remain unverified. See
+[ACTIVE_TASK](ACTIVE_TASK.md) and [CAPABILITY_MAP](CAPABILITY_MAP.md).
+
+During the visual review, recompiling while Play mode was active caused one
+`MainMenuPresenter.Initialize` NullReferenceException and two Netcode shutdown
+exceptions during teardown. An unchanged Play mode start/stop afterward produced
+no new errors; keep source recompiles out of active Play mode.
+
+## F-02-D1 packaged catalogs - 2026-12-12
+
+Resolved missing standalone ruleset root with build-time JSON inclusion and
+StreamingAssets runtime paths. Full EditMode: 271/271; Windows build exit 0.
+All 75 catalog files match source hashes; hidden standalone startup uses packaged
+paths without missing-root/load errors. Evidence: Logs/F-02-D1; build:
+Builds/F-02-D1/VTT.exe. Skill/rule/spell source catalogs remain empty;
+missing-folder warnings for the first three are content gaps. Multiplayer testing
+belongs to the user and remains unverified. See [ACTIVE_TASK](ACTIVE_TASK.md).
+
+
+## F-02 partial smoke - 2026-12-12
+
+Windows StandaloneWindows64 build succeeded with pinned Editor 6000.7.0a6; exit 0.
+Standalone main menu and Playground hosting were observed; host bound to
+127.0.0.1:7777. Client joining, replicated position/turn/HP and remote PCs remain
+unverified. Remote checks deferred by user; desktop automation stopped before join.
+Startup exposed missing packaged ruleset catalogs (RulesetContentService default
+path); see [ACTIVE_TASK](ACTIVE_TASK.md) for reproduction and bounded follow-up.
+Build-generated changes to 20 font/rendering assets were restored to pre-build
+hashes. No gameplay source changed. Evidence: Logs/F-02-20261212 (ignored/local).
+
+
+## F-01 baseline - 2026-12-12
+
+Pinned Unity 6000.7.0a6 (b5c7d4d317b3), CLI 1.3.0, HEAD d54a400 with existing
+local changes preserved. Fresh incremental compilation succeeded; full unfiltered
+EditMode suite passed: 267 total, 267 passed, 0 failed/skipped/inconclusive.
+CLI and Editor exited 0; run 06:34:20-06:35:11 -05:00.
+Evidence: `Logs/F-01-20261212-1136/editor.log` and `editmode-results.xml` (local,
+ignored). See [ACTIVE_TASK](ACTIVE_TASK.md) for command and non-blocking diagnostics.
+Unity's generated font serialization was restored to its exact pre-run hash.
+No gameplay fixes, engine/package upgrades, Windows build or host/client verification.
+The older review below remains historical; this baseline does not refresh its
+architecture, UI or multiplayer verdicts.
+
+
 Last reviewed: 2026-08-02.
 
 This is a snapshot, not a permanent truth. Update it after meaningful code changes, test runs, architecture decisions, or long breaks.
@@ -225,3 +305,49 @@ Do not say tests pass unless they were actually run in the current session.
 - Attack roll cards now include MISS, HIT, or CRITICAL HIT in their visible TO HIT label; the numeric roll remains unchanged. Previously the outcome was only in FullMessage, which the structured roll card does not render.
 - Generalized MissTextPopup to CombatTextPopup, preserving its script GUID. Misses keep their warm Miss label; hits show red total damage text (including 0 damage) with the same camera-facing rise and fade. AttackOutcome.DamageAmount flows through the impact callback and a single outcome popup RPC, with no separate damage calculation.
 - All 32 focused Unity EditMode tests passed in Library/CodexWarningValidation/combat-outcomes-results.xml, covering normal/natural-one misses, hit/critical roll labels, rejected actions, exact damage delivery and impact popups. Changed-file diff checks passed. Live multiplayer visual playback was not exercised.
+
+### F-03 authoritative attacks — 2026-12-12
+
+- Network unarmed attacks now send intent (request sequence, target object ID,
+  attack ID). Host checks ownership, spawned target, turn, shared action budget and
+  melee reach, then uses host sheet/AC/roll to resolve and apply damage. Removed the
+  client-supplied damage RPC; legacy damage entry point is offline-only.
+- Replays, including rejected requests and requests from previous turns, cannot
+  roll/spend/damage again. Invalid attacks consume no action or HP. Dash and attack
+  share the host action budget, reset on server turn transitions. Reach now rejects
+  excessive vertical separation as well as horizontal distance.
+- Requesting UI waits for the authoritative result; successful misses still spend
+  an action. RPC permissions and client submission path have regression coverage.
+- Validation: connected pinned Editor 6000.7.0a6, latest CLI 1.3.0. Full EditMode
+  **301 passed, 0 failed/skipped**, including 30 new cases. Compile passed. Evidence:
+  `Logs/F-03/full-result.json`, `full-results-detail.json`, `compile-result.json`.
+  First full-run start lost connection during assembly reload; status still showed
+  the prior 26-test run. Reissued after reload and obtained the fresh 301-test verdict.
+- Existing animation/package/ruleset changes preserved by hash checks. No scene,
+  prefab or existing asset GUID edits. Windows build/package verification remains
+  the previous F-02-D1 evidence; no new build was run for F-03.
+- Live multiplayer, peer HP/turn agreement and visual feedback explicitly pending.
+  Only existing unarmed combat is in this slice. Owner-based turns (F-04), character
+  submission/sheet-edit permissions and cosmetic RPC trust remain separate work.
+
+### F-04 actor identity separated from ownership — 2026-12-13
+
+- Registry, initiative/current-turn replication, DM selection/spectating and movement
+  approvals now use session actor IDs. Owner IDs remain sender permission checks.
+  Network IDs derive from spawned objects; offline IDs use a separate namespace.
+- Same-owner registration/updates no longer steal local selection. Ambiguous owner
+  lookup returns null. Removal preserves other actors and advances when the active
+  actor leaves. Turn resets resolve the exact actor's movement/action components.
+- Non-player owned actors cannot inherit or overwrite their owner's selected sheet.
+  Delayed movement approvals target their original actor, and reopening movement
+  does not refill an exhausted budget.
+- Full EditMode via Unity CLI: **324 passed, 0 failed/skipped/inconclusive**, including
+  23 new F-04 regressions. Evidence: Logs/F-04/editmode-final.xml, tests-final.log and
+  full-result.json. Pinned Editor 6000.7.0a6; CLI exit 0. Connected compile had passed;
+  the Editor later closed before focused results were retrieved. Confirmed no Editor
+  remained, then ran the full suite in batch mode. No second Editor was launched.
+- Existing package, animation and newly observed font changes preserved. No scene,
+  prefab or existing GUID edits. New source metadata generated by Unity.
+- Live multiplayer, visual inspection and full DM two-enemy control remain pending.
+  F-05 is the next independent slice; session IDs do not provide persistence across
+  despawn/reconnect, and all peers need the updated network layout.

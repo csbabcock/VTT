@@ -288,6 +288,8 @@ namespace GameCore.UI.InGame.Services
                 CombatFailureReason.InvalidTarget => "Invalid target",
                 CombatFailureReason.TargetDestroyed => "Target is destroyed",
                 CombatFailureReason.NoPermissionToApplyDamage => "No permission to apply damage",
+                CombatFailureReason.DuplicateRequest => "Attack request already processed",
+                CombatFailureReason.UnknownAttack => "Unknown attack",
                 _ => "Attack failed"
             };
 

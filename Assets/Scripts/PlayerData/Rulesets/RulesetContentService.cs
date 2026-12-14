@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using GameCore.PlayerData.Rulesets.Definitions;
 using UnityEngine;
 
@@ -32,14 +33,15 @@ namespace GameCore.PlayerData.Rulesets
         /// <param name="rulesetId">Ruleset identifier (e.g., "DnD5e").</param>
         /// <param name="basePath">
         /// Optional base path for content. If null or empty, defaults to
-        /// Application.dataPath + "/GameData/Rulesets/" + rulesetId.
+        /// the source catalog in the Editor or the packaged catalog in StreamingAssets.
         /// </param>
         public RulesetContentService(string rulesetId, string basePath = null)
         {
             _rulesetId = rulesetId ?? throw new ArgumentNullException(nameof(rulesetId));
             _basePath = !string.IsNullOrEmpty(basePath)
                 ? basePath
-                : Path.Combine(Application.dataPath, "GameData", "Rulesets", _rulesetId);
+                : RulesetContentPaths.GetDirectory(_rulesetId, Application.isEditor,
+                    Application.dataPath, Application.streamingAssetsPath);
 
             _spellsLazy = new Lazy<Dictionary<string, SpellDefinition>>(LoadSpells, isThreadSafe: true);
 
@@ -90,8 +92,151 @@ namespace GameCore.PlayerData.Rulesets
             LoadCollection(Path.Combine(_basePath, "races"), _races, d => d.id, "race");
             LoadCollection(Path.Combine(_basePath, "classes"), _classes, d => d.id, "class");
             LoadCollection(Path.Combine(_basePath, "backgrounds"), _backgrounds, d => d.id, "background");
+            LoadTextBackgrounds(Path.Combine(_basePath, "backgrounds"));
             LoadSkillsFolder(Path.Combine(_basePath, "skills"));
             LoadCollection(Path.Combine(_basePath, "rules"), _ruleTopics, d => d.id, "rule topic");
+        }
+
+        private void LoadTextBackgrounds(string folderPath)
+        {
+            if (!Directory.Exists(folderPath))
+                return;
+
+            foreach (string file in Directory.GetFiles(folderPath, "*.txt", SearchOption.TopDirectoryOnly))
+            {
+                try
+                {
+                    string[] lines = File.ReadAllLines(file);
+                    string name = Path.GetFileNameWithoutExtension(file).Trim();
+                    if (lines.Length > 0 && !string.IsNullOrWhiteSpace(lines[0]))
+                        name = lines[0].Trim();
+                    if (string.IsNullOrWhiteSpace(name))
+                        continue;
+
+                    string id = "background." + MakeContentSlug(name);
+                    if (_backgrounds.ContainsKey(id))
+                        continue;
+
+                    var background = new BackgroundDefinition
+                    {
+                        id = id,
+                        name = name,
+                        description = ReadBackgroundDescription(lines),
+                        skillProficiencies = new List<string>(),
+                        toolProficiencies = new List<string>(),
+                        selectableChoices = new List<SelectableChoiceDefinition>()
+                    };
+                    ParseBackgroundLines(lines, background);
+                    _backgrounds.Add(id, background);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"RulesetContentService: Error loading background from {file}: {ex.Message}");
+                }
+            }
+        }
+
+        private static string ReadBackgroundDescription(string[] lines)
+        {
+            var paragraphs = new List<string>();
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (line.StartsWith("Skill Proficiencies:", StringComparison.OrdinalIgnoreCase) ||
+                    line.StartsWith("Tool Proficiencies:", StringComparison.OrdinalIgnoreCase) ||
+                    line.StartsWith("Equipment:", StringComparison.OrdinalIgnoreCase) ||
+                    line.StartsWith("Feature:", StringComparison.OrdinalIgnoreCase) ||
+                    line.StartsWith("Feature ", StringComparison.OrdinalIgnoreCase) ||
+                    IsBackgroundChoice(line) || IsPersonalityTable(line))
+                    break;
+                if (!string.IsNullOrWhiteSpace(line))
+                    paragraphs.Add(line);
+            }
+            return string.Join("\n\n", paragraphs);
+        }
+
+        private static void ParseBackgroundLines(string[] lines, BackgroundDefinition background)
+        {
+            int choiceIndex = 0;
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (line.StartsWith("Skill Proficiencies:", StringComparison.OrdinalIgnoreCase))
+                {
+                    AddFixedProficiencies(background.skillProficiencies, line.Substring("Skill Proficiencies:".Length));
+                    continue;
+                }
+                if (line.StartsWith("Tool Proficiencies:", StringComparison.OrdinalIgnoreCase))
+                {
+                    AddFixedProficiencies(background.toolProficiencies, line.Substring("Tool Proficiencies:".Length));
+                    continue;
+                }
+                if (!IsBackgroundChoice(line))
+                    continue;
+
+                string type = GetChoiceType(line);
+                if (string.IsNullOrEmpty(type))
+                {
+                    Debug.LogWarning($"RulesetContentService: Unrecognized background choice '{line}' for {background.name}.");
+                    continue;
+                }
+                background.selectableChoices.Add(new SelectableChoiceDefinition
+                {
+                    id = $"{background.id}.choice.{++choiceIndex}",
+                    name = line.Trim('-', ' '),
+                    type = type,
+                    count = 1,
+                    options = new List<string>()
+                });
+            }
+        }
+
+        private static bool IsBackgroundChoice(string line) =>
+            !string.IsNullOrEmpty(line) && line.StartsWith("- Choose ", StringComparison.OrdinalIgnoreCase) && line.EndsWith(" -", StringComparison.Ordinal);
+
+        private static string GetChoiceType(string line)
+        {
+            string text = line.Trim('-', ' ').Substring("Choose ".Length).Trim();
+            if (text.StartsWith("a ", StringComparison.OrdinalIgnoreCase)) text = text.Substring(2);
+            if (text.StartsWith("an ", StringComparison.OrdinalIgnoreCase)) text = text.Substring(3);
+            if (text.StartsWith("one ", StringComparison.OrdinalIgnoreCase)) text = text.Substring(4);
+            if (text.StartsWith("two ", StringComparison.OrdinalIgnoreCase)) text = text.Substring(4);
+            text = text.Trim();
+            if (text.EndsWith("Option", StringComparison.OrdinalIgnoreCase)) return "option";
+            if (text.IndexOf("Skill", StringComparison.OrdinalIgnoreCase) >= 0) return "skill";
+            if (text.IndexOf("Language", StringComparison.OrdinalIgnoreCase) >= 0) return "language";
+            if (text.IndexOf("Tool", StringComparison.OrdinalIgnoreCase) >= 0) return "tool";
+            if (text.IndexOf("Instrument", StringComparison.OrdinalIgnoreCase) >= 0) return "tool";
+            if (text.IndexOf("Gaming Set", StringComparison.OrdinalIgnoreCase) >= 0) return "tool";
+            if (text.IndexOf("Proficiency", StringComparison.OrdinalIgnoreCase) >= 0) return "proficiency";
+            return null;
+        }
+
+        private static void AddFixedProficiencies(List<string> target, string text)
+        {
+            foreach (string value in text.Split(','))
+                if (!string.IsNullOrWhiteSpace(value) && !target.Contains(value.Trim(), StringComparer.OrdinalIgnoreCase))
+                    target.Add(value.Trim());
+        }
+
+        private static bool IsPersonalityTable(string line) =>
+            line.StartsWith("d", StringComparison.OrdinalIgnoreCase) && line.IndexOf("Personality Traits", StringComparison.OrdinalIgnoreCase) >= 0;
+
+        private static string MakeContentSlug(string value)
+        {
+            var result = new System.Text.StringBuilder();
+            bool separator = false;
+            foreach (char character in value.ToLowerInvariant())
+            {
+                if (char.IsLetterOrDigit(character))
+                {
+                    if (separator && result.Length > 0) result.Append('_');
+                    result.Append(character);
+                    separator = false;
+                }
+                else separator = true;
+            }
+            return result.ToString();
         }
 
         private void LoadSkillsFolder(string folderPath)

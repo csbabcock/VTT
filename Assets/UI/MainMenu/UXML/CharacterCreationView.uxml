@@ -5,6 +5,7 @@
             <ui:VisualElement name="character-creation-header" class="character-creation-header">
                 <ui:VisualElement class="character-creation-header-copy">
                     <ui:Label text="Create Character" class="character-creation-screen-title"/>
+                    <ui:TextField name="character-name-field" label="Character name" max-length="100" class="character-creation-name-field"/>
                     <ui:Label text="Build choices on the left, inspect rules in the center, and watch the live sheet update on the right." class="character-creation-screen-subtitle"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="character-total-level-row" class="character-creation-level-row character-creation-total-level-row">
@@ -152,6 +153,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="action-buttons" class="character-creation-action-buttons">
+            <ui:Label name="creation-status" class="character-creation-status" style="display: none;"/>
             <ui:Button name="cancel-button" text="Cancel" class="character-creation-cancel-button"/>
             <ui:Button name="create-button" text="Create Character" class="character-creation-create-button"/>
         </ui:VisualElement>

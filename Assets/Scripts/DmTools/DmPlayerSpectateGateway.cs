@@ -9,20 +9,20 @@ namespace GameCore.DmTools
     public static class DmPlayerSpectateGateway
     {
         private static Action _ensureRuntime;
-        private static Func<int, bool> _canSpectateOwner;
+        private static Func<ulong, bool> _canSpectateActor;
         private static Action _exitSpectate;
 
-        public static void Register(Action ensureRuntime, Func<int, bool> canSpectateOwner, Action exitSpectate)
+        public static void Register(Action ensureRuntime, Func<ulong, bool> canSpectateActor, Action exitSpectate)
         {
             _ensureRuntime = ensureRuntime;
-            _canSpectateOwner = canSpectateOwner;
+            _canSpectateActor = canSpectateActor;
             _exitSpectate = exitSpectate;
         }
 
         public static void EnsureForLocalSession() => _ensureRuntime?.Invoke();
 
-        public static bool CanSpectateOwner(int ownerId) =>
-            _canSpectateOwner != null && _canSpectateOwner(ownerId);
+        public static bool CanSpectateActor(ulong actorId) =>
+            _canSpectateActor != null && _canSpectateActor(actorId);
 
         public static void ExitSpectate() => _exitSpectate?.Invoke();
     }

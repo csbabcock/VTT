@@ -105,6 +105,7 @@ namespace GameCore.Tests.EditMode
                 DataService = dataService;
             }
 
+            public ulong ActorId { get; } = GameCore.Actors.ActorIdentity.CreateLocal();
             public int OwnerId { get; }
             public bool IsLocalPlayer => true;
             public string DisplayName => "Test";

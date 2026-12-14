@@ -14,7 +14,7 @@ namespace GameCore.Networking
         {
             DmPlayerSpectateGateway.Register(
                 EnsureSpectateController,
-                CanSpectateOwner,
+                CanSpectateActor,
                 ExitSpectate);
         }
 
@@ -33,9 +33,9 @@ namespace GameCore.Networking
                 camera.gameObject.AddComponent<DmPlayerSpectateController>();
         }
 
-        private static bool CanSpectateOwner(int ownerId)
+        private static bool CanSpectateActor(ulong actorId)
         {
-            IActor actor = ActorRegistry.GetByOwner(ownerId);
+            IActor actor = ActorRegistry.GetById(actorId);
             if (actor?.Transform == null)
                 return false;
 

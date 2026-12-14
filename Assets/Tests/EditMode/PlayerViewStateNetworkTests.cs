@@ -120,45 +120,45 @@ namespace GameCore.Tests.EditMode
     public class DmPlayerSpectateLocatorTests
     {
         private bool _wasSpectating;
-        private int _previousOwnerId;
+        private ulong _previousActorId;
 
         [SetUp]
         public void SetUp()
         {
             _wasSpectating = DmPlayerSpectateLocator.IsSpectating;
-            _previousOwnerId = DmPlayerSpectateLocator.SpectatedOwnerId;
+            _previousActorId = DmPlayerSpectateLocator.SpectatedActorId;
         }
 
         [TearDown]
         public void TearDown()
         {
             if (_wasSpectating)
-                DmPlayerSpectateLocator.SetSpectating(_previousOwnerId);
+                DmPlayerSpectateLocator.SetSpectating(_previousActorId);
             else
                 DmPlayerSpectateLocator.Clear();
         }
 
         [Test]
-        public void SetSpectating_TracksOwnerUntilCleared()
+        public void SetSpectating_TracksActorUntilCleared()
         {
             DmPlayerSpectateLocator.SetSpectating(7);
 
             Assert.IsTrue(DmPlayerSpectateLocator.IsSpectating);
-            Assert.AreEqual(7, DmPlayerSpectateLocator.SpectatedOwnerId);
+            Assert.AreEqual(7, DmPlayerSpectateLocator.SpectatedActorId);
 
             DmPlayerSpectateLocator.Clear();
 
             Assert.IsFalse(DmPlayerSpectateLocator.IsSpectating);
-            Assert.AreEqual(-1, DmPlayerSpectateLocator.SpectatedOwnerId);
+            Assert.AreEqual(0, DmPlayerSpectateLocator.SpectatedActorId);
         }
     }
 
     public class DmPlayerSpectateGatewayTests
     {
         [Test]
-        public void CanSpectateOwner_ReturnsFalse_WhenNoProviderRegistered()
+        public void CanSpectateActor_ReturnsFalse_WhenNoProviderRegistered()
         {
-            Assert.IsFalse(DmPlayerSpectateGateway.CanSpectateOwner(1));
+            Assert.IsFalse(DmPlayerSpectateGateway.CanSpectateActor(1));
         }
     }
 }

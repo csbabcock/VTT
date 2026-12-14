@@ -1,0 +1,103 @@
+using System.Reflection;
+using GameCore.UI.MainMenu;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace GameCore.Tests.EditMode
+{
+    public class CharacterCreationMenuFlowTests
+    {
+        private GameObject _object;
+        private CharacterCreationPresenter _presenter;
+        private CharacterCreationView _view;
+        private Label _status;
+        private Button _create;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _object = new GameObject("Creation flow test");
+            _object.SetActive(false);
+            _view = _object.AddComponent<CharacterCreationView>();
+            _presenter = _object.AddComponent<CharacterCreationPresenter>();
+            SetField(_presenter, "_view", _view);
+            Invoke(_presenter, "EnsureDependencies");
+            _status = new Label();
+            _create = new Button();
+            SetField(_view, "_creationStatusLabel", _status);
+            SetField(_view, "_createButton", _create);
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(_object);
+
+        [Test]
+        public void InvalidCreation_PreservesFormAndSelectionsAndReenablesCreate()
+        {
+            _presenter.Model.SetVisible(true);
+            _presenter.Model.SetSelectedClassId("class.fighter");
+            int savedEvents = 0;
+            _presenter.CharacterCreated += _ => savedEvents++;
+
+            Invoke(_presenter, "HandleCreateCharacterClicked");
+
+            Assert.IsTrue(_presenter.Model.State.IsVisible);
+            Assert.AreEqual("class.fighter", _presenter.Model.State.SelectedClassId);
+            Assert.IsNotEmpty(_status.text);
+            Assert.AreEqual(DisplayStyle.Flex, _status.style.display.value);
+            Assert.IsTrue(_create.enabledSelf);
+            Assert.AreEqual(0, savedEvents);
+        }
+
+        [Test]
+        public void HiddenOrBusyForm_IgnoresQueuedCreateCallback()
+        {
+            _view.SetCreationStatus("Existing message");
+            Invoke(_presenter, "HandleCreateCharacterClicked");
+            Assert.AreEqual("Existing message", _status.text);
+
+            _presenter.Model.SetVisible(true);
+            SetField(_presenter, "_isCreating", true);
+            Invoke(_presenter, "HandleCreateCharacterClicked");
+            Assert.AreEqual("Existing message", _status.text);
+        }
+
+        [Test]
+        public void NameAndFailureMessage_SurviveVisualTreeRebinding()
+        {
+            SetField(_view, "_characterName", "Saved input");
+            _view.SetCreationStatus("Cannot write character.");
+            var root = new VisualElement();
+            root.Add(new TextField { name = "character-name-field" });
+            root.Add(new Label { name = "creation-status" });
+            SetField(_view, "_root", root);
+
+            Invoke(_view, "QueryUIElements");
+
+            Assert.AreEqual("Saved input", root.Q<TextField>("character-name-field").value);
+            Assert.AreEqual("Cannot write character.", root.Q<Label>("creation-status").text);
+        }
+
+        [Test]
+        public void BackgroundChoices_SurviveOtherStateChangesAndResetOnBackgroundChange()
+        {
+            var model = new CharacterCreationModel();
+            model.SetSelectedBackgroundId("background.acolyte");
+            model.SetBackgroundChoice("background.acolyte.choice.1", "Elvish");
+            model.SetSelectedRaceId("race.fixture");
+            model.SetRaceChoice("race.choice", "Small");
+            model.SetAbilityScore(0, 15);
+
+            Assert.AreEqual("Elvish", model.State.SelectedBackgroundChoices["background.acolyte.choice.1"]);
+            model.SetSelectedBackgroundId("background.sage");
+            Assert.IsEmpty(model.State.SelectedBackgroundChoices);
+        }
+
+        private static void SetField(object target, string name, object value) =>
+            target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+
+        private static void Invoke(object target, string name) =>
+            target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, null);
+    }
+}

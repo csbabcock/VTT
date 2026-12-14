@@ -55,6 +55,7 @@ namespace GameCore.Tests.EditMode
                 IsLocalPlayer = isLocal;
             }
 
+            public ulong ActorId { get; } = GameCore.Actors.ActorIdentity.CreateLocal();
             public int OwnerId { get; }
             public bool IsLocalPlayer { get; }
             public string DisplayName => "Test";

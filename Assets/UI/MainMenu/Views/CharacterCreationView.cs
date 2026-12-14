@@ -138,6 +138,7 @@ namespace GameCore.UI.MainMenu
         private List<ClassAbilityScoreChoiceViewModel> _lastClassAbilityScoreChoices;
         private List<RaceAbilityScoreChoiceViewModel> _lastRaceAbilityScoreChoices;
         private List<RaceChoiceViewModel> _lastRaceChoices;
+        private List<RaceChoiceViewModel> _lastBackgroundChoices;
         private List<RaceSubraceOptionViewModel> _lastRaceSubraceOptions;
         private string _lastDetailType;
         private VisualElement _root;
@@ -185,6 +186,30 @@ namespace GameCore.UI.MainMenu
         // Action buttons
         private Button _cancelButton;
         private Button _createButton;
+        private TextField _characterNameField;
+        private Label _creationStatusLabel;
+        private string _characterName = string.Empty;
+        private string _creationStatus = string.Empty;
+        private bool _creationBusy;
+        public string CharacterName => _characterName;
+
+        public void SetCreationStatus(string message)
+        {
+            _creationStatus = message ?? string.Empty;
+            if (_creationStatusLabel != null)
+            {
+                _creationStatusLabel.text = _creationStatus;
+                _creationStatusLabel.style.display = string.IsNullOrEmpty(_creationStatus)
+                    ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+        }
+
+        public void SetCreationBusy(bool busy)
+        {
+            _creationBusy = busy;
+            _createButton?.SetEnabled(!busy);
+            _cancelButton?.SetEnabled(!busy);
+        }
         private Button _rollButton;
         private Button _standardArrayButton;
         private Button _manualButton;
@@ -210,6 +235,7 @@ namespace GameCore.UI.MainMenu
         public event System.Action<string, string> RaceAbilityScoreChoiceSelected;
         public event System.Action<string, string> RaceChoiceSelected;
         public event System.Action<string> BackgroundSelected;
+        public event System.Action<string, string> BackgroundChoiceSelected;
         public event System.Action RollAbilitiesClicked;
         public event System.Action StandardArrayClicked;
         public event System.Action ManualClicked;
@@ -466,6 +492,11 @@ namespace GameCore.UI.MainMenu
             // Action buttons
             _cancelButton = _root.Q<Button>("cancel-button");
             _createButton = _root.Q<Button>("create-button");
+            _characterNameField = _root.Q<TextField>("character-name-field");
+            _creationStatusLabel = _root.Q<Label>("creation-status");
+            _characterNameField?.SetValueWithoutNotify(_characterName);
+            SetCreationStatus(_creationStatus);
+            SetCreationBusy(_creationBusy);
             _rollButton = _root.Q<Button>("roll-abilities-button");
             _standardArrayButton = _root.Q<Button>("standard-array-button");
             _manualButton = _root.Q<Button>("manual-button");
@@ -477,6 +508,7 @@ namespace GameCore.UI.MainMenu
 
         private void SetupEventHandlers()
         {
+            _characterNameField?.RegisterValueChangedCallback(evt => _characterName = evt.newValue);
             // Left accordion sections
             for (int i = 0; i < _tabFoldouts.Length; i++)
             {
@@ -764,6 +796,13 @@ namespace GameCore.UI.MainMenu
             RebuildDetailChoiceControls();
         }
 
+        public void BindBackgroundChoices(
+            System.Collections.Generic.IReadOnlyList<RaceChoiceViewModel> choices)
+        {
+            _lastBackgroundChoices = choices != null ? new List<RaceChoiceViewModel>(choices) : null;
+            RebuildDetailChoiceControls();
+        }
+
         public void SelectRaceListOption(string raceId)
         {
             UpdateOptionSelection(_raceButtonsContainer, raceId);
@@ -789,8 +828,10 @@ namespace GameCore.UI.MainMenu
             bool hasRaceChoices = showRaceChoices &&
                                   _lastRaceChoices != null &&
                                   _lastRaceChoices.Count > 0;
+            bool showBackgroundChoices = string.Equals(_lastDetailType, "Background", StringComparison.OrdinalIgnoreCase) &&
+                                         _lastBackgroundChoices != null && _lastBackgroundChoices.Count > 0;
 
-            if (!showClassChoices && !hasRaceSubraces && !hasRaceAsi && !hasRaceChoices)
+            if (!showClassChoices && !hasRaceSubraces && !hasRaceAsi && !hasRaceChoices && !showBackgroundChoices)
             {
                 _detailSubraceOptions.style.display = DisplayStyle.None;
                 return;
@@ -809,6 +850,40 @@ namespace GameCore.UI.MainMenu
 
             if (hasRaceChoices)
                 AddRaceChoiceDropdowns(_detailSubraceOptions);
+
+            if (showBackgroundChoices)
+                AddBackgroundChoiceFields(_detailSubraceOptions);
+        }
+
+        private void AddBackgroundChoiceFields(VisualElement host)
+        {
+            var title = new Label("Background Choices");
+            title.AddToClassList("character-creation-detail-subrace-title");
+            host.Add(title);
+
+            foreach (RaceChoiceViewModel choice in _lastBackgroundChoices)
+            {
+                if (string.IsNullOrEmpty(choice.ChoiceId))
+                    continue;
+
+                var row = new VisualElement();
+                row.AddToClassList("character-creation-race-choice-row");
+                var label = new Label(choice.Label);
+                label.AddToClassList("character-creation-race-asi-label");
+                row.Add(label);
+
+                var field = new TextField { value = choice.SelectedOption ?? string.Empty };
+                field.AddToClassList("character-creation-choice-dropdown");
+                string capturedChoiceId = choice.ChoiceId;
+                row.Add(field);
+                var apply = new Button(() => BackgroundChoiceSelected?.Invoke(capturedChoiceId, field.value))
+                {
+                    text = "Set"
+                };
+                apply.AddToClassList("character-creation-create-button");
+                row.Add(apply);
+                host.Add(row);
+            }
         }
 
         private void AddClassAbilityChoiceDropdowns(VisualElement host)

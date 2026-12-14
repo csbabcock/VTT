@@ -5,18 +5,18 @@ namespace GameCore.DmTools
     {
         public static bool IsSpectating { get; private set; }
 
-        public static int SpectatedOwnerId { get; private set; } = -1;
+        public static ulong SpectatedActorId { get; private set; } = 0;
 
-        public static void SetSpectating(int ownerId)
+        public static void SetSpectating(ulong actorId)
         {
-            IsSpectating = true;
-            SpectatedOwnerId = ownerId;
+            IsSpectating = actorId != 0;
+            SpectatedActorId = actorId;
         }
 
         public static void Clear()
         {
             IsSpectating = false;
-            SpectatedOwnerId = -1;
+            SpectatedActorId = 0;
         }
     }
 }

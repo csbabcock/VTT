@@ -5,6 +5,13 @@ using UnityEngine;
 
 namespace GameCore.PlayerData
 {
+    [Serializable]
+    public class CharacterCreationChoice
+    {
+        public string id;
+        public string value;
+    }
+
     /// <summary>
     /// Comprehensive D&D 5e character data model.
     /// Supports JSON serialization for portability and tool integration.
@@ -24,6 +31,17 @@ namespace GameCore.PlayerData
         public string playerName = "";
         public int experiencePoints = 0;
 
+        // Creation inputs retained independently of derived totals for later editing.
+        public string classId = "";
+        public string raceId = "";
+        public string backgroundId = "";
+        public string abilityScoreMethod = "";
+        public int[] baseAbilityScores;
+        public List<CharacterCreationChoice> raceAbilityChoices = new List<CharacterCreationChoice>();
+        public List<CharacterCreationChoice> raceChoices = new List<CharacterCreationChoice>();
+        public List<CharacterCreationChoice> classAbilityChoices = new List<CharacterCreationChoice>();
+        public List<CharacterCreationChoice> backgroundChoices = new List<CharacterCreationChoice>();
+
         [Header("Ability Scores")]
         public int strength = 10;
         public int dexterity = 10;
@@ -34,6 +52,8 @@ namespace GameCore.PlayerData
 
         [Header("Combat Stats")]
         public int maxHitPoints = 10;
+        // NPC stat blocks may use an authored HP total rather than class/level derivation.
+        public bool useAuthoredMaxHitPoints;
         public int currentHitPoints = 10;
         public int temporaryHitPoints = 0;
         public int armorClass = 10;
@@ -171,7 +191,7 @@ namespace GameCore.PlayerData
         /// </summary>
         private int CalculateModifier(int abilityScore)
         {
-            return (abilityScore - 10) / 2;
+            return (int)Math.Floor((abilityScore - 10) / 2.0);
         }
 
         /// <summary>

@@ -13,7 +13,7 @@ namespace GameCore.Networking
     /// replicates combat-tracking sheet fields to every client.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver
+    public partial class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver
     {
         [SerializeField] private PlayerActor _playerActor;
 
@@ -54,8 +54,19 @@ namespace GameCore.Networking
 
         public override void OnNetworkSpawn()
         {
+            if (IsServer)
+                ResetAttackActionServer();
+
             if (_playerActor == null)
                 _playerActor = GetComponent<PlayerActor>();
+
+            _playerActor?.BindNetworkIdentity(NetworkObjectId, (int)OwnerClientId, IsOwner, NetworkObject.IsPlayerObject);
+
+            if (IsServer && !NetworkObject.IsPlayerObject && GetSheetData() != null)
+            {
+                _displayName.Value = new FixedString128Bytes(Truncate(GetSheetData().characterName, 60));
+                ApplyCombatStateAuthoritative(CharacterCombatState.FromSheet(GetSheetData()));
+            }
 
             _displayName.OnValueChanged += HandleDisplayNameChanged;
             _combatState.OnValueChanged += HandleCombatStateChanged;
@@ -63,12 +74,17 @@ namespace GameCore.Networking
             ApplyCombatStateToLocalServices(_combatState.Value.ToCore());
             _hasCombatStateBaseline = true;
 
-            if (IsOwner)
+            if (IsOwner && NetworkObject.IsPlayerObject)
                 StartCoroutine(SubmitLocalCharacterWhenReady());
         }
 
         public override void OnNetworkDespawn()
         {
+            _playerActor?.UnbindNetworkIdentity();
+            CompletePendingAttack(GameCore.Combat.Models.CombatActionResult.Failed(
+                GameCore.Combat.Models.CombatFailureReason.InvalidTarget, _playerActor?.DisplayName, null, "Unarmed Strike"));
+            _attacks = null;
+            _nextAttackRequestId = 0;
             _displayName.OnValueChanged -= HandleDisplayNameChanged;
             _combatState.OnValueChanged -= HandleCombatStateChanged;
         }
@@ -85,32 +101,9 @@ namespace GameCore.Networking
 
         public void RequestDamageFromAttacker(int amount, int attackerOwnerId)
         {
-            if (amount <= 0)
+            // Legacy offline entry point. Network combat accepts intent, never a damage amount.
+            if (amount <= 0 || IsNetworkActive())
                 return;
-
-            if (!IsNetworkActive())
-            {
-                RequestAdjustCurrentHitPoints(-amount);
-                return;
-            }
-
-            if (IsServer)
-            {
-                ApplyCombatDamage(amount);
-                return;
-            }
-
-            ApplyCombatDamageServerRpc(amount, attackerOwnerId);
-        }
-
-        [Rpc(SendTo.Server)]
-        private void ApplyCombatDamageServerRpc(int amount, int attackerOwnerId, RpcParams rpcParams = default)
-        {
-            ApplyCombatDamage(amount);
-        }
-
-        private void ApplyCombatDamage(int amount)
-        {
             RequestAdjustCurrentHitPoints(-amount);
         }
 
@@ -211,6 +204,8 @@ namespace GameCore.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void SubmitCharacterServerRpc(string characterJson, string fallbackName)
         {
+            if (!NetworkObject.IsPlayerObject)
+                return;
             DnD5eCharacterData data = null;
             if (!string.IsNullOrEmpty(characterJson))
                 data = PlayerDataJsonLoader.LoadFromJson(characterJson);
@@ -325,7 +320,7 @@ namespace GameCore.Networking
             if (_playerActor != null)
                 ActorRegistry.NotifyActorUpdated(_playerActor);
 
-            if (_playerActor != null && _playerActor.IsLocalPlayer)
+            if (_playerActor != null && _playerActor.UsesLocalPlayerSheet)
             {
                 var localSheet = PlayerDataServiceLocator.Service?.GetCharacterSheet() as DnD5eCharacterData;
                 if (localSheet != null && !ReferenceEquals(localSheet, data))
@@ -362,10 +357,15 @@ namespace GameCore.Networking
 
         private DnD5eCharacterData GetSheetData()
         {
-            return _playerActor?.DataService?.GetCharacterSheet() as DnD5eCharacterData
-                   ?? (_playerActor != null && _playerActor.IsLocalPlayer
-                       ? PlayerDataServiceLocator.Service?.GetCharacterSheet() as DnD5eCharacterData
-                       : null);
+            return _playerActor?.DataService?.GetCharacterSheet() as DnD5eCharacterData;
+        }
+
+        internal void ResetEnemySheetServer(DnD5eCharacterData initial)
+        {
+            if (!IsServer || NetworkObject.IsPlayerObject || initial == null) return;
+            var copy = PlayerDataJsonLoader.LoadFromJson(PlayerDataJsonLoader.ToJson(initial, false));
+            _playerActor.SetDataService(new InMemoryPlayerDataService(copy));
+            ApplyCombatStateAuthoritative(CharacterCombatState.FromSheet(copy));
         }
 
         private static bool IsNetworkActive()

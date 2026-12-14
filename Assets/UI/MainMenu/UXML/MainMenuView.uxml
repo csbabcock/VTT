@@ -31,6 +31,7 @@
                     <ui:VisualElement name="join-header" class="menu-content-header">
                         <ui:Label text="JOIN SESSION" class="menu-content-header-title"/>
                         <ui:Label text="Select a character to join with" class="menu-content-header-subtitle"/>
+                        <ui:Label name="character-status" class="menu-content-header-subtitle" style="display: none; white-space: normal;"/>
                     </ui:VisualElement>
                     <ui:ScrollView name="character-grid-scroll" mode="Vertical" show-horizontal-scroller="false" vertical-scroller-visibility="Auto" class="menu-scene-grid-scroll">
                         <ui:VisualElement name="character-grid-container" class="menu-scene-grid-container"/>

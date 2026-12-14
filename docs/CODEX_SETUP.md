@@ -1,0 +1,70 @@
+# Codex setup for VTT
+
+Open Codex in this repository's root so it discovers `AGENTS.md` and `.agents/skills/`.
+The root instructions link to the project's existing architecture and delivery plan.
+
+## Official Unity plugin
+
+Install once per machine/account from a terminal:
+
+```powershell
+codex plugin marketplace add Unity-Technologies/unity-agent-plugin
+codex plugin add unity@unity-agent-plugin
+codex plugin list --marketplace unity-agent-plugin --json
+```
+
+Source: https://github.com/Unity-Technologies/unity-agent-plugin
+
+The plugin supplies `using-unity`, an index of Unity's maintained skills for UI,
+multiplayer, rendering, packages, builds, and other Unity work. Read its relevant
+guidance while preserving VTT's architecture and task scope. Installation is personal;
+cloning this repository does not install the plugin on a teammate's machine.
+Start a new Codex session if a running session does not show the installed plugin.
+
+## Repository skills
+
+- `unity-cli`: existing Unity CLI workflows.
+- `unity-pipeline`: existing connected Editor workflows.
+- `vtt-check-in`: VTT progress, architecture, and next-task review.
+
+Example prompt: `Use $vtt-check-in to review this project and recommend the next small first-playable task.`
+
+Keep custom VTT guidance separate from upstream Unity skills so upstream updates do
+not overwrite project rules. The existing CLI/Pipeline skill copies are preserved;
+the plugin also contains CLI guidance, so avoid loading both copies unnecessarily.
+No general-purpose skill catalog is required for this project.
+
+## Editor connection and tests
+
+Run these commands from the repository root:
+
+```powershell
+unity --version
+unity status --format json
+```
+
+`Packages/manifest.json` already includes `com.unity.pipeline`. Open this project
+in the editor version recorded in `ProjectSettings/ProjectVersion.txt`, allow
+imports/compilation to finish, and check status again. A missing connection is not
+proof that the package is absent; inspect compile errors and Pipeline status before
+changing packages. Target this project's absolute path on live Editor commands.
+
+With the project closed in Unity, run EditMode tests using:
+
+```powershell
+New-Item -ItemType Directory -Force -Path Logs | Out-Null
+unity test . --mode EditMode --output ./Logs/editmode-results.xml --timeout 600 --format json
+```
+
+The CLI reads the pinned editor version from the project. Do not add `--allow-install`
+or change versions merely to make a test command run. With the project already open,
+use **Window > General > Test Runner > Edit Mode**, or the available connected test
+tooling. Inspect the actual report: launch/compile failures are not failed assertions,
+and successful EditMode tests do not prove host/client synchronization or UI behavior.
+
+## Setup verification (2026-12-09)
+
+- Official Unity plugin installed: `unity@unity-agent-plugin`, version `0.1.10-beta`.
+- Unity CLI updated from `1.1.0` to `1.3.0`; project editor/packages unchanged by this setup.
+- No connected Pipeline Editor instance was detected during setup.
+- Gameplay tests/builds were not run for these instruction and skill changes.

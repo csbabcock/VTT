@@ -1,0 +1,86 @@
+# VTT capability map
+
+Source review: 2026-12-13. This is a navigation map, not a general passing test report.
+Paths below are relative to the repository root. Recheck the source before changing behavior.
+Use `tools/ProjectSnapshot.ps1` for a fresh file inventory and worktree snapshot.
+
+## Evidence levels
+
+- Source: implementation or call site inspected; not proof the scene/build works.
+- Coverage: relevant test source exists; not proof it currently passes.
+- Runtime: only claim this with a dated run, environment, result, and report.
+
+The 2026-12-13 S-02a connected-Editor runtime check created, saved, restarted and
+reloaded a character; this does not establish standalone player packaging or live
+multiplayer. Other historical results retain their original dates.
+
+## Capability inventory
+
+| Area | Source evidence and entry points | Existing coverage / next verification |
+| --- | --- | --- |
+| Character creation | `Assets/UI/MainMenu/Presenters/CharacterCreationPresenter.cs` maps validated choices via `Services/CharacterCreationCharacterBuilder.cs`; `CharacterCreationView.cs` accepts name and background picks. | 2026-12-13: full EditMode 383/383; connected Editor form rendered repeated picks and create/save/restart/reload selected the saved character. Runtime write failure and standalone player remain unverified. |
+| Character loading | `Assets/Scripts/PlayerData/CharacterFileService.cs` atomically creates unique player JSON files and enumerates them with templates; `PlayerDataFilePaths.cs` selects persistent Characters plus StreamingAssets templates. `DnD5eCharacterData.cs` retains choice IDs including background picks. | S-02a runtime reload confirmed on 2026-12-13. Verify packaged player paths/build. |
+| Session launch | `Assets/Scripts/Networking/Runtime/NetworkSessionLauncher.cs`: host becomes DM, client becomes player; UnityTransport address/port, NGO scene load to Playground. | Spawn policy and binding tests. Remote reachability, reconnect, and packaged flow unverified. |
+| Actor identity | `ActorIdentity.cs` / `PlayerActor.cs`: session actor IDs independent of owners; network IDs derive from spawned object IDs, local IDs use a separate namespace. `ActorRegistry.GetById` resolves exact actors; ambiguous owner lookup returns null. | 2026-12-13: full EditMode 324/324, including identity/rebinding, same-owner selection and sheet isolation regressions. Live verification pending. IDs are session identities, not saved-character identifiers. |
+| Encounter movement | `Assets/Scripts/EncounterMode/Services/EncounterMovementCoordinator.cs`, `EncounterMoveValidator.cs`, `EncounterPathPlanner.cs`; networking `NetworkEncounterParticipant.cs` handles owner requests and movement state. | Movement, path, reachability, grounding, grid and dash-related tests. Verify movement and rejection on host/client. |
+| Initiative and turns | `EncounterTurnOrderService.cs` and `NetworkEncounterSession.cs`: initiative/current turn keyed by actor ID; removing an actor preserves siblings and advances if needed. `EncounterTurnPolicy` gates attacks/movement by exact actor. Start/end/advance remain DM-gated. | Same-owner turns/action budgets and removal cases pass EditMode. Live movement-budget replication, late join and removal remain pending. Player end-turn is not exposed through this authority's current request method. |
+| Attacks | `InGameCombatController` submits network intent through `ICombatAttackClient`; `NetworkCharacterIdentity.Attacks.cs` validates spawned actors/range and uses `AuthoritativeAttackService` for ownership, replay protection, host resolution and action budget. Offline execution retains `CombatActionExecutor`. | 2026-12-12: 301/301 EditMode, including 30 new authority/boundary cases. Live host/client checks pending. Only the existing unarmed attack is exposed; weapons/ranged/spells remain later slices. |
+| Combat state / DM adjustments | `Assets/Scripts/Actors/CharacterSheetAuthorityHelper.cs`, Combat/Services/CombatSheetMutator, networking NetworkCharacterIdentity, and `Assets/UI/InGame/Views/CharacterSheetCombatSectionView.cs`: HP/temp HP, death saves, conditions, exhaustion, inspiration. | Combat state, mutation policy, authority and sheet UI tests. Verify permissions and replication for each mutation. |
+| DM tools | `Assets/Scripts/DmTools`, `Assets/Scripts/Networking/Runtime/NetworkEncounterSession.Enemies.cs`, and `Assets/UI/InGame/Views/DmPanelView.cs` / `DmEnemyControlsView.cs`: enemy authoring, host spawn/remove/reset and selection/control. | 2026-12-13 connected-Editor single-host scenario verified two unique enemies, host authorization and selection, turn cycling, active removal and reset. Manual DM movement/attack UI and remote-client permissions/replication remain unverified. |
+| Perspectives | `Assets/Scripts/PlayerController/PerspectiveManager.cs` toggles first/third person. TopDown controller files exist but do not establish an accessible tactical camera. | `PerspectiveManagerTests.cs`; verify camera binding, input and selection in multiplayer. |
+| Feedback | `Assets/Scripts/Combat/Feedback` and networking `OwnerNetworkAnimator.cs`: attack approach/return, hit reaction, outcome popup; UI game log services/views. | AttackMotion, animation feedback, hit, popup and log outcome tests. Live synchronization remains unverified. |
+
+Test filenames in this table are under `Assets/Tests/EditMode` unless specified otherwise.
+The generated snapshot lists all test files; it does not count discovered NUnit cases.
+
+## Important source findings
+
+1. **Attack authority implemented; multiplayer verification pending (2026-12-12).**
+   Network attacks carry intent only. The host resolves outcomes and damage; the old
+   client-damage RPC is removed. Server turn transitions reset the shared attack/Dash
+   action budget without resetting request replay protection. Host-held sheets are
+   still supplied by the existing character submission flow; sheet editing and
+   cosmetic RPC permissions are separate boundaries, not hardened by this slice.
+2. **Actor identity separated from ownership (2026-12-13).** Registry, turn state,
+   DM selection/spectating and movement approvals use actor IDs. Owners still govern
+   permissions. Non-player owned actors cannot inherit or overwrite the owner's
+   selected character sheet. F-05 now has a single-host two-enemy runtime check;
+   this does not establish remote permission checks or live replication.
+3. **Content presence is not a finished workflow.** Character JSON, rules data, top-down
+   scripts and weapon calculations must be traced to UI and runtime entry points.
+
+## Working flows to trace before editing
+
+- Session: MainMenuPresenter -> ISessionLauncher / NetworkSessionLauncher -> NGO scene load
+  -> NetworkPlayerSpawner -> NetworkCharacterIdentity / ActorRegistry.
+- Network attack: InGameCombatController -> targeting/approach -> ICombatAttackClient
+  -> NetworkCharacterIdentity.RequestAttackServerRpc -> AuthoritativeAttackService
+  -> CombatActionExecutor -> server-only damage adapter -> replicated combat state.
+  Owner result RPC drives the requesting UI/presentation. Offline attacks retain
+  ActorCombatBridge -> CharacterDamageableAdapter -> CombatSheetMutator.
+- Turns: DM panel/presenter -> IEncounterSessionAuthority -> NetworkEncounterSession ->
+  EncounterTurnOrderService -> replicated current actor / exact actor budget reset.
+- Sheet editing: UI -> ICharacterSheetAuthority -> direct or network implementation ->
+  state notification/replication. Inspect permission checks at every boundary.
+
+## Scene and assembly anchors
+
+- Enabled build scenes: `Assets/Scenes/MainMenu.unity`, `Assets/Scenes/Playground.unity`.
+- `Assets/Scenes/AnimationTest.unity` exists but is not enabled in EditorBuildSettings.
+- Assemblies: `Assets/GameCore.asmdef`, `Assets/Scripts/Networking/Runtime/GameCore.Networking.asmdef`,
+  `Assets/Editor/GameCore.Editor.asmdef`, `Assets/Tests/EditMode/GameCore.Tests.EditMode.asmdef`.
+- Editor pinned to 6000.7.0a6; inspect Packages/manifest.json for actual package versions.
+- Pipeline and Multiplayer Play Mode are present in the manifest; presence does not prove
+  an Editor connection or configured multi-instance scenario.
+
+## Packaged ruleset catalogs (2026-12-13)
+
+RulesetContentBuildProcessor includes authored JSON in build StreamingAssets;
+RulesetContentPaths selects the Editor source or desktop player location.
+Windows packaging was verified for all 75 JSON files; full EditMode 271/271 in the
+2026-12-12 run. `RulesetContentService` now also parses the 47 DnD5e background
+`.txt` sources, and `RulesetContentBuildProcessor` includes those files in
+StreamingAssets. The parser/catalog checks and S-02a suite passed 383/383 on
+2026-12-13; a standalone build including the text corpus has not been run. Other
+skills/rules/spells content gaps remain.
+See the [packaging handoff](tasks/2026-12-12-f02-d1-packaging.md) for evidence and scope.

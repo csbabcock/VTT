@@ -10,11 +10,11 @@ namespace GameCore.EncounterMode
     public interface IEncounterSessionAuthority
     {
         bool IsEncounterActive { get; }
-        int CurrentTurnOwnerId { get; }
+        ulong CurrentTurnActorId { get; }
         bool HasActiveTurnOrder { get; }
 
         event Action<bool> EncounterActiveChanged;
-        event Action<int> TurnOwnerChanged;
+        event Action<ulong> TurnActorChanged;
 
         /// <summary>DM/host only: toggles encounter mode for all clients.</summary>
         void RequestToggleEncounter();

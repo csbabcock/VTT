@@ -44,6 +44,12 @@ namespace GameCore.Networking
         public bool IsDashActive => _dashActive.Value;
         public int EffectiveMaxSpeed => _dashActive.Value ? _baseMovementSpeedFeet * 2 : _baseMovementSpeedFeet;
 
+        internal void ConfigureEnemySpeed(int speedFeet)
+        {
+            if (IsSpawned && !IsServer) return;
+            _baseMovementSpeedFeet = Mathf.Clamp(speedFeet, 0, 300);
+        }
+
         public void RequestBeginMovePhase()
         {
             if (!IsOwner)
@@ -94,9 +100,6 @@ namespace GameCore.Networking
             if (!IsActiveTurnOwner())
                 return;
 
-            if (_remainingMovementFeet.Value <= 0)
-                _remainingMovementFeet.Value = EffectiveMaxSpeed;
-
             SnapshotStartingCell();
         }
 
@@ -138,6 +141,9 @@ namespace GameCore.Networking
 
             if (!_dashActive.Value)
             {
+                var identity = GetComponent<NetworkCharacterIdentity>();
+                if (identity == null || !identity.TrySpendActionServer())
+                    return;
                 _dashActive.Value = true;
                 _remainingMovementFeet.Value += _baseMovementSpeedFeet;
             }
@@ -154,13 +160,15 @@ namespace GameCore.Networking
             if (cell == null)
                 return;
 
-            manager?.ApplyApprovedNetworkMove(cell, elevation, remainingFeet, _dashActive.Value);
+            manager?.ApplyApprovedNetworkMove(GetComponent<PlayerActor>()?.ActorId ?? 0,
+                cell, elevation, remainingFeet, _dashActive.Value);
         }
 
         [Rpc(SendTo.Owner)]
         private void SyncMovementStateClientRpc(int remainingFeet, bool dashActive)
         {
-            EncounterSessionLocator.Manager?.ApplyApprovedNetworkMove(null, 0, remainingFeet, dashActive);
+            EncounterSessionLocator.Manager?.ApplyApprovedNetworkMove(GetComponent<PlayerActor>()?.ActorId ?? 0,
+                null, 0, remainingFeet, dashActive);
         }
 
         private GridCell GetReferenceCell(IGridGenerator grid)
@@ -193,11 +201,14 @@ namespace GameCore.Networking
         private bool IsActiveTurnOwner()
         {
             var authority = EncounterSessionLocator.Authority;
-            if (authority == null || !authority.HasActiveTurnOrder)
-                return true;
+            if (authority == null || !authority.IsEncounterActive || !authority.HasActiveTurnOrder)
+                return false;
 
             var actor = GetComponent<PlayerActor>();
-            return actor != null && actor.OwnerId == authority.CurrentTurnOwnerId;
+            var identity = GetComponent<NetworkCharacterIdentity>();
+            return actor != null && identity != null && identity.CurrentHitPoints > 0
+                && EncounterTurnPolicy.CanAct(authority.IsEncounterActive,
+                authority.CurrentTurnActorId, actor.ActorId);
         }
 
         private static bool IsNetworkActive()

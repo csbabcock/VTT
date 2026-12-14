@@ -25,22 +25,22 @@ namespace GameCore.EncounterMode.Services
     /// </summary>
     public sealed class EncounterTurnOrderService
     {
-        public const int NoTurnOwner = -1;
+        public const ulong NoTurnActor = 0;
 
-        private readonly List<int> _order = new List<int>();
+        private readonly List<ulong> _order = new List<ulong>();
         private int _index;
 
-        public IReadOnlyList<int> Order => _order;
+        public IReadOnlyList<ulong> Order => _order;
         public bool HasTurns => _order.Count > 0;
         public int CurrentIndex => _index;
-        public int CurrentOwnerId => HasTurns ? _order[_index] : NoTurnOwner;
+        public ulong CurrentActorId => HasTurns ? _order[_index] : NoTurnActor;
 
         /// <summary>
         /// Rolls initiative for each participant (d20 + modifier), sorts highest first,
         /// and resets the active turn to the top of the order.
         /// </summary>
         public void RollInitiative(
-            IEnumerable<(int ownerId, int initiativeModifier)> participants,
+            IEnumerable<(ulong actorId, int initiativeModifier)> participants,
             IInitiativeRoller roller)
         {
             _order.Clear();
@@ -49,33 +49,47 @@ namespace GameCore.EncounterMode.Services
             if (participants == null || roller == null)
                 return;
 
-            var scored = new List<(int ownerId, int total)>();
+            var scored = new List<(ulong actorId, int total)>();
+            var seen = new HashSet<ulong>();
             foreach (var participant in participants)
-                scored.Add((participant.ownerId, roller.Roll() + participant.initiativeModifier));
+                if (participant.actorId != NoTurnActor && seen.Add(participant.actorId))
+                    scored.Add((participant.actorId, roller.Roll() + participant.initiativeModifier));
 
-            scored.Sort((a, b) => b.total.CompareTo(a.total));
+            scored.Sort((a, b) => a.total == b.total
+                ? a.actorId.CompareTo(b.actorId) : b.total.CompareTo(a.total));
 
             foreach (var entry in scored)
-                _order.Add(entry.ownerId);
+                _order.Add(entry.actorId);
         }
 
-        /// <summary>Advances to the next owner (wrapping). Returns the new current owner id.</summary>
-        public int Advance()
+        /// <summary>Advances to the next actor (wrapping).</summary>
+        public ulong Advance()
         {
             if (_order.Count == 0)
-                return NoTurnOwner;
+                return NoTurnActor;
 
             _index = (_index + 1) % _order.Count;
             return _order[_index];
         }
 
-        /// <summary>Appends a late-joining owner to the end of the order when missing.</summary>
-        public bool TryAddOwner(int ownerId)
+        /// <summary>Appends a late-joining actor to the end of the order when missing.</summary>
+        public bool TryAddActor(ulong actorId)
         {
-            if (ownerId == NoTurnOwner || _order.Contains(ownerId))
+            if (actorId == NoTurnActor || _order.Contains(actorId))
                 return false;
 
-            _order.Add(ownerId);
+            _order.Add(actorId);
+            return true;
+        }
+
+        /// <summary>Removes exactly one actor, keeping the current turn unless that actor left.</summary>
+        public bool RemoveActor(ulong actorId)
+        {
+            int removedIndex = _order.IndexOf(actorId);
+            if (removedIndex < 0) return false;
+            _order.RemoveAt(removedIndex);
+            if (removedIndex < _index) _index--;
+            if (_index >= _order.Count) _index = 0;
             return true;
         }
 

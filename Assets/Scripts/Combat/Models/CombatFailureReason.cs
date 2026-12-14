@@ -10,5 +10,6 @@ namespace GameCore.Combat.Models
         SelfTarget,
         InvalidTarget,
         NoPermissionToApplyDamage,
+        DuplicateRequest,
     }
 }

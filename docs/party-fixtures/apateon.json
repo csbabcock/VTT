@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "fixtureKind": "party-source-and-target",
+  "characterId": "apateon",
+  "displayName": "Apateon",
+  "source": {
+    "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Apateon.pdf",
+    "sha256": "E3CB2C864FC06341232F3D0DE0FE68663A1437F6F3DBAE7F787BB1E1BB877F64",
+    "pageCount": 5,
+    "valuesReadFrom": "PDF widget annotations",
+    "olderProjectPdf": "Assets/GameData/CharacterSheets/Apateon.pdf",
+    "olderProjectPdfSha256": "53FE4B50FCB7132AED81966EA794A0EA2A338A1F7B4EC6FFF793A477F245C9CF",
+    "olderProjectTemplate": "Assets/StreamingAssets/Characters/Apateon.json",
+    "olderProjectTemplateSha256": "868FD5EAEFDA724B937E03B21AB7EC882438A6318DBACC45F9B3CC363A4992D4",
+    "olderSnapshot": "Bard 8, 59 HP, 8d8; stale versus the supplied level-9 source"
+  },
+  "sourceSnapshot": {
+    "classLevels": { "Bard": 9 },
+    "level": 9,
+    "subclass": "College of Lore",
+    "species": "Half-Elf",
+    "background": "Entertainer",
+    "abilities": { "STR": 8, "DEX": 16, "CON": 14, "INT": 8, "WIS": 13, "CHA": 18 },
+    "armorClass": 15,
+    "maxHitPoints": 66,
+    "walkingSpeed": 30,
+    "hitDice": "9d8"
+  },
+  "releaseTarget": { "classLevels": { "Bard": 9 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "coverageCatalog": {
+    "document": "docs/PARTY_FEATURE_COVERAGE.md",
+    "section": "Apateon",
+    "catalogMappingStatus": "Pending"
+  }
+}

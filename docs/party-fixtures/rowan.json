@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "fixtureKind": "party-source-and-target",
+  "characterId": "rowan",
+  "displayName": "Rowan Tidewell",
+  "source": {
+    "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Rowan.pdf",
+    "sha256": "20AA57D2AC831557B139D167C77E66DF56F66F02C2E51498414DFEDAB54B9682",
+    "pageCount": 7,
+    "valuesReadFrom": "PDF widget annotations",
+    "olderProjectPdf": null,
+    "olderProjectTemplate": null
+  },
+  "sourceSnapshot": {
+    "classLevels": { "Artificer": 9 },
+    "level": 9,
+    "subclass": "Cartographer",
+    "species": "Firbolg",
+    "background": "Sailor - Baldur's Gate",
+    "abilities": { "STR": 15, "DEX": 18, "CON": 16, "INT": 19, "WIS": 12, "CHA": 12 },
+    "armorClass": 18,
+    "maxHitPoints": 75,
+    "walkingSpeed": 30,
+    "swimmingSpeed": 60,
+    "hitDice": "9d8"
+  },
+  "releaseTarget": {
+    "classLevels": { "Artificer": 9 },
+    "totalLevel": 9,
+    "rulesPolicy": "Eberron: Forge of the Artificer Artificer/Cartographer only; 2014 for the remaining rules"
+  },
+  "coverageCatalog": {
+    "document": "docs/PARTY_FEATURE_COVERAGE.md",
+    "section": "Rowan",
+    "catalogMappingStatus": "Pending"
+  },
+  "reconciliation": [
+    "Confirm Sailor - Baldur's Gate background feature and proficiency source.",
+    "Reconcile Leather, Breastplate and Shield against the recorded AC before deriving an equipped loadout.",
+    "Map 2024 feats/spells to 2014 where a counterpart exists; do not extend the Artificer/Cartographer exception to them.",
+    "Keep feature-text spell DC 16/+8 distinct from the spell-list DC 17/+9 pending equipment and rules reconciliation."
+  ]
+}

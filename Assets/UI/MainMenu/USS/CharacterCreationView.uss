@@ -1,5 +1,20 @@
 @import url("MainMenuView.uss");
 
+.character-creation-name-field {
+    max-width: 440px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    color: var(--color-text-primary);
+}
+
+.character-creation-status {
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+    color: rgb(255, 188, 168);
+    margin-right: 16px;
+}
+
 /* Root container - full screen */
 .character-creation-root {
     position: absolute;

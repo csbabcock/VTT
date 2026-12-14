@@ -1,0 +1,233 @@
+using System;
+using System.Collections.Generic;
+using GameCore.Combat;
+using GameCore.Combat.Adapters;
+using GameCore.Combat.Definitions;
+using GameCore.Combat.Models;
+using GameCore.Combat.Services;
+using GameCore.PlayerData;
+using GameCore.PlayerData.Rulesets;
+using GameCore.PlayerData.Rulesets.Definitions;
+using NUnit.Framework;
+
+namespace GameCore.Tests.EditMode
+{
+    public class AuthoritativeAttackServiceTests
+    {
+        private AuthoritativeAttackService _service;
+        private CountingRandom _random;
+        private SheetAttackParticipant _attacker;
+        private Target _target;
+        private static readonly EncounterContext OwnTurn = new(true, true);
+
+        [SetUp]
+        public void SetUp()
+        {
+            _random = new CountingRandom();
+            _service = new AuthoritativeAttackService(new CombatActionExecutor(
+                new AttackStatBuilder(new DnD5eRulesetCalculator(new EmptyContent())),
+                new AttackResolutionService(), _random));
+            _attacker = new SheetAttackParticipant("Attacker", new DnD5eCharacterData { strength = 16, level = 1 });
+            _target = new Target();
+        }
+
+        private CombatActionResult Execute(ulong id = 1, ulong sender = 7, string attack = "unarmed_strike",
+            bool self = false, bool range = true, EncounterContext? context = null) =>
+            _service.Execute(id, sender, 7, attack, _attacker, _target, self, range, context ?? OwnTurn);
+
+        private void AssertRejected(CombatActionResult result, CombatFailureReason reason, int hp = 20, int rolls = 0)
+        {
+            Assert.IsFalse(result.Succeeded);
+            Assert.AreEqual(reason, result.FailureReason);
+            Assert.AreEqual(hp, _target?.CurrentHitPoints ?? hp);
+            Assert.AreEqual(rolls, _random.Calls);
+            Assert.IsTrue(_service.ActionAvailable, "Rejection must not spend the action");
+        }
+
+        [Test]
+        public void ValidRequest_UsesHostStatsAndRoll_AppliesDamageOnceAndSpendsAction()
+        {
+            var result = Execute();
+            Assert.IsTrue(result.Succeeded);
+            Assert.AreEqual(15, result.AttackOutcome.AttackRollNatural);
+            Assert.AreEqual(18, result.AttackOutcome.AttackRollTotal);
+            Assert.AreEqual(4, result.AttackOutcome.DamageAmount);
+            Assert.AreEqual(16, _target.CurrentHitPoints);
+            Assert.AreEqual(1, _target.DamageCalls);
+            Assert.AreEqual(1, _random.Calls);
+            Assert.IsFalse(_service.ActionAvailable);
+        }
+
+        [Test]
+        public void WrongOwner_CannotAttackOrPoisonOwnersSequence()
+        {
+            AssertRejected(Execute(ulong.MaxValue, sender: 8), CombatFailureReason.NoPermissionToApplyDamage);
+            Assert.IsTrue(Execute().Succeeded);
+        }
+
+        [Test]
+        public void NotYourTurn_RejectsWithoutMutation() =>
+            AssertRejected(Execute(context: new EncounterContext(true, false)), CombatFailureReason.NotYourTurn);
+
+        [Test]
+        public void UnknownAttack_RejectsWithoutMutation() =>
+            AssertRejected(Execute(attack: "forged_damage_99999"), CombatFailureReason.UnknownAttack);
+
+        [Test]
+        public void OutOfRange_RejectsWithoutMutation() =>
+            AssertRejected(Execute(range: false), CombatFailureReason.OutOfRange);
+
+        [Test]
+        public void SelfTarget_RejectsWithoutMutation() =>
+            AssertRejected(Execute(self: true), CombatFailureReason.SelfTarget);
+
+        [Test]
+        public void MissingTarget_RejectsWithoutMutation()
+        {
+            _target = null;
+            AssertRejected(Execute(), CombatFailureReason.InvalidTarget);
+        }
+
+        [Test]
+        public void MissingAttacker_RejectsWithoutMutation()
+        {
+            _attacker = null;
+            AssertRejected(Execute(), CombatFailureReason.InvalidTarget);
+        }
+
+        [Test]
+        public void DestroyedTarget_RejectsWithoutMutation()
+        {
+            _target.CurrentHitPoints = 0;
+            AssertRejected(Execute(), CombatFailureReason.TargetDestroyed, hp: 0);
+        }
+
+        [Test]
+        public void ZeroSequence_IsRejectedWithoutMutation() =>
+            AssertRejected(Execute(id: 0), CombatFailureReason.DuplicateRequest);
+
+        [Test]
+        public void DuplicateCompletedRequest_CannotDamageAgain_EvenAfterTurnReset()
+        {
+            Execute();
+            _service.ResetForNewTurn();
+            AssertRejected(Execute(), CombatFailureReason.DuplicateRequest, hp: 16, rolls: 1);
+            Assert.AreEqual(1, _target.DamageCalls);
+        }
+
+        [Test]
+        public void RejectedRequest_CannotBeReplayedAfterRangeChanges()
+        {
+            Execute(range: false);
+            AssertRejected(Execute(), CombatFailureReason.DuplicateRequest);
+            Assert.IsTrue(Execute(id: 2).Succeeded);
+        }
+
+        [Test]
+        public void OlderSequence_IsRejectedWithoutMutation()
+        {
+            Execute(id: 3, range: false);
+            AssertRejected(Execute(id: 2), CombatFailureReason.DuplicateRequest);
+        }
+
+        [Test]
+        public void NewRequestWhenActionUsed_DoesNotRollOrDamageAgain()
+        {
+            Execute();
+            var result = Execute(id: 2);
+            Assert.AreEqual(CombatFailureReason.ActionAlreadyUsed, result.FailureReason);
+            Assert.AreEqual(16, _target.CurrentHitPoints);
+            Assert.AreEqual(1, _random.Calls);
+            Assert.IsFalse(_service.ActionAvailable);
+        }
+
+        [Test]
+        public void NewTurn_RestoresActionForNewRequest()
+        {
+            Execute();
+            _service.ResetForNewTurn();
+            Assert.IsTrue(Execute(id: 2).Succeeded);
+            Assert.AreEqual(12, _target.CurrentHitPoints);
+        }
+
+        [Test]
+        public void Miss_SpendsActionWithoutDamage()
+        {
+            _random.Roll = 1;
+            var result = Execute();
+            Assert.IsTrue(result.Succeeded);
+            Assert.IsFalse(result.AttackOutcome.DidHit);
+            Assert.AreEqual(0, _target.DamageCalls);
+            Assert.IsFalse(_service.ActionAvailable);
+        }
+
+        [Test]
+        public void Critical_UsesHostDamageCalculation()
+        {
+            _random.Roll = 20;
+            var result = Execute();
+            Assert.IsTrue(result.AttackOutcome.IsCritical);
+            Assert.AreEqual(5, result.AttackOutcome.DamageAmount);
+        }
+
+        [Test]
+        public void OutsideEncounter_AllowsFreshRequestsButRejectsDuplicate()
+        {
+            Execute(context: EncounterContext.OutOfEncounter);
+            AssertRejected(Execute(context: EncounterContext.OutOfEncounter), CombatFailureReason.DuplicateRequest, 16, 1);
+            Assert.IsTrue(Execute(id: 2, context: EncounterContext.OutOfEncounter).Succeeded);
+            Assert.IsTrue(_service.ActionAvailable);
+        }
+
+        [Test]
+        public void DashThenAttack_RejectsAttackWithoutDamage()
+        {
+            Assert.IsTrue(_service.TrySpendAction());
+            Assert.AreEqual(CombatFailureReason.ActionAlreadyUsed, Execute().FailureReason);
+            Assert.AreEqual(0, _random.Calls);
+            Assert.AreEqual(20, _target.CurrentHitPoints);
+        }
+
+        [Test]
+        public void AttackThenDash_CannotSpendActionTwice()
+        {
+            Execute();
+            Assert.IsFalse(_service.TrySpendAction());
+        }
+
+        private sealed class CountingRandom : IRandomSource
+        {
+            public int Calls;
+            public int Roll = 15;
+            public int RollDie(int sides) { Calls++; return Roll; }
+        }
+
+        private sealed class Target : IDamageable
+        {
+            public string DisplayName => "Target";
+            public int ArmorClass => 18;
+            public int CurrentHitPoints { get; set; } = 20;
+            public int MaxHitPoints => 20;
+            public bool IsDestroyed => CurrentHitPoints <= 0;
+            public int DamageCalls;
+            public void ApplyDamage(int amount) { CurrentHitPoints = Math.Max(0, CurrentHitPoints - amount); DamageCalls++; }
+        }
+
+        private sealed class EmptyContent : IRulesetContentQuery
+        {
+            public string RulesetId => "DnD5e";
+            public IReadOnlyCollection<RaceDefinition> GetRaces() => Array.Empty<RaceDefinition>();
+            public IReadOnlyCollection<ClassDefinition> GetClasses() => Array.Empty<ClassDefinition>();
+            public IReadOnlyCollection<BackgroundDefinition> GetBackgrounds() => Array.Empty<BackgroundDefinition>();
+            public IReadOnlyCollection<SkillDefinition> GetSkills() => Array.Empty<SkillDefinition>();
+            public IReadOnlyCollection<SpellDefinition> GetSpells() => Array.Empty<SpellDefinition>();
+            public IReadOnlyCollection<RuleTopicDefinition> GetRuleTopics() => Array.Empty<RuleTopicDefinition>();
+            public bool TryGetRace(string id, out RaceDefinition value) { value = null; return false; }
+            public bool TryGetClass(string id, out ClassDefinition value) { value = null; return false; }
+            public bool TryGetBackground(string id, out BackgroundDefinition value) { value = null; return false; }
+            public bool TryGetSkill(string id, out SkillDefinition value) { value = null; return false; }
+            public bool TryGetSpell(string id, out SpellDefinition value) { value = null; return false; }
+            public bool TryGetRuleTopic(string id, out RuleTopicDefinition value) { value = null; return false; }
+        }
+    }
+}

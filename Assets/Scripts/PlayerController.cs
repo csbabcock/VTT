@@ -14,6 +14,8 @@ namespace GameCore
 #endif
     public class PlayerController : MonoBehaviour, IEncounterLocomotion
     {
+        /// <summary>NPCs execute approved grid movement without reading player input or taking the camera.</summary>
+        public bool DirectInputEnabled { get; set; } = true;
         [Header("Perspective")]
         [Tooltip("Current perspective mode")]
         public PerspectiveMode CurrentPerspective = PerspectiveMode.ThirdPerson;
@@ -277,7 +279,7 @@ namespace GameCore
                 ResolveCinemachineBrain,
                 CurrentPerspective
             );
-            _perspectiveManager.Initialize();
+            if (DirectInputEnabled) _perspectiveManager.Initialize();
 
             // Find encounter mode manager
             var encounterModeManagerObj = FindAnyObjectByType<EncounterModeManager>();
@@ -339,7 +341,7 @@ namespace GameCore
 
         private void SubscribeToEvents()
         {
-            if (_input != null)
+            if (_input != null && DirectInputEnabled)
             {
 #if ENABLE_INPUT_SYSTEM
                 // Must NOT be named OnTogglePerspective — PlayerInput uses SendMessages and would
@@ -408,7 +410,7 @@ namespace GameCore
             }
 
             // Process jump and gravity (only allow jump input in normal mode)
-            bool jumpInput = CurrentMovementMode == MovementMode.Normal ? _input.jump : false;
+            bool jumpInput = DirectInputEnabled && CurrentMovementMode == MovementMode.Normal ? _input.jump : false;
             _jumpHandler.ProcessJump(jumpInput, Grounded);
 
             // Process movement based on mode
@@ -428,7 +430,7 @@ namespace GameCore
                 {
                     // Only use movement input if character sheet is not open
                     // When character sheet is open, WASD is used for UI navigation
-                    if (!UIInputGateLocator.IsCharacterSheetOpen())
+                    if (DirectInputEnabled && !UIInputGateLocator.IsCharacterSheetOpen())
                     {
                         moveInput = _input.move;
                     }
@@ -459,7 +461,7 @@ namespace GameCore
 
         private void LateUpdate()
         {
-            if (_input == null) return;
+            if (_input == null || !DirectInputEnabled) return;
 
             // Always sync camera clamp values from Inspector so changes take effect at runtime.
             if (_firstPersonCameraController != null)

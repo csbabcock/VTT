@@ -155,6 +155,7 @@ namespace GameCore.PlayerData.Rulesets.Definitions
 
         public List<string> skillProficiencies;   // Skill IDs
         public List<string> toolProficiencies;    // Tool IDs or names
+        public List<SelectableChoiceDefinition> selectableChoices;
         public List<FeatureDefinition> features;
     }
 

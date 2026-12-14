@@ -21,7 +21,7 @@ namespace GameCore.PlayerData.Rulesets
 
         public int CalculateAbilityModifier(int abilityScore)
         {
-            return (abilityScore - 10) / 2;
+            return (int)System.Math.Floor((abilityScore - 10) / 2.0);
         }
 
         public int CalculateProficiencyBonus(int level)

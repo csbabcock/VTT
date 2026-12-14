@@ -16,6 +16,12 @@ namespace GameCore.Combat.Targeting
             if (attacker == null || target == null)
                 return false;
 
+            // Grid cells describe the horizontal plane; they must not allow a strike
+            // against an actor several floors above/below the same cell.
+            if (!(feetPerWorldUnit > 0f) || float.IsInfinity(feetPerWorldUnit)
+                || !(Mathf.Abs(attacker.position.y - target.position.y) <= feetPerWorldUnit + 0.001f))
+                return false;
+
             if (MeleeReachValidator.IsWithinMeleeReachWorld(
                     attacker.position,
                     target.position,

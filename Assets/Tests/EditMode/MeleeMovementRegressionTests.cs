@@ -100,6 +100,7 @@ namespace GameCore.Tests.EditMode
         private sealed class Actor : IActor
         {
             public Actor(Transform transform) => Transform = transform;
+            public ulong ActorId { get; } = GameCore.Actors.ActorIdentity.CreateLocal();
             public int OwnerId => 0;
             public bool IsLocalPlayer => true;
             public string DisplayName => "Actor";

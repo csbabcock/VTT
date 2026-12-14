@@ -20,7 +20,7 @@ namespace GameCore.Networking
         private DmFlyCameraController _flyCamera;
         private readonly PlayerViewStateSmoother _viewStateSmoother = new PlayerViewStateSmoother();
         private bool _isSpectating;
-        private int _spectatedOwnerId = -1;
+        private ulong _spectatedActorId = 0;
         private Vector3 _savedFlyPosition;
         private Quaternion _savedFlyRotation;
         private bool _savedOrthographic;
@@ -51,14 +51,14 @@ namespace GameCore.Networking
             if (!_isSpectating)
                 EnterSpectate();
 
-            int ownerId = DmPlayerSpectateLocator.SpectatedOwnerId;
-            if (ownerId != _spectatedOwnerId)
+            ulong actorId = DmPlayerSpectateLocator.SpectatedActorId;
+            if (actorId != _spectatedActorId)
             {
-                _spectatedOwnerId = ownerId;
+                _spectatedActorId = actorId;
                 _viewStateSmoother.Reset();
             }
 
-            NetworkPlayerViewState viewState = ResolveViewState(ownerId);
+            NetworkPlayerViewState viewState = ResolveViewState(actorId);
             if (viewState == null)
                 return;
 
@@ -80,7 +80,7 @@ namespace GameCore.Networking
             }
 
             _isSpectating = false;
-            _spectatedOwnerId = -1;
+            _spectatedActorId = 0;
             DmPlayerSpectateLocator.Clear();
 
             if (_flyCamera != null)
@@ -98,7 +98,7 @@ namespace GameCore.Networking
         private void EnterSpectate()
         {
             _isSpectating = true;
-            _spectatedOwnerId = DmPlayerSpectateLocator.SpectatedOwnerId;
+            _spectatedActorId = DmPlayerSpectateLocator.SpectatedActorId;
             _viewStateSmoother.Reset();
 
             if (_camera != null)
@@ -113,12 +113,12 @@ namespace GameCore.Networking
                 _flyCamera.enabled = false;
         }
 
-        private static NetworkPlayerViewState ResolveViewState(int ownerId)
+        private static NetworkPlayerViewState ResolveViewState(ulong actorId)
         {
-            if (ownerId < 0)
+            if (actorId == 0)
                 return null;
 
-            IActor actor = ActorRegistry.GetByOwner(ownerId);
+            IActor actor = ActorRegistry.GetById(actorId);
             if (actor?.Transform == null)
                 return null;
 

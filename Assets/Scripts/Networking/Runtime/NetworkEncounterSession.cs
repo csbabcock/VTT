@@ -10,13 +10,13 @@ using UnityEngine;
 namespace GameCore.Networking
 {
     /// <summary>
-    /// Server-authoritative encounter session state: active flag and current turn owner.
+    /// Server-authoritative encounter session state: active flag and current turn actor.
     /// Place on the EncounterModeManager GameObject with a <see cref="NetworkObject"/>.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public class NetworkEncounterSession : NetworkBehaviour, IEncounterSessionAuthority
+    public partial class NetworkEncounterSession : NetworkBehaviour, IEncounterSessionAuthority
     {
-        private const int NoTurnOwner = -1;
+        private const ulong NoTurnActor = 0;
 
         [SerializeField] private EncounterModeManager _encounterModeManager;
 
@@ -26,9 +26,9 @@ namespace GameCore.Networking
                 NetworkVariableReadPermission.Everyone,
                 NetworkVariableWritePermission.Server);
 
-        private readonly NetworkVariable<int> _currentTurnOwnerId =
-            new NetworkVariable<int>(
-                NoTurnOwner,
+        private readonly NetworkVariable<ulong> _currentTurnActorId =
+            new NetworkVariable<ulong>(
+                NoTurnActor,
                 NetworkVariableReadPermission.Everyone,
                 NetworkVariableWritePermission.Server);
 
@@ -36,11 +36,11 @@ namespace GameCore.Networking
         private readonly IInitiativeRoller _initiativeRoller = new SystemInitiativeRoller();
 
         public bool IsEncounterActive => _isEncounterActive.Value;
-        public int CurrentTurnOwnerId => _currentTurnOwnerId.Value;
-        public bool HasActiveTurnOrder => IsEncounterActive && _currentTurnOwnerId.Value != NoTurnOwner;
+        public ulong CurrentTurnActorId => _currentTurnActorId.Value;
+        public bool HasActiveTurnOrder => IsEncounterActive && _currentTurnActorId.Value != NoTurnActor;
 
         public event Action<bool> EncounterActiveChanged;
-        public event Action<int> TurnOwnerChanged;
+        public event Action<ulong> TurnActorChanged;
 
         public override void OnNetworkSpawn()
         {
@@ -51,19 +51,25 @@ namespace GameCore.Networking
             EncounterSessionLocator.Manager = _encounterModeManager;
 
             _isEncounterActive.OnValueChanged += HandleEncounterActiveChanged;
-            _currentTurnOwnerId.OnValueChanged += HandleTurnOwnerChanged;
+            _currentTurnActorId.OnValueChanged += HandleTurnActorChanged;
             ActorRegistry.ActorRegistered += HandleActorRegistered;
+            ActorRegistry.ActorUnregistered += HandleActorUnregistered;
+            ActorRegistry.ActorUpdated += HandleActorUpdated;
 
             ApplyEncounterActive(_isEncounterActive.Value);
             EncounterActiveChanged?.Invoke(_isEncounterActive.Value);
-            TurnOwnerChanged?.Invoke(_currentTurnOwnerId.Value);
+            TurnActorChanged?.Invoke(_currentTurnActorId.Value);
         }
 
         public override void OnNetworkDespawn()
         {
             _isEncounterActive.OnValueChanged -= HandleEncounterActiveChanged;
-            _currentTurnOwnerId.OnValueChanged -= HandleTurnOwnerChanged;
+            _currentTurnActorId.OnValueChanged -= HandleTurnActorChanged;
             ActorRegistry.ActorRegistered -= HandleActorRegistered;
+            ActorRegistry.ActorUnregistered -= HandleActorUnregistered;
+            ActorRegistry.ActorUpdated -= HandleActorUpdated;
+            _turnOrderService.Clear();
+            _enemies.Clear();
 
             if (ReferenceEquals(EncounterSessionLocator.Authority, this))
                 EncounterSessionLocator.Authority = null;
@@ -124,7 +130,8 @@ namespace GameCore.Networking
             if (!next)
             {
                 _turnOrderService.Clear();
-                _currentTurnOwnerId.Value = NoTurnOwner;
+                _currentTurnActorId.Value = NoTurnActor;
+                ResetAllBudgets();
             }
         }
 
@@ -153,27 +160,63 @@ namespace GameCore.Networking
             EncounterActiveChanged?.Invoke(current);
         }
 
-        private void HandleTurnOwnerChanged(int previous, int current)
+        private void HandleTurnActorChanged(ulong previous, ulong current)
         {
-            TurnOwnerChanged?.Invoke(current);
+            TurnActorChanged?.Invoke(current);
         }
 
         private void HandleActorRegistered(IActor actor)
         {
-            if (!IsServer || actor == null || !_isEncounterActive.Value)
+            if (!IsServer || actor == null || !_isEncounterActive.Value || !CanParticipate(actor))
                 return;
 
-            if (!_turnOrderService.TryAddOwner(actor.OwnerId))
+            bool hadTurns = _turnOrderService.HasTurns;
+            if (!_turnOrderService.TryAddActor(actor.ActorId))
                 return;
 
             var participant = actor.Transform?.GetComponent<NetworkEncounterParticipant>();
             participant?.ResetTurnMovementServer();
+            actor.Transform?.GetComponent<NetworkCharacterIdentity>()?.ResetAttackActionServer();
 
-            if (!_turnOrderService.HasTurns)
+            if (!hadTurns)
             {
-                _currentTurnOwnerId.Value = actor.OwnerId;
-                ResetMovementForTurnOwner(actor.OwnerId);
+                _currentTurnActorId.Value = actor.ActorId;
+                ResetBudgetsForTurnActor(actor.ActorId);
             }
+        }
+
+        private void HandleActorUnregistered(IActor actor)
+        {
+            if (!IsServer || actor == null) return;
+            _enemies.Remove(actor.ActorId);
+            RemoveFromTurnOrder(actor.ActorId);
+        }
+
+        private void RemoveFromTurnOrder(ulong actorId)
+        {
+            ulong previous = _turnOrderService.CurrentActorId;
+            if (!_turnOrderService.RemoveActor(actorId)) return;
+            ulong next = _turnOrderService.CurrentActorId;
+            _currentTurnActorId.Value = next;
+            if (next != previous) ResetBudgetsForTurnActor(next);
+        }
+
+        private void HandleActorUpdated(IActor actor)
+        {
+            if (!IsServer || !IsEncounterActive || actor == null) return;
+            if (CanParticipate(actor)) HandleActorRegistered(actor);
+            else
+            {
+                actor.Transform?.GetComponent<PlayerController>()?.CancelEncounterGridMovement();
+                RemoveFromTurnOrder(actor.ActorId);
+            }
+        }
+
+        private static bool CanParticipate(IActor actor)
+        {
+            var identity = actor?.Transform?.GetComponent<NetworkCharacterIdentity>();
+            return identity != null && identity.IsSpawned && EncounterRosterPolicy.CanParticipate(
+                identity.NetworkObject.IsPlayerObject, actor.Sheet != null, identity.CurrentHitPoints);
         }
 
         private void ApplyEncounterActive(bool isActive)
@@ -195,7 +238,7 @@ namespace GameCore.Networking
             if (!next)
             {
                 _turnOrderService.Clear();
-                TurnOwnerChanged?.Invoke(NoTurnOwner);
+                TurnActorChanged?.Invoke(NoTurnActor);
             }
         }
 
@@ -211,17 +254,17 @@ namespace GameCore.Networking
             if (!_turnOrderService.HasTurns)
                 return;
 
-            int nextOwner = _turnOrderService.Advance();
-            ResetMovementForTurnOwner(nextOwner);
-            TurnOwnerChanged?.Invoke(nextOwner);
+            ulong nextActor = _turnOrderService.Advance();
+            ResetBudgetsForTurnActor(nextActor);
+            TurnActorChanged?.Invoke(nextActor);
         }
 
         private void RollInitiativeAndStartTurn()
         {
             RollInitiativeAndStartTurnLocal();
-            int owner = _turnOrderService.CurrentOwnerId;
-            _currentTurnOwnerId.Value = owner;
-            ResetMovementForTurnOwner(owner);
+            ulong actorId = _turnOrderService.CurrentActorId;
+            _currentTurnActorId.Value = actorId;
+            ResetBudgetsForTurnActor(actorId);
         }
 
         private void RollInitiativeAndStartTurnLocal()
@@ -229,11 +272,11 @@ namespace GameCore.Networking
             _turnOrderService.RollInitiative(BuildInitiativeParticipants(), _initiativeRoller);
         }
 
-        private IEnumerable<(int ownerId, int initiativeModifier)> BuildInitiativeParticipants()
+        private IEnumerable<(ulong actorId, int initiativeModifier)> BuildInitiativeParticipants()
         {
             foreach (var actor in ActorRegistry.Actors)
             {
-                if (actor == null)
+                if (actor == null || !CanParticipate(actor))
                     continue;
 
                 int mod = 0;
@@ -242,7 +285,7 @@ namespace GameCore.Networking
                 else if (actor.DataService?.GetCharacterSheet() is DnD5eCharacterData sheet)
                     mod = sheet.initiativeModifier;
 
-                yield return (actor.OwnerId, mod);
+                yield return (actor.ActorId, mod);
             }
         }
 
@@ -251,22 +294,23 @@ namespace GameCore.Networking
             if (!_turnOrderService.HasTurns)
                 return;
 
-            int nextOwner = _turnOrderService.Advance();
-            _currentTurnOwnerId.Value = nextOwner;
-            ResetMovementForTurnOwner(nextOwner);
+            ulong nextActor = _turnOrderService.Advance();
+            _currentTurnActorId.Value = nextActor;
+            ResetBudgetsForTurnActor(nextActor);
         }
 
-        private void ResetMovementForTurnOwner(int ownerId)
+        private void ResetBudgetsForTurnActor(ulong actorId)
         {
-            if (ownerId == NoTurnOwner)
+            if (actorId == NoTurnActor)
                 return;
 
-            var actor = ActorRegistry.GetByOwner(ownerId);
+            var actor = ActorRegistry.GetById(actorId);
             if (actor?.Transform == null)
                 return;
 
             var participant = actor.Transform.GetComponent<NetworkEncounterParticipant>();
             participant?.ResetTurnMovementServer();
+            actor.Transform.GetComponent<NetworkCharacterIdentity>()?.ResetAttackActionServer();
         }
 
         private static bool IsServerHostSender(RpcParams rpcParams)

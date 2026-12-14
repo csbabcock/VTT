@@ -34,8 +34,11 @@ namespace GameCore.Actors
 
         public static void Register(IActor actor)
         {
-            if (actor == null || _actors.Contains(actor))
+            if (actor == null || actor.ActorId == ActorIdentity.None || _actors.Contains(actor))
                 return;
+
+            if (GetById(actor.ActorId) != null)
+                throw new InvalidOperationException($"Actor ID {actor.ActorId} is already registered.");
 
             _actors.Add(actor);
 
@@ -67,9 +70,9 @@ namespace GameCore.Actors
             if (actor == null || !_actors.Contains(actor))
                 return;
 
-            if (actor.IsLocalPlayer)
+            if (actor.IsLocalPlayer && (LocalActor == null || !LocalActor.IsLocalPlayer))
                 LocalActor = actor;
-            else if (ReferenceEquals(LocalActor, actor))
+            else if (!actor.IsLocalPlayer && ReferenceEquals(LocalActor, actor))
                 LocalActor = FindLocalActor();
         }
 
@@ -82,15 +85,36 @@ namespace GameCore.Actors
             ActorUpdated?.Invoke(actor);
         }
 
-        /// <summary>Returns the first actor owned by <paramref name="ownerId"/>, or null.</summary>
+        public static IActor GetById(ulong actorId)
+        {
+            if (actorId == ActorIdentity.None) return null;
+            for (int i = 0; i < _actors.Count; i++)
+                if (_actors[i].ActorId == actorId) return _actors[i];
+            return null;
+        }
+
+        /// <summary>Selects one locally owned actor without changing any actor's identity or ownership.</summary>
+        public static bool TrySelectLocalActor(ulong actorId)
+        {
+            var actor = GetById(actorId);
+            if (actor == null || !actor.IsLocalPlayer) return false;
+            LocalActor = actor;
+            return true;
+        }
+
+        /// <summary>Returns the owner's sole actor, or null when absent or ambiguous. Use GetById for targeting.</summary>
         public static IActor GetByOwner(int ownerId)
         {
+            IActor match = null;
             for (int i = 0; i < _actors.Count; i++)
             {
                 if (_actors[i] != null && _actors[i].OwnerId == ownerId)
-                    return _actors[i];
+                {
+                    if (match != null) return null;
+                    match = _actors[i];
+                }
             }
-            return null;
+            return match;
         }
 
         /// <summary>Clears all registrations. Intended for tests and scene teardown.</summary>

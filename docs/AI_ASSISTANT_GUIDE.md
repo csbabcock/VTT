@@ -4,14 +4,24 @@ This guide exists so an AI assistant can re-enter the project after a long break
 
 ## Source Of Truth
 
-Read these files before planning or coding:
+For resuming a specific task, start with `docs/ACTIVE_TASK.md` and the resume protocol
+in `docs/DEVELOPMENT_HARNESS.md`. Read the following project context once when entering
+the project; on subsequent iterations, reopen only changed or relevant sections.
+Required architecture and delivery guidance still applies. A full project check-in
+is a separate workflow, not a prerequisite for every tweak.
+
+Project references:
 
 1. `README.md` for product vision and implemented systems.
 2. `docs/PROJECT_HEALTH.md` for the latest project snapshot and risks.
 3. `docs/ROADMAP.md` for current milestones and next work.
 4. `docs/ARCHITECTURE_STANDARDS.md` for code organization and design rules.
-5. `DECISIONS.md` for lasting product and architecture decisions.
-6. `TASKS.md` for short-term task notes.
+5. `docs/FIRST_PLAYABLE.md` for the active delivery checklist; it takes priority over the older long-term backlog.
+6. `DECISIONS.md` and `TASKS.md`, if present, for optional local decisions and task notes. These files are currently absent and are not prerequisites.
+
+Codex automatically discovers the root `AGENTS.md`. See `docs/CODEX_SETUP.md` for
+the official Unity plugin, repository skills, and validation commands. Use
+`$vtt-check-in` for the check-in workflow below.
 
 If documentation and code disagree, inspect the code and update the relevant doc as part of the handoff.
 
@@ -23,7 +33,8 @@ Use this when returning to the project:
 Act as the project maintainer for this Unity VTT repo.
 
 First read README.md, docs/PROJECT_HEALTH.md, docs/ROADMAP.md,
-docs/ARCHITECTURE_STANDARDS.md, DECISIONS.md, and TASKS.md.
+docs/ARCHITECTURE_STANDARDS.md, and docs/FIRST_PLAYABLE.md.
+Read DECISIONS.md and TASKS.md only if present.
 Then inspect git status and the changed files.
 
 Give me a project check-in with these sections:
@@ -46,7 +57,8 @@ Use this when starting a new feature:
 Implement the next small step for [feature].
 
 Before editing, read docs/ARCHITECTURE_STANDARDS.md, docs/ROADMAP.md,
-docs/PROJECT_HEALTH.md, DECISIONS.md, and the existing files in the target area.
+docs/PROJECT_HEALTH.md, docs/FIRST_PLAYABLE.md, and the existing files in the target area.
+Read DECISIONS.md only if present.
 
 Follow the existing architecture:
 - Keep MonoBehaviours thin.

@@ -1,0 +1,51 @@
+using System;
+using GameCore.Combat.ActionEconomy;
+using GameCore.Combat.Definitions;
+using GameCore.Combat.Models;
+
+namespace GameCore.Combat.Services
+{
+    /// <summary>One server-owned instance per spawned attacker. Inputs other than intent come from the host.</summary>
+    public sealed class AuthoritativeAttackService
+    {
+        private readonly CombatActionExecutor _executor;
+        private readonly ActionEconomyTracker _economy = new();
+        private ulong _lastRequestId;
+
+        public AuthoritativeAttackService(CombatActionExecutor executor) =>
+            _executor = executor ?? throw new ArgumentNullException(nameof(executor));
+
+        public bool ActionAvailable => _economy.CanSpend(ActionCostKind.Action);
+        public void ResetForNewTurn() => _economy.ResetForNewTurn();
+        public bool TrySpendAction() => _economy.TrySpend(ActionCostKind.Action);
+
+        public CombatActionResult Execute(
+            ulong requestId, ulong senderId, ulong ownerId, string attackId,
+            IAttackParticipant attacker, IDamageable target,
+            bool selfTarget, bool withinRange, EncounterContext context)
+        {
+            CombatActionResult Reject(CombatFailureReason reason) => CombatActionResult.Failed(
+                reason, attacker?.DisplayName, target?.DisplayName, UnarmedStrikeAttackDefinition.WeaponNameValue);
+
+            // An unrelated sender cannot poison the owner's sequence. Reliable requests are monotonic
+            // for the lifetime of this spawned actor, including rejected requests and later turns.
+            if (senderId != ownerId)
+                return Reject(CombatFailureReason.NoPermissionToApplyDamage);
+            if (requestId == 0 || requestId <= _lastRequestId)
+                return Reject(CombatFailureReason.DuplicateRequest);
+            _lastRequestId = requestId;
+
+            if (attackId != UnarmedStrikeAttackDefinition.AttackIdValue)
+                return Reject(CombatFailureReason.UnknownAttack);
+            if (attacker?.Sheet == null || target == null)
+                return Reject(CombatFailureReason.InvalidTarget);
+            if (selfTarget)
+                return Reject(CombatFailureReason.SelfTarget);
+            if (!withinRange)
+                return Reject(CombatFailureReason.OutOfRange);
+
+            return _executor.TryExecute(UnarmedStrikeAttackDefinition.Instance,
+                attacker, target, context, _economy);
+        }
+    }
+}

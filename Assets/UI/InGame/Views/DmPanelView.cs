@@ -17,8 +17,9 @@ namespace GameCore.UI.InGame
         private Button _nextTurnButton;
         private Button _spectateButton;
         private readonly List<Button> _playerButtons = new List<Button>();
+        public DmEnemyControlsView Enemies { get; } = new();
 
-        public event Action<int> PlayerSelected;
+        public event Action<ulong> PlayerSelected;
         public event Action SpectateToggled;
         public event Action StartEncounterClicked;
         public event Action EndEncounterClicked;
@@ -62,6 +63,7 @@ namespace GameCore.UI.InGame
             _endEncounterButton = WireButton(root, "dm-end-encounter-button", () => EndEncounterClicked?.Invoke());
             _nextTurnButton = WireButton(root, "dm-next-turn-button", () => NextTurnClicked?.Invoke());
             _spectateButton = WireButton(root, "dm-spectate-button", () => SpectateToggled?.Invoke());
+            Enemies.Initialize(_panel);
 
             SetVisible(false);
         }
@@ -124,8 +126,8 @@ namespace GameCore.UI.InGame
 
         private Button BuildPlayerRow(DmPlayerRowState row)
         {
-            int ownerId = row.OwnerId;
-            var button = new Button { name = $"dm-player-{ownerId}" };
+            ulong actorId = row.ActorId;
+            var button = new Button { name = $"dm-player-{actorId}" };
             button.AddToClassList("dm-player-button");
             button.AddToClassList("diegetic-button");
             button.pickingMode = PickingMode.Position;
@@ -172,7 +174,7 @@ namespace GameCore.UI.InGame
             }
 
             button.Add(rowContainer);
-            button.clicked += () => PlayerSelected?.Invoke(ownerId);
+            button.clicked += () => PlayerSelected?.Invoke(actorId);
             return button;
         }
 

@@ -65,6 +65,13 @@ namespace GameCore.UI.InGame
 
         public bool CanBeginEncounterAttack()
         {
+            var client = GetAttackClient(_getLocalActor());
+            if (client != null && client.IsNetworkCombatActive)
+            {
+                var networkContext = _getEncounterContext();
+                return !client.IsAttackPending && (!networkContext.IsEncounterActive
+                    || (networkContext.IsLocalTurnActive && client.IsActionAvailable));
+            }
             EncounterContext context = _getEncounterContext();
             if (!context.IsEncounterActive)
                 return true;
@@ -141,6 +148,11 @@ namespace GameCore.UI.InGame
             string targetName = CharacterSheetAuthorityHelper.GetDisplayName(targetActor);
             string attackName = attack.DisplayName;
 
+            // Network attacks must use the asynchronous request path below. Never roll locally.
+            if (GetAttackClient(attackerActor)?.IsNetworkCombatActive == true)
+                return CombatActionResult.Failed(CombatFailureReason.NoPermissionToApplyDamage,
+                    attackerName, targetName, attackName);
+
             if (ReferenceEquals(attackerActor, targetActor))
             {
                 return CombatActionResult.Failed(
@@ -202,7 +214,26 @@ namespace GameCore.UI.InGame
                 return;
             }
 
-            CombatActionResult result = ExecuteAgainstActor(attack, localActor, targetActor);
+            var client = GetAttackClient(localActor);
+            if (client != null && client.IsNetworkCombatActive)
+            {
+                CancelTargeting();
+                client.RequestAttack(attack.AttackId, targetActor, result =>
+                {
+                    AttackAnimationFeedback.PlayIfCompleted(localActor.Transform, result, targetActor.Transform);
+                    PresentResult(attack, targetActor, result);
+                });
+                return;
+            }
+
+            PresentResult(attack, targetActor, ExecuteAgainstActor(attack, localActor, targetActor));
+            CancelTargeting();
+        }
+
+        private void PresentResult(IAttackDefinition attack, IActor targetActor, CombatActionResult result)
+        {
+            if (_view == null)
+                return;
             _view.AddLogEntry(_gameLogService.FormatCombatAttackRoll(result));
 
             if (result.Succeeded && result.AttackOutcome.DidHit && result.AttackOutcome.DamageAmount > 0)
@@ -216,9 +247,10 @@ namespace GameCore.UI.InGame
                 if (targetActor.Transform != null && !HasCombatDamageReceiver(targetActor))
                     DamageFlashIndicator.Flash(targetActor.Transform);
             }
-
-            CancelTargeting();
         }
+
+        private static ICombatAttackClient GetAttackClient(IActor actor) =>
+            actor?.Transform?.GetComponent<ICombatAttackClient>();
 
         public bool IsWithinMeleeReach(IActor attacker, IActor target)
         {

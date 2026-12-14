@@ -1,5 +1,6 @@
 using System;
 using GameCore.UI;
+using GameCore.PlayerData;
 using GameCore.UI.MainMenu.Services;
 using GameCore.PlayerData.Rulesets;
 using GameCore.PlayerData.Rulesets.Definitions;
@@ -31,6 +32,8 @@ namespace GameCore.UI.MainMenu
         public CharacterCreationView View => _view;
 
         private bool _initialized;
+        private bool _isCreating;
+        public event Action<CharacterFileService.CharacterFileInfo> CharacterCreated;
         private IRulesetContentQuery _contentQuery;
         private IRulesetCalculator _calculator;
         private IAbilityScoreRoller _abilityScoreRoller;
@@ -80,6 +83,7 @@ namespace GameCore.UI.MainMenu
             _view.RaceAbilityScoreChoiceSelected += HandleRaceAbilityScoreChoiceSelected;
             _view.RaceChoiceSelected += HandleRaceChoiceSelected;
             _view.BackgroundSelected += HandleBackgroundSelected;
+            _view.BackgroundChoiceSelected += HandleBackgroundChoiceSelected;
             _view.SelectedClassLevelChanged += HandleSelectedClassLevelChanged;
             _view.RollAbilitiesClicked += HandleRollAbilitiesClicked;
             _view.StandardArrayClicked += HandleStandardArrayClicked;
@@ -142,6 +146,7 @@ namespace GameCore.UI.MainMenu
                 _view.RaceAbilityScoreChoiceSelected -= HandleRaceAbilityScoreChoiceSelected;
                 _view.RaceChoiceSelected -= HandleRaceChoiceSelected;
                 _view.BackgroundSelected -= HandleBackgroundSelected;
+                _view.BackgroundChoiceSelected -= HandleBackgroundChoiceSelected;
                 _view.SelectedClassLevelChanged -= HandleSelectedClassLevelChanged;
                 _view.RollAbilitiesClicked -= HandleRollAbilitiesClicked;
                 _view.StandardArrayClicked -= HandleStandardArrayClicked;
@@ -198,6 +203,7 @@ namespace GameCore.UI.MainMenu
             }
             
             Model.SetVisible(true);
+            _view?.SetCreationStatus(string.Empty);
         }
 
         public void Hide()
@@ -270,6 +276,11 @@ namespace GameCore.UI.MainMenu
         private void HandleBackgroundSelected(string backgroundId)
         {
             Model.SetSelectedBackgroundId(backgroundId);
+        }
+
+        private void HandleBackgroundChoiceSelected(string choiceId, string selectedOption)
+        {
+            Model.SetBackgroundChoice(choiceId, selectedOption);
         }
 
         private void HandleSelectedClassLevelChanged(int level)
@@ -677,44 +688,32 @@ namespace GameCore.UI.MainMenu
 
         private void HandleCreateCharacterClicked()
         {
-            if (!ValidateCharacterCreation())
-            {
+            if (_isCreating || !Model.State.IsVisible)
                 return;
-            }
-
-            // TODO: Save character to file using CharacterFileService
-            int clsLv = CharacterCreationModel.GetClassLevel(Model.State.ClassLevels, Model.State.SelectedClassId);
-            string mapDump = Model.State.ClassLevels != null
-                ? string.Join(", ", Model.State.ClassLevels.Select(kv => $"{kv.Key}={kv.Value}"))
-                : string.Empty;
-            Debug.Log(
-                $"CharacterCreationPresenter: Creating character - Total level: {Model.State.CharacterLevel}, selected class level: {clsLv}, ClassId: {Model.State.SelectedClassId}, RaceId: {Model.State.SelectedRaceId}, BackgroundId: {Model.State.SelectedBackgroundId}, class map: [{mapDump}]");
-
-            Hide();
-            // TODO: Notify MainMenuPresenter to refresh character list
-        }
-
-        private bool ValidateCharacterCreation()
-        {
-            if (string.IsNullOrEmpty(Model.State.SelectedClassId))
+            _isCreating = true;
+            _view.SetCreationBusy(true);
+            try
             {
-                Debug.LogWarning("CharacterCreationPresenter: Class must be selected.");
-                return false;
+                var builder = new CharacterCreationCharacterBuilder(_contentQuery, _calculator);
+                if (!builder.TryBuild(_view.CharacterName, Model.State, out var character, out string error,
+                    _selectedClassAbilityChoices))
+                {
+                    _view.SetCreationStatus(error);
+                    return;
+                }
+                if (!CharacterFileService.TryCreatePlayerCharacter(character, out var fileInfo, out error))
+                {
+                    _view.SetCreationStatus(error);
+                    return;
+                }
+                Hide();
+                CharacterCreated?.Invoke(fileInfo);
             }
-
-            if (string.IsNullOrEmpty(Model.State.SelectedRaceId))
+            finally
             {
-                Debug.LogWarning("CharacterCreationPresenter: Race must be selected.");
-                return false;
+                _isCreating = false;
+                _view.SetCreationBusy(false);
             }
-
-            if (string.IsNullOrEmpty(Model.State.SelectedBackgroundId))
-            {
-                Debug.LogWarning("CharacterCreationPresenter: Background must be selected.");
-                return false;
-            }
-
-            return true;
         }
 
         private void HandleModelStateChanged(CharacterCreationState state)
@@ -784,10 +783,19 @@ namespace GameCore.UI.MainMenu
                     CharacterCreationDataService.GetBackgroundFeatures(state.SelectedBackgroundId), state);
                 _view.UpdateDetailPanel(name, type, description, features, null, "Background features",
                     bgDescMeta.Substituted);
+                _view.BindBackgroundChoices((bg.selectableChoices ?? new List<SelectableChoiceDefinition>())
+                    .Where(choice => choice != null && !string.IsNullOrEmpty(choice.id))
+                    .Select(choice => new RaceChoiceViewModel(choice.id,
+                        string.IsNullOrEmpty(choice.name) ? $"Choose {choice.type}" : choice.name,
+                        choice.options ?? new List<string>(),
+                        state.SelectedBackgroundChoices != null && state.SelectedBackgroundChoices.TryGetValue(choice.id, out string selected)
+                            ? selected : string.Empty))
+                    .ToList());
                 _view.BindRaceSubraceOptions(null);
                 return;
             }
 
+            _view.BindBackgroundChoices(null);
             _view.UpdateDetailPanel(name, type, description, features, null, null, false);
             _view.BindRaceSubraceOptions(null);
         }

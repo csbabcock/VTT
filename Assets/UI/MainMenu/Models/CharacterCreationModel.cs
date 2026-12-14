@@ -80,6 +80,7 @@ namespace GameCore.UI.MainMenu
         public bool AbilityScoresLocked; // When true, pool and method buttons are hidden; only final ability scores shown
         public Dictionary<string, string> SelectedRaceAbilityChoices; // choice id -> ability code
         public Dictionary<string, string> SelectedRaceChoices; // non-ASI race choice id -> selected option
+        public Dictionary<string, string> SelectedBackgroundChoices;
     }
 
     /// <summary>
@@ -160,7 +161,8 @@ namespace GameCore.UI.MainMenu
                 SelectedScoreMethod = string.Empty,
                 AbilityScoresLocked = false,
                 SelectedRaceAbilityChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
-                SelectedRaceChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                SelectedRaceChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+                SelectedBackgroundChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             };
         }
 
@@ -186,7 +188,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -233,7 +236,8 @@ namespace GameCore.UI.MainMenu
                 SelectedScoreMethod = State.SelectedScoreMethod,
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
             StateChanged?.Invoke(State);
         }
@@ -274,7 +278,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = locked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
             StateChanged?.Invoke(State);
         }
@@ -319,7 +324,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
             StateChanged?.Invoke(State);
         }
@@ -358,7 +364,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = newLevels,
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -403,7 +410,8 @@ namespace GameCore.UI.MainMenu
                 SelectedScoreMethod = State.SelectedScoreMethod,
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
             StateChanged?.Invoke(State);
             return true;
@@ -486,7 +494,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
-                SelectedRaceChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                SelectedRaceChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -521,7 +530,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = choices,
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -556,7 +566,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = choices
+                SelectedRaceChoices = choices,
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -598,9 +609,45 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             };
 
+            StateChanged?.Invoke(State);
+        }
+
+        public void SetBackgroundChoice(string choiceId, string selectedOption)
+        {
+            if (string.IsNullOrWhiteSpace(choiceId) || string.IsNullOrWhiteSpace(selectedOption))
+                return;
+
+            Dictionary<string, string> choices = CloneRaceChoices(State.SelectedBackgroundChoices);
+            string normalized = selectedOption.Trim();
+            if (choices.TryGetValue(choiceId, out string current) &&
+                string.Equals(current, normalized, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            choices[choiceId] = normalized;
+            State = new CharacterCreationState
+            {
+                IsVisible = State.IsVisible,
+                SelectedClassId = State.SelectedClassId,
+                SelectedRaceId = State.SelectedRaceId,
+                SelectedBackgroundId = State.SelectedBackgroundId,
+                AbilityScores = State.AbilityScores,
+                RolledScores = State.RolledScores,
+                RolledDiceBreakdown = State.RolledDiceBreakdown,
+                RolledDroppedIndices = State.RolledDroppedIndices,
+                AssignedRolledScoreIndices = State.AssignedRolledScoreIndices,
+                IsManualMode = State.IsManualMode,
+                SelectedScoreMethod = State.SelectedScoreMethod,
+                CharacterLevel = State.CharacterLevel,
+                ClassLevels = CloneClassLevels(State.ClassLevels),
+                AbilityScoresLocked = State.AbilityScoresLocked,
+                SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = choices
+            };
             StateChanged?.Invoke(State);
         }
 
@@ -634,7 +681,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -674,7 +722,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -718,7 +767,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -758,7 +808,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -807,7 +858,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -876,7 +928,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -928,7 +981,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);
@@ -967,7 +1021,8 @@ namespace GameCore.UI.MainMenu
                 ClassLevels = CloneClassLevels(State.ClassLevels),
                 AbilityScoresLocked = State.AbilityScoresLocked,
                 SelectedRaceAbilityChoices = CloneRaceAbilityChoices(State.SelectedRaceAbilityChoices),
-                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices)
+                SelectedRaceChoices = CloneRaceChoices(State.SelectedRaceChoices),
+                SelectedBackgroundChoices = CloneRaceChoices(State.SelectedBackgroundChoices)
             };
 
             StateChanged?.Invoke(State);

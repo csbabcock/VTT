@@ -29,7 +29,7 @@ namespace GameCore.UI.InGame
     /// Coordinates between the model and view, handles input, and manages player input state.
     /// </summary>
     [DisallowMultipleComponent]
-    public class InGameUIPresenter : MonoBehaviour, IUIPresenter<InGameUIModel, InGameUIView>
+    public partial class InGameUIPresenter : MonoBehaviour, IUIPresenter<InGameUIModel, InGameUIView>
     {
         #region Serialized Fields
         [SerializeField] private InGameUIView _view;
@@ -60,7 +60,7 @@ namespace GameCore.UI.InGame
         private IPlayerDataService _localDataService;
         private IPlayerDataService _boundDataService;
         private IActor _inspectedActor;
-        private int _selectedOwnerId = -1;
+        private ulong _selectedActorId = 0;
         private bool _dmToolsInitialized;
         private bool _wasCharacterSheetOpenBeforeSpectate;
         private IEncounterSessionAuthority _encounterAuthority;
@@ -310,6 +310,10 @@ namespace GameCore.UI.InGame
             dmPanel.StartEncounterClicked += OnDmStartEncounterClicked;
             dmPanel.EndEncounterClicked += OnDmEndEncounterClicked;
             dmPanel.NextTurnClicked += OnDmNextTurnClicked;
+            dmPanel.Enemies.SpawnRequested += OnEnemySpawnRequested;
+            dmPanel.Enemies.ControlRequested += OnEnemyControlRequested;
+            dmPanel.Enemies.RemoveRequested += OnEnemyRemoveRequested;
+            dmPanel.Enemies.ResetRequested += OnEnemyResetRequested;
 
             ActorRegistry.ActorRegistered += OnActorRegistryChanged;
             ActorRegistry.ActorUnregistered += OnActorUnregistered;
@@ -352,6 +356,10 @@ namespace GameCore.UI.InGame
             dmPanel.StartEncounterClicked -= OnDmStartEncounterClicked;
             dmPanel.EndEncounterClicked -= OnDmEndEncounterClicked;
             dmPanel.NextTurnClicked -= OnDmNextTurnClicked;
+            dmPanel.Enemies.SpawnRequested -= OnEnemySpawnRequested;
+            dmPanel.Enemies.ControlRequested -= OnEnemyControlRequested;
+            dmPanel.Enemies.RemoveRequested -= OnEnemyRemoveRequested;
+            dmPanel.Enemies.ResetRequested -= OnEnemyResetRequested;
 
             ActorRegistry.ActorRegistered -= OnActorRegistryChanged;
             ActorRegistry.ActorUnregistered -= OnActorUnregistered;
@@ -375,16 +383,16 @@ namespace GameCore.UI.InGame
                 return;
             }
 
-            if (_selectedOwnerId < 0 || !CanSpectateOwner(_selectedOwnerId))
+            if (_selectedActorId == 0 || !CanSpectateActor(_selectedActorId))
                 return;
 
-            EnterPlayerSpectate(_selectedOwnerId);
+            EnterPlayerSpectate(_selectedActorId);
         }
 
-        private void EnterPlayerSpectate(int ownerId)
+        private void EnterPlayerSpectate(ulong actorId)
         {
             _wasCharacterSheetOpenBeforeSpectate = Model != null && Model.IsCharacterSheetOpen;
-            DmPlayerSpectateLocator.SetSpectating(ownerId);
+            DmPlayerSpectateLocator.SetSpectating(actorId);
             Model.SetCharacterSheetOpen(false);
             RefreshDmPanelUi();
         }
@@ -403,8 +411,8 @@ namespace GameCore.UI.InGame
             RefreshDmPanelUi();
         }
 
-        private static bool CanSpectateOwner(int ownerId) =>
-            DmPlayerSpectateGateway.CanSpectateOwner(ownerId);
+        private static bool CanSpectateActor(ulong actorId) =>
+            DmPlayerSpectateGateway.CanSpectateActor(actorId);
 
         private void OnActorRegistryChanged(IActor actor) => RefreshDmPanelUi();
 
@@ -412,7 +420,7 @@ namespace GameCore.UI.InGame
         {
             RefreshDmPanelUi();
 
-            if (_inspectedActor != null && _inspectedActor.OwnerId == actor.OwnerId)
+            if (_inspectedActor != null && _inspectedActor.ActorId == actor.ActorId)
             {
                 BindActiveDataService();
                 RefreshInspectedCharacterSheetUi();
@@ -421,7 +429,7 @@ namespace GameCore.UI.InGame
 
         private void OnActorUnregistered(IActor actor)
         {
-            if (DmPlayerSpectateLocator.IsSpectating && actor.OwnerId == DmPlayerSpectateLocator.SpectatedOwnerId)
+            if (DmPlayerSpectateLocator.IsSpectating && actor.ActorId == DmPlayerSpectateLocator.SpectatedActorId)
                 ExitPlayerSpectate();
 
             if (ReferenceEquals(_inspectedActor, actor))
@@ -429,12 +437,12 @@ namespace GameCore.UI.InGame
             RefreshDmPanelUi();
         }
 
-        private void OnDmPlayerSelected(int ownerId)
+        private void OnDmPlayerSelected(ulong actorId)
         {
-            if (_selectedOwnerId == ownerId)
+            if (_selectedActorId == actorId)
                 SetInspectedActor(null);
             else
-                SetInspectedActor(ActorRegistry.GetByOwner(ownerId));
+                SetInspectedActor(ActorRegistry.GetById(actorId));
         }
 
         private void OnCombatHitPointsAdjusted(int delta)
@@ -545,7 +553,7 @@ namespace GameCore.UI.InGame
             }
 
             _encounterAuthority.EncounterActiveChanged += OnEncounterActiveChanged;
-            _encounterAuthority.TurnOwnerChanged += OnTurnOwnerChanged;
+            _encounterAuthority.TurnActorChanged += OnTurnActorChanged;
             RefreshEncounterTurnUi();
             RefreshEncounterControls();
         }
@@ -556,7 +564,7 @@ namespace GameCore.UI.InGame
                 return;
 
             _encounterAuthority.EncounterActiveChanged -= OnEncounterActiveChanged;
-            _encounterAuthority.TurnOwnerChanged -= OnTurnOwnerChanged;
+            _encounterAuthority.TurnActorChanged -= OnTurnActorChanged;
             _encounterAuthority = null;
         }
 
@@ -571,7 +579,7 @@ namespace GameCore.UI.InGame
             }
         }
 
-        private void OnTurnOwnerChanged(int ownerId)
+        private void OnTurnActorChanged(ulong actorId)
         {
             RefreshEncounterTurnUi();
             RefreshDmPanelUi();
@@ -599,10 +607,10 @@ namespace GameCore.UI.InGame
                 return;
             }
 
-            var actor = ActorRegistry.GetByOwner(authority.CurrentTurnOwnerId);
+            var actor = ActorRegistry.GetById(authority.CurrentTurnActorId);
             string turnName = actor != null
                 ? CharacterSheetAuthorityHelper.GetDisplayName(actor)
-                : $"Player {authority.CurrentTurnOwnerId}";
+                : $"Player {authority.CurrentTurnActorId}";
             bool isLocalTurn = _encounterModeManager != null && _encounterModeManager.IsLocalTurnActive;
             string suffix = isLocalTurn ? " (your turn)" : string.Empty;
             _view.UpdateEncounterTurnIndicator($"{turnName}'s turn{suffix}", true);
@@ -610,16 +618,19 @@ namespace GameCore.UI.InGame
 
         private void SetInspectedActor(IActor actor)
         {
+            _controlledEnemyId = 0;
+            _combatController?.CancelTargeting();
+            _encounterModeManager?.DisableMovementMode();
             if (actor == null && DmPlayerSpectateLocator.IsSpectating)
                 ExitPlayerSpectate();
 
             _inspectedActor = actor;
-            _selectedOwnerId = actor?.OwnerId ?? -1;
+            _selectedActorId = actor?.ActorId ?? 0;
 
             if (actor != null && DmPlayerSpectateLocator.IsSpectating)
             {
-                if (CanSpectateOwner(actor.OwnerId))
-                    DmPlayerSpectateLocator.SetSpectating(actor.OwnerId);
+                if (CanSpectateActor(actor.ActorId))
+                    DmPlayerSpectateLocator.SetSpectating(actor.ActorId);
                 else
                     ExitPlayerSpectate();
             }
@@ -657,6 +668,7 @@ namespace GameCore.UI.InGame
 
             _view.DmPanel.SetVisible(true);
             _view.DmPanel.RefreshPlayerList(BuildDmPlayerRows());
+            RefreshEnemyControls();
             RefreshEncounterControls();
             RefreshSpectateControls();
         }
@@ -666,12 +678,12 @@ namespace GameCore.UI.InGame
             if (!IsLocalPlayerDungeonMaster || _view == null)
                 return;
 
-            bool hasSelection = _selectedOwnerId >= 0;
+            bool hasSelection = _selectedActorId != 0;
             bool isSpectating = DmPlayerSpectateLocator.IsSpectating;
             _view.DmPanel.SetSpectateControl(
                 hasSelection,
                 isSpectating,
-                hasSelection && CanSpectateOwner(_selectedOwnerId));
+                hasSelection && CanSpectateActor(_selectedActorId));
         }
 
         private void RefreshEncounterControls()
@@ -690,9 +702,9 @@ namespace GameCore.UI.InGame
             var rows = new List<DmPlayerRowState>();
             var actors = ActorRegistry.Actors;
             var authority = EncounterSessionLocator.Authority;
-            int currentTurnOwnerId = authority != null && authority.HasActiveTurnOrder
-                ? authority.CurrentTurnOwnerId
-                : -1;
+            ulong currentTurnActorId = authority != null && authority.HasActiveTurnOrder
+                ? authority.CurrentTurnActorId
+                : 0;
 
             for (int i = 0; i < actors.Count; i++)
             {
@@ -705,13 +717,13 @@ namespace GameCore.UI.InGame
 
                 rows.Add(new DmPlayerRowState
                 {
-                    OwnerId = actor.OwnerId,
+                    ActorId = actor.ActorId,
                     DisplayName = CharacterSheetAuthorityHelper.GetDisplayName(actor),
                     CurrentHp = combat.CurrentHitPoints,
                     MaxHp = maxHp,
                     StatusSummary = CharacterCombatStatusFormatter.FormatSummary(combat, maxHp),
-                    IsSelected = actor.OwnerId == _selectedOwnerId,
-                    IsCurrentTurn = actor.OwnerId == currentTurnOwnerId,
+                    IsSelected = actor.ActorId == _selectedActorId,
+                    IsCurrentTurn = actor.ActorId == currentTurnActorId,
                 });
             }
 
@@ -826,6 +838,7 @@ namespace GameCore.UI.InGame
             {
 #if ENABLE_INPUT_SYSTEM
                 HandleDmKeyboardInput();
+                if (IsControllingInspectedEnemy) HandleCombatTargetingInput();
 #endif
                 return;
             }
@@ -841,7 +854,7 @@ namespace GameCore.UI.InGame
 
         private void LateUpdate()
         {
-            if (!_initialized || IsLocalPlayerDungeonMaster || _combatController == null)
+            if (!_initialized || (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) || _combatController == null)
                 return;
 
 #if ENABLE_INPUT_SYSTEM
@@ -897,7 +910,7 @@ namespace GameCore.UI.InGame
                 return;
             }
 
-            if (keyboard.vKey.wasPressedThisFrame && _selectedOwnerId >= 0)
+            if (keyboard.vKey.wasPressedThisFrame && _selectedActorId != 0)
             {
                 OnDmSpectateToggled();
                 return;
@@ -1196,7 +1209,7 @@ namespace GameCore.UI.InGame
                 _view.BindCombatSection(combat, CharacterSheetAuthorityHelper.GetMaxHitPoints(targetActor));
             }
 
-            _view.SetMoveButtonVisible(!IsLocalPlayerDungeonMaster);
+            _view.SetMoveButtonVisible(!IsLocalPlayerDungeonMaster || IsControllingInspectedEnemy);
 
             if (_inspectedActor == null
                 && _encounterModeManager != null
@@ -1221,6 +1234,7 @@ namespace GameCore.UI.InGame
 
         private void OnActionClicked(string actionName)
         {
+            if (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) return;
             if (actionName == "Attack")
             {
                 BeginUnarmedStrikeTargeting();
@@ -1290,6 +1304,7 @@ namespace GameCore.UI.InGame
 
         private void OnMoveButtonClicked()
         {
+            if (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) return;
             if (_encounterModeManager == null || !_encounterModeManager.IsEncounterModeActive)
                 return;
 
