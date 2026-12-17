@@ -6,6 +6,8 @@
   "source": {
     "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Apateon.pdf",
     "sha256": "E3CB2C864FC06341232F3D0DE0FE68663A1437F6F3DBAE7F787BB1E1BB877F64",
+    "scoreCalculations": "docs/party-fixtures/apateon-score-calculations.png",
+    "scoreCalculationsSha256": "53C49CCCB5C6238D085DB83C8335A074A96F7FFE91E35B264963427FDB63DB97",
     "pageCount": 5,
     "valuesReadFrom": "PDF widget annotations",
     "olderProjectPdf": "Assets/GameData/CharacterSheets/Apateon.pdf",
@@ -15,21 +17,89 @@
     "olderSnapshot": "Bard 8, 59 HP, 8d8; stale versus the supplied level-9 source"
   },
   "sourceSnapshot": {
+    "attunementReferences": { "A-I019": "A-I001", "A-I020": "A-I004", "A-I021": "A-I005" },
     "classLevels": { "Bard": 9 },
     "level": 9,
     "subclass": "College of Lore",
     "species": "Half-Elf",
     "background": "Entertainer",
+    "pointBuy": {
+      "pointsRemaining": 0,
+      "budget": 27,
+      "baseScores": { "STR": 8, "DEX": 15, "CON": 13, "INT": 8, "WIS": 12, "CHA": 15 }
+    },
+    "proficiencyBonus": 4,
+    "initiative": 5,
+    "savingThrowTotals": {"STR": -1, "DEX": 7, "CON": 2, "INT": -1, "WIS": 1, "CHA": 8},
+    "skillTotals": {
+      "Acrobatics": 7, "Animal Handling": 3, "Arcana": 3,
+      "Athletics": 1, "Deception": 12, "History": 1,
+      "Insight": 5, "Intimidation": 8, "Investigation": 1,
+      "Medicine": 5, "Nature": 1, "Perception": 3,
+      "Performance": 8, "Persuasion": 12, "Religion": 1,
+      "Sleight of Hand": 7, "Stealth": 8, "Survival": 3
+    },
+    "stealthBonus": { "itemRow": "A-I006", "bonus": 1, "evidence": "User confirmed Nightstalker Rapier" },
+    "proficiencies": {
+      "savingThrows": ["DEX", "CHA"],
+      "skills": ["Acrobatics", "Arcana", "Insight", "Intimidation", "Medicine", "Performance", "Sleight of Hand", "Stealth"],
+      "expertise": ["Deception", "Persuasion"],
+      "halfProficiency": ["Animal Handling", "Athletics", "History", "Investigation", "Nature", "Perception", "Religion", "Survival"],
+      "armor": ["Light Armor"],
+      "weapons": ["Hand Crossbow", "Longsword", "Rapier", "Shortsword", "Simple Weapons"],
+      "tools": ["Disguise Kit", "Flute", "Lute", "Lyre", "Viol"],
+      "languages": ["Common", "Elvish"]
+    },
     "abilities": { "STR": 8, "DEX": 16, "CON": 14, "INT": 8, "WIS": 13, "CHA": 18 },
     "armorClass": 15,
+    "coinPanelPage2": { "CP": 43, "SP": 20, "EP": 0, "GP": 97, "PP": 0 },
     "maxHitPoints": 66,
     "walkingSpeed": 30,
     "hitDice": "9d8"
   },
-  "releaseTarget": { "classLevels": { "Bard": 9 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "releaseTarget": {
+    "proficiencySources": {
+      "skills": {
+        "background": ["Acrobatics", "Performance"],
+        "A-F003": ["Deception", "Persuasion", "Insight"],
+        "A-F014": ["Arcana", "Intimidation", "Medicine"],
+        "A-F026": ["Sleight of Hand", "Stealth"]
+      },
+      "tools": {
+        "background": ["Disguise Kit", "Flute"],
+        "A-F003": ["Lute", "Lyre", "Viol"]
+      }
+    },
+    "languages": ["Common", "Elvish"],
+    "advancement": {
+      "halfElfIncrease": { "DEX": 1, "CON": 1, "CHA": 2 },
+      "bard4Feat": "A-F028",
+      "bard8Increase": { "WIS": 1, "CHA": 1 }
+    },
+    "abilities": { "STR": 8, "DEX": 16, "CON": 14, "INT": 8, "WIS": 13, "CHA": 18 },
+    "stealthWithoutNightstalker": 7,
+    "startingLoadout": {
+      "armor": "A-I013",
+      "shield": null,
+      "heldWeapon": "A-I009",
+      "stowed": ["A-I001"],
+      "activeAttunements": ["A-I001"],
+      "expectedArmorClass": 15
+    },
+    "duplicateInventoryRows": { "A-I015": "A-I014", "A-I016": "A-I014", "A-I017": "A-I014", "A-I018": "A-I008" },
+    "classLevels": { "Bard": 9 },
+    "totalLevel": 9,
+    "rulesPolicy": "2014",
+    "historicalInventoryRows": [
+      { "row": "A-I012", "quantity": 0, "decision": "User confirmed 2026-12-15. Historical record only, no item or benefit." }
+    ]
+  },
   "coverageCatalog": {
     "document": "docs/PARTY_FEATURE_COVERAGE.md",
     "section": "Apateon",
-    "catalogMappingStatus": "Pending"
+    "catalogMappingStatus": "Recorded",
+    "mappingDocument": "docs/party-fixtures/apateon-coverage.md",
+    "reconciliationStatus": "Open; see mapping document",
+    "runtimeAcceptance": "Unverified"
   }
 }

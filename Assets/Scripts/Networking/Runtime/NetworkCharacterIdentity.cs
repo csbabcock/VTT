@@ -80,6 +80,8 @@ namespace GameCore.Networking
 
         public override void OnNetworkDespawn()
         {
+            _pendingSheet = null;
+            FinishSheetEdit("The character disconnected.");
             _playerActor?.UnbindNetworkIdentity();
             CompletePendingAttack(GameCore.Combat.Models.CombatActionResult.Failed(
                 GameCore.Combat.Models.CombatFailureReason.InvalidTarget, _playerActor?.DisplayName, null, "Unarmed Strike"));
@@ -89,16 +91,6 @@ namespace GameCore.Networking
             _combatState.OnValueChanged -= HandleCombatStateChanged;
         }
 
-        public void RequestSetCurrentHitPoints(int value) =>
-            RequestCombatMutation(state =>
-            {
-                state.CurrentHitPoints = value;
-                return state;
-            });
-
-        public void RequestAdjustCurrentHitPoints(int delta) =>
-            RequestSetCurrentHitPoints(CurrentHitPoints + delta);
-
         public void RequestDamageFromAttacker(int amount, int attackerOwnerId)
         {
             // Legacy offline entry point. Network combat accepts intent, never a damage amount.
@@ -107,71 +99,57 @@ namespace GameCore.Networking
             RequestAdjustCurrentHitPoints(-amount);
         }
 
+        public void RequestSetCurrentHitPoints(int value) =>
+            RequestCombatMutation(CombatSheetEdit.SetHp, value);
+
+        public void RequestAdjustCurrentHitPoints(int delta) =>
+            RequestCombatMutation(CombatSheetEdit.AdjustHp, delta);
+
         public void RequestSetTemporaryHitPoints(int value) =>
-            RequestCombatMutation(state =>
-            {
-                state.TemporaryHitPoints = CharacterCombatStateRules.ClampTemporaryHitPoints(value);
-                return state;
-            });
+            RequestCombatMutation(CombatSheetEdit.SetTemporaryHp, value);
+
+        public void RequestAdjustTemporaryHitPoints(int delta) =>
+            RequestCombatMutation(CombatSheetEdit.AdjustTemporaryHp, delta);
 
         public void RequestSetDeathSaves(int successes, int failures) =>
-            RequestCombatMutation(state =>
-            {
-                state.DeathSaveSuccesses = CharacterCombatStateRules.ClampDeathSaveCount(successes);
-                state.DeathSaveFailures = CharacterCombatStateRules.ClampDeathSaveCount(failures);
-                return state;
-            });
+            RequestCombatMutation(CombatSheetEdit.SetDeathSaves, successes, failures);
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
 
-        public void RequestToggleCondition(string conditionId) =>
-            RequestCombatMutation(state =>
-            {
-                state.ConditionFlags = DnD5eConditions.Toggle(state.ConditionFlags, conditionId);
-                return state;
-            });
+        public void RequestToggleCondition(string conditionId)
+        {
+            if (DnD5eConditions.TryParse(conditionId, out var flag))
+                RequestCombatMutation(CombatSheetEdit.ToggleCondition, (int)flag);
+        }
 
         public void RequestSetExhaustionLevel(int level) =>
-            RequestCombatMutation(state =>
-            {
-                state.ExhaustionLevel = CharacterCombatStateRules.ClampExhaustion(level);
-                return state;
-            });
+            RequestCombatMutation(CombatSheetEdit.SetExhaustion, level);
+
+        public void RequestAdjustExhaustionLevel(int delta) =>
+            RequestCombatMutation(CombatSheetEdit.AdjustExhaustion, delta);
 
         public void RequestSetInspiration(bool hasInspiration) =>
-            RequestCombatMutation(state =>
-            {
-                state.HasInspiration = hasInspiration;
-                return state;
-            });
+            RequestCombatMutation(CombatSheetEdit.SetInspiration, hasInspiration ? 1 : 0);
 
-        private void RequestCombatMutation(System.Func<CharacterCombatState, CharacterCombatState> mutate)
+        private void RequestCombatMutation(CombatSheetEdit edit, int value, int secondary = 0)
         {
             if (!SessionRoleLocator.IsDungeonMaster && !IsOwner)
                 return;
 
-            var state = CombatState;
-            state = mutate(state);
-
-            int maxHp = CharacterHitPoints.GetDisplayMaxHp(GetSheetData());
-            state.CurrentHitPoints = CharacterHitPoints.ClampCurrent(state.CurrentHitPoints, maxHp);
-
             if (!IsNetworkActive())
-            {
-                ApplyCombatStateLocal(state);
-                return;
-            }
+                ApplyCombatStateLocal(CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary));
+            else if (IsServer)
+                ApplyCombatEdit(edit, value, secondary);
+            else if (IsOwner)
+                RequestOwnerCombatEditServerRpc(edit, value, secondary);
+        }
 
-            if (IsServer)
-            {
-                ApplyCombatStateAuthoritative(state);
-                return;
-            }
-
-            if (SessionRoleLocator.IsDungeonMaster)
-                ApplyCombatStateServerRpc(CharacterCombatStateNetwork.FromCore(state));
-            else
-                RequestOwnerCombatStateServerRpc(CharacterCombatStateNetwork.FromCore(state));
+        private void ApplyCombatEdit(CombatSheetEdit edit, int value, int secondary = 0)
+        {
+            var state = CombatState;
+            var next = CharacterCombatStateRules.Apply(state, MaxHitPoints, edit, value, secondary);
+            if (!next.Equals(state))
+                ApplyCombatStateAuthoritative(next);
         }
 
         private IEnumerator SubmitLocalCharacterWhenReady()
@@ -235,19 +213,10 @@ namespace GameCore.Networking
                 ActorRegistry.NotifyActorUpdated(_playerActor);
         }
 
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void ApplyCombatStateServerRpc(CharacterCombatStateNetwork newState, RpcParams rpcParams = default)
-        {
-            if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
-                return;
-
-            ApplyCombatStateAuthoritative(newState.ToCore());
-        }
-
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void RequestOwnerCombatStateServerRpc(CharacterCombatStateNetwork newState)
+        private void RequestOwnerCombatEditServerRpc(CombatSheetEdit edit, int value, int secondary)
         {
-            ApplyCombatStateAuthoritative(newState.ToCore());
+            ApplyCombatEdit(edit, value, secondary);
         }
 
         private void HandleDisplayNameChanged(FixedString128Bytes previous, FixedString128Bytes current)

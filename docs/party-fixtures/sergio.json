@@ -6,6 +6,8 @@
   "source": {
     "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Sergio.pdf",
     "sha256": "CA68A407D745D6834729CC40D73F54FD9BF37F964EE90D3A7B659CB388AA4219",
+    "scoreCalculations": "docs/party-fixtures/sergio-score-calculations.png",
+    "scoreCalculationsSha256": "40875B16469F67E9602193059148009BC229972E9951EA251D05412F44BB9DB1",
     "pageCount": 6,
     "valuesReadFrom": "PDF widget annotations",
     "olderProjectPdf": "Assets/GameData/CharacterSheets/Sergio.pdf",
@@ -15,21 +17,92 @@
     "olderSnapshot": "Fighter 8, 76 HP, 8d10; stale versus the supplied level-9 source"
   },
   "sourceSnapshot": {
+    "attunementReferences": {  },
     "classLevels": { "Fighter": 9 },
     "level": 9,
     "subclass": "Battle Master",
     "species": "Orc",
     "background": "Soldier",
+    "abilityScoreMethod": "Manual/Rolled",
+    "rollsByAbility": {
+      "CON": [6, 5, 4, 1],
+      "WIS": [6, 5, 4, 1],
+      "INT": [6, 4, 1, 1],
+      "CHA": [5, 4, 3, 3],
+      "DEX": [6, 6, 4, 3],
+      "STR": [6, 6, 5, 2]
+    },
+    "baseScores": { "STR": 17, "DEX": 16, "CON": 15, "INT": 11, "WIS": 15, "CHA": 12 },
+    "proficiencyBonus": 4,
+    "initiative": 3,
+    "savingThrowTotals": {"STR": 9, "DEX": 3, "CON": 7, "INT": 0, "WIS": 2, "CHA": 1},
+    "skillTotals": {
+      "Acrobatics": 7, "Animal Handling": 2, "Arcana": 0,
+      "Athletics": 9, "Deception": 1, "History": 0,
+      "Insight": 2, "Intimidation": 5, "Investigation": 0,
+      "Medicine": 2, "Nature": 0, "Perception": 6,
+      "Performance": 1, "Persuasion": 1, "Religion": 0,
+      "Sleight of Hand": 3, "Stealth": 3, "Survival": 2
+    },
+    "proficiencies": {
+      "savingThrows": ["STR", "CON"],
+      "skills": ["Acrobatics", "Athletics", "Intimidation", "Perception"],
+      "expertise": [],
+      "halfProficiency": [],
+      "armor": ["Heavy Armor", "Light Armor", "Medium Armor", "Shields"],
+      "weapons": ["Martial Weapons", "Simple Weapons"],
+      "tools": ["Smith's Tools", "Vehicles (Land)"],
+      "languages": ["Common", "Orc"]
+    },
     "abilities": { "STR": 20, "DEX": 16, "CON": 16, "INT": 11, "WIS": 15, "CHA": 12 },
     "armorClass": 17,
+    "coinPanelPage2": { "CP": 5, "SP": 35, "EP": 8, "GP": 206, "PP": 0 },
     "maxHitPoints": 85,
     "walkingSpeed": 30,
     "hitDice": "9d10"
   },
-  "releaseTarget": { "classLevels": { "Fighter": 9 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "releaseTarget": {
+    "languages": ["Common", "Orc"],
+    "proficiencySources": {
+      "skills": {
+        "background": ["Athletics", "Intimidation"],
+        "S-F003": ["Acrobatics", "Perception"]
+      },
+      "tools": {
+        "background": ["Vehicles (Land)"],
+        "S-F014": ["Smith's Tools"]
+      }
+    },
+    "advancement": {
+      "orcIncrease": { "STR": 2, "CON": 1 },
+      "fighter4Feat": "S-F046",
+      "fighter4Evidence": "Inferred from the three PDF feats and user-confirmed levels 6 and 8.",
+      "fighter6Feat": "S-F048",
+      "slasherIncrease": { "STR": 1 },
+      "fighter8Feat": "S-F051"
+    },
+    "abilities": { "STR": 20, "DEX": 16, "CON": 16, "INT": 11, "WIS": 15, "CHA": 12 },
+    "startingLoadout": {
+      "armor": "S-I005",
+      "shield": null,
+      "heldWeapon": "S-I011",
+      "stowed": ["S-I004"],
+      "activeAttunements": [],
+      "expectedArmorClass": 17
+    },
+    "duplicateInventoryRows": { "S-I009": "S-I008", "S-I016": "S-I015", "S-I017": "S-I015", "S-I022": "S-I001" },
+    "additionalGoldRows": ["S-I007", "S-I028"],
+    "startingCoins": { "CP": 5, "SP": 35, "EP": 8, "GP": 208, "PP": 0 },
+    "classLevels": { "Fighter": 9 },
+    "totalLevel": 9,
+    "rulesPolicy": "2014"
+  },
   "coverageCatalog": {
     "document": "docs/PARTY_FEATURE_COVERAGE.md",
     "section": "Sergio",
-    "catalogMappingStatus": "Pending"
+    "catalogMappingStatus": "Recorded",
+    "mappingDocument": "docs/party-fixtures/sergio-coverage.md",
+    "reconciliationStatus": "Open; see mapping document",
+    "runtimeAcceptance": "Unverified"
   }
 }

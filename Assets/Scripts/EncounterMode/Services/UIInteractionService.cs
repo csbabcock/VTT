@@ -34,7 +34,7 @@ namespace GameCore.EncounterMode.Services
 
         public bool ShouldBlockInput()
         {
-            return _inGameUIView != null && _inGameUIView.IsMouseOverUI();
+            return _inGameUIView != null && (_inGameUIView.IsEditingSheet || _inGameUIView.IsMouseOverUI());
         }
     }
 }

@@ -53,7 +53,8 @@ namespace GameCore.Combat.Services
                 return false;
 
             int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
-            data.currentHitPoints = CharacterHitPoints.ClampCurrent(data.currentHitPoints - amount, maxHp);
+            CharacterCombatStateRules.Apply(CharacterCombatState.FromSheet(data), maxHp,
+                CombatSheetEdit.AdjustHp, -amount).ApplyToSheet(data);
             NotifyServiceChanged(target.DataService);
             ActorRegistry.NotifyActorUpdated(target);
             return true;

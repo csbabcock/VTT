@@ -8,6 +8,8 @@
     "sha256": "20AA57D2AC831557B139D167C77E66DF56F66F02C2E51498414DFEDAB54B9682",
     "pageCount": 7,
     "valuesReadFrom": "PDF widget annotations",
+    "scoreCalculations": "docs/party-fixtures/rowan-score-calculations.png",
+    "scoreCalculationsSha256": "CA02CDE6FAE8337B64171D52DCCF11EF260B93EBE83C95DC071642EB05872694",
     "olderProjectPdf": null,
     "olderProjectTemplate": null
   },
@@ -16,28 +18,132 @@
     "level": 9,
     "subclass": "Cartographer",
     "species": "Firbolg",
+    "size": "Medium",
     "background": "Sailor - Baldur's Gate",
+    "proficiencyBonus": 4,
+    "initiative": 4,
+    "savingThrowTotals": {"STR": 2, "DEX": 4, "CON": 7, "INT": 8, "WIS": 1, "CHA": 1},
+    "skillTotals": {
+      "Acrobatics": 4, "Animal Handling": 1, "Arcana": 4,
+      "Athletics": 6, "Deception": 1, "History": 4,
+      "Insight": 1, "Intimidation": 1, "Investigation": 8,
+      "Medicine": 1, "Nature": 4, "Perception": 5,
+      "Performance": 1, "Persuasion": 1, "Religion": 4,
+      "Sleight of Hand": 8, "Stealth": 4, "Survival": 1
+    },
+    "proficiencies": {
+      "savingThrows": ["CON", "INT"],
+      "skills": ["Athletics", "Investigation", "Perception", "Sleight of Hand"],
+      "expertise": [],
+      "halfProficiency": [],
+      "armor": ["Light Armor", "Medium Armor", "Shields"],
+      "weapons": ["Martial Weapons", "Simple Weapons"],
+      "tools": ["Calligrapher's Supplies", "Cartographer's Tools", "Mason's Tools", "Navigator's Tools", "Thieves' Tools", "Tinker's Tools", "Vehicles (Water)"],
+      "languages": ["Common", "Goblin"]
+    },
     "abilities": { "STR": 15, "DEX": 18, "CON": 16, "INT": 19, "WIS": 12, "CHA": 12 },
+    "baseScores": { "STR": 14, "DEX": 17, "CON": 15, "INT": 17, "WIS": 12, "CHA": 12 },
+    "increasesByRow": {
+      "R-F033": { "STR": 1, "CON": 1, "INT": 1 },
+      "R-F045": { "INT": 1 },
+      "R-F047": { "DEX": 1 }
+    },
     "armorClass": 18,
+    "coinPanelPage2": { "CP": 0, "SP": 0, "EP": 0, "GP": 20, "PP": 0 },
     "maxHitPoints": 75,
     "walkingSpeed": 30,
     "swimmingSpeed": 60,
-    "hitDice": "9d8"
+    "hitDice": "9d8",
+    "proficiencyBonus": 4,
+    "artificerCasting": {
+      "featureText": { "saveDC": 16, "attack": 8 },
+      "spellList": { "saveDC": 17, "attack": 9 },
+      "slotsByLevel": [4, 3, 2],
+      "cartographerRows": ["R-S028", "R-S029", "R-S030", "R-S061", "R-S062", "R-S079", "R-S080"],
+      "mappingMagicRow": "R-S031",
+      "toolCantripRow": "R-S003",
+      "tinkersMagicRow": "R-S004"
+    },
+    "attunementReferences": { "R-I023": "R-I002", "R-I024": "R-I003", "R-I025": "R-I004" }
   },
   "releaseTarget": {
+    "languages": ["Common", "Goblin"],
+    "proficiencySources": {
+      "skills": {
+        "background": ["Athletics", "Perception"],
+        "R-F001": ["Investigation", "Sleight of Hand"]
+      },
+      "tools": {
+        "R-F014": ["Calligrapher's Supplies", "Cartographer's Tools"],
+        "background": ["Navigator's Tools", "Vehicles (Water)"],
+        "R-F001": ["Mason's Tools", "Thieves' Tools", "Tinker's Tools"]
+      }
+    },
+    "exportOnlySpellRows": ["R-S023", "R-S034", "R-S040", "R-S059", "R-S060"],
+    "hempenRope50ftRows": ["R-I013", "R-I020"],
     "classLevels": { "Artificer": 9 },
     "totalLevel": 9,
-    "rulesPolicy": "Eberron: Forge of the Artificer Artificer/Cartographer only; 2014 for the remaining rules"
+    "rulesPolicy": "Eberron: Forge of the Artificer Artificer/Cartographer only; 2014 for the remaining rules",
+    "startingAtlas": {
+      "sourceRow": "R-F016",
+      "decision": "User confirmed 2026-12-15 that each PC starts carrying one active map created by Rowan.",
+      "carriedMapRowsByCharacter": {
+        "apateon": "A-I007",
+        "gideon": "G-I008",
+        "joan": "J-I004",
+        "rowan": "R-I006",
+        "sergio": "S-I003"
+      }
+    },
+    "replicateMagicItem": {
+      "creationSource": "EFotA Artificer",
+      "plans": [
+        { "row": "R-F007", "effect": "DMG 2014 Boots of Elvenkind", "createdItem": "R-I001" },
+        { "row": "R-F008", "effect": "DMG 2014 Cloak of the Manta Ray", "createdItem": "R-I004" },
+        { "row": "R-F009", "effect": "DMG 2014 Goggles of Night", "createdItem": null },
+        { "row": "R-F010", "effect": "PHB 2014 trident with TCoE Returning Weapon", "createdItem": "R-I005" },
+        { "row": "R-F011", "effect": "TCoE Spell-Refueling Ring", "createdItem": null }
+      ]
+    },
+    "startingLoadout": {
+      "decision": "User confirmed created items and starting equipment on 2026-12-15",
+      "armor": "R-I009",
+      "shield": "R-I007",
+      "heldWeapon": "R-I005",
+      "stowedTool": "R-I003",
+      "attunedFromSheet": ["R-I002", "R-I003"],
+      "cloakHoodRaised": null
+    },
+    "scoresBeforeUnresolvedFeat": { "STR": 15, "DEX": 17, "CON": 16, "INT": 18, "WIS": 12, "CHA": 12 },
+    "warCaster": { "row": "R-F045", "source": "PHB 2014", "abilityIncrease": 0 },
+    "martialWeaponTraining": {
+      "row": "R-F047",
+      "decision": "User requested Unresolved on 2026-12-15",
+      "replacement": null,
+      "releaseDexterity": null,
+      "tridentProficiency": null
+    },
+    "checksBeforeUnresolvedFeat": {
+      "armorClass": 18,
+      "artificerToolStowed": { "saveDC": 16, "attack": 8 },
+      "artificerToolHeldAndAttuned": { "saveDC": 17, "attack": 9 },
+      "tridentAttackWithoutProficiency": 3,
+      "tridentAttackWithProficiency": 7,
+      "tridentOneHandedDamage": "1d6+3"
+    }
   },
   "coverageCatalog": {
     "document": "docs/PARTY_FEATURE_COVERAGE.md",
     "section": "Rowan",
-    "catalogMappingStatus": "Pending"
+    "catalogMappingStatus": "RecordedWithUnresolvedEntries",
+    "mappingDocument": "docs/party-fixtures/rowan-coverage.md",
+    "reconciliationStatus": "Open; see mapping document",
+    "runtimeAcceptance": "Unverified"
   },
   "reconciliation": [
-    "Confirm Sailor - Baldur's Gate background feature and proficiency source.",
-    "Reconcile Leather, Breastplate and Shield against the recorded AC before deriving an equipped loadout.",
-    "Map 2024 feats/spells to 2014 where a counterpart exists; do not extend the Artificer/Cartographer exception to them.",
-    "Keep feature-text spell DC 16/+8 distinct from the spell-list DC 17/+9 pending equipment and rules reconciliation."
+    "Confirm Sailor - Baldur's Gate background feature.",
+    "Keep the cloak attunement row as provenance only. Confirm hood state before applying swim speed.",
+    "Exported increases are confirmed. Do not grant the revised Martial Weapon Training increase or proficiency while R-F047 is unresolved.",
+    "Keep exportOnlySpellRows out of preparation lists without replacements. Both rope rows are separate 50-foot hempen coils."
   ]
 }

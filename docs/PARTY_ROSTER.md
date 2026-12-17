@@ -24,7 +24,7 @@ target and do not claim rules or gameplay validation.
 
 These are planning categories, not verified rule implementations. The supplied
 Artificer sheet is now captured in the fixture set and the named class features are
-catalogued; S-01a still needs the per-entry rules-source/disposition/evidence map.
+catalogued; the [S-01a mapping](PARTY_FEATURE_COVERAGE.md) records source, disposition, parent task and pending evidence for every occurrence.
 
 - Shared: species traits, abilities, proficiencies, saves, skills, equipment, attacks,
   resources, conditions, rests and persistent character state.
@@ -37,12 +37,16 @@ catalogued; S-01a still needs the per-entry rules-source/disposition/evidence ma
   infusions, items and related resource/companion/object behavior if applicable.
 - Fighter: chosen maneuvers, superiority resources, attack sequencing and reactions.
 
+Joan's [starting book](party-fixtures/joan-coverage.md#starting-book-and-preparations)
+contains the eleven displayed leveled Wizard spells, confirmed on 2026-12-15.
+
 ## Remaining inputs
 
-- Joan's actual Wizard spellbook contents; do not infer them from the Cleric list.
-- Targeted mapping for newer-only or unclear options, and reconciliation of the
-  source loadouts, AC/DC totals, and Rowan's background/equipment noted in the
-  per-character fixtures.
+- Rowan's Martial Weapon Training remains open by request. Confirm background,
+  proficiency and ability choices where the sheet lacks a breakdown.
+- The five starting loadouts are recorded in the fixtures. Recheck derived
+  values after ability reconciliation. Joan starts with her staff stowed and
+  unattuned.
 - Any missing details needed to implement a catalogued feature; ask only when the
   source and project references cannot resolve them.
 
@@ -60,6 +64,6 @@ The user confirmed retaining this class/subclass. All other rules use 2014; this
 
 ## Sheet-derived coverage draft (2026-12-11)
 
-[Party feature coverage](PARTY_FEATURE_COVERAGE.md) records all five supplied PDFs, named features/options, equipment and spell entries with page/source/preparation provenance. Planning is finalized in IMPLEMENTATION_PLAN.md; S-01a covers remaining fixture/content mapping; no gameplay acceptance box is completed. All six release gates remain unchanged. The confirmed policy is 2014 rules with only Rowan's supplied class/subclass retained as an exception.
+[Party feature coverage](PARTY_FEATURE_COVERAGE.md) records all five supplied PDFs, named features/options, equipment and spell entries with page/source/preparation provenance. Planning is finalized in IMPLEMENTATION_PLAN.md; S-01a has mapped every supplied occurrence and recorded open decisions in the [fixture companions](party-fixtures/README.md); no gameplay acceptance box is completed. All six release gates remain unchanged. The confirmed policy is 2014 rules with only Rowan's supplied class/subclass retained as an exception.
 
 Execution order and named acceptance scenarios: [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md). First task is F-01; no runtime acceptance is implied by planning completion.

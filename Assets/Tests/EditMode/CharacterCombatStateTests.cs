@@ -6,6 +6,25 @@ namespace GameCore.Tests.EditMode
     public class CharacterCombatStateTests
     {
         [Test]
+        public void SequentialOwnerEditsPreserveInterveningDamage()
+        {
+            var state = new CharacterCombatState { CurrentHitPoints = 20 };
+            for (int i = 0; i < 2; i++)
+                state = CharacterCombatStateRules.Apply(state, 20, CombatSheetEdit.AdjustTemporaryHp, 1);
+            state = CharacterCombatStateRules.Apply(state, 20, CombatSheetEdit.AdjustHp, -6);
+            state = CharacterCombatStateRules.Apply(state, 20, CombatSheetEdit.ToggleCondition,
+                (int)DnD5eConditionFlags.Prone);
+            state = CharacterCombatStateRules.Apply(state, 20, CombatSheetEdit.AdjustExhaustion, 1);
+            Assert.AreEqual(16, state.CurrentHitPoints);
+            Assert.Zero(state.TemporaryHitPoints);
+            Assert.AreEqual(1, state.ExhaustionLevel);
+            Assert.True(DnD5eConditions.Has(state.ConditionFlags, "Prone"));
+            Assert.AreEqual(state, CharacterCombatStateRules.Apply(state, 20, CombatSheetEdit.ToggleCondition, 3));
+            Assert.AreEqual(state, CharacterCombatStateRules.Apply(state, 20, CombatSheetEdit.ToggleCondition, 1 << 27));
+            Assert.AreEqual(state, CharacterCombatStateRules.Apply(state, 20, (CombatSheetEdit)255, 42));
+        }
+
+        [Test]
         public void FromSheet_AndApplyToSheet_RoundTrip()
         {
             var data = new DnD5eCharacterData

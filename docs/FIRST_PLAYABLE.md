@@ -2,7 +2,7 @@
 
 Rules decision (confirmed): Rowan keeps the Artificer class and Cartographer subclass from the supplied published Eberron: Forge of the Artificer sheet. This is the sole revised-rules exception. Everything else uses 2014 rules, including spells, feats, equipment and general combat. Exported 2024 labels outside the retained class/subclass mechanics are provenance only, not selected rules. This supersedes the earlier discretionary mixed-edition policy.
 
-Confirmed scope: the first release supports the actual party's classes, levels, spells and features, not every 2014 core class across levels 1-20. All six required systems still gate the first group encounter. The five level-9 characters are recorded in [PARTY_ROSTER](PARTY_ROSTER.md); sheet selections are captured in PARTY_FEATURE_COVERAGE.md; the rules policy is confirmed; detailed content mapping remains.
+Confirmed scope: the first release supports the actual party's classes, levels, spells and features, not every 2014 core class across levels 1-20. All six required systems still gate the first group encounter. The five level-9 characters are recorded in [PARTY_ROSTER](PARTY_ROSTER.md); sheet selections are captured in PARTY_FEATURE_COVERAGE.md; the rules policy is confirmed; the [664 source mappings](PARTY_FEATURE_COVERAGE.md) are recorded. Reconciliation remains open.
 
 Updated 2026-12-11 from explicit user requirements. Target: Windows PC, approximately
 six people including DM, D&D 5e 2014. Development cadence: one or two finished feature
@@ -25,7 +25,7 @@ Internal tests and rehearsals can occur earlier.
 
 ## Scope agreement before implementation expands
 
-- [ ] Record party classes, levels, common attacks, spells and features.
+- [x] Record party classes, levels, common attacks, spells and features. See the [coverage catalog](PARTY_FEATURE_COVERAGE.md).
 - [ ] Agree level range, class/content coverage and optional rules for initial release.
 - [ ] Define complete sheet requirements, including editing, rest/resources, spell preparation and progression.
 - [ ] Confirm inventory/equipment behavior and required object types (proposed: doors, containers, switches).
@@ -91,7 +91,7 @@ UI inspection and live six-user scenarios establish the integrated experience.
 
 ## Sheet-derived coverage draft (2026-12-11)
 
-[Party feature coverage](PARTY_FEATURE_COVERAGE.md) records all five supplied PDFs, named features/options, equipment and spell entries with page/source/preparation provenance. Planning is finalized in IMPLEMENTATION_PLAN.md; S-01a covers remaining fixture/content mapping; no gameplay acceptance box is completed. All six release gates remain unchanged. The confirmed policy is 2014 rules with only Rowan's supplied class/subclass retained as an exception.
+[Party feature coverage](PARTY_FEATURE_COVERAGE.md) records all five supplied PDFs, named features/options, equipment and spell entries with page/source/preparation provenance. Planning is finalized in IMPLEMENTATION_PLAN.md; S-01a has mapped every supplied occurrence and recorded open decisions in the [fixture companions](party-fixtures/README.md); no gameplay acceptance box is completed. All six release gates remain unchanged. The confirmed policy is 2014 rules with only Rowan's supplied class/subclass retained as an exception.
 
 ## Latest scope decisions
 

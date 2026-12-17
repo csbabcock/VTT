@@ -38,49 +38,39 @@ namespace GameCore.Actors
 
         public bool HasInspiration => CombatState.HasInspiration;
 
-        public void RequestSetCurrentHitPoints(int value) => ApplyMutated(state =>
-        {
-            state.CurrentHitPoints = value;
-            return state;
-        });
+        public void RequestSetCurrentHitPoints(int value) =>
+            RequestCombatMutation(CombatSheetEdit.SetHp, value);
 
         public void RequestAdjustCurrentHitPoints(int delta) =>
-            RequestSetCurrentHitPoints(CurrentHitPoints + delta);
+            RequestCombatMutation(CombatSheetEdit.AdjustHp, delta);
 
-        public void RequestSetTemporaryHitPoints(int value) => ApplyMutated(state =>
-        {
-            state.TemporaryHitPoints = CharacterCombatStateRules.ClampTemporaryHitPoints(value);
-            return state;
-        });
+        public void RequestSetTemporaryHitPoints(int value) =>
+            RequestCombatMutation(CombatSheetEdit.SetTemporaryHp, value);
 
-        public void RequestSetDeathSaves(int successes, int failures) => ApplyMutated(state =>
-        {
-            state.DeathSaveSuccesses = CharacterCombatStateRules.ClampDeathSaveCount(successes);
-            state.DeathSaveFailures = CharacterCombatStateRules.ClampDeathSaveCount(failures);
-            return state;
-        });
+        public void RequestAdjustTemporaryHitPoints(int delta) =>
+            RequestCombatMutation(CombatSheetEdit.AdjustTemporaryHp, delta);
+
+        public void RequestSetDeathSaves(int successes, int failures) =>
+            RequestCombatMutation(CombatSheetEdit.SetDeathSaves, successes, failures);
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
 
-        public void RequestToggleCondition(string conditionId) => ApplyMutated(state =>
+        public void RequestToggleCondition(string conditionId)
         {
-            state.ConditionFlags = DnD5eConditions.Toggle(state.ConditionFlags, conditionId);
-            return state;
-        });
+            if (DnD5eConditions.TryParse(conditionId, out var flag))
+                RequestCombatMutation(CombatSheetEdit.ToggleCondition, (int)flag);
+        }
 
-        public void RequestSetExhaustionLevel(int level) => ApplyMutated(state =>
-        {
-            state.ExhaustionLevel = CharacterCombatStateRules.ClampExhaustion(level);
-            return state;
-        });
+        public void RequestSetExhaustionLevel(int level) =>
+            RequestCombatMutation(CombatSheetEdit.SetExhaustion, level);
 
-        public void RequestSetInspiration(bool hasInspiration) => ApplyMutated(state =>
-        {
-            state.HasInspiration = hasInspiration;
-            return state;
-        });
+        public void RequestAdjustExhaustionLevel(int delta) =>
+            RequestCombatMutation(CombatSheetEdit.AdjustExhaustion, delta);
 
-        private void ApplyMutated(System.Func<CharacterCombatState, CharacterCombatState> mutate)
+        public void RequestSetInspiration(bool hasInspiration) =>
+            RequestCombatMutation(CombatSheetEdit.SetInspiration, hasInspiration ? 1 : 0);
+
+        private void RequestCombatMutation(CombatSheetEdit edit, int value, int secondary = 0)
         {
             if (_data == null)
                 return;
@@ -90,12 +80,7 @@ namespace GameCore.Actors
             if (!CharacterCombatMutationPolicy.CanMutate(isDm, isOwner))
                 return;
 
-            var state = CharacterCombatState.FromSheet(_data);
-            state = mutate(state);
-
-            int maxHp = CharacterHitPoints.GetDisplayMaxHp(_data);
-            state.CurrentHitPoints = CharacterHitPoints.ClampCurrent(state.CurrentHitPoints, maxHp);
-            state.ApplyToSheet(_data);
+            CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary).ApplyToSheet(_data);
             NotifyChanged();
         }
 

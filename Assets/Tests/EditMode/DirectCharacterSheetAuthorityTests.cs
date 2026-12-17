@@ -39,6 +39,47 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(15, authority.CurrentHitPoints);
         }
 
+        [TestCase(-3, 20, 2)]
+        [TestCase(-5, 20, 0)]
+        [TestCase(-12, 13, 0)]
+        [TestCase(int.MinValue, 0, 0)]
+        [TestCase(int.MaxValue, 28, 5)]
+        public void HitPointEditsAbsorbDamageAndCapHealing(int delta, int current, int temporary)
+        {
+            SessionRoleLocator.LocalRole = SessionRole.DungeonMaster;
+            var data = new DnD5eCharacterData
+            {
+                useAuthoredMaxHitPoints = true, maxHitPoints = 28,
+                currentHitPoints = 20, temporaryHitPoints = 5, hasInspiration = true
+            };
+            var authority = new DirectCharacterSheetAuthority(data, new InMemoryPlayerDataService(data));
+            authority.RequestAdjustCurrentHitPoints(delta);
+            Assert.AreEqual(current, data.currentHitPoints);
+            Assert.AreEqual(temporary, data.temporaryHitPoints);
+            Assert.True(data.hasInspiration);
+        }
+
+        [Test]
+        public void OnlyHealingFromZeroClearsDeathSaves()
+        {
+            SessionRoleLocator.LocalRole = SessionRole.DungeonMaster;
+            var data = new DnD5eCharacterData { useAuthoredMaxHitPoints = true, maxHitPoints = 28 };
+            var authority = new DirectCharacterSheetAuthority(data, new InMemoryPlayerDataService(data));
+            authority.RequestSetTemporaryHitPoints(4);
+            authority.RequestSetCurrentHitPoints(0);
+            authority.RequestSetDeathSaves(2, 1);
+            authority.RequestAdjustCurrentHitPoints(-2);
+            Assert.AreEqual(2, data.temporaryHitPoints);
+            Assert.AreEqual(0, data.currentHitPoints);
+            Assert.AreEqual(2, data.deathSaveSuccesses);
+            Assert.AreEqual(1, data.deathSaveFailures);
+            authority.RequestAdjustCurrentHitPoints(3);
+            Assert.AreEqual(3, data.currentHitPoints);
+            Assert.AreEqual(2, data.temporaryHitPoints);
+            Assert.Zero(data.deathSaveSuccesses);
+            Assert.Zero(data.deathSaveFailures);
+        }
+
         [Test]
         public void RequestToggleCondition_UpdatesFlags_WhenDungeonMaster()
         {

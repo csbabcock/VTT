@@ -272,6 +272,7 @@ namespace GameCore.UI.InGame
                 Model.StateChanged -= OnModelStateChanged;
             }
 
+            UnbindEditButton();
             TeardownDmTools();
             UnbindLocalPlayerActorEvents();
             UnbindEncounterAuthority();
@@ -459,7 +460,7 @@ namespace GameCore.UI.InGame
             if (authority == null)
                 return;
 
-            authority.RequestSetTemporaryHitPoints(authority.TemporaryHitPoints + delta);
+            authority.RequestAdjustTemporaryHitPoints(delta);
             RefreshCharacterSheetAfterCombatEdit();
         }
 
@@ -496,7 +497,7 @@ namespace GameCore.UI.InGame
             if (authority == null)
                 return;
 
-            authority.RequestSetExhaustionLevel(authority.ExhaustionLevel + delta);
+            authority.RequestAdjustExhaustionLevel(delta);
             RefreshCharacterSheetAfterCombatEdit();
         }
 
@@ -618,6 +619,7 @@ namespace GameCore.UI.InGame
 
         private void SetInspectedActor(IActor actor)
         {
+            CloseSheetEditor();
             _controlledEnemyId = 0;
             _combatController?.CancelTargeting();
             _encounterModeManager?.DisableMovementMode();
@@ -829,7 +831,7 @@ namespace GameCore.UI.InGame
         #region Input Handling
         private void Update()
         {
-            if (!_initialized)
+            if (!_initialized || _sheetEditor != null)
                 return;
 
             BindEncounterAuthorityIfNeeded();
@@ -854,6 +856,7 @@ namespace GameCore.UI.InGame
 
         private void LateUpdate()
         {
+            if (_sheetEditor != null) return;
             if (!_initialized || (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) || _combatController == null)
                 return;
 
@@ -1044,6 +1047,7 @@ namespace GameCore.UI.InGame
         #region Model Event Handlers
         private void OnModelStateChanged(InGameUIState state)
         {
+            if (!state.IsCharacterSheetOpen) CloseSheetEditor();
             if (IsLocalPlayerDungeonMaster)
             {
                 _view.UpdateView(state);
@@ -1201,6 +1205,7 @@ namespace GameCore.UI.InGame
             }
 
             CharacterSheetUIUpdater.UpdateCharacterSheet(root, sheet, sheet.RulesetId);
+            BindEditButton(root);
 
             var targetActor = IsLocalPlayerDungeonMaster ? _inspectedActor : ActorRegistry.LocalActor;
             if (targetActor != null)

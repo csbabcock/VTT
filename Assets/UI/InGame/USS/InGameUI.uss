@@ -1409,3 +1409,48 @@
     -unity-font-style: bold;
     display: none;
 }
+
+/* Sheet editor stays inside the inspected character panel. */
+.portrait-button { color: var(--vtt-accent-primary); -unity-font-style: bold; }
+.portrait-button:hover { background-color: #38343a; }
+.sheet-editor {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #13151c;
+    color: var(--vtt-text-main);
+    padding: 22px;
+    border-radius: 22px;
+    font-size: 15px;
+}
+.sheet-edit-title { font-size: 25px; -unity-font-style: bold; }
+.sheet-edit-caption { color: #c3c7d2; margin-top: 4px; margin-bottom: 6px; white-space: normal; }
+.sheet-edit-row { flex-direction: row; align-items: center; margin-top: 2px; margin-bottom: 2px; flex-shrink: 0; }
+.sheet-edit-body { flex-grow: 1; min-height: 0; }
+.sheet-editor .unity-scroll-view { flex-grow: 1; margin-top: 8px; }
+.sheet-edit-heading { color: var(--vtt-accent-primary); margin-top: 16px; font-size: 18px; -unity-font-style: bold; }
+.sheet-edit-field { flex-shrink: 0; min-width: 0; margin: 3px; }
+.sheet-edit-row > .sheet-edit-field { flex-grow: 1; flex-basis: 0; }
+.sheet-edit-list { height: 68px; white-space: normal; }
+.sheet-editor .unity-base-text-field__input {
+    border-width: 1px; border-radius: 6px;
+    background-color: #242935; border-color: #484d5c;
+    color: #faf7ee; font-size: 15px;
+    padding: 6px 9px; min-height: 32px;
+}
+.sheet-editor .unity-base-text-field__input:focus { border-color: var(--vtt-accent-primary); }
+.sheet-editor .unity-integer-field { width: 88px; margin-right: 12px; }
+.sheet-editor .unity-toggle__label { min-width: 0; width: 55px; color: var(--vtt-text-main); }
+.sheet-edit-stat { width: 72px; -unity-font-style: bold; }
+.sheet-edit-mod { width: 75px; color: var(--vtt-accent-primary); }
+.sheet-edit-skill { width: 52%; }
+.sheet-edit-button {
+    flex-grow: 1; flex-basis: 0; height: 35px;
+    background-color: #282c37; color: #f4f1e8;
+    border-width: 1px; border-radius: 7px; border-color: #444955;
+    margin: 2px 3px; font-size: 15px;
+}
+.sheet-edit-selected { background-color: #38342d; color: #f8d58a; border-color: #baa06c; }
+.sheet-edit-button:hover { background-color: #414552; }
+.sheet-edit-primary { background-color: #f8d58a; color: #17191f; -unity-font-style: bold; }
+.sheet-edit-primary:hover { background-color: #ffe7b9; }
+.sheet-edit-message { white-space: normal; color: #ffcb9e; margin: 4px; }

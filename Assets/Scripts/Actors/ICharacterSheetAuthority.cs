@@ -19,6 +19,8 @@ namespace GameCore.Actors
         bool HasInspiration { get; }
 
         void RequestSetTemporaryHitPoints(int value);
+        void RequestAdjustTemporaryHitPoints(int delta);
+        void RequestAdjustExhaustionLevel(int delta);
         void RequestSetDeathSaves(int successes, int failures);
         void RequestResetDeathSaves();
         void RequestToggleCondition(string conditionId);

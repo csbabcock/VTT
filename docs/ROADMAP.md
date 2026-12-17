@@ -2,7 +2,7 @@
 
 Rules decision (confirmed): Rowan keeps the Artificer class and Cartographer subclass from the supplied published Eberron: Forge of the Artificer sheet. This is the sole revised-rules exception. Everything else uses 2014 rules, including spells, feats, equipment and general combat. Exported 2024 labels outside the retained class/subclass mechanics are provenance only, not selected rules. This supersedes the earlier discretionary mixed-edition policy.
 
-Confirmed scope: the first release supports the actual party's classes, levels, spells and features, not every 2014 core class across levels 1-20. All six required systems still gate the first group encounter. The five level-9 characters are recorded in [PARTY_ROSTER](PARTY_ROSTER.md); sheet selections are captured in PARTY_FEATURE_COVERAGE.md; the rules policy is confirmed; detailed content mapping remains.
+Confirmed scope: the first release supports the actual party's classes, levels, spells and features, not every 2014 core class across levels 1-20. All six required systems still gate the first group encounter. The five level-9 characters are recorded in [PARTY_ROSTER](PARTY_ROSTER.md); sheet selections are captured in PARTY_FEATURE_COVERAGE.md; the rules policy is confirmed; the [664 source mappings](PARTY_FEATURE_COVERAGE.md) are recorded. Reconciliation remains open.
 
 Updated 2026-12-11. Target: Windows PC, about six users including DM, D&D 5e **2014**.
 Pace: aim for one or two small, finished feature slices per week. This is a planning
@@ -35,7 +35,7 @@ content mappings follow the execution plan; do not silently redefine functional 
 - [Active task](ACTIVE_TASK.md): one current task and exact next action.
 - [Previous roadmap](tasks/2026-12-11-roadmap-before-replan.md): archived plan.
 
-F-01 passed on 2026-12-12; F-02 has a successful Windows build and local host launch, with client/remote checks incomplete. F-03 implementation and automated validation passed (301 EditMode tests); live multiplayer verification is pending. F-04 implementation passed 324 EditMode tests on 2026-12-13; live two-actor checks remain pending. F-05 passed 340 EditMode tests and a single-host Editor runtime scenario on 2026-12-13; remote-client permissions, replication, and manual enemy movement/attack UI remain pending. S-02a creation/save/reload passed in the connected Editor with 383/383 full EditMode tests; standalone text-catalog packaging and runtime write-failure paths remain unverified. Other tasks remain Backlog. Existing code is a starting
+F-01 passed on 2026-12-12; F-02 has a successful Windows build and local host launch, with client/remote checks incomplete. F-03 implementation and automated validation passed (301 EditMode tests); live multiplayer verification is pending. F-04 implementation passed 324 EditMode tests on 2026-12-13; live two-actor checks remain pending. F-05 passed 340 EditMode tests and a single-host Editor runtime scenario on 2026-12-13; remote-client permissions, replication, and manual enemy movement/attack UI remain pending. S-02a creation/save/reload passed in the connected Editor with 383/383 full EditMode tests; standalone text-catalog packaging and runtime write-failure paths remain unverified. S-01a mapping is recorded with one unresolved occurrence (Rowan’s Martial Weapon Training). S-03a passed owner and DM edits, save conflict and rejoin checks with two local Editor clients. Standalone verification remains open. S-04a HP and temporary HP edits passed a host/client Editor check. Death outcomes and rests remain open. Existing code is a starting
 point, not a Done verdict. Use Ready / In progress / Blocked / Done and record dated
 acceptance evidence. Keep one task in progress. Copy its done check into ACTIVE_TASK,
 then split any large row into one observable behavior per development session.
@@ -67,10 +67,10 @@ state changes and persistence, not just displaying calculated values.
 
 | ID | Feature slice | Depends on | Acceptance |
 | --- | --- | --- | --- |
-| S-01 | Define 2014 coverage matrix for the actual level-9 party; leveling deferred. | Party details | List each sheet section/class feature/resource as automated, tracked, or unsupported; explicitly agree exclusions. |
+| S-01 Mapping recorded, audit paused | Define 2014 coverage matrix for the actual level-9 party; leveling deferred. | Party details | List each sheet section/class feature/resource as automated, tracked, or unsupported; explicitly agree exclusions. |
 | S-02 Implemented (2026-12-13) | Create -> validate -> save -> refresh list -> reload. | F-01 | Connected Editor create/restart/reload passed; 383/383 EditMode. Invalid/write-failure regressions pass at service/form-state level. Standalone text catalog packaging and runtime write failure remain unverified. |
-| S-03 | Complete identity, ability, skill, save/proficiency and derived-stat display/edit flow. | S-01, S-02 | Changes consistently update derived values; persistence and authorized DM/player edits work. |
-| S-04 | Complete combat state, hit dice/rest and limited-resource tracking. | S-03, F-03 | Damage/healing/temporary HP, conditions/death state and selected resources update correctly; agreed reset rules tested. |
+| S-03 In progress | Complete identity, ability, skill, save/proficiency and derived-stat display/edit flow. | S-01, S-02 | Changes consistently update derived values; persistence and authorized DM/player edits work. |
+| S-04 In progress | Complete combat state, hit dice/rest and limited-resource tracking. | S-03, F-03 | Damage/healing/temporary HP, conditions/death state and selected resources update correctly; agreed reset rules tested. |
 | S-05 | Connect equipment, actions, spells and features to sheet UI. | I-03, C-05, S-04 | Sheet reflects equipped loadout, usable actions, known/prepared spells and resource availability; no essential placeholder tabs. |
 | S-06 | Validate full party sheets across save/reload and multiplayer. | S-05 | Each actual character is usable for a full turn and rest/resource workflow with correct ownership and replicated public state. |
 

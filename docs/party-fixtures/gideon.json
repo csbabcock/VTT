@@ -6,6 +6,8 @@
   "source": {
     "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Gideon.pdf",
     "sha256": "EC0B22C85FF94E131E7F40701BD55CA38796617973BF1E2847D5B075B0B39986",
+    "scoreCalculations": "docs/party-fixtures/gideon-score-calculations.png",
+    "scoreCalculationsSha256": "BAED5C141317E302C4E4132F5D996FF5742A2A0A7E6D9920A29656C698E62F08",
     "pageCount": 7,
     "valuesReadFrom": "PDF widget annotations",
     "olderProjectPdf": "Assets/GameData/CharacterSheets/Gideon.pdf",
@@ -15,21 +17,96 @@
     "olderSnapshot": "Paladin 8, 76 HP, 8d10; stale versus the supplied level-9 source"
   },
   "sourceSnapshot": {
+    "attunementReferences": { "G-I027": "G-I002", "G-I028": "G-I006" },
     "classLevels": { "Paladin": 9 },
     "level": 9,
     "subclass": "Oath of Redemption",
     "species": "Variant Human",
     "background": "Custom Background",
+    "pointBuy": {
+      "pointsRemaining": 0,
+      "budget": 27,
+      "baseScores": { "STR": 15, "DEX": 8, "CON": 15, "INT": 8, "WIS": 8, "CHA": 15 }
+    },
+    "proficiencyBonus": 4,
+    "initiative": -1,
+    "savingThrowTotals": {"STR": 8, "DEX": 3, "CON": 7, "INT": 3, "WIS": 7, "CHA": 12},
+    "skillTotals": {
+      "Acrobatics": -1, "Animal Handling": -1, "Arcana": -1,
+      "Athletics": 8, "Deception": 4, "History": -1,
+      "Insight": 3, "Intimidation": 8, "Investigation": -1,
+      "Medicine": -1, "Nature": -1, "Perception": 3,
+      "Performance": 4, "Persuasion": 8, "Religion": -1,
+      "Sleight of Hand": -1, "Stealth": -1, "Survival": -1
+    },
+    "proficiencies": {
+      "savingThrows": ["WIS", "CHA"],
+      "skills": ["Athletics", "Insight", "Intimidation", "Perception", "Persuasion"],
+      "expertise": [],
+      "halfProficiency": [],
+      "armor": ["Heavy Armor", "Light Armor", "Medium Armor", "Shields"],
+      "weapons": ["Martial Weapons", "Simple Weapons"],
+      "tools": ["Smith's Tools", "Vehicles (Land)"],
+      "languages": ["Common"]
+    },
     "abilities": { "STR": 19, "DEX": 8, "CON": 16, "INT": 8, "WIS": 8, "CHA": 18 },
     "armorClass": 20,
+    "coinPanelPage2": { "CP": 12, "SP": 8, "EP": 1, "GP": 50, "PP": 0 },
     "maxHitPoints": 85,
     "walkingSpeed": 30,
     "hitDice": "9d10"
   },
-  "releaseTarget": { "classLevels": { "Paladin": 9 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "releaseTarget": {
+    "proficiencySources": {
+      "skills": {
+        "unassigned": ["Athletics", "Insight", "Intimidation", "Perception", "Persuasion"]
+      },
+      "tools": {
+        "unassigned": ["Smith's Tools", "Vehicles (Land)"]
+      }
+    },
+    "languages": ["Common"],
+    "advancement": {
+      "variantHumanIncrease": { "CON": 1, "CHA": 1 },
+      "variantHumanFeat": "G-F037",
+      "heavyArmorMaster": { "STR": 1 },
+      "paladin4Feat": "G-F034",
+      "paladin8Increase": { "CHA": 2 }
+    },
+    "abilities": { "STR": 16, "DEX": 8, "CON": 16, "INT": 8, "WIS": 8, "CHA": 18 },
+    "strengthDecision": "User confirmed 16 including all permanent increases and Heavy Armor Master. G-I002 stays inert.",
+    "strengthChecks": {
+      "athletics": 7,
+      "saveWithoutAura": 3,
+      "saveWithOwnAura": 7,
+      "attacks": {
+        "G-A001": { "toHit": 7, "damage": "1d6+5" },
+        "G-A002": { "toHit": 7, "damage": "1d6+5" },
+        "G-A003": { "toHit": 9, "damage": "1d8+7" },
+        "G-A004": { "toHit": 7, "damage": "4" }
+      }
+    },
+    "startingLoadout": {
+      "armor": "G-I004",
+      "shield": "G-I009",
+      "heldWeapon": "G-I005",
+      "stowed": ["G-I003", "G-I012"],
+      "activeAttunements": [],
+      "expectedArmorClass": 20
+    },
+    "duplicateInventoryRows": { "G-I026": "G-I025", "G-I034": "G-I021", "G-I035": "G-I022", "G-I036": "G-I018", "G-I037": "G-I025", "G-I038": "G-I029", "G-I039": "G-I030", "G-I040": "G-I031", "G-I041": "G-I032", "G-I042": "G-I019", "G-I043": "G-I020" },
+    "exportOnlySpellRows": ["G-S046", "G-S057", "G-S058"],
+    "heirloom": { "itemRow": "G-I012", "attackRow": "G-A001", "baseItem": "Shortsword", "displayName": "Father's Short Sword" },
+    "classLevels": { "Paladin": 9 },
+    "totalLevel": 9,
+    "rulesPolicy": "2014"
+  },
   "coverageCatalog": {
     "document": "docs/PARTY_FEATURE_COVERAGE.md",
     "section": "Gideon",
-    "catalogMappingStatus": "Pending"
+    "catalogMappingStatus": "Recorded",
+    "mappingDocument": "docs/party-fixtures/gideon-coverage.md",
+    "reconciliationStatus": "Open; see mapping document",
+    "runtimeAcceptance": "Unverified"
   }
 }

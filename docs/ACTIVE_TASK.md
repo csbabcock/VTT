@@ -1,85 +1,75 @@
-# Active task: first-encounter implementation handoff
+# Active task — S-04a combat resources
 
-Updated 2026-12-13. Continue authorized work through `docs/IMPLEMENTATION_PLAN.md`;
-the user asked not to stop at slice boundaries. Preserve existing local changes,
-asset GUIDs, pinned Editor/packages, and do not stage or commit. Live multiplayer
-verification remains explicitly pending.
+Updated 2026-12-16. The user wants players and the DM to maintain current
+values in the game. Stop reconstructing character creation history. Revisit
+a specific source only if a playable feature needs it. Preserve the
+[S-01a checkpoint](tasks/2026-12-16-s01a-checkpoint.md), fixture decisions,
+the 2014 policy and Rowan’s class exception. R-F047 stays open.
+Keep runtime templates unchanged while building these features.
 
-## Completed slices and evidence
+## Implemented
 
-- F-03 host-authoritative attacks: implementation and 301/301 EditMode tests;
-  handoff `tasks/2026-12-12-f03-authoritative-attacks.md`.
-- F-04 independent actor identity: implementation and 324/324 full EditMode;
-  handoff `tasks/2026-12-13-f04-actor-identity.md`.
-- F-05 enemy spawn/control/turn lifecycle: implementation and **340/340** full
-  EditMode on pinned Unity 6000.7.0a6. Logs: `Logs/F-05/editmode.xml` and
-  `Logs/F-05/tests.log`. Enemy authoring, free grid placement, host spawn/remove/
-  reset, actor selection, NPC input isolation and defeat handling are covered.
-  Single-host runtime integration passed 2026-12-13: two enemies spawned with unique
-  actor IDs, host `CanControlEnemy` authorization and local selection passed, turns
-  cycled, removing the active actor advanced the turn, and reset restored authored
-  HP and spawn position. This found and fixed an authored-HP clamp defect. The manual
-  movement/attack UI was not exercised. Focused regression results and full
-  scenario are in [F-05 runtime handoff](tasks/2026-12-13-f05-host-runtime.md).
-  Remote-client permission/replication and six-user verification remain pending.
+- Edit in the sheet header opens Character, Skills and Training. Enter final
+  scores, saving throw proficiencies, AC, name, player, background, alignment,
+  skill tiers, tools, languages, armor and weapon training, and optional notes.
+  AC is an explicit total until I-03. Notes confer no mechanics. Class, level,
+  species, progression and equipped item automation are outside this slice.
+- SheetEditView and InGameUIPresenter.SheetEditing use a detached draft and
+  retain the selected actor. SheetEditData checks inputs before applying
+  changes. CharacterSheetUIUpdater displays the same AC used by combat.
+- NetworkCharacterIdentity.Sheet accepts owner requests or host edits on
+  player objects. Host checks the original values, validates and serializes
+  edits per actor. The owner writes the selected character through
+  JsonPlayerDataService and acknowledges the result. Host applies only on
+  success. A timeout after a write may require rejoining to reconcile.
+  The public name and combat state use the existing replication path.
+- Player JSON replaces atomically. Editing a bundled template creates a
+  same-filename persistent player copy. No changes to Unity or package pins.
+  Existing join logic still starts characters at full HP.
 
-## Completed: S-02a character creation and persistence
+## Validation
 
-Safe unique player-file creation, character mapping, visible validation/write
-feedback, main-menu refresh/selection, and background choice persistence are
-implemented. Runtime rules catalog: 47 backgrounds and 97 typed choices; the build
-processor includes the text sources in StreamingAssets. Unity 6000.7.0a6 full
-EditMode passed **383/383**. Connected Editor created a character, preserved two
-background languages across a Play mode restart/reload, and refreshed/selected it
-in the menu. UI capture: `Temp/UIReview/S-02a-background-choice-final.png`.
-Standalone packaging and runtime write failure were not verified. Full evidence:
-[S-02a handoff](tasks/2026-12-13-s02a-character-creation.md).
+Base commit 063e7f1. Inventory in Logs/DevelopmentHarness/snapshot-20261217-004506-107.json.
+Opened Unity 6000.7.0a6. S-03a EditMode run passed 394/394 including
+10 SheetEditTests. See Logs/S03-all.json and Logs/S03a-editor.log. The first
+UI test missed events on a detached tree. Attaching the panel fixed it.
+Inspected three tabs and corrected overlapping training fields. Screenshots
+in Logs/S03-game.png and Logs/S03Sheet.png.
 
-## Current slice: S-01a party fixture/source normalization
+In Playground Play Mode a synthetic host-owned player exercised the DM
+inspection button and save through UI Toolkit events. File and host agreed
+on AC 19, initiative +3, Stealth +7, DEX save +5, languages and name.
+A second save lowered CON and clamped HP to 22/22. Test file removed.
+Final notes and input gating changes received EditMode coverage only.
+A loopback Playground host and two Multiplayer Play Mode clients verified
+owner edits through the request API, DM edits through the UI, owner disk,
+public name and HP, private DEX and Stealth, wrong-owner refusal, stale
+draft refusal and an externally changed save file. Rejoining with a new
+client ID restored the saved DEX 18 and Stealth +8. Test files and driver
+removed. Play Mode stopped with default scenario restored. Full process
+restart, standalone builds and disconnect during save remain unverified.
 
-F-06 real six-user rehearsal remains pending due to its actual-PC/user requirement;
-continue independent S-01a mapping without claiming local tests prove multiplayer.
+## S-04a HP and combat edits
 
-Acceptance from `docs/IMPLEMENTATION_PLAN.md`: one implementation fixture per PC,
-retain the original PDF as evidence, and map each catalog entry to selected rules
-source, disposition (Automated / Tracked / Deferred / Unresolved), parent task and
-acceptance evidence. Keep the confirmed 2014 policy, with Rowan's published
-Artificer/Cartographer class/subclass as the only rules-version exception. Nine
-named homebrew item effects stay deferred/inert.
+CharacterCombatStateRules.Apply resolves one edit against current state.
+DirectCharacterSheetAuthority, CombatSheetMutator and NetworkCharacterIdentity
+(including Attacks.ServerDamageable) use it. Negative HP deltas consume
+temporary HP first. Healing from zero clears both death save counts.
+Absolute corrections remain manual. Temp HP and exhaustion buttons send
+deltas. Owner RPC now carries a single edit. Use matching builds on peers.
 
-Source audit findings:
+402/402 EditMode passed (Logs/S04-all.json). Playground host plus one
+Editor client verified rapid changes. Five temp increments and three
+damage left 28 HP and 2 temp. Six damage through the server adapter left
+24 HP. The probe initially selected the wrong reflection constructor.
+Retried with an explicit object array in the host. Client then requested
+-24 HP, 2/1 saves, +4 HP. Both peers showed 4 HP, 0 temp, 0/0 saves and
+exhaustion 2 (Logs/hp04-client.log). This tested the damage adapter,
+not attack selection or hit resolution. Temporary scenario and driver removed.
 
-- Authoritative originals for all five PCs were imported byte-for-byte, SHA-256
-  verified, into `Assets/GameData/CharacterSheets/PartyReleaseSource/`. They are
-  all level 9, matching the roster target. Rowan had no older bundled copy.
-- The older in-project PDFs and JSON templates for Apateon, Gideon, Joan and Sergio
-  are stale snapshots: Apateon Bard 8/59 HP, Gideon Paladin 8/76 HP, Joan Cleric
-  2/Wizard 6/53 HP, Sergio Fighter 8/76 HP. Preserve them for history; do not bump
-  their fields to fabricate current fixtures.
-- Existing JSON templates omit inventory, spells/preparation and many features;
-  Rowan's loadout/equipped armor and background mapping also need reconciliation.
+## Next step
 
-Five source/target authoring fixtures now exist in `docs/party-fixtures/`; they link
-to the retained PDFs and record class levels, sheet snapshots, release policy, and
-the four stale-template hashes. Their catalog mapping status is still Pending.
-Next: map each catalog feature, item, and spell to selected rules source, disposition,
-parent task, and acceptance evidence. Keep unresolved newer-only choices explicit;
-do not rewrite runtime templates until that mapping and the open reconciliation
-items are recorded.
-
-Fresh inventory after the F-05 runtime fix: `Logs/DevelopmentHarness/snapshot-20261214-024614-876.json`.
-HEAD `d54a4003976b97234bea96bcc1069bc48db5f8db`; preserve the deliberate dirty tree,
-all pinned versions and the modified LiberationSans asset. Editor is stopped on the
-pinned Unity 6000.7.0a6. Avoid recompiles during Play mode: a prior hot reload caused
-one MainMenu initialization exception and two Netcode teardown exceptions; clean
-start/stop afterward produced no new errors.
-
-## Preserved worktree and constraints
-
-The tree is deliberately dirty with prior package/ruleset work and F-03/F-04/F-05
-changes. The modified LiberationSans asset is preserved as found. Initial F-05
-status/backups are under `Logs/F-05/before` and `Logs/F-05/git-before.txt`.
-Do not clean or revert unrelated files. Prior pinned versions were verified and
-must remain unchanged. Live multiplayer and F-05 remote-client permission/replication
-remain unverified; F-05 single-host runtime was checked as recorded above. The S-02a
-UI was visually inspected in the connected Editor.
+Continue S-04a with zero-HP transitions, stabilization and death save
+handling. Distinguish knocked out, stable and dead before allowing ordinary
+healing. Keep manual DM corrections. Test damage at zero and revival on
+host/client. Hit dice, rests, limited resources and F-06 remain open.

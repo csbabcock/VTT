@@ -8,6 +8,7 @@ using GameCore.Combat.Services;
 using GameCore.Combat.Targeting;
 using GameCore.EncounterMode;
 using GameCore.EncounterMode.Services;
+using GameCore.PlayerData;
 using GameCore.PlayerData.Rulesets;
 using Unity.Netcode;
 
@@ -118,9 +119,7 @@ namespace GameCore.Networking
             public void ApplyDamage(int amount)
             {
                 if (!_target.IsServer || amount <= 0) return;
-                var state = _target.CombatState;
-                state.CurrentHitPoints -= amount;
-                _target.ApplyCombatStateAuthoritative(state);
+                _target.ApplyCombatEdit(CombatSheetEdit.AdjustHp, -amount);
             }
         }
     }

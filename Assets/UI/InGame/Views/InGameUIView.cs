@@ -117,6 +117,8 @@ namespace GameCore.UI.InGame
             return _characterSheetPanel.style.display == DisplayStyle.Flex;
         }
 
+        public bool IsEditingSheet => _characterSheetPanel?.ClassListContains("editing-sheet") == true;
+
         /// <summary>
         /// Checks if the mouse is currently over any visible HUD panel (character sheet, game log,
         /// controls cheatsheet, turn banner, DM panels, etc.).

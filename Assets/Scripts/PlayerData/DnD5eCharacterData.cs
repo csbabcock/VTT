@@ -27,6 +27,8 @@ namespace GameCore.PlayerData
         public string race = "";
         public string subrace = "";
         public string background = "";
+        // Player/DM reference only. Never used to grant automatic bonuses.
+        public string sheetNotes = "";
         public string alignment = "";
         public string playerName = "";
         public int experiencePoints = 0;

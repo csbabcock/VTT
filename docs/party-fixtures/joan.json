@@ -6,6 +6,8 @@
   "source": {
     "pdf": "Assets/GameData/CharacterSheets/PartyReleaseSource/Joan.pdf",
     "sha256": "C36A5B496B5D7C6E4ADC3BCA7C527009C973EFE22B740A9430EBD339E72AC68D",
+    "scoreCalculations": "docs/party-fixtures/joan-score-calculations.png",
+    "scoreCalculationsSha256": "3557D51D0CA70077B7964B869D3F3ABB3EF055E0731196FE443EC59DC4C01347",
     "pageCount": 7,
     "valuesReadFrom": "PDF widget annotations",
     "olderProjectPdf": "Assets/GameData/CharacterSheets/Joan.pdf",
@@ -15,21 +17,128 @@
     "olderSnapshot": "Cleric 2 / Wizard 6, 53 HP, 2d8 + 6d6; stale versus the supplied level-9 source"
   },
   "sourceSnapshot": {
+    "attunementReferences": { "J-I027": "J-I002", "J-I028": "J-I003" },
     "classLevels": { "Cleric": 3, "Wizard": 6 },
     "level": 9,
     "subclasses": { "Cleric": "Twilight Domain", "Wizard": "Chronurgy" },
     "species": "Harengon",
+    "size": "Medium",
     "background": "Sage",
+    "pointBuy": {
+      "pointsRemaining": 0,
+      "budget": 27,
+      "baseScores": { "STR": 8, "DEX": 14, "CON": 14, "INT": 15, "WIS": 12, "CHA": 8 }
+    },
+    "proficiencyBonus": 4,
+    "initiative": 9,
+    "savingThrowTotals": {"STR": -1, "DEX": 2, "CON": 2, "INT": 3, "WIS": 6, "CHA": 3},
+    "skillTotals": {
+      "Acrobatics": 2, "Animal Handling": 2, "Arcana": 7,
+      "Athletics": -1, "Deception": -1, "History": 7,
+      "Insight": 6, "Intimidation": -1, "Investigation": 3,
+      "Medicine": 2, "Nature": 3, "Perception": 6,
+      "Performance": -1, "Persuasion": -1, "Religion": 7,
+      "Sleight of Hand": 2, "Stealth": 2, "Survival": 2
+    },
+    "proficiencies": {
+      "savingThrows": ["WIS", "CHA"],
+      "skills": ["Arcana", "History", "Insight", "Perception", "Religion"],
+      "expertise": [],
+      "halfProficiency": [],
+      "armor": ["Heavy Armor", "Light Armor", "Medium Armor", "Shields"],
+      "weapons": ["Martial Weapons", "Simple Weapons"],
+      "tools": ["Tinker's Tools"],
+      "languages": ["Celestial", "Common"]
+    },
     "abilities": { "STR": 8, "DEX": 14, "CON": 14, "INT": 17, "WIS": 14, "CHA": 8 },
     "armorClass": 18,
+    "coinPanelPage2": { "CP": 4, "SP": 2, "EP": 1, "GP": 105, "PP": 0 },
     "maxHitPoints": 60,
     "walkingSpeed": 30,
-    "hitDice": "3d8 + 6d6"
+    "hitDice": "3d8 + 6d6",
+    "spellcasting": {
+      "proficiencyBonus": 4,
+      "Cleric": { "ability": "WIS", "saveDC": 14, "featureAttack": 6, "spellListAttack": 7 },
+      "Wizard": { "ability": "INT", "saveDC": 15, "featureAttack": 7, "spellListAttack": 8 },
+      "wizardCantripRows": ["J-S004", "J-S005", "J-S006", "J-S007"],
+      "wizardLeveledRowsByLevel": {
+        "1": ["J-S042", "J-S043", "J-S044", "J-S045", "J-S046"],
+        "2": ["J-S085", "J-S086", "J-S087"],
+        "3": ["J-S088", "J-S089", "J-S090"]
+      },
+      "clericDomainRows": ["J-S012", "J-S013", "J-S049", "J-S050"],
+      "featCantripRow": "J-S008"
+    },
+    "attunementRows": ["J-I027", "J-I028"],
+    "staffOfPower": { "itemRow": "J-I001", "attackRow": "J-A003", "displayedCharges": 10, "capacity": 20 }
   },
-  "releaseTarget": { "classLevels": { "Cleric": 3, "Wizard": 6 }, "totalLevel": 9, "rulesPolicy": "2014" },
+  "releaseTarget": {
+    "languages": ["Common", "Celestial"],
+    "proficiencySources": {
+      "skills": {
+        "background": ["Arcana", "History"],
+        "J-F019": ["Insight", "Religion"],
+        "J-F043": ["Perception"]
+      },
+      "tools": {
+        "unassigned": ["Tinker's Tools"]
+      }
+    },
+    "advancement": {
+      "harengonIncrease": { "INT": 1, "WIS": 2 },
+      "wizard4Feat": "J-F048",
+      "telekineticIncrease": { "INT": 1 }
+    },
+    "abilities": { "STR": 8, "DEX": 14, "CON": 14, "INT": 17, "WIS": 14, "CHA": 8 },
+    "startingLoadout": {
+      "armor": "J-I005",
+      "shield": "J-I006",
+      "heldWeapon": null,
+      "stowed": ["J-I001", "J-I003"],
+      "activeAttunements": ["J-I003"],
+      "expectedArmorClass": 18
+    },
+    "duplicateInventoryRows": { "J-I029": "J-I026", "J-I036": "J-I016" },
+    "exportOnlySpellRows": ["J-S084"],
+    "classLevels": { "Cleric": 3, "Wizard": 6 },
+    "totalLevel": 9,
+    "rulesPolicy": "2014",
+    "startingWizardBook": {
+      "decision": "User confirmed 2026-12-15 that the 11 displayed leveled Wizard spells are the starting book.",
+      "rows": ["J-S042", "J-S043", "J-S044", "J-S045", "J-S046", "J-S085", "J-S086", "J-S087", "J-S088", "J-S089", "J-S090"]
+    },
+    "castingBaseline": {
+      "Cleric": { "baseAttack": 6, "saveDC": 14, "preparationLimitExcludingDomain": 5, "highestClassSpellLevel": 2 },
+      "Wizard": { "baseAttack": 7, "saveDC": 15, "preparationLimit": 9, "highestClassSpellLevel": 3 },
+      "sharedSlotsByLevel": [4, 3, 3, 3, 1]
+    }
+  },
+  "reconciliation": {
+    "wizardPreparations": null,
+    "clericDiscretionaryPreparations": null,
+    "spellListAttackDelta": 1,
+    "attackDeltaSource": {
+      "itemRow": "J-I002",
+      "attunementReference": "J-I027",
+      "name": "Time Weaver Stopwatch",
+      "provenance": "User-confirmed homebrew focus based on a +1 wand, 2026-12-15",
+      "whileHeld": {
+        "spellAttackBonus": 1,
+        "ignoreHalfCoverOnSpellAttacks": true
+      },
+      "releaseDisposition": "Deferred"
+    },
+    "staffHeld": false,
+    "staffAttunedForRelease": false,
+    "deferredStopwatchEffects": "Inert",
+    "unknownValues": "Null means unconfirmed. Preserve the source rows separately from release choices."
+  },
   "coverageCatalog": {
     "document": "docs/PARTY_FEATURE_COVERAGE.md",
     "section": "Joan",
-    "catalogMappingStatus": "Pending"
+    "catalogMappingStatus": "Recorded",
+    "mappingDocument": "docs/party-fixtures/joan-coverage.md",
+    "reconciliationStatus": "Open; see mapping document",
+    "runtimeAcceptance": "Unverified"
   }
 }

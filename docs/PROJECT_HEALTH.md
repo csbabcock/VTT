@@ -1,5 +1,31 @@
 # Project Health
 
+## S-04a combat edits - 2026-12-16
+
+402/402 EditMode passed. A Playground host and one Editor client agreed
+on rapid temp HP edits, server damage overflow, healing from zero, cleared
+death saves and preserved exhaustion. The test invoked the damage adapter
+directly. Full attack resolution, death states and rests remain open.
+
+## S-03a sheet editing - 2026-12-16
+
+Unity 6000.7.0a6 passed 394/394 EditMode tests including ten sheet edit
+checks. A temporary host-owned Playground character saved through the DM
+sheet and reloaded with matching training, AC and identity. A second save
+clamped HP after a CON reduction. A Playground host and two local Editor
+clients verified owner and DM edits, visibility, rejection of stale and
+wrong-owner requests, a file conflict and rejoin from disk. Disconnect
+during save and standalone persistence remain unverified. Historical fixture
+reconciliation is paused while feature work continues.
+
+## S-01a coverage mapping - 2026-12-15
+
+The [mapping handoff](tasks/2026-12-15-s01a-source-mapping.md) records 664 catalog
+occurrences across five fixtures. Only Rowan's Martial Weapon Training
+remains unresolved in the catalog. Loadout and ability reconciliation continues. Joan's starting book now
+contains the eleven user-confirmed leveled Wizard spells. Runtime acceptance
+remains open. This supersedes the pending mapping status in the December 13 audit.
+
 ## F-05 host runtime and authored enemy HP - 2026-12-13
 
 Connected pinned Unity 6000.7.0a6 Editor runtime: hosted Playground, spawned two

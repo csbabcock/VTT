@@ -76,15 +76,9 @@ namespace GameCore.UI.InGame
             if (root == null || data == null || calculator == null)
                 return;
 
-            IRulesetContentQuery query = RulesetContentQueryProvider.GetOrCreate("DnD5e");
-            ClassDefinition classDef = null;
-            if (!string.IsNullOrWhiteSpace(data.characterClass))
-                DnD5eDerivedStats.TryResolveClassDefinition(query.GetClasses(), data.characterClass, out classDef);
-
             int level = Mathf.Max(1, data.level);
-            int maxHp = DnD5eDerivedStats.CalculateMaxHitPointsForLevel(classDef, data.constitutionModifier, level);
-            int ac = DnD5eDerivedStats.CalculateUnarmoredArmorClass(classDef,
-                data.dexterityModifier, data.constitutionModifier, data.wisdomModifier);
+            int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
+            int ac = data.armorClass;
 
             int displayCurrent = Mathf.Clamp(data.currentHitPoints, 0, maxHp);
 
