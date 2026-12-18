@@ -23,6 +23,9 @@ namespace GameCore.Actors
         void RequestAdjustExhaustionLevel(int delta);
         void RequestSetDeathSaves(int successes, int failures);
         void RequestResetDeathSaves();
+        void RequestRollDeathSave();
+        void RequestStabilize();
+        void RequestRevive(int hitPoints);
         void RequestToggleCondition(string conditionId);
         void RequestSetExhaustionLevel(int level);
         void RequestSetInspiration(bool hasInspiration);

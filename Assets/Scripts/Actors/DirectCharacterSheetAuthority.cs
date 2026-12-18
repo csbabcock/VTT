@@ -55,6 +55,10 @@ namespace GameCore.Actors
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
 
+        public void RequestRollDeathSave() => RequestCombatMutation(CombatSheetEdit.RollDeathSave, 0);
+        public void RequestStabilize() => RequestCombatMutation(CombatSheetEdit.Stabilize, 0);
+        public void RequestRevive(int hitPoints) => RequestCombatMutation(CombatSheetEdit.Revive, hitPoints);
+
         public void RequestToggleCondition(string conditionId)
         {
             if (DnD5eConditions.TryParse(conditionId, out var flag))
@@ -79,6 +83,9 @@ namespace GameCore.Actors
             bool isOwner = _actor != null && CharacterCombatMutationPolicy.IsLocalOwner(_actor);
             if (!CharacterCombatMutationPolicy.CanMutate(isDm, isOwner))
                 return;
+            if (edit == CombatSheetEdit.Revive && !isDm) return;
+            if (edit == CombatSheetEdit.RollDeathSave)
+                value = new GameCore.Combat.UnityRandomSource().RollDie(20);
 
             CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary).ApplyToSheet(_data);
             NotifyChanged();

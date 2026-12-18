@@ -91,12 +91,12 @@ namespace GameCore.Networking
             _combatState.OnValueChanged -= HandleCombatStateChanged;
         }
 
-        public void RequestDamageFromAttacker(int amount, int attackerOwnerId)
+        public void RequestDamageFromAttacker(int amount, int attackerOwnerId, bool critical = false)
         {
             // Legacy offline entry point. Network combat accepts intent, never a damage amount.
             if (amount <= 0 || IsNetworkActive())
                 return;
-            RequestAdjustCurrentHitPoints(-amount);
+            RequestCombatMutation(CombatSheetEdit.AdjustHp, -amount, critical ? 1 : 0);
         }
 
         public void RequestSetCurrentHitPoints(int value) =>
@@ -115,6 +115,10 @@ namespace GameCore.Networking
             RequestCombatMutation(CombatSheetEdit.SetDeathSaves, successes, failures);
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
+
+        public void RequestRollDeathSave() => RequestCombatMutation(CombatSheetEdit.RollDeathSave, 0);
+        public void RequestStabilize() => RequestCombatMutation(CombatSheetEdit.Stabilize, 0);
+        public void RequestRevive(int hitPoints) => RequestCombatMutation(CombatSheetEdit.Revive, hitPoints);
 
         public void RequestToggleCondition(string conditionId)
         {
@@ -135,9 +139,14 @@ namespace GameCore.Networking
         {
             if (!SessionRoleLocator.IsDungeonMaster && !IsOwner)
                 return;
+            if (edit == CombatSheetEdit.Revive && !SessionRoleLocator.IsDungeonMaster) return;
 
             if (!IsNetworkActive())
+            {
+                if (edit == CombatSheetEdit.RollDeathSave)
+                    value = new GameCore.Combat.UnityRandomSource().RollDie(20);
                 ApplyCombatStateLocal(CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary));
+            }
             else if (IsServer)
                 ApplyCombatEdit(edit, value, secondary);
             else if (IsOwner)
@@ -147,6 +156,9 @@ namespace GameCore.Networking
         private void ApplyCombatEdit(CombatSheetEdit edit, int value, int secondary = 0)
         {
             var state = CombatState;
+            // Never accept a client-supplied die result.
+            if (edit == CombatSheetEdit.RollDeathSave)
+                value = new GameCore.Combat.UnityRandomSource().RollDie(20);
             var next = CharacterCombatStateRules.Apply(state, MaxHitPoints, edit, value, secondary);
             if (!next.Equals(state))
                 ApplyCombatStateAuthoritative(next);
@@ -216,6 +228,7 @@ namespace GameCore.Networking
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void RequestOwnerCombatEditServerRpc(CombatSheetEdit edit, int value, int secondary)
         {
+            if (edit == CombatSheetEdit.Revive) return;
             ApplyCombatEdit(edit, value, secondary);
         }
 

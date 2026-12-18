@@ -354,6 +354,9 @@ namespace GameCore.UI.InGame
         public event System.Action<int> CombatTemporaryHitPointsAdjusted;
         public event System.Action<int, int> CombatDeathSavesChanged;
         public event System.Action CombatDeathSavesReset;
+        public event System.Action CombatDeathSaveRolled;
+        public event System.Action CombatStabilized;
+        public event System.Action CombatRevived;
         public event System.Action<string> CombatConditionToggled;
         public event System.Action<bool> CombatInspirationChanged;
         public event System.Action<int> CombatExhaustionAdjusted;
@@ -1472,6 +1475,9 @@ namespace GameCore.UI.InGame
             _combatSectionView.TemporaryHitPointsAdjusted += delta => CombatTemporaryHitPointsAdjusted?.Invoke(delta);
             _combatSectionView.DeathSavesChanged += (s, f) => CombatDeathSavesChanged?.Invoke(s, f);
             _combatSectionView.DeathSavesReset += () => CombatDeathSavesReset?.Invoke();
+            _combatSectionView.DeathSaveRolled += () => CombatDeathSaveRolled?.Invoke();
+            _combatSectionView.Stabilized += () => CombatStabilized?.Invoke();
+            _combatSectionView.Revived += () => CombatRevived?.Invoke();
             _combatSectionView.ConditionToggled += id => CombatConditionToggled?.Invoke(id);
             _combatSectionView.InspirationChanged += value => CombatInspirationChanged?.Invoke(value);
             _combatSectionView.ExhaustionAdjusted += delta => CombatExhaustionAdjusted?.Invoke(delta);

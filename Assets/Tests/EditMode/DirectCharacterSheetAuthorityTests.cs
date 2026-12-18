@@ -72,7 +72,7 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(2, data.temporaryHitPoints);
             Assert.AreEqual(0, data.currentHitPoints);
             Assert.AreEqual(2, data.deathSaveSuccesses);
-            Assert.AreEqual(1, data.deathSaveFailures);
+            Assert.AreEqual(2, data.deathSaveFailures);
             authority.RequestAdjustCurrentHitPoints(3);
             Assert.AreEqual(3, data.currentHitPoints);
             Assert.AreEqual(2, data.temporaryHitPoints);
@@ -167,6 +167,37 @@ namespace GameCore.Tests.EditMode
 
             Assert.AreEqual(3, authority.DeathSaveSuccesses);
             Assert.AreEqual(0, authority.DeathSaveFailures);
+        }
+
+        [Test]
+        public void RevivalRequiresDmEvenForLocalOwner()
+        {
+            var data = new DnD5eCharacterData { useAuthoredMaxHitPoints = true, maxHitPoints = 20, currentHitPoints = 0, deathSaveFailures = 3 };
+            var service = new InMemoryPlayerDataService(data);
+            var authority = new DirectCharacterSheetAuthority(data, service, new FakeActor(1, service));
+            SessionRoleLocator.LocalRole = SessionRole.Player;
+            authority.RequestRevive(1);
+            authority.RequestRollDeathSave();
+            authority.RequestStabilize();
+            Assert.Zero(data.currentHitPoints);
+            Assert.AreEqual(3, data.deathSaveFailures);
+            SessionRoleLocator.LocalRole = SessionRole.DungeonMaster;
+            authority.RequestRevive(1);
+            Assert.AreEqual(1, data.currentHitPoints);
+            Assert.Zero(data.deathSaveFailures);
+        }
+
+        [Test]
+        public void StrangerCannotStabilizeOrRoll()
+        {
+            SessionRoleLocator.LocalRole = SessionRole.Player;
+            var data = new DnD5eCharacterData { useAuthoredMaxHitPoints = true, maxHitPoints = 20, currentHitPoints = 0 };
+            var authority = new DirectCharacterSheetAuthority(data, new InMemoryPlayerDataService(data));
+            authority.RequestStabilize();
+            authority.RequestRollDeathSave();
+            Assert.AreEqual(CharacterLifeStatus.Dying, CharacterCombatStateRules.GetLifeStatus(authority.CombatState));
+            Assert.Zero(data.deathSaveSuccesses);
+            Assert.Zero(data.deathSaveFailures);
         }
     }
 }

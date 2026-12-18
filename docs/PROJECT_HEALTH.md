@@ -1,5 +1,23 @@
 # Project Health
 
+## S-04a zero-HP outcomes — 2026-12-17
+
+Unity 6000.7.0a6: 429/429 EditMode passed (Logs/S04b-final-all.json).
+Host plus one MPPM client verified dying/stable/dead state, damage at zero,
+critical-hit failures, healing refusal, owner death-save rolls and host-DM UI
+revival. Forged owner revival RPC was refused; wrong-owner convenience requests
+left a DM enemy unchanged. Visual checks covered owner and DM sheets and the
+corrected DM status list. Damage was applied through the server adapter rather
+than full attack selection/resolution. The final offline critical-context
+forwarding change received EditMode coverage only. New fields were not added to
+JSON or combat transport. Pins and templates unchanged.
+
+Roll timing remains manually requested; stabilization/revival are adjudicated
+outcomes, without skill/spell/resource automation. Full unconscious condition
+mechanics, rest recovery, latency, standalone and disconnect checks remain open.
+See [active handoff](ACTIVE_TASK.md). Temporary scenario removed; Editor stopped.
+
+
 ## S-04a combat edits - 2026-12-16
 
 402/402 EditMode passed. A Playground host and one Editor client agreed

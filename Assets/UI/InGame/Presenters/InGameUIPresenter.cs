@@ -175,6 +175,9 @@ namespace GameCore.UI.InGame
             _view.CombatTemporaryHitPointsAdjusted += OnCombatTemporaryHitPointsAdjusted;
             _view.CombatDeathSavesChanged += OnCombatDeathSavesChanged;
             _view.CombatDeathSavesReset += OnCombatDeathSavesReset;
+            _view.CombatDeathSaveRolled += OnCombatDeathSaveRolled;
+            _view.CombatStabilized += OnCombatStabilized;
+            _view.CombatRevived += OnCombatRevived;
             _view.CombatConditionToggled += OnCombatConditionToggled;
             _view.CombatInspirationChanged += OnCombatInspirationChanged;
             _view.CombatExhaustionAdjusted += OnCombatExhaustionAdjusted;
@@ -261,6 +264,9 @@ namespace GameCore.UI.InGame
                 _view.CombatTemporaryHitPointsAdjusted -= OnCombatTemporaryHitPointsAdjusted;
                 _view.CombatDeathSavesChanged -= OnCombatDeathSavesChanged;
                 _view.CombatDeathSavesReset -= OnCombatDeathSavesReset;
+                _view.CombatDeathSaveRolled -= OnCombatDeathSaveRolled;
+                _view.CombatStabilized -= OnCombatStabilized;
+                _view.CombatRevived -= OnCombatRevived;
                 _view.CombatConditionToggled -= OnCombatConditionToggled;
                 _view.CombatInspirationChanged -= OnCombatInspirationChanged;
                 _view.CombatExhaustionAdjusted -= OnCombatExhaustionAdjusted;
@@ -474,6 +480,24 @@ namespace GameCore.UI.InGame
         private void OnCombatDeathSavesReset()
         {
             CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor())?.RequestResetDeathSaves();
+            RefreshCharacterSheetAfterCombatEdit();
+        }
+
+        private void OnCombatDeathSaveRolled()
+        {
+            CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor())?.RequestRollDeathSave();
+            RefreshCharacterSheetAfterCombatEdit();
+        }
+
+        private void OnCombatStabilized()
+        {
+            CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor())?.RequestStabilize();
+            RefreshCharacterSheetAfterCombatEdit();
+        }
+
+        private void OnCombatRevived()
+        {
+            CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor())?.RequestRevive(1);
             RefreshCharacterSheetAfterCombatEdit();
         }
 

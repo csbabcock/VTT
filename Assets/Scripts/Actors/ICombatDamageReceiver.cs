@@ -6,6 +6,6 @@ namespace GameCore.Actors
     /// </summary>
     public interface ICombatDamageReceiver
     {
-        void RequestDamageFromAttacker(int amount, int attackerOwnerId);
+        void RequestDamageFromAttacker(int amount, int attackerOwnerId, bool critical = false);
     }
 }

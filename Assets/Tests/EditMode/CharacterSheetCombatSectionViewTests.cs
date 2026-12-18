@@ -131,5 +131,21 @@ namespace GameCore.Tests.EditMode
             return root;
         }
 
+
+        [Test]
+        public void DeadStatusDisablesHealingAndRollingButKeepsCorrections()
+        {
+            _root.Add(new Label { name = "charsheet-life-status" });
+            _root.Add(new Button { name = "charsheet-death-roll" });
+            _root.Add(new Button { name = "charsheet-stabilize" });
+            _view.Bind(new CharacterCombatState { DeathSaveFailures = 3 }, 20);
+            Assert.AreEqual("Dead", _root.Q<Label>("charsheet-life-status").text);
+            Assert.False(_root.Q<Button>("hp-plus-one").enabledSelf);
+            Assert.False(_root.Q<Button>("charsheet-death-roll").enabledSelf);
+            Assert.True(_root.Q<Button>("charsheet-death-reset").enabledSelf);
+            _view.Bind(new CharacterCombatState { DeathSaveSuccesses = 3 }, 20);
+            Assert.True(_root.Q<Button>("hp-plus-one").enabledSelf);
+            Assert.False(_root.Q<Button>("charsheet-death-roll").enabledSelf);
+        }
     }
 }

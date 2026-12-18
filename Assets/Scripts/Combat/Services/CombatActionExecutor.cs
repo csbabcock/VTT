@@ -99,7 +99,12 @@ namespace GameCore.Combat.Services
                 stats.DamageAbilityModifier);
 
             if (outcome.DidHit && outcome.DamageAmount > 0)
-                target.ApplyDamage(outcome.DamageAmount);
+            {
+                if (target is ICriticalDamageable criticalTarget)
+                    criticalTarget.ApplyDamage(outcome.DamageAmount, outcome.IsCritical);
+                else
+                    target.ApplyDamage(outcome.DamageAmount);
+            }
 
             if (context.IsEncounterActive
                 && attack.Cost != ActionCostKind.None

@@ -26,6 +26,9 @@ namespace GameCore.UI.InGame
         public event Action<int> TemporaryHitPointsAdjusted;
         public event Action<int, int> DeathSavesChanged;
         public event Action DeathSavesReset;
+        public event Action DeathSaveRolled;
+        public event Action Stabilized;
+        public event Action Revived;
         public event Action<string> ConditionToggled;
         public event Action<bool> InspirationChanged;
         public event Action<int> ExhaustionAdjusted;
@@ -73,6 +76,9 @@ namespace GameCore.UI.InGame
             if (_inspirationToggle != null)
                 _inspirationToggle.RegisterValueChangedCallback(evt => InspirationChanged?.Invoke(evt.newValue));
 
+            WireButton(root, "charsheet-death-roll", () => DeathSaveRolled?.Invoke());
+            WireButton(root, "charsheet-stabilize", () => Stabilized?.Invoke());
+            WireButton(root, "charsheet-revive", () => Revived?.Invoke());
             BuildConditionButtons();
             _wired = true;
         }
@@ -87,6 +93,20 @@ namespace GameCore.UI.InGame
                     ? $"+{combat.TemporaryHitPoints}"
                     : "0";
 
+            var status = CharacterCombatStateRules.GetLifeStatus(combat);
+            var label = _root.Q<Label>("charsheet-life-status");
+            if (label != null) label.text = status == CharacterLifeStatus.Dying ? "Unconscious — dying" :
+                status == CharacterLifeStatus.Stable ? "Unconscious — stable" : status.ToString();
+            _root.Q<Button>("charsheet-death-roll")?.SetEnabled(status == CharacterLifeStatus.Dying);
+            _root.Q<Button>("charsheet-stabilize")?.SetEnabled(status == CharacterLifeStatus.Dying);
+            var revive = _root.Q<Button>("charsheet-revive");
+            if (revive != null)
+            {
+                revive.style.display = GameCore.Networking.SessionRoleLocator.IsDungeonMaster ? DisplayStyle.Flex : DisplayStyle.None;
+                revive.SetEnabled(status != CharacterLifeStatus.Conscious);
+            }
+            _root.Q<Button>("hp-plus-one")?.SetEnabled(status != CharacterLifeStatus.Dead);
+            _root.Q<Button>("hp-plus-five")?.SetEnabled(status != CharacterLifeStatus.Dead);
             _boundDeathSuccesses = combat.DeathSaveSuccesses;
             _boundDeathFailures = combat.DeathSaveFailures;
             RefreshDeathSavePips(_deathSaveSuccesses, combat.DeathSaveSuccesses, true);

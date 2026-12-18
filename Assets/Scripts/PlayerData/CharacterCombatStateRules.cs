@@ -3,14 +3,24 @@ namespace GameCore.PlayerData
     public enum CombatSheetEdit : byte
     {
         SetHp, AdjustHp, SetTemporaryHp, AdjustTemporaryHp, SetDeathSaves,
-        ToggleCondition, SetExhaustion, AdjustExhaustion, SetInspiration
+        ToggleCondition, SetExhaustion, AdjustExhaustion, SetInspiration,
+        RollDeathSave, Stabilize, Revive
     }
+
+    public enum CharacterLifeStatus { Conscious, Dying, Stable, Dead }
 
     /// <summary>Validation and clamping rules for <see cref="CharacterCombatState"/> fields.</summary>
     public static class CharacterCombatStateRules
     {
         public const int MaxDeathSaveCount = 3;
         public const int MaxExhaustionLevel = 6;
+
+        // Terminal counts retain the outcome using the existing save/network representation.
+        // Manual HP and pip corrections remain independent and take precedence.
+        public static CharacterLifeStatus GetLifeStatus(CharacterCombatState state) =>
+            state.CurrentHitPoints > 0 ? CharacterLifeStatus.Conscious :
+            state.DeathSaveFailures >= 3 ? CharacterLifeStatus.Dead :
+            state.DeathSaveSuccesses >= 3 ? CharacterLifeStatus.Stable : CharacterLifeStatus.Dying;
 
         // Apply one intent to the latest state. Absolute edits are manual corrections.
         public static CharacterCombatState Apply(CharacterCombatState state, int maxHp,
@@ -23,16 +33,29 @@ namespace GameCore.PlayerData
                     break;
                 case CombatSheetEdit.AdjustHp:
                     if (value < 0)
+                        return ApplyDamage(state, maxHp, -(long)value, secondary != 0);
+                    if (value > 0 && GetLifeStatus(state) != CharacterLifeStatus.Dead)
                     {
-                        long absorbed = System.Math.Min(state.TemporaryHitPoints, -(long)value);
-                        state.TemporaryHitPoints -= (int)absorbed;
-                        value += (int)absorbed;
+                        if (state.CurrentHitPoints == 0)
+                            state.DeathSaveSuccesses = state.DeathSaveFailures = 0;
+                        state.CurrentHitPoints = Adjust(state.CurrentHitPoints, value, maxHp);
                     }
-                    else if (value > 0 && state.CurrentHitPoints == 0)
+                    break;
+                case CombatSheetEdit.RollDeathSave:
+                    return ApplyDeathSave(state, maxHp, value);
+                case CombatSheetEdit.Stabilize:
+                    if (GetLifeStatus(state) == CharacterLifeStatus.Dying)
                     {
+                        state.DeathSaveSuccesses = 3;
+                        state.DeathSaveFailures = 0;
+                    }
+                    break;
+                case CombatSheetEdit.Revive:
+                    if (value > 0 && maxHp > 0)
+                    {
+                        state.CurrentHitPoints = CharacterHitPoints.ClampCurrent(value, maxHp);
                         state.DeathSaveSuccesses = state.DeathSaveFailures = 0;
                     }
-                    state.CurrentHitPoints = Adjust(state.CurrentHitPoints, value, maxHp);
                     break;
                 case CombatSheetEdit.SetTemporaryHp:
                     state.TemporaryHitPoints = ClampTemporaryHitPoints(value);
@@ -59,6 +82,44 @@ namespace GameCore.PlayerData
                     state.HasInspiration = value != 0;
                     break;
             }
+            return state;
+        }
+
+        public static CharacterCombatState ApplyDamage(CharacterCombatState state, int maxHp,
+            long amount, bool critical = false)
+        {
+            if (amount <= 0 || GetLifeStatus(state) == CharacterLifeStatus.Dead) return state;
+            long absorbed = System.Math.Min(state.TemporaryHitPoints, amount);
+            state.TemporaryHitPoints -= (int)absorbed;
+            amount -= absorbed;
+            // Losing temporary HP still means taking damage while already at zero HP.
+            if (amount <= 0 && state.CurrentHitPoints > 0) return state;
+
+            int previousHp = state.CurrentHitPoints;
+            long remaining = amount - previousHp;
+            state.CurrentHitPoints = (int)System.Math.Max(0L, previousHp - amount);
+            if (state.CurrentHitPoints > 0) return state;
+            if (previousHp > 0 || GetLifeStatus(state) == CharacterLifeStatus.Stable)
+                state.DeathSaveSuccesses = state.DeathSaveFailures = 0;
+            if (maxHp > 0 && remaining >= maxHp)
+                state.DeathSaveFailures = 3;
+            else if (previousHp == 0)
+                state.DeathSaveFailures = ClampDeathSaveCount(state.DeathSaveFailures + (critical ? 2 : 1));
+            return state;
+        }
+
+        public static CharacterCombatState ApplyDeathSave(CharacterCombatState state, int maxHp, int natural)
+        {
+            if (GetLifeStatus(state) != CharacterLifeStatus.Dying || natural < 1 || natural > 20)
+                return state;
+            if (natural == 20)
+                return Apply(state, maxHp, CombatSheetEdit.AdjustHp, 1);
+            if (natural < 10)
+                state.DeathSaveFailures = ClampDeathSaveCount(state.DeathSaveFailures + (natural == 1 ? 2 : 1));
+            else
+                state.DeathSaveSuccesses = ClampDeathSaveCount(state.DeathSaveSuccesses + 1);
+            if (state.DeathSaveSuccesses == 3 && state.DeathSaveFailures < 3)
+                state.DeathSaveFailures = 0;
             return state;
         }
 

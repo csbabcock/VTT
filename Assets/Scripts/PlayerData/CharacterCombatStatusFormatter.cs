@@ -11,7 +11,12 @@ namespace GameCore.PlayerData
             var parts = new List<string>(4);
 
             if (maxHp > 0 && state.CurrentHitPoints <= 0)
-                parts.Add($"Dying {state.DeathSaveSuccesses}/{state.DeathSaveFailures}");
+            {
+                var status = CharacterCombatStateRules.GetLifeStatus(state);
+                parts.Add(status == CharacterLifeStatus.Dying
+                    ? $"Dying {state.DeathSaveSuccesses}/{state.DeathSaveFailures}"
+                    : status.ToString());
+            }
 
             if (state.HasInspiration)
                 parts.Add("Inspired");

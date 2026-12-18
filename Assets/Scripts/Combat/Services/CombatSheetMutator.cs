@@ -6,7 +6,7 @@ namespace GameCore.Combat.Services
     /// <summary>Applies combat damage to character sheets with correct offline/network authority rules.</summary>
     public static class CombatSheetMutator
     {
-        public static bool TryApplyDamage(IActor target, IActor attacker, int amount)
+        public static bool TryApplyDamage(IActor target, IActor attacker, int amount, bool critical = false)
         {
             if (amount <= 0 || target == null || attacker == null || ReferenceEquals(target, attacker))
                 return false;
@@ -19,12 +19,12 @@ namespace GameCore.Combat.Services
                 var receiver = FindCombatDamageReceiver(target.Transform);
                 if (receiver != null)
                 {
-                    receiver.RequestDamageFromAttacker(amount, attacker.OwnerId);
+                    receiver.RequestDamageFromAttacker(amount, attacker.OwnerId, critical);
                     return true;
                 }
             }
 
-            return TryApplyDamageOffline(target, amount);
+            return TryApplyDamageOffline(target, amount, critical);
         }
 
         private static ICombatDamageReceiver FindCombatDamageReceiver(UnityEngine.Transform transform)
@@ -39,22 +39,15 @@ namespace GameCore.Combat.Services
             return null;
         }
 
-        private static bool TryApplyDamageOffline(IActor target, int amount)
+        private static bool TryApplyDamageOffline(IActor target, int amount, bool critical)
         {
-            var mutable = CharacterSheetAuthorityHelper.TryGetMutableAuthority(target);
-            if (mutable != null)
-            {
-                mutable.RequestAdjustCurrentHitPoints(-amount);
-                return true;
-            }
-
             var data = target.DataService?.GetCharacterSheet() as DnD5eCharacterData;
             if (data == null)
                 return false;
 
             int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
-            CharacterCombatStateRules.Apply(CharacterCombatState.FromSheet(data), maxHp,
-                CombatSheetEdit.AdjustHp, -amount).ApplyToSheet(data);
+            CharacterCombatStateRules.ApplyDamage(CharacterCombatState.FromSheet(data), maxHp,
+                amount, critical).ApplyToSheet(data);
             NotifyServiceChanged(target.DataService);
             ActorRegistry.NotifyActorUpdated(target);
             return true;

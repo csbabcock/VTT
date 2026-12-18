@@ -139,7 +139,7 @@ namespace GameCore.Tests.EditMode
 
         private CombatActionResult ExecuteWithRoll(
             IAttackParticipant attacker,
-            FakeDamageable target,
+            IDamageable target,
             int naturalRoll,
             IActionEconomyTracker economy = null,
             EncounterContext? context = null)
@@ -200,6 +200,29 @@ namespace GameCore.Tests.EditMode
             public bool TryGetSkill(string skillId, out SkillDefinition skill) { skill = null; return false; }
             public bool TryGetSpell(string spellId, out SpellDefinition spell) { spell = null; return false; }
             public bool TryGetRuleTopic(string topicId, out RuleTopicDefinition topic) { topic = null; return false; }
+        }
+
+        [Test]
+        public void CriticalHitPassesCriticalContextToRecipient()
+        {
+            var target = new CriticalRecipient();
+            var result = ExecuteWithRoll(CreateAttacker(16, 1), target, 20);
+            Assert.True(result.Succeeded);
+            Assert.True(target.Critical);
+            Assert.AreEqual(5, target.Damage);
+        }
+
+        private sealed class CriticalRecipient : ICriticalDamageable
+        {
+            public string DisplayName => "Dying target";
+            public int ArmorClass => 10;
+            public int CurrentHitPoints => 0;
+            public int MaxHitPoints => 20;
+            public bool IsDestroyed => false;
+            public bool Critical;
+            public int Damage;
+            public void ApplyDamage(int amount) => Assert.Fail("Critical context was discarded");
+            public void ApplyDamage(int amount, bool critical) { Damage = amount; Critical = critical; }
         }
     }
 }

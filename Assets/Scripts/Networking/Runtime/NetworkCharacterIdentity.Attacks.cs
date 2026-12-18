@@ -107,7 +107,7 @@ namespace GameCore.Networking
 
         // This adapter is created only by the server request handler. It bypasses local-player
         // sheet editing permissions, never bypassing the attack validation above.
-        private sealed class ServerDamageable : IDamageable
+        private sealed class ServerDamageable : ICriticalDamageable
         {
             private readonly NetworkCharacterIdentity _target;
             public ServerDamageable(NetworkCharacterIdentity target) => _target = target;
@@ -115,11 +115,13 @@ namespace GameCore.Networking
             public int ArmorClass => ActorCombatBridge.GetArmorClass(_target._playerActor);
             public int CurrentHitPoints => _target.CurrentHitPoints;
             public int MaxHitPoints => _target.MaxHitPoints;
-            public bool IsDestroyed => CurrentHitPoints <= 0;
-            public void ApplyDamage(int amount)
+            public bool IsDestroyed => CharacterCombatStateRules.GetLifeStatus(_target.CombatState) == CharacterLifeStatus.Dead;
+            public void ApplyDamage(int amount) => ApplyDamage(amount, false);
+            public void ApplyDamage(int amount, bool critical)
             {
                 if (!_target.IsServer || amount <= 0) return;
-                _target.ApplyCombatEdit(CombatSheetEdit.AdjustHp, -amount);
+                _target.ApplyCombatStateAuthoritative(CharacterCombatStateRules.ApplyDamage(
+                    _target.CombatState, MaxHitPoints, amount, critical));
             }
         }
     }

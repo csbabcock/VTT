@@ -197,6 +197,10 @@
                     <ui:VisualElement name="charsheet-combat-status" class="charsheet-combat-status">
                         <ui:VisualElement class="charsheet-combat-section">
                             <ui:Label text="Death Saves" class="charsheet-combat-section-title" />
+                            <ui:Label name="charsheet-life-status" text="Conscious" class="charsheet-combat-section-title" />
+                            <ui:Button name="charsheet-death-roll" text="Roll Death Save" tooltip="Roll when due at the start of your turn. The host rolls the d20; pips remain editable for corrections." class="diegetic-button diegetic-button-compact" />
+                            <ui:Button name="charsheet-stabilize" text="Mark Stable" tooltip="Apply after successful stabilization has been adjudicated." class="diegetic-button diegetic-button-compact" />
+                            <ui:Button name="charsheet-revive" text="DM: Revive at 1 HP" tooltip="Apply an adjudicated revival. Does not cast a spell or spend resources." class="diegetic-button diegetic-button-compact" />
                             <ui:VisualElement class="charsheet-death-save-row">
                                 <ui:Label text="S" class="charsheet-death-save-label" />
                                 <ui:VisualElement name="charsheet-death-successes" class="charsheet-death-save-pips" />

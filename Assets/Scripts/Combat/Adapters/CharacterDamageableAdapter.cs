@@ -1,9 +1,10 @@
 using System;
 using GameCore.Actors;
+using GameCore.PlayerData;
 
 namespace GameCore.Combat.Adapters
 {
-    public sealed class CharacterDamageableAdapter : IDamageable
+    public sealed class CharacterDamageableAdapter : ICriticalDamageable
     {
         private readonly ICharacterHitPointsAuthority _readHitPoints;
         private readonly IActor _targetActor;
@@ -32,14 +33,16 @@ namespace GameCore.Combat.Adapters
 
         public int MaxHitPoints => _readHitPoints.MaxHitPoints;
 
-        public bool IsDestroyed => CurrentHitPoints <= 0;
+        public bool IsDestroyed => CharacterCombatStateRules.GetLifeStatus(
+            CharacterSheetAuthorityHelper.GetCombatState(_targetActor)) == CharacterLifeStatus.Dead;
 
-        public void ApplyDamage(int amount)
+        public void ApplyDamage(int amount) => ApplyDamage(amount, false);
+        public void ApplyDamage(int amount, bool critical)
         {
             if (amount <= 0 || IsDestroyed || _targetActor == null || _attackerActor == null)
                 return;
 
-            Services.CombatSheetMutator.TryApplyDamage(_targetActor, _attackerActor, amount);
+            Services.CombatSheetMutator.TryApplyDamage(_targetActor, _attackerActor, amount, critical);
         }
     }
 }

@@ -47,7 +47,7 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
-        public void IsDestroyed_WhenHitPointsReachZero()
+        public void DyingTargetRemainsDamageableUntilThirdFailure()
         {
             SessionRoleLocator.LocalRole = SessionRole.DungeonMaster;
             var data = new DnD5eCharacterData
@@ -71,6 +71,11 @@ namespace GameCore.Tests.EditMode
 
             damageable.ApplyDamage(3);
 
+            Assert.IsFalse(damageable.IsDestroyed);
+            damageable.ApplyDamage(1, true);
+            Assert.AreEqual(2, data.deathSaveFailures);
+            Assert.IsFalse(damageable.IsDestroyed);
+            damageable.ApplyDamage(1);
             Assert.IsTrue(damageable.IsDestroyed);
         }
 

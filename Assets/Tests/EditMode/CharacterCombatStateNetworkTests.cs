@@ -25,5 +25,17 @@ namespace GameCore.Tests.EditMode
 
             Assert.AreEqual(core, roundTrip);
         }
+
+        [TestCase(0, 0, CharacterLifeStatus.Dying)]
+        [TestCase(3, 0, CharacterLifeStatus.Stable)]
+        [TestCase(0, 3, CharacterLifeStatus.Dead)]
+        public void TerminalOutcomeSurvivesSheetAndTransport(int successes, int failures, CharacterLifeStatus status)
+        {
+            var sheet = new DnD5eCharacterData { currentHitPoints = 0, deathSaveSuccesses = successes, deathSaveFailures = failures };
+            var state = CharacterCombatStateNetwork.FromCore(CharacterCombatState.FromSheet(sheet)).ToCore();
+            Assert.AreEqual(status, CharacterCombatStateRules.GetLifeStatus(state));
+            state.ApplyToSheet(sheet);
+            Assert.AreEqual(status, CharacterCombatStateRules.GetLifeStatus(CharacterCombatState.FromSheet(sheet)));
+        }
     }
 }
