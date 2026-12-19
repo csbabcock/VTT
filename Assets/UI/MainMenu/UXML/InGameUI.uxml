@@ -417,16 +417,15 @@
 
                     <!-- Features -->
                     <ui:Label text="Class Features" class="section-title" />
-                    <ui:VisualElement name="features-list" class="features-list">
-                        <ui:Button name="feature-fighting-style" class="feature-button" text="Class Feature" />
-                        <ui:Button name="feature-second-wind" class="feature-button" text="Class Feature" />
-                        <ui:Button name="feature-action-surge" class="feature-button" text="Class Feature" />
-                    </ui:VisualElement>
+                    <ui:VisualElement name="features-list" class="features-list" />
 
                     <!-- Rest -->
                     <ui:Label text="Rest Options" class="section-title" />
                     <ui:VisualElement name="rest-buttons-container" class="rest-buttons-container">
-                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest" />
+                        <ui:Label name="rest-dice" class="charsheet-combat-section-title" text="Hit Dice" />
+                        <ui:Button name="short-rest-recharge" class="rest-button-large" text="Short Rest · No Hit Die" />
+                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest · Spend 1 Die" />
+                        <ui:Toggle name="rest-provisions" label="Food and water" tooltip="Reduce exhaustion by one on a long rest" />
                         <ui:Button name="long-rest-button" class="rest-button-large" text="Long Rest" />
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -618,18 +617,17 @@
                 <!-- TAB 5: Features -->
                 <ui:VisualElement name="tab-features-content" class="charsheet-tab-panel">
                     <ui:Label text="Class Features" class="section-title" />
-                    <ui:VisualElement name="features-list" class="features-list">
-                        <ui:Button name="feature-fighting-style" class="feature-button" text="Class Feature" />
-                        <ui:Button name="feature-second-wind" class="feature-button" text="Class Feature" />
-                        <ui:Button name="feature-action-surge" class="feature-button" text="Class Feature" />
-                    </ui:VisualElement>
+                    <ui:VisualElement name="features-list" class="features-list" />
                 </ui:VisualElement>
 
                 <!-- TAB 6: Rest -->
                 <ui:VisualElement name="tab-rest-content" class="charsheet-tab-panel">
                     <ui:Label text="Rest Options" class="section-title" />
                     <ui:VisualElement name="rest-buttons-container" class="rest-buttons-container">
-                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest" />
+                        <ui:Label name="rest-dice" class="charsheet-combat-section-title" text="Hit Dice" />
+                        <ui:Button name="short-rest-recharge" class="rest-button-large" text="Short Rest · No Hit Die" />
+                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest · Spend 1 Die" />
+                        <ui:Toggle name="rest-provisions" label="Food and water" tooltip="Reduce exhaustion by one on a long rest" />
                         <ui:Button name="long-rest-button" class="rest-button-large" text="Long Rest" />
                     </ui:VisualElement>
                 </ui:VisualElement>

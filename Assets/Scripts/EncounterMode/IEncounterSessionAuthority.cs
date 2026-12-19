@@ -11,6 +11,8 @@ namespace GameCore.EncounterMode
     {
         bool IsEncounterActive { get; }
         ulong CurrentTurnActorId { get; }
+        ulong DeathSaveDueActorId { get; }
+        event Action DeathSaveDueChanged;
         bool HasActiveTurnOrder { get; }
 
         event Action<bool> EncounterActiveChanged;

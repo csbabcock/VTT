@@ -1,5 +1,6 @@
 using System.Collections;
 using GameCore.Actors;
+using GameCore.EncounterMode;
 using GameCore.Combat.Feedback;
 using GameCore.PlayerData;
 using Unity.Collections;
@@ -33,6 +34,8 @@ namespace GameCore.Networking
 
         public CharacterCombatState CombatState =>
             IsSpawned ? _combatState.Value.ToCore() : CharacterCombatState.FromSheet(GetSheetData());
+
+        public bool CanMoveAndAct => CharacterCombatStateRules.CanMoveAndAct(CombatState);
 
         public int CurrentHitPoints => CombatState.CurrentHitPoints;
 
@@ -71,7 +74,10 @@ namespace GameCore.Networking
             _displayName.OnValueChanged += HandleDisplayNameChanged;
             _combatState.OnValueChanged += HandleCombatStateChanged;
             ApplyDisplayName(_displayName.Value);
-            ApplyCombatStateToLocalServices(_combatState.Value.ToCore());
+            // The owner's sheet is the submission source. Do not overwrite its resources
+            // with the empty spawn value before the server receives it.
+            if (!IsOwner || !NetworkObject.IsPlayerObject)
+                ApplyCombatStateToLocalServices(_combatState.Value.ToCore());
             _hasCombatStateBaseline = true;
 
             if (IsOwner && NetworkObject.IsPlayerObject)
@@ -116,6 +122,57 @@ namespace GameCore.Networking
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
 
+        public void RequestFeatureUse(LimitedFeature feature, bool refund)
+        {
+            bool dm = SessionRoleLocator.IsDungeonMaster;
+            if (!IsOwner && !dm) return;
+            if (!IsNetworkActive())
+                ApplyCombatStateLocal(FeatureUseRules.Record(CombatState, GetSheetData(), feature, refund, dm, true));
+            else if (IsServer)
+                ApplyFeatureUseServer(feature, refund, dm);
+            else if (IsOwner && !refund)
+                SpendFeatureServerRpc(feature);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void SpendFeatureServerRpc(LimitedFeature feature) => ApplyFeatureUseServer(feature, false, false);
+
+        private void ApplyFeatureUseServer(LimitedFeature feature, bool refund, bool dm)
+        {
+            var session = EncounterSessionLocator.Authority;
+            if (!IsServer || session == null || !NetworkObject.IsPlayerObject) return;
+            bool onTurn = EncounterMode.Services.EncounterTurnPolicy.CanAct(session.IsEncounterActive,
+                session.CurrentTurnActorId, _playerActor?.ActorId ?? 0);
+            var state = CombatState;
+            var next = FeatureUseRules.Record(state, GetSheetData(), feature, refund, dm, onTurn);
+            if (!next.Equals(state)) ApplyCombatStateAuthoritative(next);
+        }
+
+        public void RequestRest(RestKind kind)
+        {
+            if (!IsOwner && !SessionRoleLocator.IsDungeonMaster) return;
+            if (!IsNetworkActive())
+            {
+                ApplyCombatStateLocal(CharacterRestRules.Apply(CombatState, GetSheetData(), kind,
+                    EncounterSessionLocator.IsEncounterActive(), new GameCore.Combat.UnityRandomSource().RollDie));
+            }
+            else if (IsServer) ApplyRestServer(kind);
+            else if (IsOwner) RequestRestServerRpc(kind);
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void RequestRestServerRpc(RestKind kind) => ApplyRestServer(kind);
+
+        private void ApplyRestServer(RestKind kind)
+        {
+            var session = EncounterSessionLocator.Authority;
+            if (!IsServer || session == null || !NetworkObject.IsPlayerObject) return;
+            var state = CombatState;
+            var next = CharacterRestRules.Apply(state, GetSheetData(), kind, session.IsEncounterActive,
+                new GameCore.Combat.UnityRandomSource().RollDie);
+            if (!next.Equals(state)) ApplyCombatStateAuthoritative(next);
+        }
+
         public void RequestRollDeathSave() => RequestCombatMutation(CombatSheetEdit.RollDeathSave, 0);
         public void RequestStabilize() => RequestCombatMutation(CombatSheetEdit.Stabilize, 0);
         public void RequestRevive(int hitPoints) => RequestCombatMutation(CombatSheetEdit.Revive, hitPoints);
@@ -156,9 +213,13 @@ namespace GameCore.Networking
         private void ApplyCombatEdit(CombatSheetEdit edit, int value, int secondary = 0)
         {
             var state = CombatState;
-            // Never accept a client-supplied die result.
             if (edit == CombatSheetEdit.RollDeathSave)
+            {
+                if (EncounterSessionLocator.Authority is not NetworkEncounterSession session ||
+                    !session.TryConsumeDeathSave(_playerActor?.ActorId ?? 0, state))
+                    return;
                 value = new GameCore.Combat.UnityRandomSource().RollDie(20);
+            }
             var next = CharacterCombatStateRules.Apply(state, MaxHitPoints, edit, value, secondary);
             if (!next.Equals(state))
                 ApplyCombatStateAuthoritative(next);
@@ -239,6 +300,9 @@ namespace GameCore.Networking
 
         private void HandleCombatStateChanged(CharacterCombatStateNetwork previous, CharacterCombatStateNetwork current)
         {
+            if (!CharacterCombatStateRules.CanMoveAndAct(current.ToCore()))
+                GetComponent<PlayerController>()?.CancelEncounterGridMovement();
+
             int previousHitPoints = previous.ToCore().CurrentHitPoints;
             int currentHitPoints = current.ToCore().CurrentHitPoints;
             if (_hasCombatStateBaseline

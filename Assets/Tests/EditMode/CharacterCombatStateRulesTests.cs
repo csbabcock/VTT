@@ -5,6 +5,36 @@ namespace GameCore.Tests.EditMode
 {
     public class CharacterCombatStateRulesTests
     {
+        [TestCase(false, 0, 0, true)]
+        [TestCase(true, 0, 0, false)]
+        [TestCase(true, 2, 1, false)]
+        [TestCase(true, 1, 0, false)]
+        [TestCase(true, 1, 2, false)]
+        [TestCase(true, 1, 1, true)]
+        public void DyingActorNeedsItsOwnUnspentTurnInEncounter(bool active, int current, int due, bool allowed)
+        {
+            Assert.AreEqual(allowed, CharacterCombatStateRules.CanRollDeathSave(default, active,
+                1, (ulong)current, (ulong)due));
+        }
+
+        [TestCase(0, 0, 0, false, false, true)]
+        [TestCase(0, 3, 0, false, false, false)]
+        [TestCase(0, 0, 3, false, false, false)]
+        [TestCase(1, 0, 0, true, false, false)]
+        [TestCase(1, 0, 0, false, true, false)]
+        public void MovementActionsAndSavesRespectLifeState(int hp, int successes, int failures,
+            bool unconscious, bool canAct, bool canRoll)
+        {
+            var state = new CharacterCombatState
+            {
+                CurrentHitPoints = hp, TemporaryHitPoints = 5,
+                DeathSaveSuccesses = successes, DeathSaveFailures = failures,
+                ConditionFlags = (uint)(unconscious ? DnD5eConditionFlags.Unconscious : DnD5eConditionFlags.Prone)
+            };
+            Assert.AreEqual(canAct, CharacterCombatStateRules.CanMoveAndAct(state));
+            Assert.AreEqual(canRoll, CharacterCombatStateRules.CanRollDeathSave(state, true, 1, 1, 1));
+        }
+
         [Test]
         public void ClampDeathSaveCount_ClampsToZeroAndThree()
         {

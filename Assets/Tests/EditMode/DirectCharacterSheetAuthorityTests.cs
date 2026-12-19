@@ -19,6 +19,22 @@ namespace GameCore.Tests.EditMode
             ActorRegistry.Clear();
         }
 
+        [TestCase(SessionRole.DungeonMaster, 20, 0)]
+        [TestCase(SessionRole.Player, 5, 1)]
+        public void OnlyDmCanRestAnUnownedSheet(SessionRole role, int hp, int used)
+        {
+            SessionRoleLocator.LocalRole = role;
+            var sheet = new DnD5eCharacterData
+            {
+                currentHitPoints = 5, useAuthoredMaxHitPoints = true, maxHitPoints = 20,
+                hitDice = "1d10", hitDiceUsed = 1
+            };
+            var authority = new DirectCharacterSheetAuthority(sheet, new InMemoryPlayerDataService(sheet));
+            authority.RequestRest(RestKind.LongRest);
+            Assert.AreEqual(hp, sheet.currentHitPoints);
+            Assert.AreEqual(used, sheet.hitDiceUsed);
+        }
+
         [Test]
         public void RequestAdjustCurrentHitPoints_MutatesSheet_WhenDungeonMaster()
         {

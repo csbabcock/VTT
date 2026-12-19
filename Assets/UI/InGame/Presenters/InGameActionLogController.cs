@@ -113,10 +113,11 @@ namespace GameCore.UI.InGame
             _view.AddLogEntry(_gameLogService.FormatAttackRoll(attackRoll, damageRoll));
         }
 
-        public void LogFeature(string featureName)
+        public void LogFeature(string featureName, bool refund)
         {
             var sheet = _getActiveSheet();
-            _view.AddLogEntry(_gameLogService.FormatAction(sheet.CharacterName, $"Used: {featureName}"));
+            string request = refund ? "Refund requested" : "Use requested";
+            _view.AddLogEntry(_gameLogService.FormatAction(sheet.CharacterName, $"{featureName} · {request}"));
         }
 
         public void LogRest(string restType)

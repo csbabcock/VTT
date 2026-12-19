@@ -1,5 +1,31 @@
 # Project Health
 
+## S-04a limited uses — 2026-12-18
+
+477/477 EditMode passed on 6000.7.0a6 (Logs/S04e-tests.json).
+Host and one MPPM owner agreed on Paladin spends, DM corrections,
+off-turn and unconscious rejection, short recharge without a Hit Die and
+long-rest recovery. Bard and Fighter counters have EditMode coverage only.
+Session tracking covers expenditure and recharge. Effects, costs and
+multiclass resolution remain open. See [handoff](ACTIVE_TASK.md).
+
+## S-04a rest recovery — 2026-12-18
+
+460/460 EditMode passed in Unity 6000.7.0a6 (Logs/S04d-final.json).
+A host DM and one MPPM owner spent mixed Hit Dice, rejected rest requests
+during encounter and at zero HP, exhausted the pool and confirmed a fed
+long rest restored 4/8 dice, restored HP, cleared temporary HP and reduced
+exhaustion by one. Existing JSON fields retained. Combat transport now
+includes the spent count, so use matching builds.
+
+## S-04a encounter death saves — 2026-12-18
+
+Unity 6000.7.0a6 passed 440/440 EditMode tests (Logs/S04c-edit.json).
+Playground host and one MPPM client verified turn eligibility, duplicate
+rejection, DM corrections and blocked grid moves, Dash and unarmed attacks
+while dying, stable, dead or manually unconscious. Recovery restored movement
+and Dash. See [active handoff](ACTIVE_TASK.md) for limits and evidence.
+
 ## S-04a zero-HP outcomes — 2026-12-17
 
 Unity 6000.7.0a6: 429/429 EditMode passed (Logs/S04b-final-all.json).

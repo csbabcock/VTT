@@ -426,6 +426,12 @@ namespace GameCore.UI.InGame
         private void OnActorUpdated(IActor actor)
         {
             RefreshDmPanelUi();
+            if (actor == GetCombatTargetActor() && !CharacterCombatStateRules.CanMoveAndAct(
+                    CharacterSheetAuthorityHelper.GetCombatState(actor)))
+            {
+                _combatController?.CancelTargeting();
+                _encounterModeManager?.DisableMovementMode();
+            }
 
             if (_inspectedActor != null && _inspectedActor.ActorId == actor.ActorId)
             {
@@ -578,6 +584,7 @@ namespace GameCore.UI.InGame
             }
 
             _encounterAuthority.EncounterActiveChanged += OnEncounterActiveChanged;
+            _encounterAuthority.DeathSaveDueChanged += RefreshDeathSaveButton;
             _encounterAuthority.TurnActorChanged += OnTurnActorChanged;
             RefreshEncounterTurnUi();
             RefreshEncounterControls();
@@ -589,12 +596,14 @@ namespace GameCore.UI.InGame
                 return;
 
             _encounterAuthority.EncounterActiveChanged -= OnEncounterActiveChanged;
+            _encounterAuthority.DeathSaveDueChanged -= RefreshDeathSaveButton;
             _encounterAuthority.TurnActorChanged -= OnTurnActorChanged;
             _encounterAuthority = null;
         }
 
         private void OnEncounterActiveChanged(bool isActive)
         {
+            RefreshRestOptions();
             RefreshEncounterTurnUi();
             RefreshDmPanelUi();
             if (!isActive)
@@ -614,8 +623,20 @@ namespace GameCore.UI.InGame
                 _encounterModeManager.DisableMovementMode();
         }
 
+        private void RefreshDeathSaveButton()
+        {
+            var actor = GetCombatTargetActor();
+            if (actor == null || _view == null) return;
+            var session = _encounterAuthority;
+            _view.CombatSection.SetDeathSaveEnabled(CharacterCombatStateRules.CanRollDeathSave(
+                CharacterSheetAuthorityHelper.GetCombatState(actor), session?.IsEncounterActive == true,
+                actor.ActorId, session?.CurrentTurnActorId ?? 0, session?.DeathSaveDueActorId ?? 0));
+        }
+
         private void RefreshEncounterTurnUi()
         {
+            RefreshDeathSaveButton();
+            RefreshFeatureUses();
             if (_view == null)
                 return;
 
@@ -650,6 +671,7 @@ namespace GameCore.UI.InGame
             if (actor == null && DmPlayerSpectateLocator.IsSpectating)
                 ExitPlayerSpectate();
 
+            _view.SetRestProvisions(false);
             _inspectedActor = actor;
             _selectedActorId = actor?.ActorId ?? 0;
 
@@ -1236,6 +1258,9 @@ namespace GameCore.UI.InGame
             {
                 var combat = CharacterSheetAuthorityHelper.GetCombatState(targetActor);
                 _view.BindCombatSection(combat, CharacterSheetAuthorityHelper.GetMaxHitPoints(targetActor));
+                RefreshDeathSaveButton();
+                RefreshFeatureUses();
+                RefreshRestOptions();
             }
 
             _view.SetMoveButtonVisible(!IsLocalPlayerDungeonMaster || IsControllingInspectedEnemy);
@@ -1261,8 +1286,16 @@ namespace GameCore.UI.InGame
 
         private void OnSkillClicked(string skillName) => _actionLog.RollSkillCheck(skillName);
 
+        private bool IsUnconsciousInEncounter()
+        {
+            var actor = GetCombatTargetActor();
+            return _encounterModeManager != null && _encounterModeManager.IsEncounterModeActive &&
+                actor != null && !CharacterCombatStateRules.CanMoveAndAct(CharacterSheetAuthorityHelper.GetCombatState(actor));
+        }
+
         private void OnActionClicked(string actionName)
         {
+            if (IsUnconsciousInEncounter()) return;
             if (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) return;
             if (actionName == "Attack")
             {
@@ -1322,9 +1355,54 @@ namespace GameCore.UI.InGame
 
         private void OnAttackClicked(string weaponName) => _actionLog.RollAttack(weaponName);
 
-        private void OnFeatureClicked(string featureName) => _actionLog.LogFeature(featureName);
+        private void OnFeatureClicked(LimitedFeature feature, bool refund)
+        {
+            var authority = CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor());
+            if (authority == null || GetActiveSheet() is not DnD5eCharacterData sheet) return;
+            authority.RequestFeatureUse(feature, refund);
+            foreach (var pool in FeatureUseRules.Pools(sheet))
+                if (pool.Id == feature) _actionLog.LogFeature(pool.Name, refund);
+            RefreshCharacterSheetAfterCombatEdit();
+        }
 
-        private void OnRestClicked(string restType) => _actionLog.LogRest(restType);
+        private void RefreshFeatureUses()
+        {
+            var actor = GetCombatTargetActor();
+            if (actor == null || _view == null || GetActiveSheet() is not DnD5eCharacterData sheet) return;
+            var state = CharacterSheetAuthorityHelper.GetCombatState(actor);
+            bool dm = IsLocalPlayerDungeonMaster;
+            bool onTurn = _encounterAuthority == null || EncounterTurnPolicy.CanAct(
+                _encounterAuthority.IsEncounterActive, _encounterAuthority.CurrentTurnActorId, actor.ActorId);
+            _view.BindFeatureUses(FeatureUseRules.Pools(sheet), state.Features,
+                dm || (onTurn && CharacterCombatStateRules.CanMoveAndAct(state)), dm);
+        }
+
+        private void RefreshRestOptions()
+        {
+            var actor = GetCombatTargetActor();
+            if (actor == null || _view == null || GetActiveSheet() is not DnD5eCharacterData sheet) return;
+            var state = CharacterSheetAuthorityHelper.GetCombatState(actor);
+            var dice = CharacterRestRules.HitDice(sheet, state.HitDiceUsed);
+            bool inEncounter = _encounterAuthority?.IsEncounterActive ?? _encounterModeManager?.IsEncounterModeActive ?? false;
+            bool allowed = CharacterRestRules.CanRest(state, inEncounter) && EnemyRoster?.CanControlEnemy(actor.ActorId) != true;
+            string summary = dice.total == 0 ? "Hit Dice unavailable" :
+                $"Hit Dice   {System.Math.Max(0, dice.total - state.HitDiceUsed)} / {dice.total}";
+            if (dice.nextSides > 0)
+                summary += $"   ·   Next 1d{dice.nextSides} {sheet.constitutionModifier:+0;-0;+0}";
+            if (!allowed) summary = inEncounter ? "Rest after the encounter" : "Rest unavailable";
+            _view.BindRestOptions(summary, allowed && dice.nextSides > 0 &&
+                state.CurrentHitPoints < CharacterSheetAuthorityHelper.GetMaxHitPoints(actor), allowed);
+        }
+
+        private void OnRestClicked(RestKind kind)
+        {
+            var authority = CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor());
+            if (authority == null) return;
+            authority.RequestRest(kind);
+            _actionLog.LogRest(kind == RestKind.SpendHitDie ? "Short rest · requested 1 Hit Die" :
+                kind == RestKind.ShortRest ? "Short rest requested" : "Long rest requested");
+            RefreshCharacterSheetAfterCombatEdit();
+        }
 
         private void OnClearLogClicked() => _actionLog.ClearLog();
 
@@ -1333,6 +1411,7 @@ namespace GameCore.UI.InGame
 
         private void OnMoveButtonClicked()
         {
+            if (IsUnconsciousInEncounter()) return;
             if (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) return;
             if (_encounterModeManager == null || !_encounterModeManager.IsEncounterModeActive)
                 return;

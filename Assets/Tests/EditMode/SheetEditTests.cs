@@ -12,6 +12,8 @@ namespace GameCore.Tests.EditMode
 {
     public class SheetEditTests
     {
+        [TestCase("SpendFeatureServerRpc", "Owner")]
+        [TestCase("RequestRestServerRpc", "Owner")]
         [TestCase("RequestOwnerCombatEditServerRpc", "Owner")]
         [TestCase("RequestSheetEditRpc", "Owner")]
         [TestCase("SheetSavedRpc", "Owner")]

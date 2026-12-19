@@ -1,4 +1,5 @@
 using GameCore.Networking;
+using GameCore.EncounterMode;
 using GameCore.PlayerData;
 
 namespace GameCore.Actors
@@ -54,6 +55,31 @@ namespace GameCore.Actors
             RequestCombatMutation(CombatSheetEdit.SetDeathSaves, successes, failures);
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
+
+        public void RequestFeatureUse(LimitedFeature feature, bool refund)
+        {
+            bool dm = SessionRoleLocator.IsDungeonMaster;
+            if (_data == null || !CharacterCombatMutationPolicy.CanMutate(dm,
+                    _actor != null && CharacterCombatMutationPolicy.IsLocalOwner(_actor))) return;
+            var state = CombatState;
+            var next = FeatureUseRules.Record(state, _data, feature, refund, dm, true);
+            if (next.Equals(state)) return;
+            next.ApplyToSheet(_data);
+            NotifyChanged();
+        }
+
+        public void RequestRest(RestKind kind)
+        {
+            if (_data == null || !CharacterCombatMutationPolicy.CanMutate(SessionRoleLocator.IsDungeonMaster,
+                    _actor != null && CharacterCombatMutationPolicy.IsLocalOwner(_actor))) return;
+
+            var state = CombatState;
+            var next = CharacterRestRules.Apply(state, _data, kind,
+                EncounterSessionLocator.IsEncounterActive(), new GameCore.Combat.UnityRandomSource().RollDie);
+            if (next.Equals(state)) return;
+            next.ApplyToSheet(_data);
+            NotifyChanged();
+        }
 
         public void RequestRollDeathSave() => RequestCombatMutation(CombatSheetEdit.RollDeathSave, 0);
         public void RequestStabilize() => RequestCombatMutation(CombatSheetEdit.Stabilize, 0);

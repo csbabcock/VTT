@@ -24,6 +24,8 @@ namespace GameCore.Actors
         void RequestSetDeathSaves(int successes, int failures);
         void RequestResetDeathSaves();
         void RequestRollDeathSave();
+        void RequestRest(RestKind kind);
+        void RequestFeatureUse(LimitedFeature feature, bool refund);
         void RequestStabilize();
         void RequestRevive(int hitPoints);
         void RequestToggleCondition(string conditionId);

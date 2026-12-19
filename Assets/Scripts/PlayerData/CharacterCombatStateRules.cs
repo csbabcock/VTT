@@ -22,6 +22,15 @@ namespace GameCore.PlayerData
             state.DeathSaveFailures >= 3 ? CharacterLifeStatus.Dead :
             state.DeathSaveSuccesses >= 3 ? CharacterLifeStatus.Stable : CharacterLifeStatus.Dying;
 
+        public static bool CanMoveAndAct(CharacterCombatState state) =>
+            GetLifeStatus(state) == CharacterLifeStatus.Conscious &&
+            (state.ConditionFlags & (uint)DnD5eConditionFlags.Unconscious) == 0;
+
+        public static bool CanRollDeathSave(CharacterCombatState state, bool encounterActive,
+            ulong actorId, ulong currentActorId, ulong dueActorId) =>
+            GetLifeStatus(state) == CharacterLifeStatus.Dying &&
+            (!encounterActive || (actorId != 0 && actorId == currentActorId && actorId == dueActorId));
+
         // Apply one intent to the latest state. Absolute edits are manual corrections.
         public static CharacterCombatState Apply(CharacterCombatState state, int maxHp,
             CombatSheetEdit edit, int value, int secondary = 0)

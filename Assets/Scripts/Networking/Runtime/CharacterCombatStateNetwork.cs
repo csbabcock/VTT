@@ -9,6 +9,8 @@ namespace GameCore.Networking
     {
         public int CurrentHitPoints;
         public int TemporaryHitPoints;
+        public int HitDiceUsed;
+        public FeatureUses Features;
         public int DeathSaveSuccesses;
         public int DeathSaveFailures;
         public uint ConditionFlags;
@@ -21,6 +23,8 @@ namespace GameCore.Networking
             {
                 CurrentHitPoints = state.CurrentHitPoints,
                 TemporaryHitPoints = state.TemporaryHitPoints,
+                HitDiceUsed = state.HitDiceUsed,
+                Features = state.Features,
                 DeathSaveSuccesses = state.DeathSaveSuccesses,
                 DeathSaveFailures = state.DeathSaveFailures,
                 ConditionFlags = state.ConditionFlags,
@@ -35,6 +39,8 @@ namespace GameCore.Networking
             {
                 CurrentHitPoints = CurrentHitPoints,
                 TemporaryHitPoints = TemporaryHitPoints,
+                HitDiceUsed = HitDiceUsed,
+                Features = Features,
                 DeathSaveSuccesses = DeathSaveSuccesses,
                 DeathSaveFailures = DeathSaveFailures,
                 ConditionFlags = ConditionFlags,
@@ -52,12 +58,20 @@ namespace GameCore.Networking
             serializer.SerializeValue(ref ConditionFlags);
             serializer.SerializeValue(ref ExhaustionLevel);
             serializer.SerializeValue(ref HasInspiration);
+            serializer.SerializeValue(ref HitDiceUsed);
+            serializer.SerializeValue(ref Features.BardicInspiration);
+            serializer.SerializeValue(ref Features.DivineSense);
+            serializer.SerializeValue(ref Features.ChannelDivinity);
+            serializer.SerializeValue(ref Features.SecondWind);
+            serializer.SerializeValue(ref Features.ActionSurge);
         }
 
         public bool Equals(CharacterCombatStateNetwork other)
         {
             return CurrentHitPoints == other.CurrentHitPoints
                    && TemporaryHitPoints == other.TemporaryHitPoints
+                   && HitDiceUsed == other.HitDiceUsed
+                   && Features.Equals(other.Features)
                    && DeathSaveSuccesses == other.DeathSaveSuccesses
                    && DeathSaveFailures == other.DeathSaveFailures
                    && ConditionFlags == other.ConditionFlags
@@ -73,6 +87,8 @@ namespace GameCore.Networking
             {
                 int hash = CurrentHitPoints;
                 hash = (hash * 397) ^ TemporaryHitPoints;
+                hash = (hash * 397) ^ HitDiceUsed;
+                hash = (hash * 397) ^ Features.GetHashCode();
                 hash = (hash * 397) ^ DeathSaveSuccesses;
                 hash = (hash * 397) ^ DeathSaveFailures;
                 hash = (hash * 397) ^ (int)ConditionFlags;

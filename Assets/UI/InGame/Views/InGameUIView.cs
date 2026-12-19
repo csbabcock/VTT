@@ -323,14 +323,14 @@ namespace GameCore.UI.InGame
         public event System.Action<string> AttackClicked;
 
         /// <summary>
-        /// Fired when a feature button is clicked. Parameter is the feature name.
+        /// Records a resource use or a DM refund without applying the feature effect.
         /// </summary>
-        public event System.Action<string> FeatureClicked;
+        public event System.Action<LimitedFeature, bool> FeatureClicked;
 
         /// <summary>
-        /// Fired when a rest button is clicked. Parameter is the rest type ("Short Rest" or "Long Rest").
+        /// Requests an adjudicated short or long rest.
         /// </summary>
-        public event System.Action<string> RestClicked;
+        public event System.Action<RestKind> RestClicked;
 
         /// <summary>
         /// Fired when the clear log button is clicked.
@@ -775,14 +775,20 @@ namespace GameCore.UI.InGame
             WireAttackButton("attack-longsword", "Longsword");
             WireAttackButton("attack-shortbow", "Shortbow");
 
-            // Wire up feature buttons
-            WireFeatureButton("feature-fighting-style", "Fighting Style: Defense");
-            WireFeatureButton("feature-second-wind", "Second Wind");
-            WireFeatureButton("feature-action-surge", "Action Surge");
-
             // Wire up rest buttons
-            WireRestButton("short-rest-button", "Short Rest");
-            WireRestButton("long-rest-button", "Long Rest");
+            WireButtons("short-rest-recharge", () => RestClicked?.Invoke(RestKind.ShortRest));
+            WireButtons("short-rest-button", () => RestClicked?.Invoke(RestKind.SpendHitDie));
+            foreach (var toggle in _root.Query<Toggle>("rest-provisions").ToList())
+                toggle.RegisterValueChangedCallback(evt => SetRestProvisions(evt.newValue));
+            foreach (var button in _root.Query<Button>("long-rest-button").ToList())
+            {
+                button.clicked += () =>
+                {
+                    var provisions = button.parent.Q<Toggle>("rest-provisions");
+                    RestClicked?.Invoke(provisions?.value == true ? RestKind.LongRestWithFoodAndWater : RestKind.LongRest);
+                    SetRestProvisions(false);
+                };
+            }
 
             // Game log view handles its own clear button wiring
 
@@ -1253,22 +1259,66 @@ namespace GameCore.UI.InGame
             WireButtons(buttonName, () => AttackClicked?.Invoke(attackName));
         }
 
-        /// <summary>
-        /// Wires up a feature button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireFeatureButton(string buttonName, string featureName)
+        public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm)
         {
-            WireButtons(buttonName, () => FeatureClicked?.Invoke(featureName));
+            if (_root == null) return;
+            foreach (var list in _root.Query<VisualElement>("features-list").ToList())
+            {
+                list.Clear();
+                foreach (var pool in pools)
+                {
+                    int spent = uses.Spent(pool.Id);
+                    int remaining = System.Math.Max(0, pool.Maximum - spent);
+                    var row = new VisualElement { name = $"pool-{pool.Id}" };
+                    row.AddToClassList("feature-pool");
+                    var info = new VisualElement();
+                    info.AddToClassList("feature-info");
+                    info.Add(new Label(pool.Name));
+                    var reset = pool.ShortRest ? "Short or long rest" : "Long rest";
+                    var detail = new Label($"{remaining} / {pool.Maximum}   ·   {reset}");
+                    detail.AddToClassList("feature-detail");
+                    info.Add(detail);
+                    row.Add(info);
+                    var spend = new Button(() => FeatureClicked?.Invoke(pool.Id, false))
+                        { name = "spend", text = dm ? "−1" : "Spend 1", tooltip = "Record one use" };
+                    spend.SetEnabled(canSpend && remaining > 0);
+                    row.Add(spend);
+                    if (dm)
+                    {
+                        var refund = new Button(() => FeatureClicked?.Invoke(pool.Id, true))
+                            { name = "refund", text = "+1", tooltip = "Restore one use" };
+                        refund.SetEnabled(spent > 0);
+                        row.Add(refund);
+                    }
+                    list.Add(row);
+                }
+                var note = new Label(list.childCount == 0 ? "No tracked uses for this class." :
+                    "Track uses here. Resolve effects at the table.");
+                note.AddToClassList("feature-detail");
+                list.Add(note);
+            }
         }
 
-        /// <summary>
-        /// Wires up a rest button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireRestButton(string buttonName, string restType)
+        public void SetRestProvisions(bool provided)
         {
-            WireButtons(buttonName, () => RestClicked?.Invoke(restType));
+            if (_root == null) return;
+            foreach (var toggle in _root.Query<Toggle>("rest-provisions").ToList())
+                toggle.SetValueWithoutNotify(provided);
+        }
+
+        public void BindRestOptions(string summary, bool canSpend, bool canRest)
+        {
+            if (_root == null) return;
+            foreach (var label in _root.Query<Label>("rest-dice").ToList())
+                label.text = summary;
+            foreach (var button in _root.Query<Button>("short-rest-button").ToList())
+                button.SetEnabled(canSpend);
+            foreach (var button in _root.Query<Button>("short-rest-recharge").ToList())
+                button.SetEnabled(canRest);
+            foreach (var button in _root.Query<Button>("long-rest-button").ToList())
+                button.SetEnabled(canRest);
+            foreach (var toggle in _root.Query<Toggle>("rest-provisions").ToList())
+                toggle.SetEnabled(canRest);
         }
         #endregion
 

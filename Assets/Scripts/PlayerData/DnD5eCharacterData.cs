@@ -66,6 +66,7 @@ namespace GameCore.PlayerData
         public int climbingSpeed = 0;
         public string hitDice = "";
         public int hitDiceUsed = 0;
+        [NonSerialized] public FeatureUses sessionFeatureUses;
 
         [Header("Proficiencies")]
         public List<string> proficientSavingThrows = new List<string>(); // "STR", "DEX", etc.

@@ -206,7 +206,7 @@ namespace GameCore.Networking
 
             var actor = GetComponent<PlayerActor>();
             var identity = GetComponent<NetworkCharacterIdentity>();
-            return actor != null && identity != null && identity.CurrentHitPoints > 0
+            return actor != null && identity != null && identity.CanMoveAndAct
                 && EncounterTurnPolicy.CanAct(authority.IsEncounterActive,
                 authority.CurrentTurnActorId, actor.ActorId);
         }

@@ -243,6 +243,17 @@
     margin-bottom: var(--vtt-spacing-large);
 }
 
+.rest-buttons-container > .unity-toggle > .unity-toggle__label {
+    color: var(--vtt-text-main);
+    font-size: 16px;
+    min-width: 132px;
+}
+
+.rest-buttons-container > .charsheet-combat-section-title {
+    color: var(--vtt-text-main);
+    font-size: 16px;
+}
+
 .rest-button-large {
     width: 80%;
     min-width: 200px;
@@ -629,26 +640,44 @@
     margin-bottom: var(--vtt-spacing-small);
 }
 
-.feature-button {
-    width: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
+.feature-pool {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px;
+    background-color: rgba(0, 0, 0, 0.25);
     border-radius: var(--vtt-radius-medium);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    color: var(--vtt-text-main);
-    font-size: 16px;
-    padding: var(--vtt-spacing-small) var(--vtt-spacing-medium);
-    margin-bottom: var(--vtt-spacing-small);
-    justify-content: flex-start;
-    flex-shrink: 0;
-    transition-duration: 0.2s;
-    transition-property: scale, background-color, border-color;
 }
 
-.feature-button:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-color: var(--vtt-accent-primary);
-    scale: 1.05;
+.feature-info {
+    flex-grow: 1;
+    color: var(--vtt-text-main);
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+.feature-detail {
+    color: var(--vtt-text-muted);
+    font-size: 14px;
+    -unity-font-style: normal;
+    margin-top: 4px;
+    white-space: normal;
+}
+
+.feature-pool > Button {
+    min-width: 48px;
+    height: 36px;
+    color: var(--vtt-text-main);
+    font-size: 16px;
+    background-color: rgba(52, 75, 102, 0.95);
+    border-radius: var(--vtt-radius-small);
+}
+
+.feature-pool > Button:hover {
+    background-color: rgba(72, 103, 140, 1);
+}
+
+.feature-pool > Button:disabled {
+    opacity: 0.45;
 }
 
 /* Keyboard Navigation - Selected Button Highlight */

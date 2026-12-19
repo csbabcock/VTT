@@ -96,8 +96,9 @@ namespace GameCore.UI.InGame
             var status = CharacterCombatStateRules.GetLifeStatus(combat);
             var label = _root.Q<Label>("charsheet-life-status");
             if (label != null) label.text = status == CharacterLifeStatus.Dying ? "Unconscious — dying" :
-                status == CharacterLifeStatus.Stable ? "Unconscious — stable" : status.ToString();
-            _root.Q<Button>("charsheet-death-roll")?.SetEnabled(status == CharacterLifeStatus.Dying);
+                status == CharacterLifeStatus.Stable ? "Unconscious — stable" : status == CharacterLifeStatus.Conscious &&
+                !CharacterCombatStateRules.CanMoveAndAct(combat) ? "Unconscious" : status.ToString();
+            SetDeathSaveEnabled(status == CharacterLifeStatus.Dying);
             _root.Q<Button>("charsheet-stabilize")?.SetEnabled(status == CharacterLifeStatus.Dying);
             var revive = _root.Q<Button>("charsheet-revive");
             if (revive != null)
@@ -119,6 +120,9 @@ namespace GameCore.UI.InGame
             if (_exhaustionValueLabel != null)
                 _exhaustionValueLabel.text = combat.ExhaustionLevel.ToString();
         }
+
+        public void SetDeathSaveEnabled(bool enabled) =>
+            _root?.Q<Button>("charsheet-death-roll")?.SetEnabled(enabled);
 
         private bool EnsureElementsAlive()
         {

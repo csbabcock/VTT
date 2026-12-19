@@ -11,6 +11,8 @@ namespace GameCore.PlayerData
     {
         public int CurrentHitPoints;
         public int TemporaryHitPoints;
+        public int HitDiceUsed;
+        public FeatureUses Features;
         public int DeathSaveSuccesses;
         public int DeathSaveFailures;
         public uint ConditionFlags;
@@ -27,6 +29,8 @@ namespace GameCore.PlayerData
             {
                 CurrentHitPoints = CharacterHitPoints.ClampCurrent(data.currentHitPoints, maxHp),
                 TemporaryHitPoints = Math.Max(0, data.temporaryHitPoints),
+                HitDiceUsed = Math.Max(0, data.hitDiceUsed),
+                Features = data.sessionFeatureUses,
                 DeathSaveSuccesses = CharacterCombatStateRules.ClampDeathSaveCount(data.deathSaveSuccesses),
                 DeathSaveFailures = CharacterCombatStateRules.ClampDeathSaveCount(data.deathSaveFailures),
                 ConditionFlags = DnD5eConditions.ToFlags(data.conditions),
@@ -43,6 +47,8 @@ namespace GameCore.PlayerData
             int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
             data.currentHitPoints = CharacterHitPoints.ClampCurrent(CurrentHitPoints, maxHp);
             data.temporaryHitPoints = Math.Max(0, TemporaryHitPoints);
+            data.hitDiceUsed = Math.Max(0, HitDiceUsed);
+            data.sessionFeatureUses = Features;
             data.deathSaveSuccesses = CharacterCombatStateRules.ClampDeathSaveCount(DeathSaveSuccesses);
             data.deathSaveFailures = CharacterCombatStateRules.ClampDeathSaveCount(DeathSaveFailures);
             data.conditions = DnD5eConditions.ToList(ConditionFlags);
@@ -54,6 +60,8 @@ namespace GameCore.PlayerData
         {
             return CurrentHitPoints == other.CurrentHitPoints
                    && TemporaryHitPoints == other.TemporaryHitPoints
+                   && HitDiceUsed == other.HitDiceUsed
+                   && Features.Equals(other.Features)
                    && DeathSaveSuccesses == other.DeathSaveSuccesses
                    && DeathSaveFailures == other.DeathSaveFailures
                    && ConditionFlags == other.ConditionFlags
@@ -69,6 +77,8 @@ namespace GameCore.PlayerData
             {
                 int hash = CurrentHitPoints;
                 hash = (hash * 397) ^ TemporaryHitPoints;
+                hash = (hash * 397) ^ HitDiceUsed;
+                hash = (hash * 397) ^ Features.GetHashCode();
                 hash = (hash * 397) ^ DeathSaveSuccesses;
                 hash = (hash * 397) ^ DeathSaveFailures;
                 hash = (hash * 397) ^ (int)ConditionFlags;

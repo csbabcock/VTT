@@ -25,7 +25,7 @@ namespace GameCore.Networking
 
         public bool IsNetworkCombatActive => IsNetworkActive();
         public bool IsAttackPending => _pendingAttackRequestId != 0;
-        public bool IsActionAvailable => _actionAvailable.Value;
+        public bool IsActionAvailable => CanMoveAndAct && _actionAvailable.Value;
 
         private AuthoritativeAttackService Attacks => _attacks ??= new AuthoritativeAttackService(
             new CombatActionExecutor(new AttackStatBuilder(RulesetCalculatorFactory.GetDefaultCalculator()),
@@ -67,7 +67,7 @@ namespace GameCore.Networking
             bool inRange = target != null && MeleeRangeQuery.IsWithinMeleeReach(
                 _playerActor, target._playerActor, manager?.GridGenerator, manager != null ? manager.GridCellSize : 1.524f);
             var result = Attacks.Execute(requestId, rpcParams.Receive.SenderClientId, OwnerClientId, attackId,
-                CurrentHitPoints > 0 ? ActorCombatBridge.CreateAttackParticipant(_playerActor) : null,
+                CanMoveAndAct ? ActorCombatBridge.CreateAttackParticipant(_playerActor) : null,
                 target != null && target.IsSpawned && target.GetSheetData() != null
                     ? new ServerDamageable(target) : null,
                 target == this, inRange, context);
@@ -100,7 +100,7 @@ namespace GameCore.Networking
 
         public bool TrySpendActionServer()
         {
-            if (!IsServer || !Attacks.TrySpendAction()) return false;
+            if (!IsServer || !CanMoveAndAct || !Attacks.TrySpendAction()) return false;
             _actionAvailable.Value = false;
             return true;
         }

@@ -32,6 +32,22 @@ namespace GameCore.Networking
                 NetworkVariableReadPermission.Everyone,
                 NetworkVariableWritePermission.Server);
 
+        // Session-only. A new turn can start even when the actor ID stays the same.
+        private readonly NetworkVariable<ulong> _deathSaveDue = new(NoTurnActor);
+        public ulong DeathSaveDueActorId => _deathSaveDue.Value;
+        public event Action DeathSaveDueChanged;
+        private void HandleDeathSaveDueChanged(ulong previous, ulong current) => DeathSaveDueChanged?.Invoke();
+
+        internal bool TryConsumeDeathSave(ulong actorId, CharacterCombatState state)
+        {
+            if (!IsServer || !CharacterCombatStateRules.CanRollDeathSave(state, IsEncounterActive,
+                    actorId, CurrentTurnActorId, DeathSaveDueActorId))
+                return false;
+
+            _deathSaveDue.Value = NoTurnActor;
+            return true;
+        }
+
         private readonly EncounterTurnOrderService _turnOrderService = new EncounterTurnOrderService();
         private readonly IInitiativeRoller _initiativeRoller = new SystemInitiativeRoller();
 
@@ -51,6 +67,7 @@ namespace GameCore.Networking
             EncounterSessionLocator.Manager = _encounterModeManager;
 
             _isEncounterActive.OnValueChanged += HandleEncounterActiveChanged;
+            _deathSaveDue.OnValueChanged += HandleDeathSaveDueChanged;
             _currentTurnActorId.OnValueChanged += HandleTurnActorChanged;
             ActorRegistry.ActorRegistered += HandleActorRegistered;
             ActorRegistry.ActorUnregistered += HandleActorUnregistered;
@@ -64,6 +81,7 @@ namespace GameCore.Networking
         public override void OnNetworkDespawn()
         {
             _isEncounterActive.OnValueChanged -= HandleEncounterActiveChanged;
+            _deathSaveDue.OnValueChanged -= HandleDeathSaveDueChanged;
             _currentTurnActorId.OnValueChanged -= HandleTurnActorChanged;
             ActorRegistry.ActorRegistered -= HandleActorRegistered;
             ActorRegistry.ActorUnregistered -= HandleActorUnregistered;
@@ -204,6 +222,12 @@ namespace GameCore.Networking
         private void HandleActorUpdated(IActor actor)
         {
             if (!IsServer || !IsEncounterActive || actor == null) return;
+            if (actor.ActorId == DeathSaveDueActorId)
+            {
+                var identity = actor.Transform?.GetComponent<NetworkCharacterIdentity>();
+                if (identity == null || CharacterCombatStateRules.GetLifeStatus(identity.CombatState) != CharacterLifeStatus.Dying)
+                    _deathSaveDue.Value = NoTurnActor;
+            }
             if (CanParticipate(actor)) HandleActorRegistered(actor);
             else
             {
@@ -301,6 +325,7 @@ namespace GameCore.Networking
 
         private void ResetBudgetsForTurnActor(ulong actorId)
         {
+            _deathSaveDue.Value = NoTurnActor;
             if (actorId == NoTurnActor)
                 return;
 
@@ -310,7 +335,11 @@ namespace GameCore.Networking
 
             var participant = actor.Transform.GetComponent<NetworkEncounterParticipant>();
             participant?.ResetTurnMovementServer();
-            actor.Transform.GetComponent<NetworkCharacterIdentity>()?.ResetAttackActionServer();
+            var identity = actor.Transform.GetComponent<NetworkCharacterIdentity>();
+            identity?.ResetAttackActionServer();
+            if (IsEncounterActive && identity != null &&
+                CharacterCombatStateRules.GetLifeStatus(identity.CombatState) == CharacterLifeStatus.Dying)
+                _deathSaveDue.Value = actorId;
         }
 
         private static bool IsServerHostSender(RpcParams rpcParams)

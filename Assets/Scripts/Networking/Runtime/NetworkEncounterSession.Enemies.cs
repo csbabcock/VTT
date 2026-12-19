@@ -28,7 +28,7 @@ namespace GameCore.Networking
             var actor = ActorRegistry.GetById(actorId);
             var identity = actor?.Transform?.GetComponent<NetworkCharacterIdentity>();
             return identity != null && identity.IsSpawned && !identity.NetworkObject.IsPlayerObject
-                && identity.OwnerClientId == NetworkManager.ServerClientId && identity.CurrentHitPoints > 0;
+                && identity.OwnerClientId == NetworkManager.ServerClientId && identity.CanMoveAndAct;
         }
 
         public bool TrySpawnEnemy(EnemyDefinition definition, Vector3 position, out string error)
@@ -102,6 +102,7 @@ namespace GameCore.Networking
 
         private void ResetAllBudgets()
         {
+            _deathSaveDue.Value = NoTurnActor;
             foreach (var actor in ActorRegistry.Actors)
             {
                 actor.Transform?.GetComponent<PlayerController>()?.CancelEncounterGridMovement();
