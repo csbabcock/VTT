@@ -56,6 +56,7 @@ namespace GameCore.UI.InGame
                 CharacterSheetHeaderView.BindHealth(root, dnd.currentHitPoints,
                     CharacterHitPoints.GetDisplayMaxHp(dnd), dnd.temporaryHitPoints);
             }
+            SheetInventoryView.Bind(root, (sheet as DnD5eCharacterData)?.inventory);
             UpdateAbilityScores(root, adapter, calculator, rulesetData);
             UpdateSkills(root, adapter, calculator, rulesetData);
             UpdateAttacks(root, adapter, calculator, rulesetData);

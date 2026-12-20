@@ -64,6 +64,75 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(14, data.constitution);
         }
 
+        [TestCase(0)]
+        [TestCase(-1)]
+        [TestCase(SheetItem.MaxQuantity + 1)]
+        public void InvalidInventoryCannotPartiallyChangeSheet(int quantity)
+        {
+            var data = Character();
+            data.inventory.Add(new SheetItem { name = "Rope", quantity = 2 });
+            var draft = SheetEditData.FromSheet(data);
+            draft.inventory[0].quantity = quantity;
+            draft.armorClass = 20;
+            Assert.False(draft.TryApply(data, out _));
+            Assert.AreEqual(2, data.inventory[0].quantity);
+            Assert.AreEqual(17, data.armorClass);
+        }
+
+        [Test]
+        public void InventoryRejectsUnnamedItemsAndOversizedLists()
+        {
+            var draft = SheetEditData.FromSheet(Character());
+            draft.inventory.Add(new SheetItem());
+            Assert.False(draft.Validate(out _));
+            draft.inventory[0].name = "Rope";
+            Assert.True(draft.Validate(out _));
+            for (int i = 0; i < SheetItem.MaxEntries; i++)
+                draft.inventory.Add(new SheetItem { name = "Torch" });
+            Assert.False(draft.Validate(out _));
+        }
+
+        [Test]
+        public void InventoryRoundTripsAndConflictsDoNotOverwriteNewerItems()
+        {
+            WithPlayerFile((service, file) =>
+            {
+                var data = service.GetDnD5eCharacterData();
+                var draft = SheetEditData.FromSheet(data);
+                string original = draft.Serialize();
+                draft.inventory.Add(new SheetItem { name = "Shield", equipped = true });
+                draft.inventory.Add(new SheetItem { name = "Arrow", quantity = 20 });
+                Assert.True(service.TrySaveEdit(original, draft, out var error), error);
+                draft.inventory[1].quantity = 7;
+                Assert.AreEqual(20, data.inventory[1].quantity);
+                Assert.False(service.TrySaveEdit(original, draft, out _));
+                var loaded = new JsonPlayerDataService(file).GetDnD5eCharacterData();
+                Assert.True(loaded.inventory[0].equipped);
+                Assert.AreEqual("Shield", loaded.inventory[0].name);
+                Assert.AreEqual(20, loaded.inventory[1].quantity);
+                Assert.AreEqual(17, loaded.armorClass);
+                Assert.AreEqual(27, loaded.currentHitPoints);
+            });
+        }
+
+        [Test]
+        public void OldCharacterFilesStartEmptyAndRebindingClearsPreviousGear()
+        {
+            var old = PlayerDataJsonLoader.LoadFromJson("{\"characterName\":\"Legacy\"}");
+            Assert.IsEmpty(SheetItem.Copy(old.inventory));
+            var root = new VisualElement();
+            root.Add(new VisualElement { name = "inventory-grid" });
+            root.Add(new VisualElement { name = "equipped-items" });
+            var data = Character();
+            data.inventory.Add(new SheetItem { name = "Rope", quantity = 2 });
+            data.inventory.Add(new SheetItem { name = "Shield", equipped = true });
+            SheetInventoryView.Bind(root, data.inventory);
+            Assert.AreEqual("Shield", root.Q("equipped-items").Q<Label>().text);
+            Assert.AreEqual("Rope", root.Q("inventory-grid").Q<Label>().text);
+            SheetInventoryView.Bind(root, old.inventory);
+            Assert.IsNull(root.Q(className: "inventory-name"));
+        }
+
         [Test]
         public void SaveAndReloadPreserveTrainingAndUnrelatedState()
         {

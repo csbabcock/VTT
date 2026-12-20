@@ -5,6 +5,50 @@ using UnityEngine;
 
 namespace GameCore.PlayerData
 {
+    [Serializable]
+    public sealed class SheetItem
+    {
+        public const int MaxEntries = 64;
+        public const int MaxNameLength = 64;
+        public const int MaxQuantity = 9999;
+
+        public string name = "";
+        public int quantity = 1;
+        public bool equipped;
+
+        public static List<SheetItem> Copy(List<SheetItem> items) =>
+            items?.Select(item => item == null ? new SheetItem() : new SheetItem
+            {
+                name = item.name, quantity = item.quantity, equipped = item.equipped
+            }).ToList() ?? new List<SheetItem>();
+
+        public static bool Validate(List<SheetItem> items, out string error)
+        {
+            if (items == null || items.Count > MaxEntries)
+            {
+                error = $"Use up to {MaxEntries} inventory entries.";
+                return false;
+            }
+            for (int i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                if (item == null || string.IsNullOrWhiteSpace(item.name) || item.name.Length > MaxNameLength ||
+                    item.name.Any(char.IsControl) || item.name != item.name.Trim())
+                {
+                    error = $"Item {i + 1} needs a name of up to {MaxNameLength} characters.";
+                    return false;
+                }
+                if (item.quantity < 1 || item.quantity > MaxQuantity)
+                {
+                    error = $"Enter a quantity from 1 to {MaxQuantity} for item {i + 1}.";
+                    return false;
+                }
+            }
+            error = null;
+            return true;
+        }
+    }
+
     // Only editable values cross the wire. Neither a filename nor combat state is accepted.
     [Serializable]
     public sealed class SheetEditData
@@ -12,6 +56,7 @@ namespace GameCore.PlayerData
         public static readonly string[] Abilities = { "STR", "DEX", "CON", "INT", "WIS", "CHA" };
         public static readonly DnD5eSkill[] Skills = (DnD5eSkill[])Enum.GetValues(typeof(DnD5eSkill));
         public string characterName, background, alignment, playerName, sheetNotes;
+        public List<SheetItem> inventory = new List<SheetItem>();
         public int[] scores;
         public bool[] saves;
         public int armorClass;
@@ -28,6 +73,7 @@ namespace GameCore.PlayerData
                 characterName = data.characterName ?? "", background = data.background ?? "",
                 alignment = data.alignment ?? "", playerName = data.playerName ?? "",
                 sheetNotes = data.sheetNotes ?? "",
+                inventory = SheetItem.Copy(data.inventory),
                 scores = new[] { data.strength, data.dexterity, data.constitution,
                     data.intelligence, data.wisdom, data.charisma },
                 armorClass = data.armorClass,
@@ -62,7 +108,7 @@ namespace GameCore.PlayerData
                 error = "Check your saving throws and skill training.";
             else if (!ListValid(tools) || !ListValid(languages) || !ListValid(armor) || !ListValid(weapons))
                 error = "Use up to 32 distinct entries per list, each at most 80 characters.";
-            else { error = null; return true; }
+            else return SheetItem.Validate(inventory, out error);
             return false;
         }
 
@@ -76,6 +122,7 @@ namespace GameCore.PlayerData
             data.alignment = alignment;
             data.playerName = playerName;
             data.sheetNotes = sheetNotes;
+            data.inventory = SheetItem.Copy(inventory);
             data.strength = scores[0]; data.dexterity = scores[1]; data.constitution = scores[2];
             data.intelligence = scores[3]; data.wisdom = scores[4]; data.charisma = scores[5];
             data.armorClass = armorClass;

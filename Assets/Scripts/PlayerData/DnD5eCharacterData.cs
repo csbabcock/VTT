@@ -29,6 +29,8 @@ namespace GameCore.PlayerData
         public string background = "";
         // Player/DM reference only. Never used to grant automatic bonuses.
         public string sheetNotes = "";
+        // Manual sheet records only. Equipment effects are adjudicated at the table.
+        public List<SheetItem> inventory = new List<SheetItem>();
         public string alignment = "";
         public string playerName = "";
         public int experiencePoints = 0;

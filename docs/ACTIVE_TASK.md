@@ -1,3 +1,25 @@
+# UI-07 inventory
+
+UI-06 pushed as 8341ecf. Snapshot 20261220-210508-099. Manual records in
+DnD5eCharacterData and SheetEditData, rendered by SheetInventoryView on
+Overview and Inventory. Manage items reuses sheet edit authority and save.
+Manual tracking only, up to 64 entries, 64 characters per name, 1–9999 per
+entry. No stable item IDs, derived effects, transfers or loot. I-01 and
+the six gates remain open. Use matching host/client builds for the added
+inventory field in the sheet edit JSON. Older character files start empty.
+
+522/522 EditMode passed (Logs/UI07-tests.json) after restarting a run that
+stalled during reload. Fresh MainMenu → Playground host DM and MPPM owner.
+Owner added equipped Longsword, rejected zero quantity and saved 17 arrows.
+DM canceled removal, then removed letter, packed shield and saved 19 arrows.
+Reloaded owner JSON. Owner saved 18 while DM draft open. Host rejected stale
+DM edit to 16, file retained 18 and HP 60, AC 18. Enemy inventory read-only.
+Inspected Logs/UI07-{dm,edit,owner,overview,enemy}.png at 1280×720. Direct
+UI Toolkit events and field changes. No physical input, standalone or rejoin.
+Existing CloneEditorRunNode assertion in Logs/UI07-errors.json. Disposable
+file and UI07Inventory scenario removed, default Idle confirmed. Next UI-08
+spellbook. Keep party audit paused.
+
 # UI-06 DM workspace
 
 UI-05 pushed as 7d4422f. Snapshot 20261220-205202-130. DmPanelView,

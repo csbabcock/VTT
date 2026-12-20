@@ -21,7 +21,7 @@ namespace GameCore.UI.InGame
         private bool _busy;
 
         public SheetEditView(VisualElement panel, SheetEditData draft, Action<SheetEditData> save, Action close,
-            int proficiencyBonus = 2)
+            int proficiencyBonus = 2, bool inventoryOnly = false)
         {
             _draft = draft;
             _close = close;
@@ -37,24 +37,30 @@ namespace GameCore.UI.InGame
                 if (!_busy) close();
                 evt.StopPropagation();
             });
-            _overlay.Add(Text("Edit character", "sheet-edit-title"));
+            _overlay.Add(Text(inventoryOnly ? "Manage items" : "Edit character", "sheet-edit-title"));
             _overlay.Add(Text(draft.characterName, "sheet-edit-caption"));
-            var tabs = Row();
-            _body.Add(tabs);
-            var names = new[] { "Character", "Skills", "Training" };
-            for (int i = 0; i < names.Length; i++)
-            {
-                int index = i;
-                _tabs[i] = MakeButton(names[i], () => SelectPage(index));
-                tabs.Add(_tabs[i]);
-                _pages[i] = new ScrollView(ScrollViewMode.Vertical);
-                _body.Add(_pages[i]);
-            }
             _body.AddToClassList("sheet-edit-body");
             _overlay.Add(_body);
-            BuildCharacter(_pages[0], proficiencyBonus);
-            BuildSkills(_pages[1]);
-            BuildTraining(_pages[2]);
+            if (inventoryOnly)
+                SheetInventoryView.BuildEditor(_body, draft.inventory);
+            else
+            {
+                var tabs = Row();
+                _body.Add(tabs);
+                var names = new[] { "Character", "Skills", "Training" };
+                for (int i = 0; i < names.Length; i++)
+                {
+                    int index = i;
+                    _tabs[i] = MakeButton(names[i], () => SelectPage(index));
+                    tabs.Add(_tabs[i]);
+                    _pages[i] = new ScrollView(ScrollViewMode.Vertical);
+                    _body.Add(_pages[i]);
+                }
+                BuildCharacter(_pages[0], proficiencyBonus);
+                BuildSkills(_pages[1]);
+                BuildTraining(_pages[2]);
+                SelectPage(0);
+            }
             _status.AddToClassList("sheet-edit-message");
             _overlay.Add(_status);
             var actions = Row();
@@ -71,7 +77,6 @@ namespace GameCore.UI.InGame
             actions.Add(_cancel);
             actions.Add(_save);
             _overlay.Add(actions);
-            SelectPage(0);
             panel.AddToClassList("editing-sheet");
             panel.Add(_overlay);
             _overlay.Focus();
