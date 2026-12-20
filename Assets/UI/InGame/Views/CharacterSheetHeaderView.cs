@@ -13,6 +13,7 @@ namespace GameCore.UI.InGame
         {
             string display = string.IsNullOrWhiteSpace(name) ? "—" : name.Trim();
             SetLabel(root, CharacterSheetUIMapper.GetCharacterNameElementName(), display, true);
+            SetLabel(root, "hud-name", display, true);
             var parts = display.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string initials = StringInfo.GetNextTextElement(parts[0]);
             if (parts.Length > 1) initials += StringInfo.GetNextTextElement(parts[parts.Length - 1]);
@@ -24,12 +25,18 @@ namespace GameCore.UI.InGame
             SetLabel(root, CharacterSheetUIMapper.GetCharacterDetailsElementName(), details, true);
             SetLabel(root, CharacterSheetUIMapper.GetArmorClassValueElementName(), armor.ToString());
             SetLabel(root, CharacterSheetUIMapper.GetInitiativeValueElementName(), initiative.ToString("+0;-0;+0"));
+            SetLabel(root, "hud-ac", $"AC {armor}");
             BindMovement(root, speed, speed);
         }
 
         public static void BindMovement(VisualElement root, int remaining, int maximum)
         {
-            var label = root?.Q<Label>(CharacterSheetUIMapper.GetSpeedValueElementName());
+            BindSpeedLabel(root?.Q<Label>("hud-movement"), remaining, maximum);
+            BindSpeedLabel(root?.Q<Label>(CharacterSheetUIMapper.GetSpeedValueElementName()), remaining, maximum);
+        }
+
+        private static void BindSpeedLabel(Label label, int remaining, int maximum)
+        {
             if (label == null) return;
             label.text = $"{remaining} / {maximum} ft";
             label.EnableInClassList("speed-exhausted", remaining <= 0);
@@ -42,6 +49,9 @@ namespace GameCore.UI.InGame
             temporary = Mathf.Max(0, temporary);
             SetLabel(root, CharacterSheetUIMapper.GetHitPointsValueElementName(), $"{current} / {maximum}");
             SetLabel(root, CharacterSheetUIMapper.GetTempHitPointsValueElementName(), temporary > 0 ? $"+{temporary}" : "0");
+            SetLabel(root, "hud-hp", $"HP  {current} / {maximum}");
+            SetLabel(root, "hud-temp", temporary > 0 ? $"+{temporary} temp" : string.Empty);
+            SetFill(root, "hud-hp-fill", current, maximum);
             SetFill(root, "hp-fill", current, maximum);
             // Temp HP has no separate maximum. Only the visual width is capped.
             SetFill(root, "temp-hp-fill", temporary, maximum);

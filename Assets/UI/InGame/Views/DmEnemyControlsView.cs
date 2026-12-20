@@ -19,6 +19,7 @@ namespace GameCore.UI.InGame
             parent.Q("dm-enemy-controls")?.RemoveFromHierarchy();
             var root = new VisualElement { name = "dm-enemy-controls" };
             var form = new Foldout { text = "Add enemy", value = false };
+            form.AddToClassList("hud-foldout");
             var name = new TextField("Name") { name = "enemy-name", value = "Enemy", maxLength = 60 };
             var hp = new IntegerField("Hit points") { name = "enemy-hp", value = 10 };
             var ac = new IntegerField("Armor class") { name = "enemy-ac", value = 10 };
@@ -59,7 +60,7 @@ namespace GameCore.UI.InGame
         private static Button Button(string label, string name, Action action)
         {
             var button = new Button(action) { text = label, name = name };
-            button.AddToClassList("diegetic-button");
+            button.AddToClassList("enc-button");
             return button;
         }
     }

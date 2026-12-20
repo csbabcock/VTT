@@ -66,6 +66,27 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void PlayerHudMirrorsSheetValuesAndClearsSpentTemporaryHealth()
+        {
+            var root = BuildMinimalSheetRoot();
+            foreach (var name in new[] { "hud-name", "hud-hp", "hud-temp", "hud-ac", "hud-movement" })
+                root.Add(new Label { name = name });
+            root.Add(new VisualElement { name = "hud-hp-fill" });
+            CharacterSheetHeaderView.BindIdentity(root, "Rowan");
+            CharacterSheetHeaderView.BindStats(root, "Ranger", 17, 2, 30);
+            CharacterSheetHeaderView.BindMovement(root, 10, 30);
+            CharacterSheetHeaderView.BindHealth(root, 15, 20, 5);
+            Assert.AreEqual("Rowan", root.Q<Label>("hud-name").text);
+            Assert.AreEqual("AC 17", root.Q<Label>("hud-ac").text);
+            Assert.AreEqual("10 / 30 ft", root.Q<Label>("hud-movement").text);
+            Assert.AreEqual("HP  15 / 20", root.Q<Label>("hud-hp").text);
+            Assert.AreEqual(75, root.Q("hud-hp-fill").style.width.value.value);
+            Assert.AreEqual("+5 temp", root.Q<Label>("hud-temp").text);
+            CharacterSheetHeaderView.BindHealth(root, 10, 20, 0);
+            Assert.IsEmpty(root.Q<Label>("hud-temp").text);
+        }
+
+        [Test]
         public void RebindingIdentityReplacesInitialsAndFullName()
         {
             var root = BuildMinimalSheetRoot();

@@ -3,55 +3,70 @@
     <!-- Root HUD layer over gameplay -->
     <ui:VisualElement name="root" class="hud-root">
         <!-- Controls cheat sheet - anchored top-left -->
-        <ui:VisualElement name="controls-cheatsheet-panel" class="controls-cheatsheet-panel diegetic-panel">
-            <ui:VisualElement name="controls-cheatsheet-header" class="diegetic-panel-header">
-                <ui:Label text="Controls" class="diegetic-panel-title" />
+        <ui:VisualElement name="controls-cheatsheet-panel" class="controls-cheatsheet-panel enc-panel">
+            <ui:VisualElement class="hud-vitals">
+                <ui:Label name="hud-name" class="hud-title enc-help" text="Character" />
+                <ui:VisualElement class="hud-line">
+                    <ui:Label name="hud-hp" text="HP —" />
+                    <ui:Label name="hud-temp" class="hud-temp" />
+                </ui:VisualElement>
+                <ui:VisualElement class="health-track">
+                    <ui:VisualElement name="hud-hp-fill" class="health-fill" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-line">
+                    <ui:Label name="hud-ac" text="AC —" />
+                    <ui:Label name="hud-movement" />
+                </ui:VisualElement>
+                <ui:Label text="Tab   Character sheet" class="hud-shortcut" />
             </ui:VisualElement>
-            <ui:VisualElement name="controls-cheatsheet-content" class="controls-cheatsheet-content">
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Move" class="controls-cheatsheet-action" />
-                    <ui:Label text="WASD / Arrows" class="controls-cheatsheet-binding" />
+            <ui:Foldout name="controls-cheatsheet-header" class="hud-foldout" text="Controls" value="false">
+                <ui:VisualElement name="controls-cheatsheet-content" class="controls-cheatsheet-content">
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Move" class="controls-cheatsheet-action" />
+                        <ui:Label text="WASD / Arrows" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Look" class="controls-cheatsheet-action" />
+                        <ui:Label text="Mouse" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Jump" class="controls-cheatsheet-action" />
+                        <ui:Label text="Space" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Sprint" class="controls-cheatsheet-action" />
+                        <ui:Label text="Shift" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Perspective" class="controls-cheatsheet-action" />
+                        <ui:Label text="V" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Encounter Mode" class="controls-cheatsheet-action" />
+                        <ui:Label text="E" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Character Sheet" class="controls-cheatsheet-action" />
+                        <ui:Label text="Tab" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Select Cell" class="controls-cheatsheet-action" />
+                        <ui:Label text="Left Click" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Elevation" class="controls-cheatsheet-action" />
+                        <ui:Label text="Scroll" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Look" class="controls-cheatsheet-action" />
-                    <ui:Label text="Mouse" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Jump" class="controls-cheatsheet-action" />
-                    <ui:Label text="Space" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Sprint" class="controls-cheatsheet-action" />
-                    <ui:Label text="Shift" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Perspective" class="controls-cheatsheet-action" />
-                    <ui:Label text="V" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Encounter Mode" class="controls-cheatsheet-action" />
-                    <ui:Label text="E" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Character Sheet" class="controls-cheatsheet-action" />
-                    <ui:Label text="Tab" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Select Cell" class="controls-cheatsheet-action" />
-                    <ui:Label text="Left Click" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Elevation" class="controls-cheatsheet-action" />
-                    <ui:Label text="Scroll" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-            </ui:VisualElement>
+            </ui:Foldout>
         </ui:VisualElement>
 
         <!-- DM HUD column: players/encounter panel stacked above DM controls cheatsheet -->
         <ui:VisualElement name="dm-hud-column" class="dm-hud-column">
-        <ui:VisualElement name="dm-panel" class="dm-panel diegetic-panel">
-            <ui:VisualElement name="dm-panel-header" class="diegetic-panel-header">
-                <ui:Label text="Players" class="diegetic-panel-title" />
+        <ui:VisualElement name="dm-panel" class="dm-panel enc-panel">
+            <ui:VisualElement name="dm-panel-header" class="hud-line">
+                <ui:Label text="Encounter roster" class="hud-title" />
+                <ui:Label text="DM" class="hud-role" />
             </ui:VisualElement>
             <ui:ScrollView name="dm-player-list-scroll" class="dm-player-list-scroll">
                 <ui:VisualElement name="dm-player-list" class="dm-player-list" />
@@ -59,61 +74,61 @@
             <ui:VisualElement name="dm-encounter-controls" class="dm-encounter-controls">
                 <ui:Label text="Encounter" class="dm-encounter-title" />
                 <ui:VisualElement class="dm-encounter-buttons">
-                    <ui:Button name="dm-start-encounter-button" text="Start" class="dm-encounter-button diegetic-button" />
-                    <ui:Button name="dm-end-encounter-button" text="End" class="dm-encounter-button diegetic-button" />
-                    <ui:Button name="dm-next-turn-button" text="Next Turn" class="dm-encounter-button diegetic-button" />
+                    <ui:Button name="dm-start-encounter-button" text="Start" class="dm-encounter-button enc-button" />
+                    <ui:Button name="dm-end-encounter-button" text="End" class="dm-encounter-button enc-button" />
+                    <ui:Button name="dm-next-turn-button" text="Next Turn" class="dm-encounter-button enc-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Button name="dm-spectate-button" text="Player View" class="dm-spectate-button diegetic-button" />
+            <ui:Button name="dm-spectate-button" text="Player View" class="dm-spectate-button enc-button" />
+            <ui:ScrollView name="dm-enemy-scroll" class="dm-enemy-scroll" />
         </ui:VisualElement>
 
         <!-- DM controls cheat sheet - host/DM only at runtime -->
-        <ui:VisualElement name="dm-controls-cheatsheet-panel" class="dm-controls-cheatsheet-panel diegetic-panel">
-            <ui:VisualElement name="dm-controls-cheatsheet-header" class="diegetic-panel-header">
-                <ui:Label text="DM Controls" class="diegetic-panel-title" />
-            </ui:VisualElement>
-            <ui:VisualElement name="dm-controls-cheatsheet-content" class="controls-cheatsheet-content">
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Pan" class="controls-cheatsheet-action" />
-                    <ui:Label text="Middle Mouse" class="controls-cheatsheet-binding" />
+        <ui:VisualElement name="dm-controls-cheatsheet-panel" class="dm-controls-cheatsheet-panel enc-panel">
+            <ui:Foldout name="dm-controls-cheatsheet-header" class="hud-foldout" text="DM controls" value="false">
+                <ui:VisualElement name="dm-controls-cheatsheet-content" class="controls-cheatsheet-content">
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Pan" class="controls-cheatsheet-action" />
+                        <ui:Label text="Middle Mouse" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Orbit" class="controls-cheatsheet-action" />
+                        <ui:Label text="Alt + LMB" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Zoom" class="controls-cheatsheet-action" />
+                        <ui:Label text="Scroll / Alt+RMB" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Fly" class="controls-cheatsheet-action" />
+                        <ui:Label text="RMB + WASD" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Up / Down" class="controls-cheatsheet-action" />
+                        <ui:Label text="Q / E" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Walk" class="controls-cheatsheet-action" />
+                        <ui:Label text="Arrow Keys" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Fast" class="controls-cheatsheet-action" />
+                        <ui:Label text="Shift" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Player Sheet" class="controls-cheatsheet-action" />
+                        <ui:Label text="Select Player / Tab" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Player View" class="controls-cheatsheet-action" />
+                        <ui:Label text="V / DM Panel Button" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Encounter" class="controls-cheatsheet-action" />
+                        <ui:Label text="DM Panel Buttons" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Orbit" class="controls-cheatsheet-action" />
-                    <ui:Label text="Alt + LMB" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Zoom" class="controls-cheatsheet-action" />
-                    <ui:Label text="Scroll / Alt+RMB" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Fly" class="controls-cheatsheet-action" />
-                    <ui:Label text="RMB + WASD" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Up / Down" class="controls-cheatsheet-action" />
-                    <ui:Label text="Q / E" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Walk" class="controls-cheatsheet-action" />
-                    <ui:Label text="Arrow Keys" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Fast" class="controls-cheatsheet-action" />
-                    <ui:Label text="Shift" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Player Sheet" class="controls-cheatsheet-action" />
-                    <ui:Label text="Select Player / Tab" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Player View" class="controls-cheatsheet-action" />
-                    <ui:Label text="V / DM Panel Button" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Encounter" class="controls-cheatsheet-action" />
-                    <ui:Label text="DM Panel Buttons" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-            </ui:VisualElement>
+            </ui:Foldout>
         </ui:VisualElement>
         </ui:VisualElement>
 

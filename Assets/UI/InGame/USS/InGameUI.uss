@@ -6,55 +6,83 @@
     background-color: rgba(0, 0, 0, 0); /* transparent over gameplay */
 }
 
-/* Controls Cheat Sheet - anchored top-left */
-.controls-cheatsheet-panel {
+/* Player vitals and role-specific shortcuts */
+.controls-cheatsheet-panel, .dm-hud-column {
     position: absolute;
     left: 48px;
     top: 5px;
-    width: 220px;
-    border-radius: var(--vtt-radius-large);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    background-color: rgba(12, 12, 16, 0.85);
-    padding: 0;
-    flex-direction: column;
-    overflow: hidden;
+    width: 300px;
 }
 
-.controls-cheatsheet-content {
-    flex-direction: column;
-    padding: var(--vtt-spacing-medium) var(--vtt-spacing-large);
+.hud-vitals, .controls-cheatsheet-content {
+    padding: 12px;
 }
 
-.controls-cheatsheet-row {
+.hud-line, .controls-cheatsheet-row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: var(--vtt-spacing-small);
-    min-height: 24px;
+    min-height: 30px;
+    font-size: 16px;
+}
+
+.hud-title, .dm-player-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--enc-text);
+    font-size: 20px;
+    -unity-font-style: bold;
+}
+
+.hud-temp {
+    color: var(--enc-magic);
+}
+
+.hud-shortcut, .hud-role {
+    color: var(--enc-gold);
+    font-size: 16px;
+    margin-top: 4px;
+}
+
+.hud-foldout {
+    margin: 0;
+    color: var(--enc-text);
+}
+
+.hud-foldout > .unity-foldout__toggle {
+    margin: 0;
+    height: 38px;
+    padding: 0 10px;
+    background-color: var(--enc-raised);
+    border-radius: var(--enc-radius);
+    color: var(--enc-text);
+    font-size: 16px;
+}
+
+.hud-foldout > .unity-foldout__toggle:hover {
+    color: var(--enc-gold);
+}
+
+.hud-foldout .unity-foldout__checkmark {
+    -unity-background-image-tint-color: var(--enc-gold);
+}
+
+.hud-foldout > .unity-foldout__content {
+    margin-left: 0;
 }
 
 .controls-cheatsheet-action {
-    color: var(--vtt-text-main);
-    font-size: 14px;
-    flex-shrink: 0;
-    margin-right: var(--vtt-spacing-medium);
+    color: var(--enc-text);
+    font-size: var(--enc-body);
 }
 
 .controls-cheatsheet-binding {
-    color: var(--vtt-text-muted);
-    font-size: 13px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-right;
-    flex-shrink: 0;
-    background-color: rgba(0, 0, 0, 0.3);
-    border-radius: var(--vtt-radius-small);
-    padding-left: 8px;
-    padding-right: 8px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
+    color: var(--enc-muted);
+    font-size: var(--enc-body);
+    background-color: var(--enc-bg);
+    border-radius: 4px;
+    padding: 3px 6px;
 }
 
 /* Generic small diegetic panel (top/bottom corners, etc.) */
@@ -1055,46 +1083,41 @@
 
 /* DM HUD column stacks the player list and DM controls cheatsheet vertically */
 .dm-hud-column {
-    position: absolute;
-    left: 48px;
-    top: 5px;
-    width: 260px;
-    flex-direction: column;
+    width: 340px;
+    max-height: 98%;
 }
 
-/* DM player management panel - left side; inspector sits on the right */
-.dm-panel {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 100%;
-    max-height: 520px;
-    border-radius: var(--vtt-radius-large);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    background-color: rgba(12, 12, 16, 0.85);
-    padding: 0;
-    flex-direction: column;
-    overflow: hidden;
+.dm-panel, .dm-controls-cheatsheet-panel {
     display: none;
+    overflow: hidden;
 }
 
-.dm-player-list-scroll {
-    max-height: 180px;
+.dm-panel {
+    padding: 10px;
+}
+
+.dm-controls-cheatsheet-panel {
+    margin-top: var(--enc-gap);
     flex-shrink: 0;
 }
 
-.dm-player-list {
-    flex-direction: column;
-    padding: var(--vtt-spacing-small) var(--vtt-spacing-medium);
+.dm-player-list-scroll {
+    max-height: 210px;
+    min-height: 68px;
+    flex-shrink: 0;
 }
 
-.dm-player-button {
-    width: 100%;
-    margin-bottom: var(--vtt-spacing-small);
-    justify-content: flex-start;
-    align-items: flex-start;
-    padding: var(--vtt-spacing-small) var(--vtt-spacing-medium);
+.dm-player-list .dm-player-button {
+    height: auto;
+    min-height: 60px;
+    margin: 4px 0;
+    padding: 6px 10px;
+    align-items: stretch;
+}
+
+.dm-player-button.diegetic-button-selected {
+    border-color: var(--enc-gold);
+    background-color: #393328;
 }
 
 .dm-selection-details {
@@ -1134,35 +1157,25 @@
 }
 
 .dm-player-row-name {
-    color: var(--vtt-text-main);
-    font-size: 14px;
-    -unity-font-style: bold;
+    font-size: 17px;
+    min-width: 0;
+    flex-shrink: 1;
 }
 
 .dm-player-row-hp {
-    color: var(--vtt-text-muted);
-    font-size: 12px;
+    color: var(--enc-text);
+    font-size: var(--enc-body);
 }
 
 .dm-player-row-status {
-    color: var(--vtt-accent-primary);
-    font-size: 11px;
+    color: var(--enc-gold);
+    font-size: var(--enc-body);
+    flex-shrink: 0;
 }
 
-.dm-controls-cheatsheet-panel {
-    position: relative;
-    left: auto;
-    top: auto;
+.dm-status-summary {
+    white-space: normal;
     width: 100%;
-    margin-top: 12px;
-    border-radius: var(--vtt-radius-large);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    background-color: rgba(12, 12, 16, 0.85);
-    padding: 0;
-    flex-direction: column;
-    overflow: hidden;
-    display: none;
 }
 
 .charsheet-combat-controls {
@@ -1329,34 +1342,68 @@
 }
 
 .dm-encounter-controls {
-    flex-direction: column;
-    padding: var(--vtt-spacing-medium) var(--vtt-spacing-large);
     border-top-width: 1px;
-    border-top-color: var(--vtt-border-color);
+    border-top-color: var(--enc-line);
+    margin-top: 6px;
+    padding-top: 6px;
+    flex-shrink: 0;
 }
 
 .dm-encounter-title {
-    color: var(--vtt-text-main);
-    font-size: 14px;
-    -unity-font-style: bold;
-    margin-bottom: var(--vtt-spacing-small);
+    color: var(--enc-muted);
+    font-size: var(--enc-body);
 }
 
 .dm-encounter-buttons {
     flex-direction: row;
-    flex-wrap: wrap;
 }
 
-.dm-encounter-button {
-    min-width: 72px;
-    margin-right: var(--vtt-spacing-small);
-    margin-bottom: var(--vtt-spacing-small);
+.dm-encounter-buttons .dm-encounter-button {
     flex-grow: 1;
+    margin: 4px 2px;
 }
 
-.dm-spectate-button {
-    margin: 0 var(--vtt-spacing-large) var(--vtt-spacing-medium);
-    align-self: stretch;
+.dm-panel .dm-spectate-button {
+    margin: 2px 0 8px;
+}
+
+.dm-enemy-scroll {
+    min-height: 100px;
+    max-height: 510px;
+    flex-shrink: 1;
+}
+
+#dm-enemy-controls .enc-button {
+    margin: 3px 0;
+    font-size: var(--enc-body);
+}
+
+#dm-enemy-controls .unity-label {
+    color: var(--enc-text);
+    font-size: var(--enc-body);
+    white-space: normal;
+}
+
+#dm-enemy-controls .unity-base-field__label {
+    min-width: 108px;
+    width: 108px;
+}
+
+#dm-enemy-controls .unity-text-field, #dm-enemy-controls .unity-integer-field {
+    height: 32px;
+    margin: 3px 0;
+}
+
+#dm-enemy-controls .unity-base-text-field__input {
+    background-color: var(--enc-bg);
+    color: var(--enc-text);
+    border-color: var(--enc-line);
+    border-width: 1px;
+    padding: 0 6px;
+}
+
+#dm-enemy-controls #dm-reset-enemies {
+    color: var(--enc-warning);
 }
 
 .dm-empty-label {
@@ -1371,13 +1418,16 @@
     top: 8px;
     left: 50%;
     translate: -50% 0;
-    padding: 6px 16px;
-    border-radius: var(--vtt-radius-large);
-    background-color: rgba(12, 12, 16, 0.85);
+    padding: 10px 20px;
+    max-width: 36%;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    border-radius: var(--enc-radius);
+    background-color: var(--enc-panel);
     border-width: 1px;
-    border-color: var(--vtt-border-color);
-    color: var(--vtt-text-main);
-    font-size: 16px;
+    border-color: var(--enc-gold);
+    color: var(--enc-gold);
+    font-size: 20px;
     -unity-font-style: bold;
     display: none;
 }

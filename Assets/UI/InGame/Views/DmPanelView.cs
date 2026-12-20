@@ -63,7 +63,7 @@ namespace GameCore.UI.InGame
             _endEncounterButton = WireButton(root, "dm-end-encounter-button", () => EndEncounterClicked?.Invoke());
             _nextTurnButton = WireButton(root, "dm-next-turn-button", () => NextTurnClicked?.Invoke());
             _spectateButton = WireButton(root, "dm-spectate-button", () => SpectateToggled?.Invoke());
-            Enemies.Initialize(_panel);
+            Enemies.Initialize(_panel.Q("dm-enemy-scroll") ?? _panel);
 
             SetVisible(false);
         }
@@ -129,7 +129,9 @@ namespace GameCore.UI.InGame
             ulong actorId = row.ActorId;
             var button = new Button { name = $"dm-player-{actorId}" };
             button.AddToClassList("dm-player-button");
-            button.AddToClassList("diegetic-button");
+            button.AddToClassList("enc-button");
+            button.AddToClassList("enc-help");
+            button.tooltip = row.DisplayName;
             button.pickingMode = PickingMode.Position;
             button.focusable = true;
             if (row.IsSelected)
@@ -152,7 +154,7 @@ namespace GameCore.UI.InGame
 
             if (row.IsCurrentTurn)
             {
-                var turnLabel = new Label("Turn");
+                var turnLabel = new Label("Active turn");
                 turnLabel.AddToClassList("dm-player-row-status");
                 turnLabel.pickingMode = PickingMode.Ignore;
                 nameRow.Add(turnLabel);
@@ -168,6 +170,7 @@ namespace GameCore.UI.InGame
             if (!string.IsNullOrEmpty(row.StatusSummary))
             {
                 var statusLabel = new Label(row.StatusSummary);
+                statusLabel.AddToClassList("dm-status-summary");
                 statusLabel.AddToClassList("dm-player-row-status");
                 statusLabel.pickingMode = PickingMode.Ignore;
                 rowContainer.Add(statusLabel);

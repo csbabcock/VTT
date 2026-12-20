@@ -1,3 +1,19 @@
+# UI-04 player and DM HUD
+
+Snapshot 20261220-203743-557. InGameUI UXML/USS, CharacterSheetHeaderView,
+DmPanelView and DmEnemyControlsView now show player vitals, collapsible
+shortcuts, DM roster and scrolling enemy controls. 512/512 EditMode
+passed (Logs/UI04-tests.json). MainMenu → Playground host DM and MPPM owner
+at 1280×720. Inspected Logs/UI04-{dm,player,form,guide,spawn,turn,turn-player,next}.png.
+DM selected Watch Captain, changed HP to 55/60 with +1 temp and applied
+conditions. Owner HUD refreshed with sheet closed. Expanded both guides,
+scrolled enemy controls, spawned Courtyard sentry, started encounter, advanced
+from player to sentry and ended. Both turn banners cleared. Used programmatic
+UI events, no physical input, standalone or live movement check. Scenario
+required a retry from Idle. CloneEditorRunNode assertion recurred (Logs/UI04-errors.json).
+Stopped, removed UI04Hud and verified default Idle. Next combat feedback,
+then further DM workspace improvements. Keep the party audit paused.
+
 # UI-03 Overview
 
 Combat status, death saves, manual condition count and chips, inspiration,
@@ -14,7 +30,7 @@ Used UI Toolkit events and toggle value, no physical input or standalone.
 Empty clone MainMenu on first run. Closed clean idle clone, restarted scenario
 from Idle and confirmed six roots. CloneEditorRunNode assertion recurred
 (Logs/Overview-errors.json). Stopped, temporary scenario removed, default Idle.
-Next planned phase is player HUD. Keep matching builds and party audit paused.
+Keep matching builds and party audit paused.
 
 # Active task — UI-03 sheet navigation
 
