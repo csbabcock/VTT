@@ -338,39 +338,129 @@
     margin-top: var(--vtt-spacing-medium);
 }
 
-/* Overview Tab */
-.ability-grid {
+/* Overview */
+.overview-row, .charsheet-death-save-pips {
     flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
     align-items: center;
 }
 
-.ability-grid > * {
-    margin-right: var(--vtt-spacing-medium);
-    margin-bottom: var(--vtt-spacing-medium);
+.overview-row {
+    justify-content: space-between;
+    min-height: 40px;
 }
 
-.ability-score-button {
-    width: 120px;
-    height: 80px;
-    background-color: rgba(0, 0, 0, 0.3);
-    border-radius: var(--vtt-radius-medium);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    color: var(--vtt-text-main);
+.overview-title, .overview-life {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--enc-text);
+}
+
+.overview-life {
+    color: var(--enc-success);
+}
+
+.overview-life.life-impaired {
+    color: var(--enc-warning);
+}
+
+.overview-caption {
+    font-size: var(--enc-body);
+    color: var(--enc-muted);
+}
+
+.charsheet-combat-status .enc-button {
+    margin: 2px;
+    padding: 0 6px;
+    font-size: var(--enc-body);
+    height: 36px;
+}
+
+.save-tracks {
+    margin: 4px 0;
+    min-height: 30px;
+}
+
+.save-actions .enc-button {
+    flex-grow: 1;
+}
+
+.charsheet-death-save-pip {
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    margin: 0 3px;
+    border-width: 2px;
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
+}
+
+.charsheet-death-save-pip-success {
+    background-color: var(--enc-success);
+}
+
+.charsheet-death-save-pip-failure {
+    background-color: var(--enc-health);
+}
+
+.charsheet-death-save-pip:hover {
+    border-color: var(--enc-gold);
+}
+
+.charsheet-condition-grid, .ability-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.charsheet-condition-grid .charsheet-condition-chip, .ability-grid .ability-score-button {
+    width: 32%;
+    margin: 3px 0;
+    padding: 0;
+}
+
+.charsheet-condition-grid .charsheet-condition-chip-active {
+    background-color: var(--enc-gold);
+    color: var(--enc-bg);
+    -unity-font-style: bold;
+}
+
+.overview-resources {
+    margin: 10px 0;
+    padding: var(--enc-gap);
+}
+
+.charsheet-inspiration-toggle {
+    flex-grow: 1;
+    color: var(--enc-text);
     font-size: 16px;
-    padding: var(--vtt-spacing-small);
-    justify-content: center;
-    -unity-text-align: middle-center;
-    transition-duration: 0.2s;
-    transition-property: scale, background-color, border-color;
 }
 
-.ability-score-button:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-color: var(--vtt-accent-primary);
-    scale: 1.1;
+.charsheet-inspiration-toggle .unity-toggle__checkmark {
+    width: 24px;
+    height: 24px;
+    margin-right: var(--enc-gap);
+    -unity-background-image-tint-color: var(--enc-gold);
+    background-color: var(--enc-raised);
+    border-color: var(--enc-line);
+    border-width: 1px;
+}
+
+.overview-resources .enc-button {
+    width: 38px;
+    font-size: 20px;
+    margin-left: var(--enc-gap);
+}
+
+.charsheet-exhaustion-value {
+    width: 30px;
+    -unity-text-align: middle-center;
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+.ability-grid .ability-score-button {
+    height: 66px;
+    -unity-text-align: middle-center;
 }
 
 /* Skills Tab */
@@ -654,10 +744,6 @@
     background-color: rgba(99, 102, 241, 0.4) !important;
 }
 
-/* Ability score buttons use scale 1.1 on hover, so use that for keyboard selection too */
-.ability-score-button.keyboard-selected {
-    scale: 1.1;
-}
 
 /* Game Log Panel */
 .game-log-panel {
@@ -1094,105 +1180,10 @@
     font-size: 11px;
 }
 
-.charsheet-combat-status {
-    flex-direction: column;
-    margin-bottom: var(--vtt-spacing-large);
-}
-
-.charsheet-combat-section {
-    flex-direction: column;
-    margin-bottom: var(--vtt-spacing-medium);
-    padding-bottom: var(--vtt-spacing-medium);
-    border-bottom-width: 1px;
-    border-bottom-color: var(--vtt-border-color);
-}
-
 .charsheet-combat-section-title {
     color: var(--vtt-text-muted);
     font-size: 13px;
     margin-bottom: 4px;
-}
-
-.charsheet-combat-reset-button {
-    align-self: flex-start;
-    margin-top: var(--vtt-spacing-small);
-}
-
-.charsheet-condition-grid {
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-
-.charsheet-condition-chip {
-    margin-right: var(--vtt-spacing-small);
-    margin-bottom: var(--vtt-spacing-small);
-    font-size: 11px;
-    padding: 4px var(--vtt-spacing-small);
-    min-width: 0;
-}
-
-.charsheet-condition-chip-active {
-    background-color: rgba(248, 213, 138, 0.15);
-    border-color: var(--vtt-accent-primary);
-    border-width: 2px;
-    -unity-font-style: bold;
-}
-
-.charsheet-death-save-row {
-    flex-direction: row;
-    align-items: center;
-    margin-bottom: var(--vtt-spacing-small);
-}
-
-.charsheet-death-save-label {
-    width: 16px;
-    color: var(--vtt-text-muted);
-    font-size: 12px;
-}
-
-.charsheet-death-save-pips {
-    flex-direction: row;
-}
-
-.charsheet-death-save-pip {
-    width: 16px;
-    height: 16px;
-    border-radius: 8px;
-    margin-right: 6px;
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    background-color: rgba(255, 255, 255, 0.05);
-}
-
-.charsheet-death-save-pip-success {
-    background-color: rgba(74, 222, 128, 0.85);
-    border-color: rgba(74, 222, 128, 1);
-}
-
-.charsheet-death-save-pip-failure {
-    background-color: rgba(239, 68, 68, 0.85);
-    border-color: rgba(239, 68, 68, 1);
-}
-
-.charsheet-combat-status-row {
-    flex-direction: column;
-}
-
-.charsheet-inspiration-toggle {
-    margin-bottom: var(--vtt-spacing-small);
-    color: var(--vtt-text-main);
-}
-
-.charsheet-exhaustion {
-    flex-direction: column;
-}
-
-.charsheet-exhaustion-value {
-    color: var(--vtt-text-main);
-    font-size: 16px;
-    -unity-font-style: bold;
-    margin-left: var(--vtt-spacing-small);
-    margin-right: var(--vtt-spacing-small);
 }
 
 .dm-inspector {

@@ -92,6 +92,7 @@ namespace GameCore.UI.InGame
             if (label != null) label.text = status == CharacterLifeStatus.Dying ? "Unconscious — dying" :
                 status == CharacterLifeStatus.Stable ? "Unconscious — stable" : status == CharacterLifeStatus.Conscious &&
                 !CharacterCombatStateRules.CanMoveAndAct(combat) ? "Unconscious" : status.ToString();
+            label?.EnableInClassList("life-impaired", !CharacterCombatStateRules.CanMoveAndAct(combat));
             SetDeathSaveEnabled(status == CharacterLifeStatus.Dying);
             _root.Q<Button>("charsheet-stabilize")?.SetEnabled(status == CharacterLifeStatus.Dying);
             var revive = _root.Q<Button>("charsheet-revive");
@@ -113,6 +114,9 @@ namespace GameCore.UI.InGame
 
             if (_exhaustionValueLabel != null)
                 _exhaustionValueLabel.text = combat.ExhaustionLevel.ToString();
+
+            _root.Q<Button>("charsheet-exhaustion-minus")?.SetEnabled(combat.ExhaustionLevel > 0);
+            _root.Q<Button>("charsheet-exhaustion-plus")?.SetEnabled(combat.ExhaustionLevel < CharacterCombatStateRules.MaxExhaustionLevel);
         }
 
         public void SetDeathSaveEnabled(bool enabled) =>
@@ -161,8 +165,8 @@ namespace GameCore.UI.InGame
                 string id = ids[i];
                 var button = new Button { text = id, name = $"charsheet-condition-{id.ToLowerInvariant()}" };
                 button.AddToClassList("charsheet-condition-chip");
-                button.AddToClassList("diegetic-button");
-                button.AddToClassList("diegetic-button-compact");
+                button.AddToClassList("enc-button");
+                button.AddToClassList("enc-help");
                 button.RegisterCallback<ClickEvent>(_ => ConditionToggled?.Invoke(id));
                 _conditionGrid.Add(button);
                 _conditionButtons.Add(button);
@@ -172,14 +176,18 @@ namespace GameCore.UI.InGame
         private void RefreshConditionButtons(uint flags)
         {
             IReadOnlyList<string> ids = DnD5eConditions.AllConditionIds;
+            int count = 0;
             for (int i = 0; i < _conditionButtons.Count && i < ids.Count; i++)
             {
                 bool active = DnD5eConditions.Has(flags, ids[i]);
-                if (active)
-                    _conditionButtons[i].AddToClassList("charsheet-condition-chip-active");
-                else
-                    _conditionButtons[i].RemoveFromClassList("charsheet-condition-chip-active");
+                if (active) count++;
+                var button = _conditionButtons[i];
+                button.EnableInClassList("charsheet-condition-chip-active", active);
+                button.tooltip = active ? $"Remove {ids[i]}" : $"Apply {ids[i]}";
             }
+
+            var summary = _root.Q<Label>("charsheet-condition-count");
+            if (summary != null) summary.text = count == 0 ? "None active" : $"{count} active";
         }
 
         private void RefreshDeathSavePips(VisualElement container, int count, bool successes)
@@ -190,10 +198,8 @@ namespace GameCore.UI.InGame
             container.Clear();
             for (int i = 0; i < CharacterCombatStateRules.MaxDeathSaveCount; i++)
             {
-                var pip = new VisualElement();
-                pip.style.width = 16;
-                pip.style.height = 16;
-                pip.pickingMode = PickingMode.Position;
+                var pip = new VisualElement { tooltip = $"Set {(successes ? "successes" : "failures")} to {i + 1}. Select the last filled pip to undo." };
+                pip.AddToClassList("enc-help");
                 pip.AddToClassList("charsheet-death-save-pip");
                 if (i < count)
                     pip.AddToClassList(successes ? "charsheet-death-save-pip-success" : "charsheet-death-save-pip-failure");

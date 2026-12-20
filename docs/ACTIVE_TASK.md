@@ -1,3 +1,21 @@
+# UI-03 Overview
+
+Combat status, death saves, manual condition count and chips, inspiration,
+exhaustion limits and ability check buttons updated in InGameUI UXML/USS,
+CharacterSheetCombatSectionView and CharacterSheetUIUpdater. Snapshot
+20261220-202819-206. Unity 6000.7.0a6 compiled, 511/511 EditMode passed
+(Logs/UI03-overview-tests.json). Fresh MainMenu → Playground, Watch Captain
+owner and host DM. Visually checked 1280×720 tabs, Overview and ability scores
+on both (Logs/Overview-{owner,dm,owner-stats,dm-stats,owner-zero,dm-zero}.png).
+Owner Poisoned, Prone, inspiration and exhaustion 1 replicated. DM removed
+Prone, reduced exhaustion to 0 and lowered HP to 0. Both showed dying,
+only DM had Revive. Owner CHA check 11 + 4 = 15 (Logs/Overview-roll.png).
+Used UI Toolkit events and toggle value, no physical input or standalone.
+Empty clone MainMenu on first run. Closed clean idle clone, restarted scenario
+from Idle and confirmed six roots. CloneEditorRunNode assertion recurred
+(Logs/Overview-errors.json). Stopped, temporary scenario removed, default Idle.
+Next planned phase is player HUD. Keep matching builds and party audit paused.
+
 # Active task — UI-03 sheet navigation
 
 Replaced TabCarouselView via Unity asset move with CharacterSheetTabsView.

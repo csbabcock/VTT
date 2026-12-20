@@ -92,7 +92,8 @@ namespace GameCore.UI.InGame
             foreach (var button in buttons)
             {
                 string modifierText = modifier >= 0 ? $"+{modifier}" : modifier.ToString();
-                button.text = $"{abilityName} {score} ({modifierText})";
+                button.text = $"{abilityName}  {score}\n<b><size=21>{modifierText}</size></b>";
+                button.tooltip = $"Roll a {abilityName} check ({modifierText}).";
             }
         }
 

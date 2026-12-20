@@ -193,51 +193,53 @@
             <ui:VisualElement name="charsheet-tab-content" class="charsheet-tab-content">
                 <!-- TAB 0: Overview - All Content Combined -->
                 <ui:ScrollView name="tab-overview-content" class="charsheet-tab-panel active">
-                    <!-- Combat Status -->
-                    <ui:Label text="Combat Status" class="section-title" />
                     <ui:VisualElement name="charsheet-combat-status" class="charsheet-combat-status">
-                        <ui:VisualElement class="charsheet-combat-section">
-                            <ui:Label text="Death Saves" class="charsheet-combat-section-title" />
-                            <ui:Label name="charsheet-life-status" text="Conscious" class="charsheet-combat-section-title" />
-                            <ui:Button name="charsheet-death-roll" text="Roll Death Save" tooltip="Roll when due at the start of your turn. The host rolls the d20; pips remain editable for corrections." class="diegetic-button diegetic-button-compact" />
-                            <ui:Button name="charsheet-stabilize" text="Mark Stable" tooltip="Apply after successful stabilization has been adjudicated." class="diegetic-button diegetic-button-compact" />
-                            <ui:Button name="charsheet-revive" text="DM: Revive at 1 HP" tooltip="Apply an adjudicated revival. Does not cast a spell or spend resources." class="diegetic-button diegetic-button-compact" />
-                            <ui:VisualElement class="charsheet-death-save-row">
-                                <ui:Label text="S" class="charsheet-death-save-label" />
-                                <ui:VisualElement name="charsheet-death-successes" class="charsheet-death-save-pips" />
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Combat status" class="overview-title" />
+                            <ui:Label name="charsheet-life-status" text="Conscious" class="overview-life" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="enc-card">
+                            <ui:VisualElement class="overview-row">
+                                <ui:Label text="Death saves" class="overview-title" />
+                                <ui:Button name="charsheet-death-reset" text="Reset saves" tooltip="Clear both death save tracks." class="enc-button enc-help" />
                             </ui:VisualElement>
-                            <ui:VisualElement class="charsheet-death-save-row">
-                                <ui:Label text="F" class="charsheet-death-save-label" />
+                            <ui:VisualElement class="overview-row save-tracks">
+                                <ui:Label text="Successes" />
+                                <ui:VisualElement name="charsheet-death-successes" class="charsheet-death-save-pips" />
+                                <ui:Label text="Failures" />
                                 <ui:VisualElement name="charsheet-death-failures" class="charsheet-death-save-pips" />
                             </ui:VisualElement>
-                            <ui:Button name="charsheet-death-reset" text="Reset Death Saves" class="charsheet-combat-reset-button diegetic-button diegetic-button-compact" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="charsheet-combat-section">
-                            <ui:Label text="Conditions" class="charsheet-combat-section-title" />
-                            <ui:VisualElement name="charsheet-condition-grid" class="charsheet-condition-grid" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="charsheet-combat-section charsheet-combat-status-row">
-                            <ui:Toggle name="charsheet-inspiration-toggle" label="Inspiration" class="charsheet-inspiration-toggle" />
-                            <ui:VisualElement class="charsheet-exhaustion">
-                                <ui:Label text="Exhaustion" class="charsheet-combat-section-title" />
-                                <ui:VisualElement class="charsheet-combat-controls">
-                                    <ui:Button name="charsheet-exhaustion-minus" text="-" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                                    <ui:Label name="charsheet-exhaustion-value" text="0" class="charsheet-exhaustion-value" />
-                                    <ui:Button name="charsheet-exhaustion-plus" text="+" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                                </ui:VisualElement>
+                            <ui:VisualElement class="overview-row save-actions">
+                                <ui:Button name="charsheet-death-roll" text="Roll death save" tooltip="The host rolls the d20 when a save is due. Select pips to correct the result." class="enc-button enc-help" />
+                                <ui:Button name="charsheet-stabilize" text="Mark stable" tooltip="Apply after successful stabilization has been adjudicated." class="enc-button enc-help" />
+                                <ui:Button name="charsheet-revive" text="Revive at 1 HP" tooltip="DM only. Apply an adjudicated revival without spending resources." class="enc-button enc-help" />
                             </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Conditions" class="overview-title" />
+                            <ui:Label name="charsheet-condition-count" class="overview-caption" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="charsheet-condition-grid" class="charsheet-condition-grid" />
+                        <ui:VisualElement class="enc-card overview-row overview-resources">
+                            <ui:Toggle name="charsheet-inspiration-toggle" text="Inspiration" tooltip="Track whether you have inspiration." class="charsheet-inspiration-toggle enc-help" />
+                            <ui:Label text="Exhaustion" />
+                            <ui:Button name="charsheet-exhaustion-minus" text="−" tooltip="Remove one level of exhaustion." class="enc-button enc-help" />
+                            <ui:Label name="charsheet-exhaustion-value" text="0" class="charsheet-exhaustion-value" />
+                            <ui:Button name="charsheet-exhaustion-plus" text="+" tooltip="Add one level of exhaustion." class="enc-button enc-help" />
                         </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <!-- Ability Scores -->
-                    <ui:Label text="Ability Scores" class="section-title" />
+                    <ui:VisualElement class="overview-row">
+                        <ui:Label text="Ability scores" class="overview-title" />
+                        <ui:Label text="Select to roll a check" class="overview-caption" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="ability-grid" class="ability-grid">
-                        <ui:Button name="ability-str" class="ability-score-button" text="STR —" />
-                        <ui:Button name="ability-dex" class="ability-score-button" text="DEX —" />
-                        <ui:Button name="ability-con" class="ability-score-button" text="CON —" />
-                        <ui:Button name="ability-int" class="ability-score-button" text="INT —" />
-                        <ui:Button name="ability-wis" class="ability-score-button" text="WIS —" />
-                        <ui:Button name="ability-cha" class="ability-score-button" text="CHA —" />
+                        <ui:Button name="ability-str" class="enc-button enc-help ability-score-button" text="STR —" />
+                        <ui:Button name="ability-dex" class="enc-button enc-help ability-score-button" text="DEX —" />
+                        <ui:Button name="ability-con" class="enc-button enc-help ability-score-button" text="CON —" />
+                        <ui:Button name="ability-int" class="enc-button enc-help ability-score-button" text="INT —" />
+                        <ui:Button name="ability-wis" class="enc-button enc-help ability-score-button" text="WIS —" />
+                        <ui:Button name="ability-cha" class="enc-button enc-help ability-score-button" text="CHA —" />
                     </ui:VisualElement>
 
                     <!-- Skills -->

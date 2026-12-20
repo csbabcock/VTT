@@ -54,6 +54,34 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("2", _root.Q<Label>("charsheet-exhaustion-value").text);
         }
 
+        [Test]
+        public void Bind_RefreshesManualConditionsSeparatelyFromLifeStatus()
+        {
+            _root.Add(new Label { name = "charsheet-condition-count" });
+            _root.Add(new Label { name = "charsheet-life-status" });
+            var first = _root.Q<VisualElement>("charsheet-condition-grid")[0];
+            _view.Bind(new CharacterCombatState { CurrentHitPoints = 10, ConditionFlags = 3 }, 20);
+            Assert.AreEqual("2 active", _root.Q<Label>("charsheet-condition-count").text);
+            Assert.True(first.ClassListContains("charsheet-condition-chip-active"));
+            StringAssert.StartsWith("Remove ", first.tooltip);
+
+            _view.Bind(new CharacterCombatState(), 20);
+            Assert.AreEqual("None active", _root.Q<Label>("charsheet-condition-count").text);
+            Assert.False(first.ClassListContains("charsheet-condition-chip-active"));
+            StringAssert.StartsWith("Apply ", first.tooltip);
+            Assert.True(_root.Q<Label>("charsheet-life-status").ClassListContains("life-impaired"));
+        }
+
+        [TestCase(0, false, true)]
+        [TestCase(2, true, true)]
+        [TestCase(CharacterCombatStateRules.MaxExhaustionLevel, true, false)]
+        public void Bind_ExhaustionControlsRespectBounds(int level, bool decrease, bool increase)
+        {
+            _view.Bind(new CharacterCombatState { ExhaustionLevel = (byte)level }, 20);
+            Assert.AreEqual(decrease, _root.Q<Button>("charsheet-exhaustion-minus").enabledSelf);
+            Assert.AreEqual(increase, _root.Q<Button>("charsheet-exhaustion-plus").enabledSelf);
+        }
+
         [UnityTest]
         public IEnumerator HitPointsAdjusted_FiresWhenButtonClicked()
         {
