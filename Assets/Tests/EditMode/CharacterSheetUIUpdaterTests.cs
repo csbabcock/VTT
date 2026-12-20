@@ -48,6 +48,49 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("0", root.Q<Label>("temp-hp-value").text);
         }
 
+        [TestCase(15, 60, 6, 25, 10, "+6")]
+        [TestCase(0, 60, 0, 0, 0, "0")]
+        [TestCase(80, 60, 90, 100, 100, "+90")]
+        [TestCase(1, 0, -3, 0, 0, "0")]
+        public void HealthTracksClampOnlyTheirVisualRange(int hp, int max, int temp,
+            float hpWidth, float tempWidth, string tempText)
+        {
+            var root = BuildMinimalSheetRoot();
+            root.Add(new VisualElement { name = "hp-fill" });
+            root.Add(new VisualElement { name = "temp-hp-fill" });
+            CharacterSheetHeaderView.BindHealth(root, hp, max, temp);
+            Assert.AreEqual(hpWidth, root.Q("hp-fill").style.width.value.value, 0.001f);
+            Assert.AreEqual(LengthUnit.Percent, root.Q("hp-fill").style.width.value.unit);
+            Assert.AreEqual(tempWidth, root.Q("temp-hp-fill").style.width.value.value, 0.001f);
+            Assert.AreEqual(tempText, root.Q<Label>("temp-hp-value").text);
+        }
+
+        [Test]
+        public void RebindingIdentityReplacesInitialsAndFullName()
+        {
+            var root = BuildMinimalSheetRoot();
+            root.Add(new Label { name = "portrait-initials" });
+            CharacterSheetHeaderView.BindIdentity(root, "  Watch   Captain  ");
+            Assert.AreEqual("WC", root.Q<Label>("portrait-initials").text);
+            CharacterSheetHeaderView.BindIdentity(root, "Rowan");
+            Assert.AreEqual("R", root.Q<Label>("portrait-initials").text);
+            Assert.AreEqual("Rowan", root.Q<Label>("character-name").tooltip);
+            CharacterSheetHeaderView.BindIdentity(root, " ");
+            Assert.AreEqual("—", root.Q<Label>("portrait-initials").text);
+        }
+
+        [Test]
+        public void MovementRefreshClearsExhaustedStyleAndDisplaysRemainingFeet()
+        {
+            var root = BuildMinimalSheetRoot();
+            var speed = root.Q<Label>("speed-value");
+            CharacterSheetHeaderView.BindMovement(root, 0, 30);
+            Assert.IsTrue(speed.ClassListContains("speed-exhausted"));
+            CharacterSheetHeaderView.BindMovement(root, 55, 60);
+            Assert.AreEqual("55 / 60 ft", speed.text);
+            Assert.IsFalse(speed.ClassListContains("speed-exhausted"));
+        }
+
         private static VisualElement BuildMinimalSheetRoot()
         {
             var root = new VisualElement { name = "root" };

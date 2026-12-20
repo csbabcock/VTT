@@ -122,29 +122,30 @@ namespace GameCore.Networking
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
 
-        public void RequestFeatureUse(LimitedFeature feature, bool refund)
+        public void RequestFeatureUse(LimitedFeature feature, bool refund, int amount = 1)
         {
             bool dm = SessionRoleLocator.IsDungeonMaster;
             if (!IsOwner && !dm) return;
             if (!IsNetworkActive())
-                ApplyCombatStateLocal(FeatureUseRules.Record(CombatState, GetSheetData(), feature, refund, dm, true));
+                ApplyCombatStateLocal(FeatureUseRules.Record(CombatState, GetSheetData(), feature, refund, dm, true, amount));
             else if (IsServer)
-                ApplyFeatureUseServer(feature, refund, dm);
+                ApplyFeatureUseServer(feature, refund, dm, amount);
             else if (IsOwner && !refund)
-                SpendFeatureServerRpc(feature);
+                SpendFeatureServerRpc(feature, amount);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void SpendFeatureServerRpc(LimitedFeature feature) => ApplyFeatureUseServer(feature, false, false);
+        private void SpendFeatureServerRpc(LimitedFeature feature, int amount) =>
+            ApplyFeatureUseServer(feature, false, false, amount);
 
-        private void ApplyFeatureUseServer(LimitedFeature feature, bool refund, bool dm)
+        private void ApplyFeatureUseServer(LimitedFeature feature, bool refund, bool dm, int amount)
         {
             var session = EncounterSessionLocator.Authority;
             if (!IsServer || session == null || !NetworkObject.IsPlayerObject) return;
             bool onTurn = EncounterMode.Services.EncounterTurnPolicy.CanAct(session.IsEncounterActive,
                 session.CurrentTurnActorId, _playerActor?.ActorId ?? 0);
             var state = CombatState;
-            var next = FeatureUseRules.Record(state, GetSheetData(), feature, refund, dm, onTurn);
+            var next = FeatureUseRules.Record(state, GetSheetData(), feature, refund, dm, onTurn, amount);
             if (!next.Equals(state)) ApplyCombatStateAuthoritative(next);
         }
 

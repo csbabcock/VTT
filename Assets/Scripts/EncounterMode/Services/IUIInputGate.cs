@@ -13,7 +13,9 @@ namespace GameCore.EncounterMode.Services
         /// <summary>Whether the mouse is currently over the character sheet UI.</summary>
         bool IsMouseOverCharacterSheet();
 
-        /// <summary>Whether world input should be blocked because the pointer is over HUD UI.</summary>
+        bool IsKeyboardCaptured();
+
+        /// <summary>Whether focus or a HUD panel blocks world input.</summary>
         bool ShouldBlockInput();
     }
 }

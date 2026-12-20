@@ -11,7 +11,6 @@ namespace GameCore.UI.InGame
     public class CharacterSheetCombatSectionView
     {
         private VisualElement _root;
-        private Label _tempHpValueLabel;
         private VisualElement _deathSaveSuccesses;
         private VisualElement _deathSaveFailures;
         private VisualElement _conditionGrid;
@@ -37,7 +36,6 @@ namespace GameCore.UI.InGame
         {
             _wired = false;
             _root = null;
-            _tempHpValueLabel = null;
             _deathSaveSuccesses = null;
             _deathSaveFailures = null;
             _conditionGrid = null;
@@ -56,7 +54,6 @@ namespace GameCore.UI.InGame
 
             Reset();
             _root = root;
-            _tempHpValueLabel = root.Q<Label>("temp-hp-value");
             _deathSaveSuccesses = root.Q<VisualElement>("charsheet-death-successes");
             _deathSaveFailures = root.Q<VisualElement>("charsheet-death-failures");
             _conditionGrid = root.Q<VisualElement>("charsheet-condition-grid");
@@ -88,10 +85,7 @@ namespace GameCore.UI.InGame
             if (!EnsureElementsAlive())
                 return;
 
-            if (_tempHpValueLabel != null)
-                _tempHpValueLabel.text = combat.TemporaryHitPoints > 0
-                    ? $"+{combat.TemporaryHitPoints}"
-                    : "0";
+            CharacterSheetHeaderView.BindHealth(_root, combat.CurrentHitPoints, maxHp, combat.TemporaryHitPoints);
 
             var status = CharacterCombatStateRules.GetLifeStatus(combat);
             var label = _root.Q<Label>("charsheet-life-status");
@@ -136,7 +130,6 @@ namespace GameCore.UI.InGame
                 return true;
             }
 
-            _tempHpValueLabel = _root.Q<Label>("temp-hp-value");
             _deathSaveSuccesses = _root.Q<VisualElement>("charsheet-death-successes");
             _deathSaveFailures = _root.Q<VisualElement>("charsheet-death-failures");
             _conditionGrid = _root.Q<VisualElement>("charsheet-condition-grid");

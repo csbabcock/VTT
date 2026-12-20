@@ -32,9 +32,12 @@ namespace GameCore.EncounterMode.Services
             return _inGameUIView != null && _inGameUIView.IsCharacterSheetOpen();
         }
 
+        public bool IsKeyboardCaptured() => _inGameUIView != null &&
+            (_inGameUIView.IsEditingSheet || _inGameUIView.IsFieldEditing);
+
         public bool ShouldBlockInput()
         {
-            return _inGameUIView != null && (_inGameUIView.IsEditingSheet || _inGameUIView.IsMouseOverUI());
+            return IsKeyboardCaptured() || (_inGameUIView != null && _inGameUIView.IsMouseOverUI());
         }
     }
 }

@@ -64,6 +64,7 @@ namespace GameCore.Networking
             serializer.SerializeValue(ref Features.ChannelDivinity);
             serializer.SerializeValue(ref Features.SecondWind);
             serializer.SerializeValue(ref Features.ActionSurge);
+            serializer.SerializeValue(ref Features.LayOnHands);
         }
 
         public bool Equals(CharacterCombatStateNetwork other)

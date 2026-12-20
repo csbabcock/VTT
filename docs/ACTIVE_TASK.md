@@ -1,7 +1,90 @@
-# Active task — S-04a combat resources
+# Active task — UI-03 sheet navigation
 
-Updated 2026-12-18. Implementation base fc9a195.
-Prior slice passed 429/429 EditMode and local host/client checks.
+Replaced TabCarouselView via Unity asset move with CharacterSheetTabsView.
+Seven visible destinations with independent ScrollViews. MainMenu → Playground
+Watch Captain owner restored Overview 322 and Skills 155 after visiting Rest.
+Queued virtual keyboard events switched owner and DM pages, Digit2 left
+Points focused and switched pages after Escape. CLI simulate_key alone had
+no effect. 507/507 EditMode (Logs/UI03-tabs-tests.json). Active bold moved
+labels, fixed by keeping the same weight at 16px, confirmed stable host widths
+on Rest and Features (Logs/UI03-dm-final.png). Owner layout inspected before
+the font adjustment (Logs/UI03-tabs.png). Clone disconnected on stylesheet
+reimport and stopped unexpectedly on retry. Existing CloneEditorRunNode
+assertion also recorded. Once the prompt cleared, removed UI03Tabs and
+verified default Idle. No final client typography recheck, physical input
+or standalone verification. Next UI-03 slice: group Overview combat status
+and conditions into readable controls, then verify both roles on fresh launch.
+
+## UI-03 character sheet header
+
+Header complete. CharacterSheetHeaderView renders identity, movement and
+health in InGameUI.uxml / InGameUI.uss. CharacterSheetUIUpdater supplies
+the sheet, CharacterSheetCombatSectionView refreshes both bars from the actor.
+Initials stand in for portraits. Temp HP width is relative to max HP and caps
+at full width without capping the number. Existing control IDs retained.
+
+504/504 EditMode (Logs/UI03-header-tests.json). MainMenu → Playground host
+DM and MPPM owner, Watch Captain level 9. Sent UI Toolkit ClickEvents for HP
+(SimulateSingleClick alone didn't trigger those handlers). Both peers showed
+46/60 HP and +8 temp, Edit opened and canceled on both, Move hidden for DM.
+Inspected Logs/UI03-{owner,dm,long}.png. Long name and Cancel/0 movement
+were view-only previews. No physical input, standalone or actual movement
+or targeting tests. CloneEditorRunNode assertion recurred. Retried from Idle,
+removed UI03Header and verified default Idle. Next UI-03 slice: improve tab
+discoverability and keyboard navigation while preserving all seven sections.
+
+## UI-02 resource controls
+
+UI-02 input and help complete. HudInput handles field focus through the blur
+frame and converts pointer coordinates for the HUD and button navigation.
+ControlTooltip shows hover/focus help beside the sheet. UIInteractionService,
+PlayerController and InGameUIPresenter gate gameplay and shortcuts.
+498/498 EditMode (Logs/UI02-input-tests.json). EditMode frame count stayed
+zero, so the blur test checks consecutive frame numbers explicitly.
+
+MainMenu → Playground host DM and MPPM owner. On Features, UI Toolkit
+Tab focused Spend, Escape released Points, both kept 45/45. PointerOver
+showed help, Wheel dismissed it. Verified BlocksWorldAt on sheet, controls,
+log and two world points. Screen 1920×1080, inspected 1280×720 capture
+Logs/UI02-help.png. Simulated mouse stayed at zero, so these were direct
+events and coordinates. Physical input, camera scroll and standalone remain
+unverified. CloneEditorRunNode assertion recurred. Restarted from Idle,
+removed UI02Input, confirmed default Idle.
+
+FeaturePoolView now renders both sheet lists using the opt-in encounter
+styles. Keep host requests and session tracking unchanged. Verify the same
+17 spend / 5 refund scenario below in MainMenu → Playground, inspect both
+peers and check the amount limit. 496/496 EditMode passed (Logs/UI02-tests.json)
+using async test status after a script reload interrupted the first run.
+Resource card slice complete. Unity CLI updated to 1.4.0, Editor still
+6000.7.0a6. Live MainMenu → Playground host DM and MPPM owner. Programmatic
+field edits and button callbacks spent 17, blocked 29 with "Only 28 remaining.",
+refunded 5. Both Overview and Features balances on both peers reached 33/45,
+HP stayed 60/60. Inspected 720p Logs/UI02-{owner,reject,dm}.png. Existing
+CloneEditorRunNode assertion recurred (Logs/UI02-errors.json) despite working
+replication. Default scenario restored, Idle, UI02Preview removed. Standalone,
+physical keyboard/mouse and other resolutions unverified.
+
+## UI-01 encounter design
+
+At 1280×720 and 1920×1080, open the [offline prototype](ui/encounter.html)
+on the fixed overhead courtyard. Inspect the player HUD, open Watch Captain's
+sheet, spend 17 of 45 points and switch to DM to refund 5. Expect 33 left,
+no automatic healing and no obscured primary controls. Preview data only.
+Keep the S-04a work below intact.
+
+UI-01 preview complete. Chrome checked the above flow, overdraw, off-turn
+rejection and layout overflow at 720p, 1080p, 1440p and 3440×1440.
+Visually reviewed the three 720p layouts (Logs/UI01-*.png). Attack and Move
+only show prompts. No Unity validation. [DiegeticTheme.uss](../Assets/UI/Shared/Styles/DiegeticTheme.uss)
+defines the matching opt-in --enc-* values.
+
+## S-04a combat resources
+
+Updated 2026-12-20. Implementation base aa6a8e8.
+Current slice tracks Lay on Hands points with owner spends, DM correction,
+long-rest reset and no automated effects. 490/490 EditMode passed
+(Logs/S04f-tests.json). Host/client verification passed.
 
 Keep playable feature development primary and the party history audit paused.
 Preserve [S-01a checkpoint](tasks/2026-12-16-s01a-checkpoint.md), fixture decisions,
@@ -102,7 +185,7 @@ Editor. Import only from main. Restarted clone, confirmed brighter label
 (Logs/S04d-style.png) and repeated owner short and fed long rests across
 both tabs. Logs/S04d-*.json. Stopped, temporary scenario removed, default Idle.
 
-## Current work — limited feature counters
+## Prior work — limited feature counters
 
 FeatureUseRules and CharacterRestRules track single-class Bardic Inspiration,
 Paladin Divine Sense and Channel Divinity, Fighter Second Wind and Action
@@ -130,10 +213,28 @@ Hit Dice, long rest restoring both pools. Inspected both panels in
 Logs/S04e-c.png and Logs/S04e-h.png. Evidence Logs/S04e-*.json.
 Play Mode stopped, default Idle confirmed and temporary asset removed.
 
+## Current slice — Lay on Hands
+
+FeatureUseRules caps the pool at five times single-class Paladin level.
+NetworkCharacterIdentity and DirectCharacterSheetAuthority accept positive
+amounts up to the available balance. Other features still take one use.
+Host DM refunds cannot exceed expenditure. InGameUIView, InGameUIPresenter
+and InGameUI.uss expose point controls on Overview and Features.
+CharacterCombatStateNetwork appends a byte and the owner spend RPC now
+takes an amount. Use matching builds. No JSON or runtime template changes.
+
+Snapshot 20261220-123135-348. Unity 6000.7.0a6. MainMenu to Playground
+with a level 9 Paladin and DM. Owner spent 17/45, rejected 29 against 28,
+DM restored 5. Off-turn request rejected, active turn spent remaining 33.
+DM restored 7 at zero HP, owner blocked. Short rest with Hit Die retained
+7 and long rest restored 45 on both peers. Logs/S04f-*.json. Visually
+inspected S04f-c.png and S04f-h.png. Programmatic field input and button
+callbacks. Stopped Play Mode, removed temporary scenario, confirmed default Idle.
+
 ## Limits and next step
 
-Bard and Fighter have EditMode coverage only. Standalone, latency, rejoin,
-offline scene and interrupted movement remain unverified. Next small slice
-is a variable-point pool for Lay on Hands with DM correction and long-rest
-reset. Keep C-06 target/effect resolution separate. F-06 remains open.
+This is session tracking. C-06-G2 still owns targets, healing, cures and
+action costs. Standalone, latency, rejoin and offline scene remain unverified.
+Next candidate is Fighter Indomitable uses and long-rest reset (S-F032/033)
+with a live Fighter check. Keep reroll resolution separate. F-06 remains open.
 Keep the party history audit paused.

@@ -56,13 +56,13 @@ namespace GameCore.Actors
 
         public void RequestResetDeathSaves() => RequestSetDeathSaves(0, 0);
 
-        public void RequestFeatureUse(LimitedFeature feature, bool refund)
+        public void RequestFeatureUse(LimitedFeature feature, bool refund, int amount = 1)
         {
             bool dm = SessionRoleLocator.IsDungeonMaster;
             if (_data == null || !CharacterCombatMutationPolicy.CanMutate(dm,
                     _actor != null && CharacterCombatMutationPolicy.IsLocalOwner(_actor))) return;
             var state = CombatState;
-            var next = FeatureUseRules.Record(state, _data, feature, refund, dm, true);
+            var next = FeatureUseRules.Record(state, _data, feature, refund, dm, true, amount);
             if (next.Equals(state)) return;
             next.ApplyToSheet(_data);
             NotifyChanged();

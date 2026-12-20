@@ -882,6 +882,28 @@ namespace GameCore.UI.InGame
 
             BindEncounterAuthorityIfNeeded();
 
+            if (_view != null && _view.IsFieldEditing)
+            {
+                if (!IsLocalPlayerDungeonMaster) UpdateLookInputState();
+                if (_keyboardNavigationService.HasSelection)
+                {
+                    _keyboardNavigationService.Reset();
+                    _view.ClearButtonSelection(Model.State.CharacterSheetTabIndex);
+                }
+                return;
+            }
+
+#if ENABLE_INPUT_SYSTEM
+            if (Model.IsCharacterSheetOpen && Keyboard.current is Keyboard keyboard)
+            {
+                for (int index = 0; index <= InGameUIModel.MAX_TAB_INDEX; index++)
+                {
+                    if (!keyboard[Key.Digit1 + index].wasPressedThisFrame) continue;
+                    OnTabClicked(index);
+                    return;
+                }
+            }
+#endif
             if (IsLocalPlayerDungeonMaster)
             {
 #if ENABLE_INPUT_SYSTEM
@@ -1278,8 +1300,9 @@ namespace GameCore.UI.InGame
         #region View Event Handlers
         private void OnTabClicked(int tabIndex)
         {
+            if (Model.State.CharacterSheetTabIndex == tabIndex) return;
+            _keyboardNavigationService.Reset();
             Model.SetTab(tabIndex);
-            UpdateCharacterSheetUI(GetActiveSheet());
         }
 
         private void OnAbilityScoreClicked(string abilityName) => _actionLog.RollAbilityCheck(abilityName);
@@ -1355,13 +1378,14 @@ namespace GameCore.UI.InGame
 
         private void OnAttackClicked(string weaponName) => _actionLog.RollAttack(weaponName);
 
-        private void OnFeatureClicked(LimitedFeature feature, bool refund)
+        private void OnFeatureClicked(LimitedFeature feature, bool refund, int amount)
         {
             var authority = CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor());
             if (authority == null || GetActiveSheet() is not DnD5eCharacterData sheet) return;
-            authority.RequestFeatureUse(feature, refund);
+            authority.RequestFeatureUse(feature, refund, amount);
             foreach (var pool in FeatureUseRules.Pools(sheet))
-                if (pool.Id == feature) _actionLog.LogFeature(pool.Name, refund);
+                if (pool.Id == feature)
+                    _actionLog.LogFeature(feature == LimitedFeature.LayOnHands ? $"{pool.Name} · {amount} HP" : pool.Name, refund);
             RefreshCharacterSheetAfterCombatEdit();
         }
 
@@ -1474,7 +1498,7 @@ namespace GameCore.UI.InGame
             }
 
             var mouse = Mouse.current;
-            if (mouse != null && mouse.rightButton.wasPressedThisFrame)
+            if (mouse != null && mouse.rightButton.wasPressedThisFrame && !UIInputGateLocator.ShouldBlockInput())
                 _combatController.CancelTargeting();
         }
 

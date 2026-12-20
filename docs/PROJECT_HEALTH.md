@@ -1,5 +1,13 @@
 # Project Health
 
+## S-04a Lay on Hands points — 2026-12-20
+
+490/490 EditMode passed on 6000.7.0a6 (Logs/S04f-tests.json).
+Host DM and one MPPM owner verified variable spending, overdraw rejection,
+DM refunds, off-turn and zero-HP rejection, short-rest preservation and
+long-rest refill. Session tracking only. Target selection, healing, cures
+and action consumption remain open. See [handoff](ACTIVE_TASK.md).
+
 ## S-04a limited uses — 2026-12-18
 
 477/477 EditMode passed on 6000.7.0a6 (Logs/S04e-tests.json).

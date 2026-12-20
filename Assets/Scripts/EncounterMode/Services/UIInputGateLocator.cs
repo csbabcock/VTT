@@ -11,6 +11,8 @@ namespace GameCore.EncounterMode.Services
 
         public static bool ShouldBlockInput() => Gate != null && Gate.ShouldBlockInput();
 
+        public static bool IsKeyboardCaptured() => Gate != null && Gate.IsKeyboardCaptured();
+
         public static bool IsCharacterSheetOpen() => Gate != null && Gate.IsCharacterSheetOpen();
 
         public static void Clear() => Gate = null;

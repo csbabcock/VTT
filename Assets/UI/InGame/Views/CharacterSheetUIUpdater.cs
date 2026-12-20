@@ -45,71 +45,20 @@ namespace GameCore.UI.InGame
             // The sheet IS the ruleset domain object the adapter consumes.
             object rulesetData = sheet;
 
-            UpdateCharacterName(root, sheet);
+            CharacterSheetHeaderView.BindIdentity(root, sheet.CharacterName);
             if (rulesetId == "DnD5e" && sheet is DnD5eCharacterData dnd)
             {
-                UpdateCombatHeader(root, dnd, calculator);
+                string role = string.IsNullOrWhiteSpace(dnd.characterClass) ? "Adventurer" : dnd.characterClass;
+                string details = $"Level {Mathf.Max(1, dnd.level)} {role}";
+                if (!string.IsNullOrWhiteSpace(dnd.race) && dnd.race != "Unknown") details += $" · {dnd.race}";
+                CharacterSheetHeaderView.BindStats(root, details, dnd.armorClass, dnd.dexterityModifier,
+                    dnd.walkingSpeed > 0 ? dnd.walkingSpeed : 30);
+                CharacterSheetHeaderView.BindHealth(root, dnd.currentHitPoints,
+                    CharacterHitPoints.GetDisplayMaxHp(dnd), dnd.temporaryHitPoints);
             }
-
             UpdateAbilityScores(root, adapter, calculator, rulesetData);
             UpdateSkills(root, adapter, calculator, rulesetData);
             UpdateAttacks(root, adapter, calculator, rulesetData);
-        }
-
-        /// <summary>
-        /// Updates character name in the header.
-        /// </summary>
-        private static void UpdateCharacterName(VisualElement root, ICharacterSheet sheet)
-        {
-            var nameLabel = root.Q<Label>(CharacterSheetUIMapper.GetCharacterNameElementName());
-            if (nameLabel != null)
-            {
-                nameLabel.text = string.IsNullOrEmpty(sheet.CharacterName) ? "—" : sheet.CharacterName;
-            }
-        }
-
-        /// <summary>
-        /// Updates header combat stats (HP, AC, initiative, speed) and subtitle from class, level, and abilities.
-        /// </summary>
-        private static void UpdateCombatHeader(VisualElement root, DnD5eCharacterData data, IRulesetCalculator calculator)
-        {
-            if (root == null || data == null || calculator == null)
-                return;
-
-            int level = Mathf.Max(1, data.level);
-            int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
-            int ac = data.armorClass;
-
-            int displayCurrent = Mathf.Clamp(data.currentHitPoints, 0, maxHp);
-
-            SetLabelText(root, CharacterSheetUIMapper.GetHitPointsValueElementName(), $"{displayCurrent} / {maxHp}");
-            SetLabelText(root, CharacterSheetUIMapper.GetTempHitPointsValueElementName(),
-                data.temporaryHitPoints > 0 ? $"+{data.temporaryHitPoints}" : "0");
-            SetLabelText(root, CharacterSheetUIMapper.GetArmorClassValueElementName(), ac.ToString());
-            SetLabelText(root, CharacterSheetUIMapper.GetInitiativeValueElementName(),
-                FormatSignedModifier(data.dexterityModifier));
-            int speed = data.walkingSpeed > 0 ? data.walkingSpeed : 30;
-            SetLabelText(root, CharacterSheetUIMapper.GetSpeedValueElementName(), $"{speed} / {speed} ft");
-
-            var details = root.Q<Label>(CharacterSheetUIMapper.GetCharacterDetailsElementName());
-            if (details != null)
-            {
-                string race = string.IsNullOrEmpty(data.race) ? "Unknown" : data.race;
-                string cls = string.IsNullOrEmpty(data.characterClass) ? "Adventurer" : data.characterClass;
-                details.text = $"{race} {cls} {level}";
-            }
-        }
-
-        private static void SetLabelText(VisualElement root, string elementName, string text)
-        {
-            Label label = root.Q<Label>(elementName);
-            if (label != null)
-                label.text = text;
-        }
-
-        private static string FormatSignedModifier(int modifier)
-        {
-            return modifier >= 0 ? $"+{modifier}" : modifier.ToString();
         }
 
         /// <summary>

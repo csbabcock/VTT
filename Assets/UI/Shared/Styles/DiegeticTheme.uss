@@ -1,4 +1,22 @@
 :root {
+    /* Encounter UI-01. Existing controls retain their current values during migration. */
+    --enc-bg: #10141c;
+    --enc-panel: #191f2b;
+    --enc-raised: #252e3d;
+    --enc-line: #414b5b;
+    --enc-gold: #d9b875;
+    --enc-text: #f2efe7;
+    --enc-muted: #adb6c5;
+    --enc-health: #cf5961;
+    --enc-success: #62bd91;
+    --enc-magic: #719fe8;
+    --enc-warning: #e5ab55;
+    --enc-gap: 8px;
+    --enc-radius: 10px;
+    --enc-body: 15px;
+    --enc-caption: 13px;
+    --enc-title: 22px;
+
     /* Warm, desert-evening style palette suitable for diegetic HUDs. */
     --vtt-bg-color: #050608;
     --vtt-bg-panel: rgba(12, 12, 16, 0.35);
@@ -195,3 +213,89 @@
     -unity-text-align: middle-center;
 }
 
+
+/* Opt-in encounter controls */
+.enc-panel, .enc-tooltip {
+    background-color: var(--enc-panel);
+    border-color: var(--enc-line);
+    border-width: 1px;
+    border-radius: var(--enc-radius);
+    color: var(--enc-text);
+}
+
+.enc-tooltip {
+    position: absolute;
+    width: 300px;
+    padding: 10px 14px;
+    border-color: var(--enc-gold);
+    font-size: 16px;
+    white-space: normal;
+}
+
+.enc-card {
+    background-color: var(--enc-bg);
+    border-radius: var(--enc-radius);
+    padding: 12px;
+    font-size: var(--enc-body);
+    color: var(--enc-text);
+}
+
+.enc-button, .enc-number .unity-base-field__input {
+    height: 38px;
+    border-width: 1px;
+    border-color: var(--enc-line);
+    border-radius: var(--vtt-radius-small);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
+    font-size: 16px;
+}
+
+.enc-button {
+    margin: 2px 0 2px var(--enc-gap);
+    padding: 0 12px;
+    flex-shrink: 0;
+}
+
+.enc-button.enc-primary {
+    background-color: var(--enc-gold);
+    color: var(--enc-bg);
+    -unity-font-style: bold;
+}
+
+.enc-number {
+    margin: 0;
+}
+
+.enc-number .unity-base-field__label {
+    min-width: 0;
+    width: 52px;
+    font-size: var(--enc-body);
+    color: var(--enc-muted);
+}
+
+.enc-number .unity-base-field__input {
+    padding: 0 6px;
+    min-width: 58px;
+}
+
+.enc-button:hover, .enc-number .unity-base-field__input:hover {
+    border-color: var(--enc-gold);
+    background-color: #403828;
+    color: var(--enc-gold);
+}
+
+.enc-button:focus, .enc-number .unity-base-field__input:focus {
+    border-color: var(--enc-text);
+    border-width: 2px;
+}
+
+.enc-button:active {
+    background-color: var(--enc-panel);
+}
+
+.enc-button:disabled, .enc-number:disabled .unity-base-field__input {
+    background-color: var(--enc-panel);
+    color: var(--enc-muted);
+    border-color: var(--enc-line);
+    opacity: 0.75;
+}
