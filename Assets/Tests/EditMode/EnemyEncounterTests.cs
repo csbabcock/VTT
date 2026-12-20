@@ -159,7 +159,18 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(25, captured.HitPoints);
             Click(root.Q<Button>("dm-control-enemy"));
             Click(root.Q<Button>("dm-remove-enemy"));
+            Assert.AreEqual(0, removals);
+            Click(root.Q<Button>("dm-confirm"));
             Click(root.Q<Button>("dm-reset-enemies"));
+            Assert.AreEqual(0, resets);
+            Click(root.Q<Button>("dm-cancel"));
+            Click(root.Q<Button>("dm-confirm"));
+            Assert.AreEqual(0, resets);
+            Click(root.Q<Button>("dm-reset-enemies"));
+            Click(root.Q<Button>("dm-confirm"));
+            Click(root.Q<Button>("dm-remove-enemy"));
+            view.SetState(true, true, true, false, 123, "Another enemy");
+            Click(root.Q<Button>("dm-confirm"));
             Assert.AreEqual(1, controls);
             Assert.AreEqual(1, removals);
             Assert.AreEqual(1, resets);

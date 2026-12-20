@@ -16,7 +16,11 @@ namespace GameCore.UI.InGame
         private Button _endEncounterButton;
         private Button _nextTurnButton;
         private Button _spectateButton;
-        private readonly List<Button> _playerButtons = new List<Button>();
+        private enum Filter { All, Players, Enemies }
+        private Filter _filter;
+        private Button _all, _players, _enemies, _turn;
+        private IReadOnlyList<DmPlayerRowState> _rows;
+        private DmPlayerRowState? _current;
         public DmEnemyControlsView Enemies { get; } = new();
 
         public event Action<ulong> PlayerSelected;
@@ -33,7 +37,10 @@ namespace GameCore.UI.InGame
             _endEncounterButton = null;
             _nextTurnButton = null;
             _spectateButton = null;
-            _playerButtons.Clear();
+            _rows = null;
+            _current = null;
+            _filter = Filter.All;
+            _all = _players = _enemies = _turn = null;
         }
 
         public void Initialize(VisualElement root)
@@ -63,6 +70,11 @@ namespace GameCore.UI.InGame
             _endEncounterButton = WireButton(root, "dm-end-encounter-button", () => EndEncounterClicked?.Invoke());
             _nextTurnButton = WireButton(root, "dm-next-turn-button", () => NextTurnClicked?.Invoke());
             _spectateButton = WireButton(root, "dm-spectate-button", () => SpectateToggled?.Invoke());
+            _all = WireButton(root, "dm-all", () => SetFilter(Filter.All));
+            _players = WireButton(root, "dm-players", () => SetFilter(Filter.Players));
+            _enemies = WireButton(root, "dm-enemies", () => SetFilter(Filter.Enemies));
+            _turn = WireButton(root, "dm-inspect-turn", InspectTurn);
+            if (_turn != null) _turn.enableRichText = false;
             Enemies.Initialize(_panel.Q("dm-enemy-scroll") ?? _panel);
 
             SetVisible(false);
@@ -79,6 +91,13 @@ namespace GameCore.UI.InGame
 
         public void SetEncounterControls(bool isEncounterActive, bool hasTurnOrder)
         {
+            var phase = _panel?.Q<Label>("dm-phase");
+            if (phase != null)
+            {
+                phase.text = isEncounterActive ? "Encounter active" : "Exploration";
+                phase.style.display = hasTurnOrder && _current.HasValue ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+
             if (_startEncounterButton != null)
                 _startEncounterButton.SetEnabled(!isEncounterActive);
 
@@ -104,24 +123,56 @@ namespace GameCore.UI.InGame
             if (_playerList == null)
                 return;
 
-            ClearPlayerButtons();
+            _rows = rows ?? Array.Empty<DmPlayerRowState>();
+            _current = null;
+            int enemyCount = 0;
+            foreach (var row in _rows)
+            {
+                if (row.IsEnemy) enemyCount++;
+                if (row.IsCurrentTurn) _current = row;
+            }
+            if (_all != null) _all.text = $"All {_rows.Count}";
+            if (_players != null) _players.text = $"Players {_rows.Count - enemyCount}";
+            if (_enemies != null) _enemies.text = $"Enemies {enemyCount}";
+            if (_turn != null)
+            {
+                _turn.style.display = _current.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+                _turn.text = $"Turn  ·  {_current?.DisplayName}";
+                _turn.tooltip = $"Find {_current?.DisplayName} in the roster and inspect their sheet.";
+            }
+            SetFilter(_filter);
+        }
+
+        private void InspectTurn()
+        {
+            if (!_current.HasValue) return;
+            var actor = _current.Value;
+            if (_filter != Filter.All) SetFilter(Filter.All);
+            if (!actor.IsSelected) PlayerSelected?.Invoke(actor.ActorId);
+            var row = _playerList.Q<Button>($"dm-player-{actor.ActorId}");
+            row?.schedule.Execute(() => _panel?.Q<ScrollView>("dm-player-list-scroll")?.ScrollTo(row));
+        }
+
+        private void SetFilter(Filter filter)
+        {
+            _filter = filter;
+            _all?.EnableInClassList("dm-filter-active", filter == Filter.All);
+            _players?.EnableInClassList("dm-filter-active", filter == Filter.Players);
+            _enemies?.EnableInClassList("dm-filter-active", filter == Filter.Enemies);
             _playerList.Clear();
-
-            if (rows == null || rows.Count == 0)
+            if (_rows != null)
             {
-                var emptyLabel = new Label("No players registered yet.");
-                emptyLabel.AddToClassList("dm-empty-label");
-                _playerList.Add(emptyLabel);
-                return;
+                foreach (var row in _rows)
+                {
+                    if (filter == Filter.Players && row.IsEnemy || filter == Filter.Enemies && !row.IsEnemy) continue;
+                    _playerList.Add(BuildPlayerRow(row));
+                }
             }
-
-            for (int i = 0; i < rows.Count; i++)
-            {
-                var row = rows[i];
-                var button = BuildPlayerRow(row);
-                _playerList.Add(button);
-                _playerButtons.Add(button);
-            }
+            if (_playerList.childCount > 0) return;
+            var empty = new Label(filter == Filter.Enemies ? "No enemies yet. Use Add enemy below."
+                : filter == Filter.Players ? "No players connected." : "No participants yet.");
+            empty.AddToClassList("dm-empty-label");
+            _playerList.Add(empty);
         }
 
         private Button BuildPlayerRow(DmPlayerRowState row)
@@ -147,7 +198,7 @@ namespace GameCore.UI.InGame
             nameRow.style.width = Length.Percent(100);
             nameRow.pickingMode = PickingMode.Ignore;
 
-            var nameLabel = new Label(row.DisplayName);
+            var nameLabel = new Label(row.DisplayName) { enableRichText = false };
             nameLabel.AddToClassList("dm-player-row-name");
             nameLabel.pickingMode = PickingMode.Ignore;
             nameRow.Add(nameLabel);
@@ -162,7 +213,17 @@ namespace GameCore.UI.InGame
 
             rowContainer.Add(nameRow);
 
-            var hpLabel = new Label($"{row.CurrentHp}/{row.MaxHp} HP");
+            var track = new VisualElement { pickingMode = PickingMode.Ignore };
+            track.AddToClassList("health-track");
+            var fill = new VisualElement { pickingMode = PickingMode.Ignore };
+            fill.AddToClassList("health-fill");
+            fill.style.width = Length.Percent(row.MaxHp > 0 ? 100f * UnityEngine.Mathf.Clamp01((float)row.CurrentHp / row.MaxHp) : 0);
+            track.Add(fill);
+            rowContainer.Add(track);
+
+            string role = row.IsEnemy ? "Enemy" : "Player";
+            string temp = row.TemporaryHp > 0 ? $"   +{row.TemporaryHp} temp" : "";
+            var hpLabel = new Label($"{role}   ·   {row.CurrentHp}/{row.MaxHp} HP{temp}");
             hpLabel.AddToClassList("dm-player-row-hp");
             hpLabel.pickingMode = PickingMode.Ignore;
             rowContainer.Add(hpLabel);
@@ -179,11 +240,6 @@ namespace GameCore.UI.InGame
             button.Add(rowContainer);
             button.clicked += () => PlayerSelected?.Invoke(actorId);
             return button;
-        }
-
-        private void ClearPlayerButtons()
-        {
-            _playerButtons.Clear();
         }
 
         private static Button WireButton(VisualElement root, string name, Action onClick)

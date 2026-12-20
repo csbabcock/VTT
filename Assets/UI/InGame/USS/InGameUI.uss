@@ -1131,10 +1131,54 @@
     flex-shrink: 0;
 }
 
-.dm-player-list-scroll {
-    max-height: 210px;
-    min-height: 68px;
+#dm-panel-header, .dm-filters {
     flex-shrink: 0;
+}
+
+.dm-filters, .dm-confirm-actions {
+    flex-direction: row;
+}
+
+.dm-filters .enc-button, #dm-enemy-controls .dm-confirm-actions .enc-button {
+    flex-grow: 1;
+    height: 34px;
+    margin: 4px 2px;
+    padding: 0 6px;
+    font-size: var(--enc-body);
+}
+
+.dm-filters .dm-filter-active {
+    background-color: var(--enc-gold);
+    color: var(--enc-bg);
+}
+
+#dm-inspect-turn {
+    display: none;
+    margin: 0 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--enc-gold);
+}
+
+.dm-player-row .health-track {
+    width: 100%;
+    height: 5px;
+    margin: 4px 0;
+}
+
+#dm-confirmation {
+    margin: 6px 0;
+}
+
+#dm-enemy-controls #dm-confirm {
+    border-color: var(--enc-warning);
+    color: var(--enc-warning);
+}
+
+.dm-player-list-scroll {
+    max-height: 248px;
+    min-height: 68px;
+    flex-shrink: 1;
 }
 
 .dm-player-list .dm-player-button {

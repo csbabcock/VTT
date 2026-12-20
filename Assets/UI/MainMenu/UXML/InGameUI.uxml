@@ -68,11 +68,17 @@
                 <ui:Label text="Encounter roster" class="hud-title" />
                 <ui:Label text="DM" class="hud-role" />
             </ui:VisualElement>
+            <ui:VisualElement class="dm-filters">
+                <ui:Button name="dm-all" text="All" class="enc-button" />
+                <ui:Button name="dm-players" text="Players" class="enc-button" />
+                <ui:Button name="dm-enemies" text="Enemies" class="enc-button" />
+            </ui:VisualElement>
             <ui:ScrollView name="dm-player-list-scroll" class="dm-player-list-scroll">
                 <ui:VisualElement name="dm-player-list" class="dm-player-list" />
             </ui:ScrollView>
             <ui:VisualElement name="dm-encounter-controls" class="dm-encounter-controls">
-                <ui:Label text="Encounter" class="dm-encounter-title" />
+                <ui:Label name="dm-phase" text="Exploration" class="dm-encounter-title" />
+                <ui:Button name="dm-inspect-turn" class="enc-button enc-help" />
                 <ui:VisualElement class="dm-encounter-buttons">
                     <ui:Button name="dm-start-encounter-button" text="Start" class="dm-encounter-button enc-button" />
                     <ui:Button name="dm-end-encounter-button" text="End" class="dm-encounter-button enc-button" />

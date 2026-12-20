@@ -1,3 +1,22 @@
+# UI-06 DM workspace
+
+UI-05 pushed as 7d4422f. Snapshot 20261220-205202-130. DmPanelView,
+DmPlayerRowState, DmEnemyControlsView, presenter and InGameUI UXML/USS
+updated for filters, vitals, turn inspection and removal/reset confirmation.
+516/516 EditMode after targeting NavigationSubmitEvent in the test.
+Host/client verified three enemies, turn lookup across filters, removal
+cancellation on selection change, confirmed removal and reset preserving
+player HP. Expanded DM tools overlapped filters. Fixed flex shrink in USS
+after a live preview. Fresh MainMenu → Playground retry from Idle verified
+the fix at 1280×720 with three enemies, one player, shortcut guide, form and
+confirmation open. Filter bottom and roster top both 95. Inspected
+Logs/UI06-{roster,players,owner,turn,remove,reset,final}.png. Confirmed
+removing North gate guard left two enemies. Reset ended encounter on owner
+with 55/60 and +1 temp unchanged. Programmatic UI Toolkit events. Physical
+input, standalone and larger parties unverified. Logs/UI06-tests.json,
+existing CloneEditorRunNode assertion in Logs/UI06-errors.json. Removed
+UI06Workspace and confirmed default Idle. Next inventory. Keep audit paused.
+
 # UI-05 combat feedback
 
 Snapshot 20261220-204508-428. GameLogService, GameLogView, InGameUIView,

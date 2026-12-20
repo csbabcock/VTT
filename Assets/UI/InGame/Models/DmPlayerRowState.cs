@@ -7,6 +7,8 @@ namespace GameCore.UI.InGame.Models
         public string DisplayName;
         public int CurrentHp;
         public int MaxHp;
+        public int TemporaryHp;
+        public bool IsEnemy;
         public string StatusSummary;
         public bool IsSelected;
         public bool IsCurrentTurn;

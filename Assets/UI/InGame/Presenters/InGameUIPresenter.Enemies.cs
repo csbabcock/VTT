@@ -62,13 +62,16 @@ namespace GameCore.UI.InGame
             RefreshDmPanelUi();
         }
 
+        private static bool IsDmEnemy(IActor actor) =>
+            actor is PlayerActor player && player.IsLocalPlayer && !player.UsesLocalPlayerSheet;
+
         private void RefreshEnemyControls()
         {
             var authority = EnemyRoster;
             bool canManage = authority?.CanManageEnemies == true;
-            bool ownedEnemy = _inspectedActor is PlayerActor player && player.IsLocalPlayer && !player.UsesLocalPlayerSheet;
+            bool ownedEnemy = IsDmEnemy(_inspectedActor);
             _view.DmPanel.Enemies.SetState(canManage, ownedEnemy && authority?.CanControlEnemy(_selectedActorId) == true,
-                canManage && ownedEnemy, IsControllingInspectedEnemy);
+                canManage && ownedEnemy, IsControllingInspectedEnemy, _selectedActorId, _inspectedActor?.DisplayName);
             if (!IsControllingInspectedEnemy)
             {
                 _combatController?.CancelTargeting();

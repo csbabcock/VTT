@@ -769,6 +769,8 @@ namespace GameCore.UI.InGame
                     DisplayName = CharacterSheetAuthorityHelper.GetDisplayName(actor),
                     CurrentHp = combat.CurrentHitPoints,
                     MaxHp = maxHp,
+                    TemporaryHp = combat.TemporaryHitPoints,
+                    IsEnemy = IsDmEnemy(actor),
                     StatusSummary = CharacterCombatStatusFormatter.FormatSummary(combat, maxHp),
                     IsSelected = actor.ActorId == _selectedActorId,
                     IsCurrentTurn = actor.ActorId == currentTurnActorId,
