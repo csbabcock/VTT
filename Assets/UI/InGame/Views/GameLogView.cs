@@ -226,7 +226,10 @@ namespace GameCore.UI.InGame
 
             if (!string.IsNullOrEmpty(entry.CharacterName))
             {
-                var characterNameLabel = new Label(entry.CharacterName);
+                string title = string.IsNullOrEmpty(entry.CombatSummary)
+                    ? entry.CharacterName
+                    : $"{entry.CharacterName}   ·   {entry.ActionType}";
+                var characterNameLabel = new Label(title) { enableRichText = false };
                 characterNameLabel.AddToClassList("game-log-character-name");
                 cardHeader.Add(characterNameLabel);
             }
@@ -246,6 +249,23 @@ namespace GameCore.UI.InGame
         {
             var mainContent = new VisualElement();
             mainContent.AddToClassList("game-log-main-content");
+
+            if (!string.IsNullOrEmpty(entry.CombatSummary))
+            {
+                var summary = new Label(entry.CombatSummary) { enableRichText = false };
+                summary.AddToClassList("combat-summary");
+                mainContent.Add(summary);
+                if (!string.IsNullOrEmpty(entry.CombatDetail))
+                {
+                    var detail = new Label(entry.CombatDetail) { enableRichText = false };
+                    detail.AddToClassList("combat-detail");
+                    mainContent.Add(detail);
+                }
+                var time = new Label(System.DateTime.Now.ToString("h:mm tt"));
+                time.AddToClassList("game-log-timestamp");
+                mainContent.Add(time);
+                return mainContent;
+            }
 
             var actionRow = new VisualElement();
             actionRow.AddToClassList("game-log-action-row");

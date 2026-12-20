@@ -1349,7 +1349,8 @@ namespace GameCore.UI.InGame
             {
                 var sheet = GetActiveSheet();
                 string name = sheet?.CharacterName ?? "You";
-                _view.AddLogEntry(_gameLogService.FormatAction(name, "Attack (not your turn)"));
+                _view.AddLogEntry(_gameLogService.FormatCombatActionResult(
+                    CombatActionResult.Failed(CombatFailureReason.NotYourTurn, name, string.Empty, "Unarmed Strike")));
                 return;
             }
 
@@ -1370,10 +1371,6 @@ namespace GameCore.UI.InGame
                 _encounterModeManager.DisableMovementMode();
 
             _combatController.BeginUnarmedStrikeTargeting();
-
-            var attackerSheet = GetActiveSheet();
-            string attackerName = attackerSheet?.CharacterName ?? "You";
-            _view.AddLogEntry(_gameLogService.FormatAction(attackerName, "Choose an attack target"));
         }
 
         private void OnAttackClicked(string weaponName) => _actionLog.RollAttack(weaponName);

@@ -431,6 +431,7 @@ namespace GameCore.UI.InGame
             _dmHudColumn = null;
             _dmControlsCheatsheetPanel = null;
             _gameLogPanel = null;
+            HideAttackResult();
             _encounterTurnLabel = null;
             _targetVisibilityState = null;
             _combatSectionView.Reset();
@@ -1149,6 +1150,7 @@ namespace GameCore.UI.InGame
         /// </summary>
         public void AddLogEntry(FormattedLogEntry entry)
         {
+            if (!string.IsNullOrEmpty(entry.CombatSummary)) ShowAttackResult(entry);
             _gameLogView?.AddLogEntry(entry);
         }
 
@@ -1293,6 +1295,35 @@ namespace GameCore.UI.InGame
             label.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
         #endregion
+
+        private IVisualElementScheduledItem _hideAttackResult;
+
+        public void SetAttackPromptVisible(bool visible)
+        {
+            var prompt = _root?.Q<Label>("attack-prompt");
+            if (prompt != null)
+                prompt.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (visible) HideAttackResult();
+        }
+
+        private void HideAttackResult()
+        {
+            _hideAttackResult?.Pause();
+            _hideAttackResult = null;
+            var notice = _root?.Q<Label>("attack-result");
+            if (notice != null) notice.style.display = DisplayStyle.None;
+        }
+
+        private void ShowAttackResult(FormattedLogEntry entry)
+        {
+            var notice = _root?.Q<Label>("attack-result");
+            if (notice == null) return;
+            HideAttackResult();
+            notice.text = entry.CombatSummary;
+            notice.EnableInClassList("combat-warning", entry.CssClass == "log-combat-blocked");
+            notice.style.display = DisplayStyle.Flex;
+            _hideAttackResult = notice.schedule.Execute(HideAttackResult).StartingIn(5000);
+        }
 
         #region Screen Bounds Helpers
 

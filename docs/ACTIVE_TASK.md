@@ -1,3 +1,20 @@
+# UI-05 combat feedback
+
+Snapshot 20261220-204508-428. GameLogService, GameLogView, InGameUIView,
+InGameCombatController, InGameUIPresenter and InGameUI UXML/USS now show
+a targeting prompt, local results and compact attack cards. 515/515 EditMode
+passed (Logs/UI05-tests.json). Fresh MainMenu → Playground at 1280×720.
+Owner Watch Captain hit for 5 and saw off-turn rejection. DM controlling
+Courtyard sentry saw critical hit for 2, hit for 1, spent action rejection
+and miss. Verified prompt picking Ignore, result expiry and retained log.
+Inspected Logs/UI05-{prompt,attack,blocked,dm-result,dm-second,dm-third,closed-result}.png.
+Used NavigationSubmitEvent and controller target completion. Closing the
+sheet cancels targeting, so tested closed-sheet notice by starting via
+controller. No physical targeting or standalone check. Results remain local
+to the requester. Existing CloneEditorRunNode assertion in Logs/UI05-errors.json.
+Stopped, removed UI05Feedback, verified default Idle. Next DM workspace.
+Keep the party audit paused.
+
 # UI-04 player and DM HUD
 
 Snapshot 20261220-203743-557. InGameUI UXML/USS, CharacterSheetHeaderView,

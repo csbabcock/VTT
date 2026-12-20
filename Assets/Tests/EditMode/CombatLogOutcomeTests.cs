@@ -17,6 +17,10 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(naturalRoll + 3, entry.Result);
             Assert.AreEqual("log-attack-miss", entry.CssClass);
             StringAssert.Contains("MISS", entry.FullMessage);
+            StringAssert.StartsWith("Miss", entry.CombatSummary);
+            StringAssert.Contains("Target", entry.CombatSummary);
+            StringAssert.DoesNotContain("damage", entry.CombatSummary);
+            StringAssert.Contains($"Attack total {naturalRoll + 3}", entry.CombatDetail);
         }
 
         [TestCase(false, "TO HIT - HIT")]
@@ -28,6 +32,10 @@ namespace GameCore.Tests.EditMode
             var entry = new GameLogService().FormatCombatAttackRoll(result);
             Assert.AreEqual(label, entry.SubActionType);
             Assert.AreEqual(23, entry.Result);
+            StringAssert.StartsWith(critical ? "Critical hit" : "Hit", entry.CombatSummary);
+            StringAssert.Contains("13 damage", entry.CombatSummary);
+            StringAssert.Contains("Target", entry.CombatSummary);
+            StringAssert.Contains("d20 rolled 20", entry.CombatDetail);
         }
 
         [Test]
@@ -37,6 +45,27 @@ namespace GameCore.Tests.EditMode
             var entry = new GameLogService().FormatCombatAttackRoll(result);
             Assert.AreNotEqual("TO HIT - MISS", entry.SubActionType);
             StringAssert.Contains("out of melee range", entry.FullMessage);
+            StringAssert.Contains("out of melee range", entry.CombatSummary);
+            StringAssert.Contains("Target", entry.CombatDetail);
+            Assert.IsNull(entry.Result);
+        }
+
+        [TestCase(CombatFailureReason.NotYourTurn, "Not your turn")]
+        [TestCase(CombatFailureReason.ActionAlreadyUsed, "Action already used")]
+        public void EarlyRejectionShowsReasonWithoutInventingTarget(CombatFailureReason reason, string expected)
+        {
+            var result = CombatActionResult.Failed(reason, "Attacker", "", "Unarmed Strike");
+            var entry = new GameLogService().FormatCombatActionResult(result);
+            StringAssert.Contains(expected, entry.CombatSummary);
+            Assert.IsEmpty(entry.CombatDetail);
+        }
+
+        [Test]
+        public void HitIncludesDamageTypeOnce()
+        {
+            var result = CombatActionResult.Completed(AttackOutcome.Hit(4, false, 15, 18, 12), "A", "B", "Strike");
+            var entry = new GameLogService().FormatCombatAttackRoll(result, "Bludgeoning");
+            StringAssert.EndsWith("4 bludgeoning damage", entry.CombatSummary);
         }
     }
 }

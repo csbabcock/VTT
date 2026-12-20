@@ -10,6 +10,8 @@ namespace GameCore.UI.InGame.Services
     /// </summary>
     public struct FormattedLogEntry
     {
+        public string CombatSummary;
+        public string CombatDetail;
         public string CharacterName;
         public string ActionType; // e.g., "ARCANA", "INVESTIGATION", "ATTACK"
         public string SubActionType; // e.g., "CHECK", "ROLL", "HEAL"
@@ -216,7 +218,7 @@ namespace GameCore.UI.InGame.Services
         public FormattedLogEntry FormatCombatActionResult(CombatActionResult result)
             => FormatCombatAttackRoll(result);
 
-        public FormattedLogEntry FormatCombatAttackRoll(CombatActionResult result)
+        public FormattedLogEntry FormatCombatAttackRoll(CombatActionResult result, string damageType = null)
         {
             if (!result.Succeeded)
                 return FormatCombatFailure(result);
@@ -226,25 +228,16 @@ namespace GameCore.UI.InGame.Services
             sb.Append($"[{result.AttackerName}] {result.AttackDisplayName} vs [{result.TargetName}] — ");
             sb.Append($"To Hit: d20 ({outcome.AttackRollNatural}) → {outcome.AttackRollTotal} vs AC {outcome.TargetArmorClass}");
 
-            string cssClass = "log-attack";
-            if (outcome.IsCritical)
+            string verdict = !outcome.DidHit ? "Miss" : outcome.IsCritical ? "Critical hit" : "Hit";
+            string cssClass = !outcome.DidHit ? "log-attack-miss" : outcome.IsCritical ? "log-attack-critical" : "log-attack";
+            string summary = $"{verdict}  ·  {result.TargetName}";
+            sb.Append($" → {verdict.ToUpperInvariant()}");
+            if (outcome.DidHit && outcome.DamageAmount > 0)
             {
-                cssClass = "log-attack-critical";
-                sb.Append(" → CRITICAL HIT");
-            }
-            else if (outcome.AttackRollNatural == 1)
-            {
-                cssClass = "log-attack-miss";
-                sb.Append(" → MISS");
-            }
-            else if (outcome.DidHit)
-            {
-                sb.Append(" → HIT");
-            }
-            else
-            {
-                cssClass = "log-attack-miss";
-                sb.Append(" → MISS");
+                string type = string.IsNullOrWhiteSpace(damageType) ? "" : damageType.ToLowerInvariant() + " ";
+                string damage = $"{outcome.DamageAmount} {type}damage";
+                summary += $"  ·  {damage}";
+                sb.Append($"  ·  {damage}");
             }
 
             return new FormattedLogEntry
@@ -254,26 +247,12 @@ namespace GameCore.UI.InGame.Services
                 SubActionType = !outcome.DidHit ? "TO HIT - MISS"
                     : outcome.IsCritical ? "TO HIT - CRITICAL HIT" : "TO HIT - HIT",
                 DiceFormula = "1d20",
+                CombatSummary = summary,
+                CombatDetail = $"d20 rolled {outcome.AttackRollNatural}   ·   Attack total {outcome.AttackRollTotal}",
                 DiceBreakdown = outcome.AttackRollNatural.ToString(),
                 Result = outcome.AttackRollTotal,
                 CssClass = cssClass,
                 FullMessage = sb.ToString()
-            };
-        }
-
-        public FormattedLogEntry FormatCombatFlatDamage(string targetName, int damageAmount, string damageType)
-        {
-            string type = string.IsNullOrEmpty(damageType) ? "damage" : damageType.ToLower();
-            return new FormattedLogEntry
-            {
-                CharacterName = targetName,
-                ActionType = "DAMAGE",
-                SubActionType = "DAMAGE",
-                DiceFormula = string.Empty,
-                DiceBreakdown = string.Empty,
-                Result = damageAmount,
-                CssClass = "log-damage",
-                FullMessage = $"[{targetName}] takes {damageAmount} {type} damage (flat; no damage roll)"
             };
         }
 
@@ -301,8 +280,10 @@ namespace GameCore.UI.InGame.Services
             {
                 CharacterName = result.AttackerName,
                 ActionType = result.AttackDisplayName.ToUpper(),
-                SubActionType = "ACTION",
-                CssClass = "log-combat-action",
+                SubActionType = "BLOCKED",
+                CombatSummary = $"Blocked  ·  {reason}",
+                CombatDetail = string.IsNullOrEmpty(result.TargetName) ? string.Empty : $"Target  ·  {result.TargetName}",
+                CssClass = "log-combat-blocked",
                 FullMessage = message
             };
         }

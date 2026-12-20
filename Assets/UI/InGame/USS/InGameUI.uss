@@ -773,6 +773,54 @@
 }
 
 
+/* Non-interactive notices leave world targeting available underneath. */
+.combat-feedback {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    translate: -50% 0;
+    max-width: 36%;
+}
+
+.combat-notice {
+    display: none;
+    padding: 12px 18px;
+    background-color: var(--enc-panel);
+    color: var(--enc-text);
+    border-width: 1px;
+    border-color: var(--enc-gold);
+    border-radius: var(--enc-radius);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    font-size: 19px;
+    -unity-font-style: bold;
+}
+
+.combat-summary {
+    color: var(--enc-success);
+    font-size: 18px;
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-top: 4px;
+}
+
+.combat-detail, .log-attack-miss .combat-summary {
+    color: var(--enc-muted);
+    white-space: normal;
+}
+
+.combat-detail {
+    font-size: var(--enc-body);
+}
+
+.log-attack-critical .combat-summary {
+    color: var(--enc-gold);
+}
+
+.combat-notice.combat-warning, .log-combat-blocked .combat-summary {
+    color: var(--enc-warning);
+}
+
 /* Game Log Panel */
 .game-log-panel {
     position: absolute;
@@ -782,13 +830,7 @@
     height: 600px;
     min-height: 200px;
     max-height: 800px;
-    border-radius: var(--vtt-radius-large);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    background-color: rgba(12, 12, 16, 0.85);
-    padding: 0;
-    flex-direction: column;
-    overflow: hidden; /* Clip content to border-radius to prevent grey corners */
+    overflow: hidden;
     display: flex; /* Visible by default for editor preview */
 }
 
@@ -799,29 +841,14 @@
 }
 
 .game-log-header {
-    justify-content: space-between;
+    padding: 6px 14px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--enc-line);
 }
 
-.game-log-clear-button {
-    background-color: rgba(239, 68, 68, 0.2);
-    border-width: 1px;
-    border-color: rgba(239, 68, 68, 0.4);
-    border-radius: var(--vtt-radius-small);
-    color: var(--vtt-text-main);
-    font-size: 12px;
-    padding-left: var(--vtt-spacing-small);
-    padding-right: var(--vtt-spacing-small);
-    padding-top: 4px;
-    padding-bottom: 4px;
-    min-width: 50px;
-    transition-duration: 0.2s;
-    transition-property: background-color, border-color;
-}
-
-.game-log-clear-button:hover {
-    background-color: rgba(239, 68, 68, 0.4);
-    border-color: rgba(239, 68, 68, 0.7);
-    color: #ffffff;
+.game-log-header .game-log-clear-button {
+    height: 32px;
+    font-size: var(--enc-body);
 }
 
 .game-log-content {
@@ -842,7 +869,8 @@
 
 /* Card-style log entry */
 .game-log-card {
-    background-color: rgba(0, 0, 0, 0.3);
+    flex-shrink: 0;
+    background-color: var(--enc-bg);
     border-radius: var(--vtt-radius-medium);
     border-width: 1px;
     border-color: rgba(195, 224, 245, 0.3);
@@ -898,6 +926,8 @@
 
 /* Character name - header style */
 .game-log-character-name {
+    white-space: normal;
+    min-width: 0;
     color: var(--vtt-text-main);
     font-size: 14px;
     -unity-font-style: bold;
