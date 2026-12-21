@@ -34,6 +34,18 @@
         "Red",
         "Silver",
         "White"
+      ],
+      "optionDetails": [
+        "Breath weapon · Acid · 5 by 30 ft. line (Dex. save)",
+        "Breath weapon · Lightning · 5 by 30 ft. line (Dex. save)",
+        "Breath weapon · Fire · 5 by 30 ft. line (Dex. save)",
+        "Breath weapon · Lightning · 5 by 30 ft. line (Dex. save)",
+        "Breath weapon · Acid · 5 by 30 ft. line (Dex. save)",
+        "Breath weapon · Fire · 15 ft. cone (Dex. save)",
+        "Breath weapon · Poison · 15 ft. cone (Con. save)",
+        "Breath weapon · Fire · 15 ft. cone (Dex. save)",
+        "Breath weapon · Cold · 15 ft. cone (Con. save)",
+        "Breath weapon · Cold · 15 ft. cone (Con. save)"
       ]
     }
   ],

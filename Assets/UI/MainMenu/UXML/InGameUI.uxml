@@ -157,6 +157,7 @@
                     </ui:VisualElement>
                     <ui:Button name="portrait-button" class="enc-button enc-help" text="Edit" />
                 </ui:VisualElement>
+                <ui:Label name="breath-reference" class="breath-reference" style="display: none;" />
                 <ui:VisualElement name="header-center" class="header-row header-health">
                     <ui:VisualElement name="hp-container" class="health-group">
                         <ui:VisualElement class="header-row health-heading">

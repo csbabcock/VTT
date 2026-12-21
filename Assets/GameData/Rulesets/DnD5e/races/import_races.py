@@ -416,11 +416,18 @@ def base_dragonborn(text, choices):
         if heading == 'Draconic Ancestry':
             description, table = body.split('\nDraconic Ancestry\n')
             rows = table.strip().splitlines()[1:]
-            dragons = [row.split('\t')[0].strip() for row in rows]
+            dragons, details = [], []
+            for row in rows:
+                dragon, damage, breath = (cell.strip() for cell in row.split('\t'))
+                if not damage or not breath:
+                    raise ValueError('Missing damage or breath weapon in Dragonborn.txt')
+                dragons.append(dragon)
+                details.append(f'Breath weapon · {damage} · {breath}')
             if len(dragons) != 10 or len(set(dragons)) != 10 or not all(d.isalpha() for d in dragons):
                 raise ValueError('Check the Draconic Ancestry table in Dragonborn.txt')
             choices.append({'id': 'choice.draconic_ancestry', 'type': 'draconicAncestry',
-                            'name': 'Choose a draconic ancestry', 'count': 1, 'options': dragons})
+                            'name': 'Choose a draconic ancestry', 'count': 1, 'options': dragons,
+                            'optionDetails': details})
             body = description.strip() + '\n\n' + '\n'.join(row.replace('\t', ' — ') for row in rows)
         features.append({'name': heading, 'description': body})
     return base, features

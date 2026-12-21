@@ -9,6 +9,27 @@ namespace GameCore.Tests.EditMode
 {
     public class CharacterSheetUIUpdaterTests
     {
+        [TestCase("Blue", "Lightning · 5 by 30 ft. line (Dex. save)")]
+        [TestCase("Gold", "Fire · 15 ft. cone (Dex. save)")]
+        [TestCase("Silver", "Cold · 15 ft. cone (Con. save)")]
+        [TestCase("Purple", null)]
+        public void BreathReference_UsesOnlyTheSelectedDragonbornOption(string option, string expected)
+        {
+            var data = new DnD5eCharacterData { raceId = "race.dragonborn" };
+            var root = BuildMinimalSheetRoot();
+            var label = new Label { name = "breath-reference" };
+            root.Add(label);
+            data.raceChoices.Add(new CharacterCreationChoice { id = "choice.draconic_ancestry", value = option });
+            CharacterSheetUIUpdater.UpdateCharacterSheet(root, data);
+            Assert.AreEqual(expected == null ? "" : "Breath weapon · " + expected, label.text);
+            Assert.AreEqual(expected == null ? DisplayStyle.None : DisplayStyle.Flex, label.style.display.value);
+
+            data.raceChoices = null;
+            CharacterSheetUIUpdater.UpdateCharacterSheet(root, data);
+            Assert.IsEmpty(label.text);
+            Assert.AreEqual(DisplayStyle.None, label.style.display.value);
+        }
+
         [Test]
         public void UpdateCharacterSheet_SetsHitPointsAndTemporaryHitPoints()
         {

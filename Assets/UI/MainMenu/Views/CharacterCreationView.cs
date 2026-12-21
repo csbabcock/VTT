@@ -53,13 +53,16 @@ namespace GameCore.UI.MainMenu
         public string Label { get; }
         public IReadOnlyList<string> Options { get; }
         public string SelectedOption { get; }
+        public string Detail { get; }
 
         public RaceChoiceViewModel(
             string choiceId,
             string label,
             IReadOnlyList<string> options,
-            string selectedOption)
+            string selectedOption,
+            string detail = null)
         {
+            Detail = detail;
             ChoiceId = choiceId ?? string.Empty;
             Label = label ?? string.Empty;
             Options = options;
@@ -1017,6 +1020,12 @@ namespace GameCore.UI.MainMenu
                     },
                     "character-creation-race-choice-dropdown");
                 row.Add(dropdown);
+                if (!string.IsNullOrEmpty(choice.Detail))
+                {
+                    var reference = new Label(choice.Detail);
+                    reference.AddToClassList("choice-reference");
+                    row.Add(reference);
+                }
                 host.Add(row);
             }
         }

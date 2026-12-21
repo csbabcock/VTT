@@ -1052,7 +1052,8 @@ namespace GameCore.UI.MainMenu
                         choice.id,
                         string.IsNullOrEmpty(choice.name) ? choice.type : choice.name,
                         choice.options,
-                        selected));
+                        selected,
+                        choice.DetailFor(selected)));
                 }
             }
 

@@ -51,6 +51,13 @@ namespace GameCore.PlayerData.Rulesets.Definitions
         public string name;
         public int count = 1;
         public List<string> options;
+        public List<string> optionDetails;
+
+        public string DetailFor(string option)
+        {
+            int index = options?.IndexOf(option) ?? -1;
+            return index >= 0 && optionDetails?.Count == options.Count ? optionDetails[index] : null;
+        }
     }
 
     /// <summary>

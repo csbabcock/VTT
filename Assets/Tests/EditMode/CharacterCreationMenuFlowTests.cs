@@ -35,6 +35,10 @@ namespace GameCore.Tests.EditMode
         [Test]
         public void Ancestry_OnlyValidSelectionsClearThePromptAndChangingRaceResetsTheChoice()
         {
+            var choices = new VisualElement();
+            SetField(_view, "_detailSubraceOptions", choices);
+            var catalog = GameCore.PlayerData.Rulesets.RulesetContentQueryProvider.GetOrCreate("DnD5e");
+            Assert.IsTrue(catalog.TryGetRace("race.dragonborn", out var dragonborn));
             const string choice = "choice.draconic_ancestry";
             Invoke(_presenter, "HandleRaceSelected", "race.dragonborn");
             _view.SetCreationStatus("Choose a draconic ancestry.");
@@ -43,6 +47,10 @@ namespace GameCore.Tests.EditMode
             Assert.IsFalse(_presenter.Model.State.SelectedRaceChoices.ContainsKey(choice));
 
             Invoke(_presenter, "HandleRaceChoiceSelected", choice, "Gold");
+            Invoke(_presenter, "UpdateDetailPanel", _presenter.Model.State);
+            Invoke(_presenter, "UpdateRaceChoiceControls", _presenter.Model.State, dragonborn);
+            Assert.AreEqual("Breath weapon · Fire · 15 ft. cone (Dex. save)",
+                choices.Q<Label>(className: "choice-reference").text);
             Assert.AreEqual(DisplayStyle.None, _status.style.display.value);
             Invoke(_presenter, "HandleRaceSelected", "race.dragonborn");
             Assert.AreEqual("Gold", _presenter.Model.State.SelectedRaceChoices[choice]);

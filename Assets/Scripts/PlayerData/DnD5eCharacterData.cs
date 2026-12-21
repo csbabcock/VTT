@@ -47,12 +47,17 @@ namespace GameCore.PlayerData
         public List<CharacterCreationChoice> classAbilityChoices = new List<CharacterCreationChoice>();
         public List<CharacterCreationChoice> backgroundChoices = new List<CharacterCreationChoice>();
 
+        public const string DraconicAncestryChoiceId = "choice.draconic_ancestry";
+        public string DraconicAncestry => raceId == "race.dragonborn"
+            ? raceChoices?.Find(c => c?.id == DraconicAncestryChoiceId)?.value
+            : null;
+
         public string RaceDisplayName
         {
             get
             {
-                if (raceId != "race.dragonborn" || string.IsNullOrWhiteSpace(race)) return race;
-                string ancestry = raceChoices?.Find(c => c?.id == "choice.draconic_ancestry")?.value;
+                if (string.IsNullOrWhiteSpace(race)) return race;
+                string ancestry = DraconicAncestry;
                 if (string.IsNullOrEmpty(ancestry) || ancestry.Length > 16) return race;
                 foreach (char letter in ancestry)
                     if (!char.IsLetter(letter)) return race;

@@ -462,6 +462,14 @@
     width: auto;
 }
 
+.choice-reference {
+    color: var(--enc-gold);
+    font-size: var(--enc-body);
+    white-space: normal;
+    align-self: stretch;
+    margin-top: 4px;
+}
+
 .character-creation-race-choice-row {
     flex-direction: column;
     align-items: flex-start;

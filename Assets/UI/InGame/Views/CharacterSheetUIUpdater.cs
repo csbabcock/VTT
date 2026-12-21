@@ -56,6 +56,20 @@ namespace GameCore.UI.InGame
                 CharacterSheetHeaderView.BindHealth(root, dnd.currentHitPoints,
                     CharacterHitPoints.GetDisplayMaxHp(dnd), dnd.temporaryHitPoints);
             }
+            var reference = root.Q<Label>("breath-reference");
+            if (reference != null)
+            {
+                string detail = null;
+                if (rulesetId == "DnD5e" && sheet is DnD5eCharacterData dragonborn &&
+                    !string.IsNullOrEmpty(dragonborn.DraconicAncestry) &&
+                    RulesetContentQueryProvider.GetOrCreate(rulesetId).TryGetRace(dragonborn.raceId, out var race))
+                {
+                    detail = race.selectableChoices?.Find(c => c.id == DnD5eCharacterData.DraconicAncestryChoiceId)
+                        ?.DetailFor(dragonborn.DraconicAncestry);
+                }
+                reference.text = detail ?? string.Empty;
+                reference.style.display = string.IsNullOrEmpty(detail) ? DisplayStyle.None : DisplayStyle.Flex;
+            }
             SheetSpellbookView.Bind(root, sheet as DnD5eCharacterData);
             SheetInventoryView.Bind(root, (sheet as DnD5eCharacterData)?.inventory);
             UpdateAbilityScores(root, adapter, calculator, rulesetData);

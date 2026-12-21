@@ -186,6 +186,13 @@
     font-size: var(--enc-body);
 }
 
+.breath-reference {
+    color: var(--enc-gold);
+    font-size: var(--enc-body);
+    white-space: normal;
+    margin-top: 5px;
+}
+
 .header-health {
     margin: 10px 0 6px;
 }

@@ -1,3 +1,21 @@
+# Breath weapon reference
+
+Base 4df69c5, snapshot 20261221-023456-284. Uncommitted for review.
+import_races.py generates optional optionDetails from the ten Dragonborn
+rows. CharacterCreationPresenter/View and CharacterSheetUIUpdater show
+damage, shape, dimensions and save. Missing or unknown choices hide the
+reference. Manual effects, unchanged saves. Temporary full import generated
+58 races, only dragonborn.json changed, all metas identical.
+
+537/537 EditMode passed (Logs/Breath-tests.json). Creation fixture needed
+both detail and choice refreshes without unrelated score widgets. Confirmed
+MainMenu restored before Play Mode. Programmatic Silver selection and
+temporary InGameUI tree with sample sheet in MainMenu, inspected 1280x720
+Logs/Breath-final.png and Logs/Breath-final-sheet.png. Earlier Blue check
+covered line and clearing on legacy sheet. No physical input, network or
+standalone rerun. Next verify the reference on a joined owner sheet in
+Playground. Six gates open, party audit paused, match inventory/spell builds.
+
 # Draconic ancestry
 
 Base Dragonborn pushed 0838844. Snapshot 20261221-022404-620. Generate ten
