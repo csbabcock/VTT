@@ -6,12 +6,12 @@ namespace GameCore.UI.InGame
 {
     public static class SheetSkillsView
     {
-        public static void Build(VisualElement root, Action<string> roll)
+        public static void Build(VisualElement root, Action<string> roll, SheetHelpView help = null)
         {
             var list = root.Q("skills-list");
             if (list == null) return;
             list.Clear();
-            var help = new SheetHelpView();
+            help ??= new SheetHelpView();
             VisualElement pair = null;
             foreach (var (id, skill) in CharacterSheetUIMapper.GetSkillMapping())
             {

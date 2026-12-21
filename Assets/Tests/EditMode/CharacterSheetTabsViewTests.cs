@@ -182,8 +182,9 @@ namespace GameCore.Tests.EditMode
             using var host = new UiToolkitTestHost();
             var root = BuildSheet();
             host.Attach(root);
-            SheetHelpView.BindSectionHints(root);
-            SheetHelpView.BindSectionHints(root);
+            var hints = new SheetHelpView();
+            hints.BindSectionHints(root);
+            hints.BindSectionHints(root);
             foreach (string id in new[] { "spells", "inventory", "features", "rest" })
             {
                 var detail = root.Q("detail-" + id);
@@ -193,6 +194,28 @@ namespace GameCore.Tests.EditMode
                 Submit(root, "info-" + id);
                 Assert.AreEqual(DisplayStyle.None, detail.style.display.value);
             }
+        }
+
+        [Test]
+        public void SwitchingActorsClosesDetailsAndAllowsFirstClickToReopen()
+        {
+            using var host = new UiToolkitTestHost();
+            var root = BuildSheet();
+            host.Attach(root);
+            using var tabs = new CharacterSheetTabsView(root, _ => { });
+            tabs.Show(1);
+            var help = new SheetHelpView();
+            SheetSkillsView.Build(root, _ => Assert.Fail("Inspection rolled a skill"), help);
+            Submit(root, "info-skill-acrobatics");
+            CharacterSheetHeaderView.ToggleArmor(root);
+            help.ResetForActor(root);
+            Assert.AreEqual(1, tabs.ActiveIndex);
+            Assert.AreEqual(DisplayStyle.None, root.Q("ac-detail").style.display.value);
+            Assert.AreEqual("+", root.Q<Label>("ac-indicator").text);
+            Assert.AreEqual(DisplayStyle.None, root.Q("detail-skill-acrobatics").style.display.value);
+            Assert.IsNull(root.Q(className: "action-open"));
+            Submit(root, "info-skill-acrobatics");
+            Assert.AreEqual(DisplayStyle.Flex, root.Q("detail-skill-acrobatics").style.display.value);
         }
 
         private static void Submit(VisualElement root, string name)

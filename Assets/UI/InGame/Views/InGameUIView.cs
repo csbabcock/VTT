@@ -69,6 +69,8 @@ namespace GameCore.UI.InGame
         #region Public Properties
 
         public VisualElement Root => _root;
+        private readonly SheetHelpView _sheetHelp = new SheetHelpView();
+        public void ResetInspectionDetails() => _sheetHelp.ResetForActor(_root);
         private HudInput _hudInput;
         private ControlTooltip _tooltip;
         public bool IsFieldEditing => _hudInput?.CapturesKeyboard(Time.frameCount) == true;
@@ -366,6 +368,7 @@ namespace GameCore.UI.InGame
             ReleasePanelReloadSubscription();
 
             TeardownBoundVisualTree();
+            _sheetHelp.Close();
             _root = null;
             Hide();
         }
@@ -632,15 +635,15 @@ namespace GameCore.UI.InGame
             }
 
             _sheetTabs = new CharacterSheetTabsView(_root, index => TabClicked?.Invoke(index));
-            SheetAbilitiesView.Build(_root, code => AbilityScoreClicked?.Invoke(code));
+            SheetAbilitiesView.Build(_root, code => AbilityScoreClicked?.Invoke(code), _sheetHelp);
 
-            SheetHelpView.BindSectionHints(_root);
-            SheetSkillsView.Build(_root, skill => SkillClicked?.Invoke(skill));
+            _sheetHelp.BindSectionHints(_root);
+            SheetSkillsView.Build(_root, skill => SkillClicked?.Invoke(skill), _sheetHelp);
             WireButtons("overview-skills", () => TabClicked?.Invoke(1));
 
             WireButtons("overview-actions", () => TabClicked?.Invoke(2));
             WireButtons("ac-container", () => CharacterSheetHeaderView.ToggleArmor(_root));
-            SheetActionsView.Build(_root, action => ActionClicked?.Invoke(action), weapon => AttackClicked?.Invoke(weapon));
+            SheetActionsView.Build(_root, action => ActionClicked?.Invoke(action), weapon => AttackClicked?.Invoke(weapon), _sheetHelp);
 
             // Wire up rest buttons
             WireButtons("short-rest-recharge", () => RestClicked?.Invoke(RestKind.ShortRest));

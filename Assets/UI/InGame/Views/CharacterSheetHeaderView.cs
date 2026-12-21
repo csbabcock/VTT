@@ -64,6 +64,13 @@ namespace GameCore.UI.InGame
             var panel = root.Q("ac-detail");
             if (panel == null) return;
             bool show = panel.style.display.value != DisplayStyle.Flex || panel.style.display.keyword == StyleKeyword.Null;
+            SetArmorVisible(root, show);
+        }
+
+        internal static void SetArmorVisible(VisualElement root, bool show)
+        {
+            var panel = root.Q("ac-detail");
+            if (panel == null) return;
             panel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             SetLabel(root, "ac-indicator", show ? "−" : "+");
         }

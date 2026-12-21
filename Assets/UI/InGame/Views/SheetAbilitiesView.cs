@@ -5,12 +5,12 @@ namespace GameCore.UI.InGame
 {
     public static class SheetAbilitiesView
     {
-        public static void Build(VisualElement root, Action<string> roll)
+        public static void Build(VisualElement root, Action<string> roll, SheetHelpView help = null)
         {
             var grid = root.Q("ability-grid");
             if (grid == null) return;
             grid.Clear();
-            var help = new SheetHelpView();
+            help ??= new SheetHelpView();
             var abilities = CharacterSheetUIMapper.GetAbilityScoreMapping();
             foreach (var (id, code) in abilities)
             {

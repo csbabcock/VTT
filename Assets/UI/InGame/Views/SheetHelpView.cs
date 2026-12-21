@@ -8,9 +8,14 @@ namespace GameCore.UI.InGame
         private Button _selected;
         private VisualElement _open;
 
-        public static void BindSectionHints(VisualElement root)
+        public void ResetForActor(VisualElement root)
         {
-            var help = new SheetHelpView();
+            Close();
+            CharacterSheetHeaderView.SetArmorVisible(root, false);
+        }
+
+        public void BindSectionHints(VisualElement root)
+        {
             foreach (var hint in root.Query<Label>(className: "section-hint").ToList())
             {
                 if (hint.ClassListContains("action-detail")) continue;
@@ -21,7 +26,7 @@ namespace GameCore.UI.InGame
                 title.AddToClassList("section-title-button");
                 header.Insert(0, title);
                 label.RemoveFromHierarchy();
-                help.Bind(title, hint.name, hint);
+                Bind(title, hint.name, hint);
             }
         }
 

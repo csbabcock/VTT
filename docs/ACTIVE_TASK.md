@@ -1,3 +1,24 @@
+# DM inspection and mouse checks
+
+Reviewed UI pushed as cfdd044. Snapshot 20261221-205411-930. With permission
+stopped the user's active Playground session. Disposable two-client DM host
+using TempInspect. First MPPM launch stalled, stop/restart worked. Input System
+mouse events on the roster, Acrobatics, roll source, AC, Damage and Longsword
+worked. Briar joined at full HP so applied 20 damage to exercise death saves.
+Found AC and skill panels stayed open across actors (Logs/NineDmAfter.png).
+InGameUIPresenter now resets shared SheetHelpView and AC on actor change.
+Rechecked with two clients. Skills tab stayed selected, pending HP and
+details cleared, first click reopened the skill, Aster's +2 roll stayed
+intact while inspecting Briar (-1). Move hidden, Dragonborn reference only
+on Aster, death controls only at zero, DM Revive restored 1 HP. Inspection
+and result clicks added no rolls. See Logs/NineDm{Reset,Dying,Healthy,Final}.png.
+Mouse events queued through Input System, HP amount set through the field API.
+No hardware mouse or standalone check. Removed helper, markers and scenario.
+Default Idle and clean MainMenu. 555/555 EditMode (Logs/InspectFinalTests.json),
+including SwitchingActorsClosesDetailsAndAllowsFirstClickToReopen. Diff check clean.
+Fix uncommitted. Next review roster hover (redundant name tooltip can cover
+filters) and owner mouse interactions before further UI polish.
+
 # Nine UI review tasks
 
 See [interaction guide](ui/INTERACTIONS.md). User correction takes priority
@@ -17,9 +38,7 @@ only at zero and temp HP (8 to 5). See Logs/NineGrid.png, NineRollSource.png,
 NineAbilities.png, NineZero.png and NineUsed.png. Effects remain manual.
 Removed TempSkills and helper. Default Idle, clean MainMenu.
 
-Next verify physical input, DM inspection and switching to a legacy or
-non-Dragonborn actor, including detail reset and permissions. No standalone
-run. Keep all six gates open and party audit paused.
+See DM check above. Keep all six gates open and party audit paused.
 
 # Skills and shared roll presentation
 

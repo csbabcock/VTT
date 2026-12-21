@@ -671,6 +671,8 @@ namespace GameCore.UI.InGame
             if (actor == null && DmPlayerSpectateLocator.IsSpectating)
                 ExitPlayerSpectate();
 
+            if (_inspectedActor != actor)
+                _view.ResetInspectionDetails();
             _view.SetRestProvisions(false);
             _inspectedActor = actor;
             _selectedActorId = actor?.ActorId ?? 0;

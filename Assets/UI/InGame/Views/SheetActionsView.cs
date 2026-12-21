@@ -6,7 +6,7 @@ namespace GameCore.UI.InGame
     /// <summary>Browsing a group or opening a description never submits a gameplay request.</summary>
     public static class SheetActionsView
     {
-        public static void Build(VisualElement root, Action<string> act, Action<string> roll)
+        public static void Build(VisualElement root, Action<string> act, Action<string> roll, SheetHelpView help = null)
         {
             var guide = root.Q("action-guide");
             if (guide == null) return;
@@ -16,7 +16,7 @@ namespace GameCore.UI.InGame
             guide.Add(groups);
             Button selectedGroup = null;
             VisualElement selectedList = null;
-            var help = new SheetHelpView();
+            help ??= new SheetHelpView();
 
             VisualElement Group(string id, string title)
             {
