@@ -208,6 +208,32 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void Build_BaseDragonbornUsesOnlyItsOwnTraitsAndBonuses()
+        {
+            var catalog = new RulesetContentService("DnD5e");
+            Assert.IsTrue(catalog.TryGetRace("race.dragonborn", out var race));
+            _content.Race = race;
+            _state.SelectedRaceId = race.id;
+
+            Assert.IsTrue(_builder.TryBuild("Ada", _state, out var sheet, out var error), error);
+            CollectionAssert.AreEqual(new[] { 17, 14, 13, 12, 10, 9 }, new[]
+            {
+                sheet.strength, sheet.dexterity, sheet.constitution,
+                sheet.intelligence, sheet.wisdom, sheet.charisma
+            });
+            Assert.AreEqual(11, sheet.maxHitPoints);
+            Assert.AreEqual(30, sheet.walkingSpeed);
+            Assert.AreEqual(0, sheet.flyingSpeed);
+            Assert.IsFalse(race.hasDarkvision);
+            CollectionAssert.AreEquivalent(new[] { "Common", "Draconic" }, sheet.languages);
+            var ancestry = race.features.Single(f => f.name == "Draconic Ancestry");
+            StringAssert.Contains("White", ancestry.description);
+            var breath = race.features.Single(f => f.name == "Breath Weapon");
+            StringAssert.Contains("short or long rest", breath.description);
+            Assert.IsFalse(race.features.Any(f => f.name == "Gem Flight" || f.name == "Chromatic Warding"));
+        }
+
+        [Test]
         public void Build_RaceMovementAndNaturalArmorMapped()
         {
             _content.Race.mechanicalEffects = new List<MechanicalEffectDefinition>

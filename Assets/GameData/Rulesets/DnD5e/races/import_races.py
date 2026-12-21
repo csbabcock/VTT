@@ -395,8 +395,37 @@ def parse_effects(text, features):
     return effects
 
 
+def base_dragonborn(text):
+    # This file appends complete alternate races after the 2014 Languages entry.
+    # Bound the input for every mechanical parser, not just the displayed traits.
+    base, boundary, _ = text.partition('\nChromatic Dragonborn\n')
+    if not boundary or '\nLanguages\n' not in base:
+        raise ValueError('Check the base race boundary in Dragonborn.txt')
+
+    # The ancestry table repeats its heading. Keep its rows with the choice
+    # instead of treating the column names as a separate feature.
+    headings = ('Ability Score Increase', 'Age', 'Size', 'Speed', 'Draconic Ancestry',
+                'Breath Weapon', 'Damage Resistance', 'Languages')
+    lines = base.splitlines()
+    start = lines.index('Dragonborn Traits')
+    features = []
+    for heading, next_heading in zip(headings, headings[1:]):
+        start = lines.index(heading, start) + 1
+        end = lines.index(next_heading, start)
+        body = '\n'.join(lines[start:end]).strip()
+        if heading == 'Draconic Ancestry':
+            description, table = body.split('\nDraconic Ancestry\n')
+            rows = table.strip().splitlines()[1:]
+            body = description.strip() + '\n\n' + '\n'.join(row.replace('\t', ' — ') for row in rows)
+        features.append({'name': heading, 'description': body})
+    return base, features
+
+
 def build_race(name, source_file, text, parent_id='', inherited_text='', inherited_features=None, group_only=False):
-    own_features = parse_features(text, name)
+    if source_file == 'Dragonborn.txt':
+        text, own_features = base_dragonborn(text)
+    else:
+        own_features = parse_features(text, name)
     features = merge_features(name, inherited_features, own_features)
     merged_text = (inherited_text + '\n' + text).strip()
     fixed, asi_choices = parse_asi(merged_text)
@@ -518,9 +547,6 @@ def synthetic_parents():
 def main():
     normalize_source_files()
 
-    for p in list(BASE.glob('*.json')) + list(BASE.glob('*.json.meta')):
-        p.unlink()
-
     races = []
     ambiguity = []
 
@@ -550,6 +576,13 @@ def main():
             continue
         seen.add(race['id'])
         unique.append(race)
+
+    # Parse before writing and keep Unity's existing GUIDs. Retired assets
+    # need review in the Editor rather than deleting the catalog up front.
+    outputs = {race['id'].split('.', 1)[1] + '.json' for race in unique}
+    for path in sorted(BASE.glob('*.json')):
+        if path.name not in outputs:
+            ambiguity.append(f'{path.name} has no imported race. Review in Unity.')
 
     for race in unique:
         out = BASE / (race['id'].split('.', 1)[1] + '.json')

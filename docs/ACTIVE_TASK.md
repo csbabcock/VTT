@@ -1,3 +1,22 @@
+# Base Dragonborn creation fix
+
+UI-11 pushed 2c0ce9d. Snapshot 20261221-021931-877. import_races.py limits
+Dragonborn.txt to the 2014 base entry before extracting traits and mechanics.
+Only dragonborn.json regenerated in place. Full importer preserves GUIDs and
+reports unmatched outputs for review. Variants remain in source. Ancestry is
+reference text only. No migration of existing saves.
+
+530/530 EditMode passed (Logs/Dragonborn-tests.json), including the new
+CharacterCreationCharacterBuilderTests regression. Temp copy full import
+matched all 58 JSON files and metas byte for byte. Missing source boundary
+rejected without deleting outputs. Fresh MainMenu → Fighter → Dragonborn.
+Unity Input System drags and programmatic buttons. Confirmed 15/13/14/8/12/10
+became 17/13/14/8/12/11, inspected ancestry and breath text at 1280×720 in
+Logs/Dragonborn-{preview,traits}.png. Canceled, default Idle confirmed.
+No standalone or multiplayer rerun for this content change. Next review
+how to record a draconic ancestry choice before automating effects. Keep
+all six gates open, matching builds for inventory and spells, audit paused.
+
 # UI-11 score confirmation and create-to-join verification
 
 UI-10 pushed 4ec78c7. Snapshot 20261221-021116-832. CharacterCreationModel,
