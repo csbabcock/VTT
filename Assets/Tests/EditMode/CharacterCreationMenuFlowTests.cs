@@ -33,6 +33,31 @@ namespace GameCore.Tests.EditMode
         public void TearDown() => Object.DestroyImmediate(_object);
 
         [Test]
+        public void DetailsFollowLastSelectionAndAllowRevisitingExistingChoices()
+        {
+            var detail = new Label();
+            SetField(_view, "_detailType", detail);
+            _presenter.Model.StateChanged += state => Invoke(_presenter, "UpdateDetailPanel", state);
+
+            Invoke(_presenter, "HandleClassSelected", "class.fighter");
+            _presenter.Model.SetSelectedClassLevel(2);
+            Invoke(_presenter, "HandleRaceSelected", "race.aarakocra");
+            Assert.AreEqual("Race", detail.text);
+            Invoke(_presenter, "HandleBackgroundSelected", "background.acolyte");
+            Assert.AreEqual("Background", detail.text);
+            _presenter.Model.SetSelectedScoreMethod("Manual");
+            Assert.AreEqual("Background", detail.text);
+
+            Invoke(_presenter, "HandleClassSelected", "class.fighter");
+            Assert.AreEqual("Class", detail.text);
+            Assert.AreEqual(2, _presenter.Model.State.CharacterLevel);
+            Invoke(_presenter, "HandleRaceSelected", "race.aarakocra");
+            Assert.AreEqual("Race", detail.text);
+            Invoke(_presenter, "HandleBackgroundSelected", "background.acolyte");
+            Assert.AreEqual("Background", detail.text);
+        }
+
+        [Test]
         public void InvalidCreation_PreservesFormAndSelectionsAndReenablesCreate()
         {
             _presenter.Model.SetVisible(true);
@@ -97,7 +122,7 @@ namespace GameCore.Tests.EditMode
         private static void SetField(object target, string name, object value) =>
             target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
 
-        private static void Invoke(object target, string name) =>
-            target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, null);
+        private static void Invoke(object target, string name, params object[] arguments) =>
+            target.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, arguments);
     }
 }

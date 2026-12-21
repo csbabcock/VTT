@@ -6,7 +6,7 @@
                 <ui:VisualElement class="character-creation-header-copy">
                     <ui:Label text="Create Character" class="character-creation-screen-title"/>
                     <ui:TextField name="character-name-field" label="Character name" max-length="100" class="character-creation-name-field"/>
-                    <ui:Label text="Build choices on the left, inspect rules in the center, and watch the live sheet update on the right." class="character-creation-screen-subtitle"/>
+                    <ui:Label text="Choose a class, race and background, then assign and confirm your ability scores." class="character-creation-screen-subtitle"/>
                 </ui:VisualElement>
                 <ui:VisualElement name="character-total-level-row" class="character-creation-level-row character-creation-total-level-row">
                     <ui:VisualElement class="character-creation-header-stat">
@@ -26,7 +26,7 @@
             <ui:VisualElement name="container" class="character-creation-container">
                 <ui:VisualElement name="left-panel" class="character-creation-left-panel">
                     <ui:VisualElement name="main-content" class="character-creation-main-content">
-                        <ui:Label text="Choose Foundation" class="character-creation-panel-eyebrow"/>
+                        <ui:Label text="Character options" class="character-creation-panel-eyebrow"/>
                         <ui:VisualElement name="tabs-container" class="character-creation-tabs-container">
                             <ui:Foldout name="tab-class" text="Class" value="false" class="character-creation-tab">
                                 <ui:VisualElement name="tab-class-content" class="character-creation-tab-content">
@@ -69,14 +69,11 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="center-panel" class="character-creation-center-panel">
                     <ui:VisualElement name="detail-panel" class="character-creation-detail-panel">
-                        <ui:Label text="Selection Details" class="character-creation-detail-title"/>
+                        <ui:Label text="Details" class="character-creation-detail-title"/>
                         <ui:VisualElement name="detail-header" class="character-creation-detail-header">
-                            <ui:VisualElement name="detail-icon" class="character-creation-detail-icon">
-                                <ui:Label text="🏔️"/>
-                            </ui:VisualElement>
                             <ui:VisualElement name="detail-title" class="character-creation-detail-title-container">
-                                <ui:Label name="detail-name" text="Hill Dwarf" class="character-creation-detail-name"/>
-                                <ui:Label name="detail-type" text="Race" class="character-creation-detail-type"/>
+                                <ui:Label name="detail-name" text="" class="character-creation-detail-name"/>
+                                <ui:Label name="detail-type" text="" class="character-creation-detail-type"/>
                             </ui:VisualElement>
                         </ui:VisualElement>
                         <ui:VisualElement name="detail-subrace-options" class="character-creation-detail-subrace-options"/>
@@ -91,7 +88,7 @@
                             <ui:ScrollView mode="Vertical" show-horizontal-scroller="false" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="character-creation-detail-scroll character-creation-pane-scroll">
                                 <ui:VisualElement name="detail-content-wrapper" class="character-creation-detail-content-wrapper">
                                     <ui:VisualElement name="detail-sections-host" class="character-creation-detail-sections-host"/>
-                                    <ui:Label name="detail-content" text="Hill dwarves are known for their keen senses..." class="character-creation-detail-content"/>
+                                    <ui:Label name="detail-content" text="" class="character-creation-detail-content"/>
                                     <ui:VisualElement name="features-section" class="character-creation-features-section">
                                         <ui:Label name="features-section-title" text="Special Features" class="character-creation-features-title"/>
                                     </ui:VisualElement>
@@ -105,10 +102,16 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="right-panel" class="character-creation-right-panel">
                     <ui:VisualElement name="stats-panel" class="character-creation-stats-panel">
-                        <ui:Label text="Character Stats" class="character-creation-stats-title"/>
+                        <ui:Label text="Ability scores and stats" class="character-creation-stats-title"/>
                         <ui:VisualElement class="character-creation-scroll-with-custom-bar">
                             <ui:ScrollView mode="Vertical" show-horizontal-scroller="false" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="character-creation-stats-scroll character-creation-pane-scroll">
                                 <ui:VisualElement class="character-creation-stats-scroll-content">
+                                <ui:VisualElement name="score-method-buttons" class="character-creation-score-method-buttons">
+                                    <ui:Button name="roll-abilities-button" text="Roll" class="character-creation-roll-button"/>
+                                    <ui:Button name="standard-array-button" text="Standard Array" class="character-creation-roll-button"/>
+                                    <ui:Button name="manual-button" text="Manual" class="character-creation-roll-button"/>
+                                    <ui:Button name="point-buy-button" text="Point Buy" class="character-creation-roll-button"/>
+                                </ui:VisualElement>
                                 <ui:VisualElement name="rolled-scores-pool" class="character-creation-rolled-scores-pool">
                                     <ui:Label text="Ability Score Pool" class="character-creation-rolled-scores-title"/>
                                     <ui:Label name="point-buy-points-label" text="27" class="character-creation-point-buy-points"/>
@@ -119,12 +122,6 @@
                                     <ui:VisualElement name="ability-scores-row-secondary" class="character-creation-ability-scores-row character-creation-ability-scores-row--second"/>
                                 </ui:VisualElement>
                                 <ui:Button name="confirm-scores-button" text="Confirm Scores" class="character-creation-confirm-scores-button"/>
-                                <ui:VisualElement name="score-method-buttons" class="character-creation-score-method-buttons">
-                                    <ui:Button name="roll-abilities-button" text="Roll" class="character-creation-roll-button"/>
-                                    <ui:Button name="standard-array-button" text="Standard Array" class="character-creation-roll-button"/>
-                                    <ui:Button name="manual-button" text="Manual" class="character-creation-roll-button"/>
-                                    <ui:Button name="point-buy-button" text="Point Buy" class="character-creation-roll-button"/>
-                                </ui:VisualElement>
                                 <ui:Label text="Combat &amp; Defense" class="character-creation-subtitle"/>
                                 <ui:VisualElement name="character-stats-grid" class="character-creation-character-stats-grid"/>
                                 <ui:Label text="Spellcasting" class="character-creation-subtitle"/>

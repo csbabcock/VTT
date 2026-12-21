@@ -1,3 +1,23 @@
+# UI-10 character creation
+
+UI-09 pushed e49ee2d. Snapshot 20261221-014928-436. MainMenu to New character
+with shared theme, class open, initial guidance and scoring methods first.
+First captures showed hidden ability targets. Compact pool and additional
+height during assignment fit all six targets. Presenter now keeps the last
+selected detail through refreshes and revisits without clearing class choices.
+CharacterCreationMenuFlowTests covers Fighter → race → background → revisit.
+528/528 EditMode passed (Logs/UI10-tests.json). Fresh Play Mode, programmatic
+events and field changes. Fighter level 2, Standard Array, Aarakocra,
+Acolyte, Manual, Fighter again, Roll and Cancel. Inspected 1280×720 captures
+Logs/UI10-{background,final}.png. Point Buy exercised in earlier pass.
+Two-peer UI-09 check succeeded
+using temporary clone Editor helper submitting local Join after host ready.
+Host in Playground with 2 connected, clone logged Playground scene load.
+Existing CloneEditorRunNode assertion. Scenario and helper removed, default
+Idle confirmed. Next verify physical drag, confirm, save and join with a
+disposable new character. Standalone unverified. Keep six gates open,
+matching builds for inventory/spells and party audit paused.
+
 # UI-09 MainMenu
 
 UI-08 pushed b709d8c. Snapshot 20261221-014009-813. MainMenuView UXML, USS

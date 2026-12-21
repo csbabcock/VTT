@@ -180,6 +180,8 @@ namespace GameCore.UI.MainMenu
         private VisualElement _spellcastingStatsGrid;
         private VisualElement _physicalTraitsGrid;
         private VisualElement _proficiencyListHost;
+        private VisualElement _statsPanel;
+        private Label _scorePoolTitle;
         private VisualElement _rolledScoresPool;
         private VisualElement _rolledScoresContainer;
 
@@ -486,6 +488,8 @@ namespace GameCore.UI.MainMenu
             _spellcastingStatsGrid = _root.Q<VisualElement>("spellcasting-stats-grid");
             _physicalTraitsGrid = _root.Q<VisualElement>("physical-traits-grid");
             _proficiencyListHost = _root.Q<VisualElement>("proficiency-list-host");
+            _statsPanel = _root.Q("stats-panel");
+            _scorePoolTitle = _root.Q<Label>(className: "character-creation-rolled-scores-title");
             _rolledScoresPool = _root.Q<VisualElement>("rolled-scores-pool");
             _rolledScoresContainer = _root.Q<VisualElement>("rolled-scores-container");
 
@@ -648,6 +652,7 @@ namespace GameCore.UI.MainMenu
 
         private void InitializeUIElements()
         {
+            SwitchTab(0);
             // Class / race / background option buttons: populated via BindRaceClassBackgroundOptions from the presenter.
 
             // Initialize stat display rows (created in UXML, just need to query labels)
@@ -1328,6 +1333,12 @@ namespace GameCore.UI.MainMenu
                 _characterLevelTotalLabel.text = state.CharacterLevel.ToString();
             UpdateHeaderSelectionLabels(state);
 
+            bool assigning = !state.AbilityScoresLocked &&
+                (state.SelectedScoreMethod == "Roll" || state.SelectedScoreMethod == "StandardArray");
+            _statsPanel?.EnableInClassList("assigning-scores", assigning);
+            if (_scorePoolTitle != null)
+                _scorePoolTitle.text = assigning ? "Drag each score to an ability" : "Ability Score Pool";
+
             // When locked: hide pool, method buttons, and confirm button; show only final ability scores
             if (state.AbilityScoresLocked)
             {
@@ -1651,6 +1662,12 @@ namespace GameCore.UI.MainMenu
             int detailClassLevel = 1,
             int detailClassLevelMax = CharacterCreationModel.MaxCharacterLevel)
         {
+            if (string.IsNullOrEmpty(name) && string.IsNullOrEmpty(type))
+            {
+                name = "Choose a class to get started";
+                description = "Select a class on the left to see its features and set your level. " +
+                    "Open Race and Background to explore your other options. You can change your choices before saving.";
+            }
             if (_detailName != null) _detailName.text = name ?? string.Empty;
             if (_detailType != null) _detailType.text = type ?? string.Empty;
             _lastDetailType = type ?? string.Empty;

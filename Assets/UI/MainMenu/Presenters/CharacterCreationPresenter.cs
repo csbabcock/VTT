@@ -33,6 +33,8 @@ namespace GameCore.UI.MainMenu
 
         private bool _initialized;
         private bool _isCreating;
+        private enum DetailPage { Class, Race, Background }
+        private DetailPage? _detailPage;
         public event Action<CharacterFileService.CharacterFileInfo> CharacterCreated;
         private IRulesetContentQuery _contentQuery;
         private IRulesetCalculator _calculator;
@@ -228,11 +230,14 @@ namespace GameCore.UI.MainMenu
 
         private void HandleClassSelected(string classId)
         {
-            bool sameClass = string.Equals(Model.State.SelectedClassId, classId, StringComparison.OrdinalIgnoreCase);
+            _detailPage = DetailPage.Class;
+            if (Model.State.SelectedClassId == classId)
+            {
+                UpdateDetailPanel(Model.State);
+                return;
+            }
             _selectedClassAbilityChoices.Clear();
             Model.SetSelectedClassId(classId);
-            if (sameClass)
-                HandleModelStateChanged(Model.State);
         }
 
         private void HandleClassAbilityScoreChoiceSelected(string choiceId, string abilityCode)
@@ -256,7 +261,11 @@ namespace GameCore.UI.MainMenu
                 ShowRaceFamilyDetails(race);
                 return;
             }
-            Model.SetSelectedRaceId(raceId);
+            _detailPage = DetailPage.Race;
+            if (Model.State.SelectedRaceId == raceId)
+                UpdateDetailPanel(Model.State);
+            else
+                Model.SetSelectedRaceId(raceId);
         }
 
         private void HandleRaceAbilityScoreChoiceSelected(string choiceId, string abilityCode)
@@ -275,7 +284,11 @@ namespace GameCore.UI.MainMenu
 
         private void HandleBackgroundSelected(string backgroundId)
         {
-            Model.SetSelectedBackgroundId(backgroundId);
+            _detailPage = DetailPage.Background;
+            if (Model.State.SelectedBackgroundId == backgroundId)
+                UpdateDetailPanel(Model.State);
+            else
+                Model.SetSelectedBackgroundId(backgroundId);
         }
 
         private void HandleBackgroundChoiceSelected(string choiceId, string selectedOption)
@@ -732,12 +745,15 @@ namespace GameCore.UI.MainMenu
 
         private void UpdateDetailPanel(CharacterCreationState state)
         {
+            // A score or level refresh should keep the last option the player inspected.
+            var page = _detailPage ?? (!string.IsNullOrEmpty(state.SelectedRaceId) ? DetailPage.Race :
+                !string.IsNullOrEmpty(state.SelectedClassId) ? DetailPage.Class : DetailPage.Background);
             string name = string.Empty;
             string type = string.Empty;
             string description = string.Empty;
             List<FeatureData> features = null;
 
-            if (!string.IsNullOrEmpty(state.SelectedRaceId) &&
+            if (page == DetailPage.Race && !string.IsNullOrEmpty(state.SelectedRaceId) &&
                 _contentQuery.TryGetRace(state.SelectedRaceId, out RaceDefinition race))
             {
                 name = race.name ?? state.SelectedRaceId;
@@ -751,7 +767,7 @@ namespace GameCore.UI.MainMenu
                 _view.BindRaceSubraceOptions(BuildSiblingSubraceOptions(race, state));
                 return;
             }
-            else if (!string.IsNullOrEmpty(state.SelectedClassId) &&
+            else if (page == DetailPage.Class && !string.IsNullOrEmpty(state.SelectedClassId) &&
                      _contentQuery.TryGetClass(state.SelectedClassId, out ClassDefinition cls))
             {
                 name = cls.name ?? state.SelectedClassId;
@@ -772,7 +788,7 @@ namespace GameCore.UI.MainMenu
                 _view.BindRaceSubraceOptions(null);
                 return;
             }
-            else if (!string.IsNullOrEmpty(state.SelectedBackgroundId) &&
+            else if (page == DetailPage.Background && !string.IsNullOrEmpty(state.SelectedBackgroundId) &&
                      _contentQuery.TryGetBackground(state.SelectedBackgroundId, out BackgroundDefinition bg))
             {
                 name = bg.name ?? state.SelectedBackgroundId;

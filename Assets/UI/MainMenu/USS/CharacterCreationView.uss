@@ -1,17 +1,17 @@
-@import url("MainMenuView.uss");
+@import url("../../Shared/Styles/DiegeticTheme.uss");
 
 .character-creation-name-field {
     max-width: 440px;
     margin-top: 8px;
     margin-bottom: 8px;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-status {
     flex-grow: 1;
     flex-shrink: 1;
     white-space: normal;
-    color: rgb(255, 188, 168);
+    color: var(--enc-warning);
     margin-right: 16px;
 }
 
@@ -25,7 +25,7 @@
     width: 100%;
     height: 100%;
     flex-direction: column;
-    background-color: rgba(0, 0, 0, 0.85);
+    background-color: var(--enc-bg);
     padding: 0;
 }
 
@@ -46,10 +46,10 @@
     flex-shrink: 1;
     min-height: 0;
     align-items: stretch;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-radius: 0;
     border-width: 0;
-    border-color: var(--color-border-strong);
+    border-color: var(--enc-line);
     padding: 20px;
 }
 
@@ -108,10 +108,10 @@
     padding-top: 2px;
     padding-bottom: 2px;
     /* Darker trough than panel cards; thumb reads as a slightly lighter chip */
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-width: 1px;
-    border-color: var(--color-border-default);
-    border-radius: var(--radius-sm);
+    border-color: var(--enc-line);
+    border-radius: 6px;
     overflow: hidden;
 }
 
@@ -121,18 +121,18 @@
     right: 2px;
     min-height: 28px;
     border-radius: 2px;
-    background-color: var(--color-border-default);
+    background-color: var(--enc-line);
     border-width: 0;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: background-color;
 }
 
 .character-creation-custom-vscroll-thumb:hover {
-    background-color: var(--color-border-strong);
+    background-color: var(--enc-line);
 }
 
 .character-creation-custom-vscroll-thumb:active {
-    background-color: var(--color-blue-25);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-stats-scroll-content {
@@ -165,10 +165,10 @@
 
 /* ~45% of left column: class/race/background + tabs */
 .character-creation-main-content {
-    background-color: var(--color-bg-secondary);
+    background-color: var(--enc-panel);
     border-width: 1px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-color: var(--enc-line);
+    border-radius: var(--enc-radius);
     padding: 25px;
     flex-direction: column;
     flex-grow: 9;
@@ -190,7 +190,7 @@
 }
 
 .character-creation-level-label {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 14px;
     -unity-font-style: bold;
     min-width: 110px;
@@ -207,11 +207,11 @@
 .character-creation-total-level-value {
     min-width: 36px;
     padding: 6px 14px;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     border-width: 2px;
-    border-color: var(--color-border-strong);
-    background-color: var(--color-bg-shade1);
-    color: var(--color-text-primary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
     font-size: 20px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
@@ -234,19 +234,19 @@
     padding: 4px 10px;
     font-size: 17px;
     -unity-font-style: bold;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     border-width: 2px;
-    border-color: var(--color-border-strong);
-    background-color: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-panel);
+    color: var(--enc-text);
     letter-spacing: -0.2px;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: border-color, background-color;
 }
 
 .character-creation-level-step-button:hover {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-level-field {
@@ -258,14 +258,14 @@
     margin-bottom: 0;
     padding: 0;
     border-width: 2px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-secondary);
+    border-color: var(--enc-line);
+    border-radius: 6px;
+    background-color: var(--enc-panel);
     --unity-cursor-color: rgba(180, 180, 180, 1);
 }
 
 .character-creation-level-field:focus {
-    border-color: var(--color-blue);
+    border-color: var(--enc-gold);
 }
 
 .character-creation-level-field .unity-base-field__input,
@@ -277,16 +277,16 @@
     border-width: 0;
     background-color: transparent;
     padding: 4px 6px;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-level-hint {
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     font-size: 12px;
 }
 
 .character-creation-title {
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 24px;
     -unity-font-style: bold;
     margin-bottom: 25px;
@@ -299,7 +299,7 @@
     flex-direction: row;
     margin-bottom: 20px;
     border-bottom-width: 1px;
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--enc-line);
     padding-bottom: 0;
     flex-shrink: 0;
 }
@@ -309,14 +309,14 @@
     border-width: 0;
     border-bottom-width: 2px;
     border-bottom-color: transparent;
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     font-size: 15px;
     padding: 12px 20px;
     flex-grow: 0;
     flex-shrink: 0;
     min-width: 0;
     -unity-font-style: normal;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: color, border-bottom-color;
     justify-content: center;
     -unity-text-align: middle-center;
@@ -324,13 +324,13 @@
 }
 
 .character-creation-tab:hover {
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-shade1);
+    color: var(--enc-text);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-tab.active {
-    color: var(--color-blue);
-    border-bottom-color: var(--color-blue);
+    color: var(--enc-gold);
+    border-bottom-color: var(--enc-gold);
     -unity-font-style: bold;
 }
 
@@ -358,7 +358,7 @@
     align-items: flex-start;
     align-content: flex-start;
     width: 100%;
-    padding-bottom: var(--spacing-sm);
+    padding-bottom: 12px;
 }
 
 .character-creation-buttons-container > * {
@@ -382,41 +382,41 @@
     flex-shrink: 0;
     height: 52px;
     min-height: 52px;
-    background-color: var(--color-bg-secondary);
-    border-radius: var(--radius-sm);
+    background-color: var(--enc-panel);
+    border-radius: 6px;
     border-width: 1px;
-    border-color: var(--color-border-strong);
-    color: var(--color-text-n3);
+    border-color: var(--enc-line);
+    color: var(--enc-muted);
     font-size: 14px;
     -unity-font-style: bold;
     letter-spacing: -0.28px;
-    padding: var(--spacing-sm) var(--spacing-md);
+    padding: 12px 16px;
     justify-content: flex-start;
     align-items: center;
     -unity-text-align: middle-left;
     white-space: normal;
 
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: background-color, border-color, color;
 }
 
 .character-creation-option-button:hover {
-    background-color: var(--color-bg-shade1);
-    border-color: var(--color-blue);
+    background-color: var(--enc-raised);
+    border-color: var(--enc-gold);
     border-width: 2px;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-option-button.selected {
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
     border-width: 2px;
-    border-color: var(--color-blue);
-    color: var(--color-text-primary);
+    border-color: var(--enc-gold);
+    color: var(--enc-text);
     -unity-font-style: bold;
 }
 
 .character-creation-option-group-header {
-    color: var(--color-text-secondary);
+    color: var(--enc-muted);
     font-size: 13px;
     -unity-font-style: bold;
     margin-top: 6px;
@@ -424,7 +424,7 @@
 }
 
 .character-creation-race-foldout {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     -unity-font-style: bold;
     margin-bottom: 8px;
 }
@@ -441,15 +441,15 @@
 .character-creation-race-asi-container {
     width: 100%;
     flex-direction: column;
-    background-color: var(--color-bg-secondary);
+    background-color: var(--enc-panel);
     border-width: 1px;
-    border-color: var(--color-border);
-    border-radius: var(--radius-sm);
+    border-color: var(--enc-line);
+    border-radius: 6px;
     padding: 10px;
 }
 
 .character-creation-race-asi-title {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     font-size: 13px;
     -unity-font-style: bold;
     margin-bottom: 8px;
@@ -471,7 +471,7 @@
 
 .character-creation-race-asi-label {
     width: 100%;
-    color: var(--color-text-secondary);
+    color: var(--enc-muted);
     font-size: 12px;
     margin-bottom: 6px;
 }
@@ -481,16 +481,16 @@
     max-width: 100%;
     align-self: flex-start;
     border-width: 1px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    border-color: var(--enc-line);
+    border-radius: 6px;
+    background-color: var(--enc-bg);
+    color: var(--enc-text);
     padding: 0;
 }
 
 .character-creation-choice-dropdown:hover {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-styled-dropdown {
@@ -506,16 +506,16 @@
     align-items: center;
     background-color: transparent;
     border-width: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     padding: 9px 12px;
 }
 
 .character-creation-styled-dropdown-button:hover {
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-styled-dropdown-text {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     -unity-font-style: bold;
     font-size: 13px;
     flex-grow: 1;
@@ -523,7 +523,7 @@
 }
 
 .character-creation-styled-dropdown-arrow {
-    color: var(--color-text-secondary);
+    color: var(--enc-muted);
     font-size: 13px;
     -unity-text-align: middle-right;
     width: 18px;
@@ -534,9 +534,9 @@
     max-height: 180px;
     flex-direction: column;
     align-items: stretch;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-top-width: 1px;
-    border-top-color: var(--color-border-default);
+    border-top-color: var(--enc-line);
     overflow: hidden;
 }
 
@@ -553,7 +553,7 @@
 
 .character-creation-styled-dropdown-menu Scroller {
     width: 12px;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-width: 0;
 }
 
@@ -568,12 +568,12 @@
 }
 
 .character-creation-styled-dropdown-menu Scroller #unity-tracker {
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
     border-width: 0;
 }
 
 .character-creation-styled-dropdown-menu Scroller #unity-dragger {
-    background-color: var(--color-border-strong);
+    background-color: var(--enc-line);
     border-radius: 2px;
     border-width: 0;
 }
@@ -584,16 +584,16 @@
     align-self: stretch;
     justify-content: flex-start;
     align-items: center;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-width: 0;
     border-radius: 0;
-    color: var(--color-text-secondary);
+    color: var(--enc-muted);
     padding: 8px 14px;
     -unity-text-align: middle-left;
 }
 
 .character-creation-styled-dropdown-item-text {
-    color: var(--color-text-secondary);
+    color: var(--enc-muted);
     -unity-text-align: middle-left;
     font-size: 12px;
     width: 100%;
@@ -601,30 +601,30 @@
 }
 
 .character-creation-styled-dropdown-item:hover {
-    background-color: var(--color-bg-shade1);
-    color: var(--color-text-primary);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
 }
 
 .character-creation-styled-dropdown-item:hover .character-creation-styled-dropdown-item-text {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-styled-dropdown-item.selected {
-    background-color: var(--color-blue-25);
-    color: var(--color-text-primary);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
 }
 
 .character-creation-styled-dropdown-item.selected .character-creation-styled-dropdown-item-text {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-choice-dropdown .unity-base-field__input {
     min-height: 38px;
     padding: 9px 12px;
     border-width: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     background-color: transparent;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     -unity-font-style: bold;
 }
 
@@ -632,21 +632,21 @@
     min-height: 38px;
     padding: 9px 12px;
     border-width: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     background-color: transparent;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     -unity-font-style: bold;
 }
 
 .character-creation-choice-dropdown .unity-base-popup-field__text,
 .character-creation-choice-dropdown .unity-popup-field__text {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     -unity-font-style: bold;
 }
 
 .character-creation-choice-dropdown .unity-base-popup-field__arrow,
 .character-creation-choice-dropdown .unity-popup-field__arrow {
-    background-color: var(--color-text-secondary);
+    background-color: var(--enc-muted);
 }
 
 .unity-base-dropdown,
@@ -659,9 +659,9 @@
 .unity-generic-dropdown-menu__container-outer,
 .unity-generic-dropdown-menu__container-inner,
 .unity-generic-dropdown-menu__content {
-    background-color: var(--color-bg-primary);
-    border-color: var(--color-border-strong);
-    color: var(--color-text-primary);
+    background-color: var(--enc-bg);
+    border-color: var(--enc-line);
+    color: var(--enc-text);
 }
 
 .unity-base-dropdown__item,
@@ -669,34 +669,34 @@
 .unity-generic-dropdown-menu__item {
     min-height: 34px;
     padding: 8px 12px;
-    background-color: var(--color-bg-primary);
-    color: var(--color-text-primary);
+    background-color: var(--enc-bg);
+    color: var(--enc-text);
     -unity-font-style: bold;
 }
 
 .unity-base-dropdown__item:hover,
 .unity-base-dropdown__item:hover .unity-base-dropdown__item-content,
 .unity-generic-dropdown-menu__item:hover {
-    background-color: var(--color-bg-shade1);
-    color: var(--color-text-primary);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
 }
 
 .unity-base-dropdown__item--selected,
 .unity-base-dropdown__item--selected .unity-base-dropdown__item-content,
 .unity-generic-dropdown-menu__item--selected {
-    background-color: var(--color-blue-25);
-    color: var(--color-text-primary);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
 }
 
 .unity-base-dropdown__item-text,
 .unity-base-dropdown__checkmark,
 .unity-base-dropdown__item .unity-label,
 .unity-generic-dropdown-menu__item .unity-label {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .unity-base-dropdown__checkmark {
-    -unity-background-image-tint-color: var(--color-blue);
+    -unity-background-image-tint-color: var(--enc-gold);
 }
 
 .character-creation-race-asi-dropdown,
@@ -707,7 +707,7 @@
 .character-creation-score-method-buttons {
     flex-direction: row;
     flex-wrap: wrap;
-    margin-top: 12px;
+    margin-top: 0;
     margin-bottom: 8px;
 }
 
@@ -721,62 +721,64 @@
 .character-creation-roll-button {
     width: auto;
     min-height: 34px;
-    background-color: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+    background-color: var(--enc-panel);
+    color: var(--enc-text);
     border-width: 2px;
-    border-color: var(--color-border-strong);
+    border-color: var(--enc-line);
     padding: 8px 8px;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     font-size: 13px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
     white-space: normal;
     margin-top: 0;
-    margin-bottom: 0;
+    margin-bottom: 4px;
     letter-spacing: -0.26px;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: border-color, background-color;
 }
 
 .character-creation-roll-button:hover {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-roll-button.selected {
-    border-color: var(--color-blue);
+    background-color: var(--enc-gold);
+    color: var(--enc-bg);
+    border-color: var(--enc-gold);
     border-width: 2px;
 }
 
 .character-creation-confirm-scores-button {
     width: 100%;
-    background-color: var(--color-bg-secondary);
+    background-color: var(--enc-panel);
     border-width: 2px;
-    border-color: var(--color-blue);
-    color: var(--color-blue);
+    border-color: var(--enc-gold);
+    color: var(--enc-gold);
     padding: 10px 16px;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     font-size: 13px;
     -unity-font-style: bold;
     margin-top: 8px;
     margin-bottom: 12px;
     letter-spacing: -0.26px;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: border-color, background-color, color;
 }
 
 .character-creation-confirm-scores-button:hover {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
-    color: var(--color-text-primary);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
 }
 
 /* ~55% of left column: sticky header + scrollable body */
 .character-creation-detail-panel {
-    background-color: var(--color-bg-secondary);
+    background-color: var(--enc-panel);
     border-width: 1px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-color: var(--enc-line);
+    border-radius: var(--enc-radius);
     padding: 30px;
     flex-direction: column;
     flex-grow: 11;
@@ -787,12 +789,12 @@
 
 .character-creation-detail-title {
     flex-shrink: 0;
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 20px;
     -unity-font-style: bold;
     margin-bottom: 20px;
     border-bottom-width: 1px;
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--enc-line);
     padding-bottom: 12px;
     letter-spacing: -0.8px;
 }
@@ -808,18 +810,7 @@
     margin-right: 15px;
 }
 
-.character-creation-detail-icon {
-    width: 60px;
-    height: 60px;
-    background-color: var(--color-bg-shade1);
-    border-radius: 50%;
-    justify-content: center;
-    align-items: center;
-    font-size: 30px;
-    flex-shrink: 0;
-    border-width: 1px;
-    border-color: var(--color-border-strong);
-}
+
 
 .character-creation-detail-title-container {
     flex-grow: 1;
@@ -829,14 +820,14 @@
 .character-creation-detail-name {
     font-size: 24px;
     -unity-font-style: bold;
-    color: var(--color-blue);
+    color: var(--enc-gold);
     margin-bottom: 4px;
     letter-spacing: -0.96px;
 }
 
 .character-creation-detail-type {
     font-size: 14px;
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     letter-spacing: -0.28px;
 }
 
@@ -852,7 +843,7 @@
 .character-creation-detail-section-heading {
     font-size: 17px;
     -unity-font-style: bold;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     margin-top: 18px;
     margin-bottom: 8px;
     letter-spacing: -0.34px;
@@ -860,7 +851,7 @@
 }
 
 .character-creation-detail-section-body {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 15px;
     margin-bottom: 14px;
     white-space: normal;
@@ -869,50 +860,50 @@
 
 /* Live ability substitution: draws the eye to rules using current scores */
 .character-creation-live-ability-hint {
-    background-color: rgba(2, 190, 250, 0.09);
+    background-color: rgba(217, 184, 117, 0.09);
     border-left-width: 3px;
-    border-left-color: var(--color-blue);
+    border-left-color: var(--enc-gold);
     padding: 8px 10px;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     margin-top: 2px;
     margin-bottom: 4px;
 }
 
 .character-creation-detail-section-heading--live-stats {
-    color: var(--color-teal);
+    color: var(--enc-success);
 }
 
 .character-creation-detail-quick-build {
     flex-direction: column;
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
     border-left-width: 3px;
-    border-left-color: var(--color-blue);
+    border-left-color: var(--enc-gold);
     padding: 14px 16px;
     margin-bottom: 16px;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     border-top-width: 1px;
     border-right-width: 1px;
     border-bottom-width: 1px;
-    border-top-color: var(--color-border-default);
-    border-right-color: var(--color-border-default);
-    border-bottom-color: var(--color-border-default);
+    border-top-color: var(--enc-line);
+    border-right-color: var(--enc-line);
+    border-bottom-color: var(--enc-line);
 }
 
 .character-creation-detail-quick-build--live-stats {
-    background-color: rgba(2, 190, 250, 0.1);
-    border-left-color: var(--color-teal);
+    background-color: rgba(217, 184, 117, 0.1);
+    border-left-color: var(--enc-success);
 }
 
 .character-creation-detail-quick-build-title {
     font-size: 14px;
     -unity-font-style: bold;
-    color: var(--color-blue);
+    color: var(--enc-gold);
     margin-bottom: 8px;
     letter-spacing: -0.28px;
 }
 
 .character-creation-detail-content {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 15px;
     margin-bottom: 20px;
     white-space: normal;
@@ -924,7 +915,7 @@
 }
 
 .character-creation-features-title {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 16px;
     -unity-font-style: bold;
     margin-bottom: 15px;
@@ -933,22 +924,22 @@
 }
 
 .character-creation-feature-item {
-    background-color: var(--color-bg-shade1);
-    border-radius: var(--radius-sm);
+    background-color: var(--enc-raised);
+    border-radius: 6px;
     border-width: 1px;
-    border-color: var(--color-border-default);
+    border-color: var(--enc-line);
     padding: 15px;
     margin-bottom: 12px;
 }
 
 .character-creation-feature-item--live-stats {
-    border-color: var(--color-blue);
+    border-color: var(--enc-gold);
     border-left-width: 3px;
-    border-left-color: var(--color-blue);
+    border-left-color: var(--enc-gold);
 }
 
 .character-creation-feature-name {
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 15px;
     -unity-font-style: bold;
     margin-bottom: 6px;
@@ -956,7 +947,7 @@
 }
 
 .character-creation-feature-description {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 14px;
     white-space: normal;
     letter-spacing: -0.28px;
@@ -978,10 +969,10 @@
 
 /* ~65% of right column */
 .character-creation-stats-panel {
-    background-color: var(--color-bg-secondary);
+    background-color: var(--enc-panel);
     border-width: 1px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-color: var(--enc-line);
+    border-radius: var(--enc-radius);
     padding: 24px;
     flex-direction: column;
     flex-grow: 13;
@@ -1001,12 +992,12 @@
 
 .character-creation-stats-title {
     flex-shrink: 0;
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 18px;
     -unity-font-style: bold;
     margin-bottom: 14px;
     border-bottom-width: 1px;
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--enc-line);
     padding-bottom: 10px;
     letter-spacing: -0.72px;
 }
@@ -1016,24 +1007,24 @@
     flex-direction: column;
     align-items: center;
     margin-bottom: 14px;
-    padding: 14px 12px 16px;
-    background-color: var(--color-bg-shade1);
-    border-radius: var(--radius-sm);
+    padding: 6px;
+    background-color: var(--enc-raised);
+    border-radius: 6px;
     border-width: 1px;
-    border-color: var(--color-border-default);
+    border-color: var(--enc-line);
 }
 
 .character-creation-rolled-scores-title {
     align-self: stretch;
     width: 100%;
     -unity-text-align: middle-center;
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 16px;
     -unity-font-style: bold;
-    margin: 0 0 12px;
-    padding-bottom: 10px;
+    margin: 0 0 4px;
+    padding-bottom: 4px;
     border-bottom-width: 1px;
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--enc-line);
     letter-spacing: -0.48px;
 }
 
@@ -1044,7 +1035,7 @@
     -unity-text-align: middle-center;
     font-size: 18px;
     -unity-font-style: bold;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     margin: 0 0 4px;
     padding: 4px 0;
 }
@@ -1159,31 +1150,31 @@
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 
-    background-color: var(--color-bg-secondary);
-    color: var(--color-text-primary);
+    background-color: var(--enc-panel);
+    color: var(--enc-text);
     border-width: 2px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-sm);
+    border-color: var(--enc-line);
+    border-radius: 6px;
 
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: border-color, background-color, color;
 }
 
 .character-creation-point-buy-btn:hover {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
-    color: var(--color-text-primary);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
 }
 
 .character-creation-point-buy-btn:active {
-    background-color: var(--color-bg-shade1);
-    border-color: var(--color-blue);
+    background-color: var(--enc-raised);
+    border-color: var(--enc-gold);
 }
 
 .character-creation-point-buy-btn.disabled {
-    color: var(--color-text-n4);
-    border-color: var(--color-border-subtle);
-    background-color: var(--color-bg-shade1);
+    color: var(--enc-muted);
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-rolled-scores-container {
@@ -1197,35 +1188,35 @@
 }
 
 .character-creation-rolled-scores-container > * {
-    margin: 0 14px;
+    margin: 2px 3px;
 }
 
 .character-creation-rolled-scores-container.drag-over {
     border-width: 2px;
-    border-color: var(--color-blue);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-gold);
+    border-radius: 6px;
+    background-color: var(--enc-raised);
 }
 
 .character-creation-rolled-score-item {
     flex-direction: row;
-    width: 56px;
-    height: 56px;
-    min-width: 56px;
-    min-height: 56px;
-    background-color: var(--color-bg-primary);
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    background-color: var(--enc-bg);
     border-width: 2px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-sm);
+    border-color: var(--enc-line);
+    border-radius: 6px;
     justify-content: center;
     align-items: center;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: border-color, background-color, opacity;
 }
 
 .character-creation-rolled-score-item:hover {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-rolled-score-item.dragging {
@@ -1238,8 +1229,8 @@
 
 .character-creation-rolled-score-item.assigned {
     opacity: 0.4;
-    border-color: var(--color-border-default);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
 }
 
 /* Roll option: score centered above its 4 die chips, no outer border; compact to fit one line */
@@ -1257,21 +1248,21 @@
 
 /* Score container stays fixed height, centered above dice row */
 .character-creation-rolled-score-value-box {
-    width: 56px;
-    height: 56px;
-    min-width: 56px;
-    min-height: 56px;
-    background-color: var(--color-bg-primary);
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    background-color: var(--enc-bg);
     border-width: 2px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-sm);
+    border-color: var(--enc-line);
+    border-radius: 6px;
     justify-content: center;
     align-items: center;
 }
 
 .character-creation-rolled-score-item--with-dice:hover .character-creation-rolled-score-value-box {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-rolled-score-item--with-dice.dragging .character-creation-rolled-score-value-box {
@@ -1280,8 +1271,8 @@
 
 .character-creation-rolled-score-item--with-dice.assigned .character-creation-rolled-score-value-box {
     opacity: 0.4;
-    border-color: var(--color-border-default);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-rolled-score-dice-row {
@@ -1289,7 +1280,7 @@
     flex-wrap: nowrap;
     justify-content: center;
     align-items: center;
-    margin-top: 8px;
+    margin-top: 3px;
 }
 
 /* Symmetric horizontal margin so 4× die chip + gaps fits within --with-dice column width */
@@ -1302,9 +1293,9 @@
     height: 20px;
     min-width: 18px;
     min-height: 20px;
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
     border-width: 2px;
-    border-color: var(--color-border-strong);
+    border-color: var(--enc-line);
     border-radius: 3px;
     -unity-text-align: middle-center;
     font-size: 12px;
@@ -1312,18 +1303,18 @@
 }
 
 .character-creation-rolled-score-die-chip-dropped {
-    color: var(--color-text-n4);
+    color: var(--enc-muted);
     opacity: 0.7;
 }
 
 .character-creation-rolled-score-die-chip-kept {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-rolled-score-value {
     font-size: 20px;
     -unity-font-style: bold;
-    color: var(--color-blue);
+    color: var(--enc-gold);
     letter-spacing: -0.4px;
 }
 
@@ -1332,9 +1323,9 @@
     width: 14px;
     min-width: 14px;
     height: 100%;
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
     border-width: 1px;
-    border-color: var(--color-border-strong);
+    border-color: var(--enc-line);
     border-radius: 2px 0 0 2px;
     justify-content: center;
     align-items: center;
@@ -1342,11 +1333,11 @@
 }
 
 .character-creation-rolled-score-drag-handle:hover {
-    background-color: var(--color-border-default);
+    background-color: var(--enc-line);
 }
 
 .character-creation-rolled-score-drag-handle-icon {
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     font-size: 13px;
     -unity-text-align: middle-center;
 }
@@ -1376,17 +1367,17 @@
 
 /* Drop Zone Styles */
 .character-creation-ability-stat-row.drag-over {
-    border-color: var(--color-blue);
+    border-color: var(--enc-gold);
     border-width: 2px;
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-ability-stat-row.unassigned .character-creation-ability-score-value {
-    color: var(--color-text-n4);
+    color: var(--enc-muted);
 }
 
 .character-creation-subtitle {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 15px;
     -unity-font-style: bold;
     margin-bottom: 12px;
@@ -1442,10 +1433,10 @@
 }
 
 .character-creation-ability-stat-row {
-    background-color: var(--color-bg-shade1);
-    border-radius: var(--radius-sm);
+    background-color: var(--enc-raised);
+    border-radius: 6px;
     border-width: 1px;
-    border-color: var(--color-border-default);
+    border-color: var(--enc-line);
     padding: 10px;
     flex-direction: column;
     justify-content: center;
@@ -1456,7 +1447,7 @@
 }
 
 .character-creation-ability-stat-name {
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 14px;
     -unity-font-style: bold;
     width: 100%;
@@ -1464,7 +1455,7 @@
     margin: 0;
     padding: 0 0 8px 0;
     border-bottom-width: 1px;
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--enc-line);
     letter-spacing: -0.3px;
     -unity-text-align: middle-center;
 }
@@ -1534,7 +1525,7 @@
 
 .character-creation-ability-stat-label {
     font-size: 10px;
-    color: var(--color-text-n4);
+    color: var(--enc-muted);
     margin: 0 0 4px 0;
     letter-spacing: 0.4px;
     -unity-font-style: normal;
@@ -1554,28 +1545,28 @@
     height: 100%;
     min-height: 26px;
     border-width: 2px;
-    border-color: var(--color-border-subtle);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-line);
+    border-radius: 6px;
+    background-color: var(--enc-raised);
     justify-content: center;
     align-items: center;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: border-color, background-color;
 }
 
 .character-creation-ability-stat-row.unassigned .character-creation-ability-score-drop-zone {
-    border-color: var(--color-border-subtle);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-ability-stat-row.drag-over .character-creation-ability-score-drop-zone {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-gold);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-ability-stat-row.assigned .character-creation-ability-score-drop-zone {
-    border-color: var(--color-border-default);
-    background-color: var(--color-bg-primary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-bg);
 }
 
 /* Manual mode: direct numeric entry in place of the drop zone */
@@ -1591,25 +1582,25 @@
     padding: 0;
     -unity-text-align: middle-center;
     border-width: 2px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-primary);
+    border-color: var(--enc-line);
+    border-radius: 6px;
+    background-color: var(--enc-bg);
     --unity-cursor-color: rgba(180, 180, 180, 1);
 }
 
 .character-creation-ability-stat-row.unassigned .character-creation-ability-score-entry-field {
-    border-color: var(--color-border-subtle);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-ability-stat-row.unassigned .character-creation-ability-mod-box {
-    border-color: var(--color-border-subtle);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
 }
 
 .character-creation-ability-stat-row.assigned .character-creation-ability-mod-box {
-    border-color: var(--color-border-default);
-    background-color: var(--color-bg-primary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-ability-score-entry-field .unity-text-field__input {
@@ -1620,30 +1611,30 @@
     border-width: 0;
     background-color: transparent;
     padding: 4px 2px;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 /* Ability Score Label in stat rows */
 .character-creation-ability-score-value {
     font-size: 17px;
     -unity-font-style: bold;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     letter-spacing: -0.34px;
     -unity-text-align: middle-center;
 }
 
 .character-creation-ability-score-value.increased {
-    color: #4caf50; /* Green for positive changes */
+    color: var(--enc-success); /* Green for positive changes */
 }
 
 .character-creation-ability-score-value.decreased {
-    color: var(--color-red); /* Red for negative changes */
+    color: var(--enc-health); /* Red for negative changes */
 }
 
 .character-creation-ability-modifier-value {
     font-size: 15px;
     -unity-font-style: bold;
-    color: var(--color-text-n3); /* Neutral grey for dash / unassigned */
+    color: var(--enc-muted); /* Neutral grey for dash / unassigned */
     letter-spacing: -0.3px;
 }
 
@@ -1653,9 +1644,9 @@
     min-height: 26px;
     flex-shrink: 1;
     border-width: 2px;
-    border-color: var(--color-border-default);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-shade1);
+    border-color: var(--enc-line);
+    border-radius: 6px;
+    background-color: var(--enc-raised);
     justify-content: center;
     align-items: center;
 }
@@ -1667,15 +1658,15 @@
 }
 
 .character-creation-ability-modifier-value.character-creation-ability-mod-positive {
-    color: #4caf50; /* Green for positive modifiers */
+    color: var(--enc-success); /* Green for positive modifiers */
 }
 
 .character-creation-ability-modifier-value.character-creation-ability-mod-neutral {
-    color: var(--color-text-n3); /* Grey for zero or dash */
+    color: var(--enc-muted); /* Grey for zero or dash */
 }
 
 .character-creation-ability-modifier-value.negative {
-    color: var(--color-red); /* Red for negative modifiers */
+    color: var(--enc-health); /* Red for negative modifiers */
 }
 
 .character-creation-change-indicator {
@@ -1685,11 +1676,11 @@
 }
 
 .character-creation-change-indicator.increase {
-    color: #4caf50; /* Green for increases */
+    color: var(--enc-success); /* Green for increases */
 }
 
 .character-creation-change-indicator.decrease {
-    color: var(--color-red); /* Red for decreases */
+    color: var(--enc-health); /* Red for decreases */
 }
 
 /* Character Stats Grid */
@@ -1706,10 +1697,10 @@
 }
 
 .character-creation-char-stat-item {
-    background-color: var(--color-bg-shade1);
-    border-radius: var(--radius-sm);
+    background-color: var(--enc-raised);
+    border-radius: 6px;
     border-width: 1px;
-    border-color: var(--color-border-default);
+    border-color: var(--enc-line);
     padding: 10px;
     flex-direction: row;
     justify-content: space-between;
@@ -1722,13 +1713,13 @@
 }
 
 .character-creation-char-stat-label {
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     font-size: 13px;
     letter-spacing: -0.26px;
 }
 
 .character-creation-char-stat-value {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     font-size: 14px;
     -unity-font-style: bold;
     letter-spacing: -0.28px;
@@ -1736,23 +1727,23 @@
 
 /* Modifier-type stats (Initiative, Proficiency, Spell Attack): green / grey / red */
 .character-creation-char-stat-value.character-creation-char-stat-modifier.character-creation-char-stat-positive {
-    color: #4caf50;
+    color: var(--enc-success);
 }
 
 .character-creation-char-stat-value.character-creation-char-stat-modifier.character-creation-char-stat-neutral {
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
 }
 
 .character-creation-char-stat-value.character-creation-char-stat-modifier.character-creation-char-stat-negative {
-    color: var(--color-red);
+    color: var(--enc-health);
 }
 
 /* ~35% of right column */
 .character-creation-proficiency-panel {
-    background-color: var(--color-bg-secondary);
+    background-color: var(--enc-panel);
     border-width: 1px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-color: var(--enc-line);
+    border-radius: var(--enc-radius);
     padding: 30px;
     flex-direction: column;
     flex-grow: 7;
@@ -1763,12 +1754,12 @@
 
 .character-creation-proficiency-title {
     flex-shrink: 0;
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 20px;
     -unity-font-style: bold;
     margin-bottom: 20px;
     border-bottom-width: 1px;
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--enc-line);
     padding-bottom: 12px;
     letter-spacing: -0.8px;
 }
@@ -1779,7 +1770,7 @@
 }
 
 .character-creation-proficiency-placeholder {
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     font-size: 14px;
     white-space: normal;
     letter-spacing: -0.28px;
@@ -1791,7 +1782,7 @@
 
 .character-creation-proficiency-category-title {
     font-size: 15px;
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     margin-bottom: 12px;
     -unity-font-style: bold;
     letter-spacing: -0.3px;
@@ -1808,13 +1799,13 @@
 }
 
 .character-creation-proficiency-tag {
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
     border-width: 1px;
-    border-color: var(--color-blue);
-    border-radius: var(--radius-sm);
+    border-color: var(--enc-gold);
+    border-radius: 6px;
     padding: 8px 14px;
     font-size: 14px;
-    color: var(--color-text-n1);
+    color: var(--enc-text);
     flex-direction: row;
     align-items: center;
     letter-spacing: -0.28px;
@@ -1822,15 +1813,15 @@
 
 .character-creation-proficiency-tag > * {
     margin-right: 8px;
-    color: var(--color-text-n1);
+    color: var(--enc-text);
 }
 
 .character-creation-proficiency-group {
     width: 100%;
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-raised);
     border-width: 1px;
-    border-color: var(--color-border-default);
-    border-radius: var(--radius-md);
+    border-color: var(--enc-line);
+    border-radius: var(--enc-radius);
     padding: 12px 14px;
     flex-direction: column;
 }
@@ -1846,14 +1837,14 @@
 }
 
 .character-creation-proficiency-group-title {
-    color: var(--color-text-n1);
+    color: var(--enc-text);
     font-size: 15px;
     -unity-font-style: bold;
     white-space: normal;
 }
 
 .character-creation-proficiency-group-summary {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 13px;
     margin-bottom: 10px;
     white-space: normal;
@@ -1861,11 +1852,11 @@
 
 .character-creation-proficiency-group-toggle {
     align-self: flex-start;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-width: 1px;
-    border-color: var(--color-blue);
-    border-radius: var(--radius-sm);
-    color: var(--color-blue);
+    border-color: var(--enc-gold);
+    border-radius: 6px;
+    color: var(--enc-gold);
     font-size: 12px;
     padding: 5px 10px;
     margin-bottom: 10px;
@@ -1882,14 +1873,14 @@
 }
 
 .character-creation-proficiency-weapon-tag {
-    background-color: var(--color-bg-primary);
-    border-color: var(--color-border-subtle);
+    background-color: var(--enc-bg);
+    border-color: var(--enc-line);
     padding: 6px 10px;
 }
 
 .character-creation-proficiency-tag .source {
     font-size: 11px;
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     opacity: 0.8;
     margin-right: 0;
 }
@@ -1901,51 +1892,52 @@
     flex-shrink: 0;
     padding: 20px;
     border-top-width: 1px;
-    border-top-color: var(--color-border-subtle);
-    background-color: var(--color-bg-primary);
+    border-top-color: var(--enc-line);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-action-buttons > * {
-    margin-right: var(--spacing-sm);
+    margin-right: 12px;
 }
 
 .character-creation-cancel-button {
-    background-color: var(--color-bg-secondary);
+    background-color: var(--enc-panel);
     border-width: 2px;
-    border-color: var(--color-border-default);
-    color: var(--color-text-secondary);
+    border-color: var(--enc-line);
+    color: var(--enc-muted);
     padding: 10px 24px;
-    border-radius: var(--radius-sm);
+    border-radius: 6px;
     font-size: 14px;
     -unity-font-style: bold;
     letter-spacing: -0.28px;
-    transition-duration: var(--transition-fast);
+    transition-duration: 200ms;
     transition-property: border-color, background-color, color;
 }
 
 .character-creation-cancel-button:hover {
-    border-color: var(--color-text-n3);
-    background-color: var(--color-bg-shade1);
-    color: var(--color-text-primary);
+    border-color: var(--enc-muted);
+    background-color: var(--enc-raised);
+    color: var(--enc-text);
 }
 
 .character-creation-create-button {
-    background-color: var(--color-bg-secondary);
-    border-width: 2px;
-    border-color: var(--color-border-strong);
-    color: var(--color-text-primary);
+    background-color: var(--enc-gold);
+    border-color: var(--enc-gold);
+    color: var(--enc-bg);
     padding: 10px 24px;
-    border-radius: var(--radius-sm);
-    font-size: 14px;
+    border-radius: var(--enc-radius);
+    font-size: 16px;
     -unity-font-style: bold;
-    letter-spacing: -0.28px;
-    transition-duration: var(--transition-fast);
-    transition-property: border-color, background-color;
 }
 
 .character-creation-create-button:hover {
-    border-color: var(--color-blue);
-    background-color: var(--color-bg-shade1);
+    background-color: var(--enc-text);
+}
+
+.character-creation-create-button:disabled {
+    background-color: var(--enc-raised);
+    border-color: var(--enc-line);
+    color: var(--enc-muted);
 }
 
 /* ============================================
@@ -1959,9 +1951,9 @@
     flex-shrink: 0;
     min-height: 92px;
     padding: 18px 24px;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-bottom-width: 1px;
-    border-bottom-color: var(--color-border-subtle);
+    border-bottom-color: var(--enc-line);
 }
 
 .character-creation-header-copy {
@@ -1972,7 +1964,7 @@
 }
 
 .character-creation-screen-title {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
     font-size: 28px;
     -unity-font-style: bold;
     letter-spacing: -1.12px;
@@ -1980,7 +1972,7 @@
 }
 
 .character-creation-screen-subtitle {
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     font-size: 13px;
     white-space: normal;
     letter-spacing: -0.18px;
@@ -1990,10 +1982,10 @@
     flex-direction: row;
     margin-bottom: 0;
     padding: 10px 12px;
-    border-radius: var(--radius-md);
+    border-radius: var(--enc-radius);
     border-width: 1px;
-    border-color: var(--color-border-strong);
-    background-color: var(--color-bg-secondary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-panel);
     flex-shrink: 0;
 }
 
@@ -2002,7 +1994,7 @@
     margin-right: 0;
     margin-bottom: 5px;
     font-size: 11px;
-    color: var(--color-text-n4);
+    color: var(--enc-muted);
 }
 
 .character-creation-header-stat {
@@ -2060,8 +2052,8 @@
 .character-creation-detail-panel,
 .character-creation-stats-panel,
 .character-creation-proficiency-panel {
-    border-color: var(--color-border-strong);
-    background-color: var(--color-bg-secondary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-panel);
 }
 
 .character-creation-main-content {
@@ -2072,7 +2064,7 @@
 }
 
 .character-creation-panel-eyebrow {
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 13px;
     -unity-font-style: bold;
     margin-bottom: 14px;
@@ -2101,17 +2093,17 @@
     flex-shrink: 0;
     border-width: 1px;
     border-bottom-width: 1px;
-    border-color: var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-bg-primary);
+    border-color: var(--enc-line);
+    border-radius: 6px;
+    background-color: var(--enc-bg);
     padding: 0;
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     -unity-font-style: bold;
 }
 
 .character-creation-tab.active {
-    border-color: var(--color-border-strong);
-    background-color: var(--color-bg-primary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-bg);
     flex-grow: 1;
     flex-shrink: 1;
     min-height: 0;
@@ -2120,19 +2112,19 @@
 .character-creation-tab .unity-foldout__toggle {
     min-height: 44px;
     padding: 10px 14px;
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     background-color: transparent;
     border-width: 0;
 }
 
 .character-creation-tab .unity-foldout__text {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
     font-size: 14px;
     -unity-font-style: bold;
 }
 
 .character-creation-tab.active .unity-foldout__text {
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-tab .unity-foldout__content {
@@ -2165,10 +2157,10 @@
     padding: 9px 12px;
     border-width: 0;
     border-left-width: 2px;
-    border-left-color: var(--color-border-default);
+    border-left-color: var(--enc-line);
     border-radius: 0;
     background-color: transparent;
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     white-space: normal;
     justify-content: flex-start;
     -unity-text-align: middle-left;
@@ -2176,9 +2168,9 @@
 
 .character-creation-option-button:hover,
 .character-creation-option-button.selected {
-    border-left-color: var(--color-blue);
-    background-color: rgba(2, 190, 250, 0.08);
-    color: var(--color-text-primary);
+    border-left-color: var(--enc-gold);
+    background-color: rgba(217, 184, 117, 0.08);
+    color: var(--enc-text);
 }
 
 .character-creation-race-foldout .character-creation-option-button {
@@ -2193,16 +2185,16 @@
 
 .character-creation-detail-title {
     font-size: 14px;
-    color: var(--color-text-n3);
+    color: var(--enc-muted);
     letter-spacing: 0.8px;
 }
 
 .character-creation-detail-header {
     padding: 16px;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
     border-width: 1px;
-    border-color: var(--color-border-default);
-    border-radius: var(--radius-md);
+    border-color: var(--enc-line);
+    border-radius: var(--enc-radius);
 }
 
 .character-creation-detail-name {
@@ -2210,7 +2202,7 @@
 }
 
 .character-creation-detail-type {
-    color: var(--color-text-n2);
+    color: var(--enc-text);
 }
 
 .character-creation-detail-subrace-options {
@@ -2220,14 +2212,14 @@
     flex-shrink: 0;
     padding: 14px 16px;
     margin-bottom: 16px;
-    border-radius: var(--radius-md);
+    border-radius: var(--enc-radius);
     border-width: 1px;
-    border-color: var(--color-border-default);
-    background-color: var(--color-bg-primary);
+    border-color: var(--enc-line);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-detail-subrace-title {
-    color: var(--color-blue);
+    color: var(--enc-gold);
     font-size: 14px;
     -unity-font-style: bold;
     margin-bottom: 10px;
@@ -2240,7 +2232,7 @@
 }
 
 .character-creation-detail-subrace-dropdown:hover {
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-detail-subrace-dropdown .unity-base-field__input {
@@ -2251,12 +2243,12 @@
 .character-creation-detail-section-heading {
     padding-top: 2px;
     border-top-width: 1px;
-    border-top-color: var(--color-border-subtle);
+    border-top-color: var(--enc-line);
 }
 
 .character-creation-detail-quick-build,
 .character-creation-feature-item {
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-stats-panel {
@@ -2266,21 +2258,21 @@
 
 .character-creation-stats-title {
     font-size: 16px;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-rolled-scores-pool {
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-ability-stat-row {
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-char-stat-item {
     flex-basis: 160px;
     min-width: 150px;
-    background-color: var(--color-bg-primary);
+    background-color: var(--enc-bg);
 }
 
 .character-creation-proficiency-panel {
@@ -2290,12 +2282,12 @@
 
 .character-creation-proficiency-title {
     font-size: 16px;
-    color: var(--color-text-primary);
+    color: var(--enc-text);
 }
 
 .character-creation-proficiency-tag {
-    background-color: var(--color-bg-primary);
-    border-color: var(--color-border-strong);
+    background-color: var(--enc-bg);
+    border-color: var(--enc-line);
 }
 
 .character-creation-action-buttons {
@@ -2357,7 +2349,7 @@
 }
 
 .resize-handle:hover {
-    background-color: rgba(2, 190, 250, 0.48);
+    background-color: rgba(217, 184, 117, 0.48);
     opacity: 1;
 }
 
@@ -2367,7 +2359,7 @@
 }
 
 .panel--resizing {
-    border-color: var(--color-border-strong);
+    border-color: var(--enc-line);
 }
 
 .scrollable-content {
@@ -2400,7 +2392,7 @@
 .character-creation-tabs-container.panel--compact .character-creation-option-button {
     padding-left: 8px;
     padding-right: 8px;
-    font-size: 13px;
+    font-size: 16px;
 }
 
 .character-creation-detail-panel.panel--compact {
@@ -2412,12 +2404,6 @@
     align-items: flex-start;
 }
 
-.character-creation-detail-panel.panel--compact .character-creation-detail-icon {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 10px;
-    font-size: 22px;
-}
 
 .character-creation-detail-panel.panel--compact .character-creation-detail-name {
     font-size: 22px;
@@ -2474,4 +2460,59 @@
 .character-creation-proficiency-weapon-tag Label {
     white-space: normal;
     overflow: hidden;
+}
+
+.character-creation-name-field .unity-base-field__input {
+    background-color: var(--enc-raised);
+    border-width: 1px;
+    border-radius: 6px;
+    border-color: var(--enc-line);
+    color: var(--enc-text);
+    padding: 0 10px;
+    height: 36px;
+}
+
+.character-creation-name-field .unity-base-field__input:focus,
+.character-creation-root .unity-button:focus {
+    border-color: var(--enc-magic);
+}
+
+.character-creation-name-field .unity-base-field__label {
+    color: var(--enc-muted);
+    -unity-text-align: middle-left;
+}
+
+.character-creation-name-field, .character-creation-screen-subtitle,
+.character-creation-detail-content, .character-creation-roll-button {
+    font-size: 16px;
+}
+
+/* Keep the score pool and its drop targets together during assignment. */
+.character-creation-stats-panel.assigning-scores {
+    flex-grow: 32;
+}
+
+.assigning-scores .character-creation-ability-stat-row {
+    padding: 3px 6px;
+}
+
+.assigning-scores .character-creation-ability-stat-name {
+    padding-bottom: 2px;
+}
+
+.assigning-scores .character-creation-ability-stat-values {
+    margin-top: 2px;
+}
+
+.assigning-scores .character-creation-ability-stat-inline-label-row {
+    margin-bottom: 1px;
+}
+
+.assigning-scores .character-creation-rolled-scores-pool {
+    margin-bottom: 6px;
+}
+
+.character-creation-detail-section-body {
+    font-size: 17px;
+    -unity-paragraph-spacing: 6px;
 }
