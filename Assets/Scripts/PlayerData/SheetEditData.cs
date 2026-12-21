@@ -57,6 +57,7 @@ namespace GameCore.PlayerData
         public static readonly DnD5eSkill[] Skills = (DnD5eSkill[])Enum.GetValues(typeof(DnD5eSkill));
         public string characterName, background, alignment, playerName, sheetNotes;
         public List<SheetItem> inventory = new List<SheetItem>();
+        public List<SheetSpell> spellbook = new List<SheetSpell>();
         public int[] scores;
         public bool[] saves;
         public int armorClass;
@@ -74,6 +75,7 @@ namespace GameCore.PlayerData
                 alignment = data.alignment ?? "", playerName = data.playerName ?? "",
                 sheetNotes = data.sheetNotes ?? "",
                 inventory = SheetItem.Copy(data.inventory),
+                spellbook = SheetSpell.Copy(data.spellbook),
                 scores = new[] { data.strength, data.dexterity, data.constitution,
                     data.intelligence, data.wisdom, data.charisma },
                 armorClass = data.armorClass,
@@ -108,7 +110,11 @@ namespace GameCore.PlayerData
                 error = "Check your saving throws and skill training.";
             else if (!ListValid(tools) || !ListValid(languages) || !ListValid(armor) || !ListValid(weapons))
                 error = "Use up to 32 distinct entries per list, each at most 80 characters.";
-            else return SheetItem.Validate(inventory, out error);
+            else if (!SheetItem.Validate(inventory, out error) || !SheetSpell.Validate(spellbook, out error))
+                return false;
+            else if (Serialize().Length > MaxSerializedLength)
+                error = "Sheet too large to save. Shorten notes or remove entries.";
+            else { error = null; return true; }
             return false;
         }
 
@@ -123,6 +129,7 @@ namespace GameCore.PlayerData
             data.playerName = playerName;
             data.sheetNotes = sheetNotes;
             data.inventory = SheetItem.Copy(inventory);
+            data.spellbook = SheetSpell.Copy(spellbook);
             data.strength = scores[0]; data.dexterity = scores[1]; data.constitution = scores[2];
             data.intelligence = scores[3]; data.wisdom = scores[4]; data.charisma = scores[5];
             data.armorClass = armorClass;
@@ -142,6 +149,7 @@ namespace GameCore.PlayerData
             return true;
         }
 
+        public const int MaxSerializedLength = 24576;
         public string Serialize() => JsonUtility.ToJson(this);
     }
 

@@ -31,6 +31,7 @@ namespace GameCore.PlayerData
         public string sheetNotes = "";
         // Manual sheet records only. Equipment effects are adjudicated at the table.
         public List<SheetItem> inventory = new List<SheetItem>();
+        public List<SheetSpell> spellbook = new List<SheetSpell>();
         public string alignment = "";
         public string playerName = "";
         public int experiencePoints = 0;

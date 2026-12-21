@@ -133,6 +133,78 @@ namespace GameCore.Tests.EditMode
             Assert.IsNull(root.Q(className: "inventory-name"));
         }
 
+        [TestCase(-1)]
+        [TestCase(10)]
+        public void InvalidSpellLevelCannotPartiallyApply(int level)
+        {
+            var data = Character();
+            data.spellbook.Add(new SheetSpell { name = "Light", source = "Wizard" });
+            var draft = SheetEditData.FromSheet(data);
+            draft.spellbook[0].level = level;
+            draft.armorClass = 20;
+            Assert.False(draft.TryApply(data, out _));
+            Assert.AreEqual(0, data.spellbook[0].level);
+            Assert.AreEqual(17, data.armorClass);
+        }
+
+        [Test]
+        public void SpellbookRequiresSourceAndDistinctNameWithinSource()
+        {
+            var draft = SheetEditData.FromSheet(Character());
+            draft.spellbook.Add(new SheetSpell { name = "Light" });
+            Assert.False(draft.Validate(out _));
+            draft.spellbook[0].source = "Wizard";
+            draft.spellbook.Add(new SheetSpell { name = "LIGHT", source = "wizard" });
+            Assert.False(draft.Validate(out _));
+            draft.spellbook[1].source = "Cleric";
+            Assert.True(draft.Validate(out _));
+            draft.spellbook[1].status = (SpellRecordStatus)77;
+            Assert.False(draft.Validate(out _));
+        }
+
+        [Test]
+        public void SpellbookSavesStatusesAndPreservesEquipment()
+        {
+            WithPlayerFile((service, file) =>
+            {
+                var data = service.GetDnD5eCharacterData();
+                var draft = SheetEditData.FromSheet(data);
+                string original = draft.Serialize();
+                draft.inventory.Add(new SheetItem { name = "Focus" });
+                draft.spellbook.Add(new SheetSpell { name = "Bless", source = "Cleric", level = 1,
+                    status = SpellRecordStatus.AlwaysPrepared });
+                Assert.True(service.TrySaveEdit(original, draft, out var error), error);
+                draft.spellbook[0].status = SpellRecordStatus.InBook;
+                Assert.True(data.spellbook[0].IsPrepared);
+                Assert.False(service.TrySaveEdit(original, draft, out _));
+                var loaded = new JsonPlayerDataService(file).GetDnD5eCharacterData();
+                Assert.AreEqual(SpellRecordStatus.AlwaysPrepared, loaded.spellbook.Single().status);
+                Assert.AreEqual("Focus", loaded.inventory.Single().name);
+                Assert.AreEqual(27, loaded.currentHitPoints);
+            });
+        }
+
+        [Test]
+        public void SpellbookGroupsCantripsAndClearsSearchOnActorSwitch()
+        {
+            var root = new VisualElement();
+            root.Add(new VisualElement { name = "spellbook" });
+            root.Add(new Label { name = "spell-summary" });
+            var data = Character();
+            data.spellbook.Add(new SheetSpell { name = "Bless", source = "Cleric", level = 1,
+                status = SpellRecordStatus.Prepared });
+            data.spellbook.Add(new SheetSpell { name = "Light", source = "Wizard" });
+            SheetSpellbookView.Bind(root, data);
+            Assert.AreEqual("Light", root.Q<Label>(className: "spell-name").text);
+            StringAssert.Contains("1 prepared", root.Q<Label>("spell-summary").text);
+            root.Q<TextField>("spell-search").value = "CLERIC";
+            SheetSpellbookView.Bind(root, data);
+            Assert.AreEqual("Bless", root.Q<Label>(className: "spell-name").text);
+            SheetSpellbookView.Bind(root, Character());
+            Assert.IsEmpty(root.Q<TextField>("spell-search").value);
+            Assert.IsNull(root.Q(className: "spell-name"));
+        }
+
         [Test]
         public void SaveAndReloadPreserveTrainingAndUnrelatedState()
         {

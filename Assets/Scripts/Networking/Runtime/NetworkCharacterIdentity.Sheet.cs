@@ -50,7 +50,7 @@ namespace GameCore.Networking
 
         private static SheetEditData ParseEdit(string json)
         {
-            if (string.IsNullOrEmpty(json) || json.Length > 24576) return null;
+            if (string.IsNullOrEmpty(json) || json.Length > SheetEditData.MaxSerializedLength) return null;
             try { return JsonUtility.FromJson<SheetEditData>(json); }
             catch (ArgumentException) { return null; }
         }

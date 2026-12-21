@@ -623,15 +623,99 @@
     scale: 1.05;
 }
 
-/* Spells Tab */
-.spell-slots-list {
+/* Spellbook */
+.spell-row {
     flex-direction: row;
-    flex-wrap: wrap;
+    align-items: center;
+    margin: 3px 0;
+    flex-shrink: 0;
 }
 
-.spell-slots-list > * {
-    margin-right: var(--vtt-spacing-medium);
-    margin-bottom: var(--vtt-spacing-medium);
+.spell-hint, .spell-source {
+    color: var(--enc-muted);
+    white-space: normal;
+    font-size: var(--enc-body);
+}
+
+.spell-hint {
+    margin: 8px 0;
+}
+
+.spell-level {
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: var(--enc-gold);
+    margin: 14px 0 4px;
+}
+
+.spell-details, #spell-search, #spell-status {
+    flex-grow: 1;
+    min-width: 0;
+    flex-basis: 0;
+}
+
+.spell-name {
+    white-space: normal;
+    color: var(--enc-text);
+    font-size: 17px;
+    -unity-font-style: bold;
+}
+
+.spell-status {
+    flex-shrink: 0;
+    margin-left: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: var(--enc-raised);
+    color: var(--enc-muted);
+    font-size: var(--enc-body);
+}
+
+.spell-status.spell-ready {
+    color: var(--enc-success);
+}
+
+#spell-search .unity-base-field__input, #spell-status .unity-base-field__input {
+    background-color: var(--enc-bg);
+    border-color: var(--enc-line);
+    border-width: 1px;
+    border-radius: 6px;
+    height: 38px;
+    padding: 0 8px;
+    color: var(--enc-text);
+    font-size: var(--enc-body);
+}
+
+#spell-search:focus .unity-base-field__input, #spell-status:hover .unity-base-field__input {
+    border-color: var(--enc-gold);
+}
+
+#spell-status .unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: var(--enc-gold);
+}
+
+.spell-edit-row {
+    flex-shrink: 0;
+    margin: 4px 0;
+}
+
+#spell-draft .unity-base-field__label {
+    width: 58px;
+    min-width: 58px;
+    color: var(--enc-muted);
+}
+
+#spell-level {
+    width: 116px;
+    margin-right: 4px;
+}
+
+#spell-remove {
+    color: var(--enc-warning);
+}
+
+#spell-add {
+    margin: 4px 0;
 }
 
 /* Inventory */

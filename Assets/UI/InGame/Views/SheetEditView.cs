@@ -6,6 +6,8 @@ using UnityEngine.UIElements;
 
 namespace GameCore.UI.InGame
 {
+    public enum SheetEditSection { Character, Inventory, Spells }
+
     // Temporary form. Inputs belong to a detached draft until the owner confirms the save.
     public sealed class SheetEditView
     {
@@ -21,7 +23,7 @@ namespace GameCore.UI.InGame
         private bool _busy;
 
         public SheetEditView(VisualElement panel, SheetEditData draft, Action<SheetEditData> save, Action close,
-            int proficiencyBonus = 2, bool inventoryOnly = false)
+            int proficiencyBonus = 2, SheetEditSection section = SheetEditSection.Character)
         {
             _draft = draft;
             _close = close;
@@ -37,11 +39,18 @@ namespace GameCore.UI.InGame
                 if (!_busy) close();
                 evt.StopPropagation();
             });
-            _overlay.Add(Text(inventoryOnly ? "Manage items" : "Edit character", "sheet-edit-title"));
+            _overlay.Add(Text(section switch
+            {
+                SheetEditSection.Inventory => "Manage items",
+                SheetEditSection.Spells => "Manage spells",
+                _ => "Edit character"
+            }, "sheet-edit-title"));
             _overlay.Add(Text(draft.characterName, "sheet-edit-caption"));
             _body.AddToClassList("sheet-edit-body");
             _overlay.Add(_body);
-            if (inventoryOnly)
+            if (section == SheetEditSection.Spells)
+                SheetSpellbookView.BuildEditor(_body, draft.spellbook);
+            else if (section == SheetEditSection.Inventory)
                 SheetInventoryView.BuildEditor(_body, draft.inventory);
             else
             {

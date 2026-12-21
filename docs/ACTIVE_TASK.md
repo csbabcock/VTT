@@ -1,3 +1,23 @@
+# UI-08 spellbook
+
+UI-07 pushed as 6a91f66. Snapshot 20261220-211449-865. Empty spell catalog.
+SheetSpell and SheetSpellbookView add a manual, source-specific reference list
+through the existing SheetEditData flow. Limit 64 entries, levels 0–9,
+name 64 and source 40 characters, existing 24,576 character edit payload cap.
+Use matching builds. No spell legality, automatic casting or slot spending.
+C-05a/b and six gates remain open. Party audit stays paused.
+
+527/527 EditMode (Logs/UI08-tests.json). Fresh MainMenu → Playground after
+Idle retry. Owner and host DM confirmed Cancel, name and source search,
+prepared filter including always prepared, duplicate Paladin Bless rejected,
+Cleric Bless saved by owner, DM changed Paladin entry to Known. Reloaded
+owner JSON with 5 spells, 3 prepared and unchanged gear, HP and AC. Switching
+to enemy cleared search and hid editing. Inspected 1280×720 screenshots
+Logs/UI08-{owner,editor,filtered,duplicate,dm}.png. Programmatic UI events
+and field changes only. Physical input, rejoin and standalone unverified.
+Existing CloneEditorRunNode assertion in Logs/UI08-errors.json. Removed
+temporary file and scenario and verified default Idle. Next UI-09 menus.
+
 # UI-07 inventory
 
 UI-06 pushed as 8341ecf. Snapshot 20261220-210508-099. Manual records in

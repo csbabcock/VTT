@@ -401,9 +401,9 @@
                     </ui:VisualElement>
 
                     <!-- Spells -->
-                    <ui:Label text="Spell Slots" class="section-title" />
-                    <ui:VisualElement name="spell-slots-list" class="spell-slots-list">
-                        <ui:Label text="No spell slots (non-spellcaster)" class="charsheet-text-muted" />
+                    <ui:VisualElement class="overview-row">
+                        <ui:Label text="Spellbook" class="overview-title" />
+                        <ui:Label name="spell-summary" class="overview-caption" />
                     </ui:VisualElement>
 
                     <ui:VisualElement class="overview-row">
@@ -566,10 +566,12 @@
 
                 <!-- TAB 3: Spells -->
                 <ui:ScrollView name="tab-spells-content" class="charsheet-tab-panel">
-                    <ui:Label text="Spell Slots" class="section-title" />
-                    <ui:VisualElement name="spell-slots-list" class="spell-slots-list">
-                        <ui:Label text="No spell slots (non-spellcaster)" class="charsheet-text-muted" />
+                    <ui:VisualElement class="overview-row">
+                        <ui:Label text="Spellbook" class="overview-title" />
+                        <ui:Button name="spell-edit" text="Manage spells" class="enc-button enc-primary" />
                     </ui:VisualElement>
+                    <ui:Label class="spell-hint" text="Reference only. Resolve casting and track spell slots at the table." />
+                    <ui:VisualElement name="spellbook" />
                 </ui:ScrollView>
 
                 <!-- TAB 4: Inventory -->
