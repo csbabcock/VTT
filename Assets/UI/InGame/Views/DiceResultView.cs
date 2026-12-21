@@ -5,56 +5,104 @@ using UnityEngine.UIElements;
 namespace GameCore.UI.InGame
 {
     /// <summary>Each result reveals its own recorded dice without requesting another roll.</summary>
-    public static class WeaponRollView
+    public static class DiceResultView
     {
-        public static VisualElement Build(WeaponRollPart[] rolls)
+        public static VisualElement Build(DiceResultPart[] rolls)
         {
             var group = new VisualElement();
-            for (int i = 0; i < rolls.Length; i++)
-                group.Add(Result(rolls[i], i == 0));
+            foreach (var roll in rolls) group.Add(Result(roll));
             return group;
         }
 
-        private static Button Result(WeaponRollPart roll, bool attack)
+        public static VisualElement DieIcon(int sides)
         {
-            var row = new Button
-            {
-                name = attack ? "hit-result" : "damage-result",
-                tooltip = attack ? "Show attack dice" : "Damage on hit · Show dice"
-            };
-            row.AddToClassList("weapon-result");
-            row.AddToClassList(attack ? "hit-result" : "damage-result");
             var icon = new VisualElement { pickingMode = PickingMode.Ignore };
             icon.AddToClassList("roll-die");
-            icon.generateVisualContent += ctx => DrawDie(ctx.painter2D, icon.contentRect, icon.resolvedStyle.color, roll.DieType);
-            row.Add(icon);
+            icon.generateVisualContent += ctx => DrawDie(ctx.painter2D, icon.contentRect, icon.resolvedStyle.color, sides);
+            return icon;
+        }
+
+        private static VisualElement Result(DiceResultPart roll)
+        {
+            var result = new VisualElement();
+            var row = new Button
+            {
+                name = roll.Kind switch
+                {
+                    DiceResultKind.Attack => "hit-result",
+                    DiceResultKind.Damage => "damage-result",
+                    _ => "check-result"
+                },
+                tooltip = roll.Kind == DiceResultKind.Damage ? "Damage on hit · Show dice" : "Show dice"
+            };
+            row.AddToClassList("dice-result");
+            row.AddToClassList(row.name);
+            row.Add(DieIcon(roll.DieType));
             var caption = new VisualElement { pickingMode = PickingMode.Ignore };
             caption.AddToClassList("roll-caption");
             caption.Add(Text(roll.Label, "roll-label"));
             var formula = Text(roll.Formula, "roll-formula");
             caption.Add(formula);
             row.Add(caption);
-            var math = Text(roll.Breakdown + "  =", "roll-math");
-            row.Add(math);
             row.Add(Text(roll.Total.ToString(), "roll-total"));
-            var indicator = Text("+", "roll-indicator");
-            row.Add(indicator);
+            result.Add(row);
+
+            // Keep the links outside the result button so inspecting a number never closes the row.
+            var math = new VisualElement();
+            math.AddToClassList("roll-math");
+            result.Add(math);
+            var source = Text("", "roll-source");
+            source.name = "roll-source";
+            Button selected = null;
+            for (int i = 0; i < roll.Terms.Count; i++)
+            {
+                var term = roll.Terms[i];
+                if (i > 0) math.Add(Text(term.Value < 0 ? "−" : "+", "roll-operator"));
+                var link = new Button
+                {
+                    name = "roll-term-" + i,
+                    text = i == 0 ? term.Value.ToString() : System.Math.Abs((long)term.Value).ToString(),
+                    tooltip = term.Source
+                };
+                link.AddToClassList("roll-term");
+                math.Add(link);
+                link.clicked += () =>
+                {
+                    selected?.RemoveFromClassList("selected");
+                    selected = link;
+                    selected.AddToClassList("selected");
+                    source.text = SourceName(term.Source);
+                };
+            }
+            math.Add(source);
 
             void Expand(bool show)
             {
                 formula.style.display = math.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
-                indicator.text = show ? "−" : "+";
-                row.EnableInClassList("expanded", show);
+                selected?.RemoveFromClassList("selected");
+                selected = null;
+                source.text = string.Empty;
             }
             Expand(false);
             row.clicked += () =>
             {
-                bool show = !row.ClassListContains("expanded");
+                bool show = math.style.display.value == DisplayStyle.None;
                 Expand(show);
-                if (show) row.schedule.Execute(() => row.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(row));
+                if (show) math.schedule.Execute(() => math.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(math));
             };
-            return row;
+            return result;
         }
+
+        private static string SourceName(string source) => source switch
+        {
+            "STR" => "Strength",
+            "DEX" => "Dexterity",
+            "CON" => "Constitution",
+            "INT" => "Intelligence",
+            "WIS" => "Wisdom",
+            "CHA" => "Charisma",
+            _ => source
+        };
 
         private static Label Text(string text, string style)
         {

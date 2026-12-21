@@ -32,31 +32,19 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
-        public void DeathSaves_CollapseOnlyWhenConsciousWithEmptyTracks()
+        public void DeathSaves_AppearOnlyAtZeroHitPoints()
         {
-            var toggle = _root.Q<Button>("charsheet-death-toggle");
             var card = _root.Q("charsheet-death-card");
-            var healthy = new CharacterCombatState { CurrentHitPoints = 12 };
-            _view.Bind(healthy, 20);
-            Assert.AreEqual(DisplayStyle.None, card.style.display.value);
-            SimulateClick(toggle);
-            _view.Bind(healthy, 20);
-            Assert.AreEqual(DisplayStyle.Flex, card.style.display.value);
-            SimulateClick(toggle);
-            Assert.AreEqual(DisplayStyle.None, card.style.display.value);
-
             foreach (var state in new[] {
                 new CharacterCombatState(),
-                new CharacterCombatState { CurrentHitPoints = 12, DeathSaveFailures = 1 },
-                new CharacterCombatState { CurrentHitPoints = 12, DeathSaveSuccesses = 1 }
+                new CharacterCombatState { DeathSaveFailures = 3 },
+                new CharacterCombatState { DeathSaveSuccesses = 3 }
             })
             {
                 _view.Bind(state, 20);
                 Assert.AreEqual(DisplayStyle.Flex, card.style.display.value);
-                Assert.AreEqual(DisplayStyle.None, toggle.style.display.value);
-                _view.Bind(healthy, 20);
+                _view.Bind(new CharacterCombatState { CurrentHitPoints = 12, DeathSaveFailures = 1 }, 20);
                 Assert.AreEqual(DisplayStyle.None, card.style.display.value);
-                Assert.AreEqual(DisplayStyle.Flex, toggle.style.display.value);
             }
         }
 
@@ -111,17 +99,47 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(increase, _root.Q<Button>("charsheet-exhaustion-plus").enabledSelf);
         }
 
-        [UnityTest]
-        public IEnumerator HitPointsAdjusted_FiresWhenButtonClicked()
+        [TestCase("hp-damage", -17, false)]
+        [TestCase("hp-heal", 17, false)]
+        [TestCase("temp-hp-add", 17, true)]
+        [TestCase("temp-hp-remove", -17, true)]
+        public void HealthButton_SubmitsExactSignedAmountOnce(string name, int expected, bool temporary)
         {
-            yield return null;
+            _view.Bind(new CharacterCombatState { CurrentHitPoints = 10 }, 20);
+            int hp = 0, temp = 0;
+            _view.HitPointsAdjusted += delta => hp += delta;
+            _view.TemporaryHitPointsAdjusted += delta => temp += delta;
+            var field = _root.Q<TextField>("hp-amount");
+            var button = _root.Q<Button>(name);
+            field.value = "17";
+            Assert.True(button.enabledSelf);
+            using var submit = NavigationSubmitEvent.GetPooled();
+            submit.target = button;
+            button.SendEvent(submit);
+            Assert.AreEqual(temporary ? 0 : expected, hp);
+            Assert.AreEqual(temporary ? expected : 0, temp);
+            Assert.IsEmpty(field.value);
+            Assert.False(button.enabledSelf);
+        }
 
-            int? captured = null;
-            _view.HitPointsAdjusted += delta => captured = delta;
-
-            SimulateClick(_root.Q<Button>("hp-plus-one"));
-
-            Assert.AreEqual(1, captured);
+        [Test]
+        public void HealthAmount_RejectsInvalidInputAndClearsWhenSwitchingActors()
+        {
+            var state = new CharacterCombatState { CurrentHitPoints = 10 };
+            var field = _root.Q<TextField>("hp-amount");
+            _view.Bind(state, 20, 5);
+            foreach (string invalid in new[] { "", "0", "-1", "2.5", "abc", "2147483648" })
+            {
+                field.value = invalid;
+                Assert.False(_root.Q<Button>("hp-damage").enabledSelf);
+                Assert.False(_root.Q<Button>("temp-hp-add").enabledSelf);
+            }
+            field.value = "12";
+            _view.Bind(state, 20, 5);
+            Assert.AreEqual("12", field.value);
+            _view.Bind(state, 20, 6);
+            Assert.IsEmpty(field.value);
+            Assert.False(_root.Q<Button>("hp-heal").enabledSelf);
         }
 
         [UnityTest]
@@ -170,7 +188,6 @@ namespace GameCore.Tests.EditMode
         private static VisualElement BuildCombatSectionRoot()
         {
             var root = new VisualElement { name = "root" };
-            root.Add(new Button { name = "charsheet-death-toggle" });
             root.Add(new VisualElement { name = "charsheet-death-card" });
             root.Add(new Label { name = "temp-hp-value" });
             root.Add(new VisualElement { name = "charsheet-death-successes" });
@@ -178,12 +195,11 @@ namespace GameCore.Tests.EditMode
             root.Add(new VisualElement { name = "charsheet-condition-grid" });
             root.Add(new Toggle { name = "charsheet-inspiration-toggle" });
             root.Add(new Label { name = "charsheet-exhaustion-value" });
-            root.Add(new Button { name = "hp-minus-five" });
-            root.Add(new Button { name = "hp-minus-one" });
-            root.Add(new Button { name = "hp-plus-one" });
-            root.Add(new Button { name = "hp-plus-five" });
-            root.Add(new Button { name = "temp-hp-minus-one" });
-            root.Add(new Button { name = "temp-hp-plus-one" });
+            root.Add(new TextField { name = "hp-amount" });
+            root.Add(new Button { name = "hp-damage" });
+            root.Add(new Button { name = "hp-heal" });
+            root.Add(new Button { name = "temp-hp-add" });
+            root.Add(new Button { name = "temp-hp-remove" });
             root.Add(new Button { name = "charsheet-death-reset" });
             root.Add(new Button { name = "charsheet-exhaustion-minus" });
             root.Add(new Button { name = "charsheet-exhaustion-plus" });
@@ -199,11 +215,12 @@ namespace GameCore.Tests.EditMode
             _root.Add(new Button { name = "charsheet-stabilize" });
             _view.Bind(new CharacterCombatState { DeathSaveFailures = 3 }, 20);
             Assert.AreEqual("Dead", _root.Q<Label>("charsheet-life-status").text);
-            Assert.False(_root.Q<Button>("hp-plus-one").enabledSelf);
+            _root.Q<TextField>("hp-amount").value = "1";
+            Assert.False(_root.Q<Button>("hp-heal").enabledSelf);
             Assert.False(_root.Q<Button>("charsheet-death-roll").enabledSelf);
             Assert.True(_root.Q<Button>("charsheet-death-reset").enabledSelf);
             _view.Bind(new CharacterCombatState { DeathSaveSuccesses = 3 }, 20);
-            Assert.True(_root.Q<Button>("hp-plus-one").enabledSelf);
+            Assert.True(_root.Q<Button>("hp-heal").enabledSelf);
             Assert.False(_root.Q<Button>("charsheet-death-roll").enabledSelf);
         }
     }

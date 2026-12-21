@@ -3,8 +3,6 @@ using GameCore.PlayerData.Rulesets;
 using GameCore.PlayerData.Rulesets.Definitions;
 using UnityEngine;
 using UnityEngine.UIElements;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace GameCore.UI.InGame
 {
@@ -73,7 +71,7 @@ namespace GameCore.UI.InGame
             SheetSpellbookView.Bind(root, sheet as DnD5eCharacterData);
             SheetInventoryView.Bind(root, (sheet as DnD5eCharacterData)?.inventory);
             UpdateAbilityScores(root, adapter, calculator, rulesetData);
-            UpdateSkills(root, adapter, calculator, rulesetData);
+            SheetSkillsView.Bind(root, sheet);
             UpdateAttacks(root, adapter, calculator, rulesetData);
         }
 
@@ -95,90 +93,8 @@ namespace GameCore.UI.InGame
                 int score = abilityScores.TryGetValue(abilityName, out var s) ? s : 10;
                 int modifier = abilityModifiers.TryGetValue(abilityName, out var m) ? m : 0;
 
-                UpdateAbilityScore(root, buttonName, abilityName, score, modifier);
+                SheetAbilitiesView.Bind(root, buttonName, abilityName, score, modifier);
             }
-        }
-
-        /// <summary>
-        /// Updates a single ability score button.
-        /// </summary>
-        private static void UpdateAbilityScore(VisualElement root, string buttonName, string abilityName, int score, int modifier)
-        {
-            var buttons = root.Query<Button>(name: buttonName).ToList();
-            foreach (var button in buttons)
-            {
-                string modifierText = modifier >= 0 ? $"+{modifier}" : modifier.ToString();
-                button.text = $"{abilityName}  {score}\n<b><size=21>{modifierText}</size></b>";
-                button.tooltip = $"Roll a {abilityName} check ({modifierText}).";
-            }
-        }
-
-        /// <summary>
-        /// Updates all skill buttons using the ruleset adapter.
-        /// </summary>
-        private static void UpdateSkills(VisualElement root, ICharacterDataAdapter adapter,
-            IRulesetCalculator calculator, object rulesetData)
-        {
-            var skillMapping = CharacterSheetUIMapper.GetSkillMapping();
-            var proficientSkills = new HashSet<string>(adapter.GetProficientSkills(rulesetData));
-            var skillModifiers = adapter.GetSkillModifiers(rulesetData, calculator);
-
-            foreach (var kvp in skillMapping)
-            {
-                string buttonName = kvp.Key;
-                string skillName = kvp.Value;
-
-                var buttons = root.Query<Button>(name: buttonName).ToList();
-
-                foreach (var button in buttons)
-                {
-                    bool isProficient = proficientSkills.Contains(skillName);
-                    int modifier = skillModifiers.TryGetValue(skillName, out var m) ? m : 0;
-
-                    UpdateSkill(button, skillName, modifier, isProficient);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Updates a single skill button.
-        /// </summary>
-        private static bool UpdateSkill(Button button, string skillName, int modifier, bool isProficient)
-        {
-            if (button == null)
-                return false;
-
-            // Update modifier label
-            var modifierLabel = button.Q<Label>(className: CharacterSheetUIMapper.GetSkillModifierClassName());
-            if (modifierLabel == null)
-            {
-                modifierLabel = button.Q<Label>(CharacterSheetUIMapper.GetSkillModifierClassName());
-            }
-
-            if (modifierLabel != null)
-            {
-                string modifierText = modifier >= 0 ? $"+{modifier}" : modifier.ToString();
-                modifierLabel.text = modifierText;
-            }
-
-            // Update proficiency indicator
-            var icon = button.Q<VisualElement>(className: CharacterSheetUIMapper.GetSkillIconClassName());
-            var spacer = button.Q<VisualElement>(className: CharacterSheetUIMapper.GetSkillIconSpacerClassName());
-
-            if (isProficient)
-            {
-                button.AddToClassList(CharacterSheetUIMapper.GetProficientClassName());
-                if (icon != null) icon.style.display = DisplayStyle.Flex;
-                if (spacer != null) spacer.style.display = DisplayStyle.None;
-            }
-            else
-            {
-                button.RemoveFromClassList(CharacterSheetUIMapper.GetProficientClassName());
-                if (icon != null) icon.style.display = DisplayStyle.None;
-                if (spacer != null) spacer.style.display = DisplayStyle.Flex;
-            }
-
-            return true;
         }
 
         private static void UpdateAttacks(VisualElement root, ICharacterDataAdapter adapter,
@@ -188,7 +104,7 @@ namespace GameCore.UI.InGame
             if (guide == null) return;
             foreach (var entry in CharacterSheetUIMapper.GetAttackMapping())
             {
-                var row = guide.Q<Button>(entry.Key);
+                var row = guide.Q<Button>("info-" + entry.Key);
                 var detail = guide.Q("detail-" + entry.Key);
                 if (row == null || detail == null) continue;
 

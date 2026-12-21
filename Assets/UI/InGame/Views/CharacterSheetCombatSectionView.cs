@@ -20,7 +20,9 @@ namespace GameCore.UI.InGame
         private int _boundDeathSuccesses;
         private int _boundDeathFailures;
         private bool _wired;
-        private bool _showUnusedSaves;
+        private TextField _amount;
+        private ulong? _actorId;
+        private bool _canHeal;
 
         public event Action<int> HitPointsAdjusted;
         public event Action<int> TemporaryHitPointsAdjusted;
@@ -36,7 +38,9 @@ namespace GameCore.UI.InGame
         public void Reset()
         {
             _wired = false;
-            _showUnusedSaves = false;
+            _actorId = null;
+            _amount = null;
+            _canHeal = false;
             _root = null;
             _deathSaveSuccesses = null;
             _deathSaveFailures = null;
@@ -62,18 +66,18 @@ namespace GameCore.UI.InGame
             _inspirationToggle = root.Q<Toggle>("charsheet-inspiration-toggle");
             _exhaustionValueLabel = root.Q<Label>("charsheet-exhaustion-value");
 
-            WireButton(root, "hp-minus-five", () => HitPointsAdjusted?.Invoke(-5));
-            WireButton(root, "hp-minus-one", () => HitPointsAdjusted?.Invoke(-1));
-            WireButton(root, "hp-plus-one", () => HitPointsAdjusted?.Invoke(1));
-            WireButton(root, "hp-plus-five", () => HitPointsAdjusted?.Invoke(5));
-            WireButton(root, "temp-hp-minus-one", () => TemporaryHitPointsAdjusted?.Invoke(-1));
-            WireButton(root, "temp-hp-plus-one", () => TemporaryHitPointsAdjusted?.Invoke(1));
-            WireButton(root, "charsheet-death-reset", () => DeathSavesReset?.Invoke());
-            WireButton(root, "charsheet-death-toggle", () =>
+            _amount = root.Q<TextField>("hp-amount");
+            if (_amount != null)
             {
-                _showUnusedSaves = !_showUnusedSaves;
-                UpdateDeathSaveVisibility(false);
-            });
+                _amount.textEdition.placeholder = "Amount";
+                _amount.RegisterValueChangedCallback(_ => RefreshHealthButtons());
+                WireHealthButton("hp-damage", amount => HitPointsAdjusted?.Invoke(-amount));
+                WireHealthButton("hp-heal", amount => HitPointsAdjusted?.Invoke(amount));
+                WireHealthButton("temp-hp-add", amount => TemporaryHitPointsAdjusted?.Invoke(amount));
+                WireHealthButton("temp-hp-remove", amount => TemporaryHitPointsAdjusted?.Invoke(-amount));
+                RefreshHealthButtons();
+            }
+            WireButton(root, "charsheet-death-reset", () => DeathSavesReset?.Invoke());
             WireButton(root, "charsheet-exhaustion-minus", () => ExhaustionAdjusted?.Invoke(-1));
             WireButton(root, "charsheet-exhaustion-plus", () => ExhaustionAdjusted?.Invoke(1));
 
@@ -87,7 +91,7 @@ namespace GameCore.UI.InGame
             _wired = true;
         }
 
-        public void Bind(CharacterCombatState combat, int maxHp)
+        public void Bind(CharacterCombatState combat, int maxHp, ulong actorId = 0)
         {
             if (!EnsureElementsAlive())
                 return;
@@ -95,8 +99,9 @@ namespace GameCore.UI.InGame
             CharacterSheetHeaderView.BindHealth(_root, combat.CurrentHitPoints, maxHp, combat.TemporaryHitPoints);
 
             var status = CharacterCombatStateRules.GetLifeStatus(combat);
-            UpdateDeathSaveVisibility(status != CharacterLifeStatus.Conscious ||
-                combat.DeathSaveSuccesses > 0 || combat.DeathSaveFailures > 0);
+            var card = _root.Q("charsheet-death-card");
+            if (card != null)
+                card.style.display = combat.CurrentHitPoints <= 0 ? DisplayStyle.Flex : DisplayStyle.None;
             var label = _root.Q<Label>("charsheet-life-status");
             if (label != null) label.text = status == CharacterLifeStatus.Dying ? "Unconscious — dying" :
                 status == CharacterLifeStatus.Stable ? "Unconscious — stable" : status == CharacterLifeStatus.Conscious &&
@@ -110,8 +115,10 @@ namespace GameCore.UI.InGame
                 revive.style.display = GameCore.Networking.SessionRoleLocator.IsDungeonMaster ? DisplayStyle.Flex : DisplayStyle.None;
                 revive.SetEnabled(status != CharacterLifeStatus.Conscious);
             }
-            _root.Q<Button>("hp-plus-one")?.SetEnabled(status != CharacterLifeStatus.Dead);
-            _root.Q<Button>("hp-plus-five")?.SetEnabled(status != CharacterLifeStatus.Dead);
+            if (_actorId != actorId) _amount?.SetValueWithoutNotify(string.Empty);
+            _actorId = actorId;
+            _canHeal = status != CharacterLifeStatus.Dead;
+            RefreshHealthButtons();
             _boundDeathSuccesses = combat.DeathSaveSuccesses;
             _boundDeathFailures = combat.DeathSaveFailures;
             RefreshDeathSavePips(_deathSaveSuccesses, combat.DeathSaveSuccesses, true);
@@ -128,15 +135,30 @@ namespace GameCore.UI.InGame
             _root.Q<Button>("charsheet-exhaustion-plus")?.SetEnabled(combat.ExhaustionLevel < CharacterCombatStateRules.MaxExhaustionLevel);
         }
 
-        private void UpdateDeathSaveVisibility(bool required)
-        {
-            var toggle = _root.Q<Button>("charsheet-death-toggle");
-            var card = _root.Q("charsheet-death-card");
-            if (toggle == null || card == null) return;
+        private bool TryReadAmount(out int amount) =>
+            int.TryParse(_amount.value, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out amount) && amount > 0;
 
-            toggle.style.display = required ? DisplayStyle.None : DisplayStyle.Flex;
-            toggle.text = _showUnusedSaves ? "Hide death saves" : "Show death saves";
-            card.style.display = required || _showUnusedSaves ? DisplayStyle.Flex : DisplayStyle.None;
+        private void RefreshHealthButtons()
+        {
+            if (_amount == null) return;
+            bool valid = _actorId.HasValue && TryReadAmount(out _);
+            _root.Q<Button>("hp-damage")?.SetEnabled(valid);
+            _root.Q<Button>("hp-heal")?.SetEnabled(valid && _canHeal);
+            _root.Q<Button>("temp-hp-add")?.SetEnabled(valid);
+            _root.Q<Button>("temp-hp-remove")?.SetEnabled(valid);
+        }
+
+        private void WireHealthButton(string name, Action<int> request)
+        {
+            var button = _root.Q<Button>(name);
+            if (button == null) return;
+            button.clicked += () =>
+            {
+                if (_amount == null || !button.enabledInHierarchy || !TryReadAmount(out int amount)) return;
+                _amount.value = string.Empty;
+                request(amount);
+            };
         }
 
         public void SetDeathSaveEnabled(bool enabled) =>

@@ -33,7 +33,7 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
-        public void ActionRowsSubmitOnceAndSeparateHelpNeverExecutesCommands()
+        public void ActionRowsInspectAndDedicatedControlsSubmitOnce()
         {
             using var host = new UiToolkitTestHost();
             var root = BuildSheet();
@@ -43,23 +43,29 @@ namespace GameCore.Tests.EditMode
             var commands = new System.Collections.Generic.List<string>();
             SheetActionsView.Build(root, commands.Add, weapon => commands.Add("Roll " + weapon));
             Assert.IsNull(root.Q("tab-overview-content").Q("action-attack"));
-            Assert.AreEqual(11, root.Query<Button>(className: "action-choice").ToList().Count);
-            Submit(root, "help-action-attack");
+            Assert.AreEqual(16, root.Query<Button>(className: "action-choice").ToList().Count);
+            Submit(root, "info-action-attack");
             Assert.AreEqual(DisplayStyle.Flex, root.Q("detail-action-attack").style.display.value);
-            Submit(root, "help-attack-shortbow");
+            Submit(root, "info-attack-shortbow");
             Assert.AreEqual(DisplayStyle.None, root.Q("detail-action-attack").style.display.value);
-            Submit(root, "group-move");
+            Submit(root, "group-bonus");
             Assert.AreEqual(DisplayStyle.None, root.Q("detail-attack-shortbow").style.display.value);
-            Assert.AreEqual(DisplayStyle.None, root.Q("choices-attack").style.display.value);
-            Submit(root, "help-action-dodge");
-            Submit(root, "help-action-dodge");
+            Assert.AreEqual(DisplayStyle.None, root.Q("choices-action").style.display.value);
+            Assert.IsNotNull(root.Q("choices-bonus").Q<Button>("action-offhand"));
+            Submit(root, "group-reaction");
+            Submit(root, "info-action-opportunity");
+            Assert.AreEqual(DisplayStyle.Flex, root.Q("detail-action-opportunity").style.display.value);
+            Submit(root, "group-free");
+            Assert.IsNotNull(root.Q("choices-free").Q<Button>("action-interact"));
+            Assert.AreEqual(DisplayStyle.None, root.Q("detail-action-opportunity").style.display.value);
+            Submit(root, "group-action");
+            Submit(root, "info-action-dodge");
+            Submit(root, "info-action-dodge");
             Assert.AreEqual(DisplayStyle.None, root.Q("detail-action-dodge").style.display.value);
             Assert.IsEmpty(commands);
 
             Submit(root, "action-dash");
-            Submit(root, "group-other");
             Submit(root, "action-use-object");
-            Submit(root, "group-attack");
             Submit(root, "action-attack");
             Submit(root, "attack-shortbow");
             Submit(root, "attack-longsword");
@@ -81,15 +87,15 @@ namespace GameCore.Tests.EditMode
             };
             fighter.proficientWeapons.Add("Longsword");
             CharacterSheetUIUpdater.UpdateCharacterSheet(root, fighter);
-            var sword = root.Q("attack-longsword");
+            var sword = root.Q("info-attack-longsword");
             var detail = root.Q("detail-attack-longsword");
             Assert.AreEqual("+6", sword.Q<Label>("hit").text);
             Assert.AreEqual("1d8+3", sword.Q<Label>("damage").text);
             StringAssert.Contains("+3 Strength", detail.Q<Label>("hit-source").text);
             StringAssert.Contains("+3 proficiency", detail.Q<Label>("hit-source").text);
             StringAssert.DoesNotContain("proficiency", detail.Q<Label>("damage-source").text);
-            Assert.AreEqual("+2", root.Q("attack-shortbow").Q<Label>("hit").text);
-            Assert.AreEqual("4", root.Q("action-attack").Q<Label>("damage").text);
+            Assert.AreEqual("+2", root.Q("info-attack-shortbow").Q<Label>("hit").text);
+            Assert.AreEqual("4", root.Q("info-action-attack").Q<Label>("damage").text);
             CharacterSheetHeaderView.ToggleArmor(root);
             Assert.AreEqual(DisplayStyle.Flex, root.Q("ac-detail").style.display.value);
             Assert.AreEqual("17", root.Q<Label>("ac-total").text);
@@ -103,7 +109,7 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("-1", sword.Q<Label>("hit").text);
             Assert.AreEqual("1d8-1", sword.Q<Label>("damage").text);
             StringAssert.DoesNotContain("proficiency", detail.Q<Label>("hit-source").text);
-            Assert.AreEqual("0", root.Q("action-attack").Q<Label>("damage").text);
+            Assert.AreEqual("0", root.Q("info-action-attack").Q<Label>("damage").text);
             StringAssert.Contains("+3 WIS", root.Q<Label>("ac-reference").text);
             StringAssert.Contains("matches", root.Q<Label>("ac-note").text);
             CharacterSheetHeaderView.ToggleArmor(root);
@@ -129,6 +135,64 @@ namespace GameCore.Tests.EditMode
             Submit(root, "dm-combat-menu");
             Assert.AreEqual(DisplayStyle.None, root.Q("dm-confirmation").style.display.value);
             Assert.AreEqual(DisplayStyle.Flex, root.Q("dm-encounter-controls").style.display.value);
+        }
+
+        [Test]
+        public void Skills_RollDirectlyAndExplainOnlyOnRequest()
+        {
+            using var host = new UiToolkitTestHost();
+            var root = BuildSheet();
+            host.Attach(root);
+            using var tabs = new CharacterSheetTabsView(root, _ => { });
+            tabs.Show(1);
+            var rolls = new System.Collections.Generic.List<string>();
+            SheetSkillsView.Build(root, rolls.Add);
+            var data = new DnD5eCharacterData { level = 5, dexterity = 16, wisdom = 8 };
+            data.SetProficientSkills(new() { DnD5eSkill.Perception });
+            data.SetExpertiseSkills(new() { DnD5eSkill.Stealth });
+            CharacterSheetUIUpdater.UpdateCharacterSheet(root, data);
+            Assert.AreEqual(18, root.Query<Button>(className: "charsheet-skill-button").ToList().Count);
+            Assert.IsNull(root.Q("tab-overview-content").Q("skill-stealth"));
+            var stealth = root.Q("detail-skill-stealth");
+            foreach (var (id, skill) in CharacterSheetUIMapper.GetSkillMapping())
+            {
+                var detail = root.Q("detail-" + id);
+                Submit(root, id);
+                Assert.AreEqual(skill, rolls[^1]);
+                Assert.AreEqual(DisplayStyle.None, detail.style.display.value);
+                Submit(root, "info-" + id);
+                Assert.AreEqual(DisplayStyle.Flex, detail.style.display.value);
+                Assert.IsNotEmpty(detail.Q<Label>(className: "action-description").text);
+            }
+            Assert.AreEqual(18, rolls.Count);
+            Assert.AreEqual(DisplayStyle.None, stealth.style.display.value);
+            Assert.AreEqual("+9", root.Q("skill-stealth").Q<Label>(className: "skill-modifier").text);
+            StringAssert.Contains("+6 Expertise", stealth.Q<Label>().text);
+            Assert.AreEqual("+2", root.Q("skill-perception").Q<Label>(className: "skill-modifier").text);
+            StringAssert.Contains("+3 Proficiency", root.Q("detail-skill-perception").Q<Label>().text);
+            SheetSkillsView.Bind(root, new DnD5eCharacterData { dexterity = 8 });
+            Assert.AreEqual("-1", root.Q("skill-stealth").Q<Label>(className: "skill-modifier").text);
+            StringAssert.DoesNotContain("Expertise", stealth.Q<Label>().text);
+            Assert.IsFalse(root.Q("info-skill-stealth").ClassListContains("proficient"));
+        }
+
+        [Test]
+        public void SectionHelp_StaysOptionalAcrossRebinding()
+        {
+            using var host = new UiToolkitTestHost();
+            var root = BuildSheet();
+            host.Attach(root);
+            SheetHelpView.BindSectionHints(root);
+            SheetHelpView.BindSectionHints(root);
+            foreach (string id in new[] { "spells", "inventory", "features", "rest" })
+            {
+                var detail = root.Q("detail-" + id);
+                Assert.AreEqual(DisplayStyle.None, detail.style.display.value);
+                Submit(root, "info-" + id);
+                Assert.AreEqual(DisplayStyle.Flex, detail.style.display.value);
+                Submit(root, "info-" + id);
+                Assert.AreEqual(DisplayStyle.None, detail.style.display.value);
+            }
         }
 
         private static void Submit(VisualElement root, string name)

@@ -87,24 +87,5 @@ namespace GameCore.UI.InGame
 
         public static string GetSpeedValueElementName() => "speed-value";
 
-        /// <summary>
-        /// Gets the class name for skill modifier labels.
-        /// </summary>
-        public static string GetSkillModifierClassName() => "skill-modifier";
-
-        /// <summary>
-        /// Gets the class name for skill icon elements.
-        /// </summary>
-        public static string GetSkillIconClassName() => "skill-icon";
-
-        /// <summary>
-        /// Gets the class name for skill icon spacer elements.
-        /// </summary>
-        public static string GetSkillIconSpacerClassName() => "skill-icon-spacer";
-
-        /// <summary>
-        /// Gets the class name for proficient skills.
-        /// </summary>
-        public static string GetProficientClassName() => "proficient";
     }
 }

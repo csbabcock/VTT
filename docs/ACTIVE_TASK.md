@@ -1,3 +1,34 @@
+# Nine UI review tasks
+
+See [interaction guide](ui/INTERACTIONS.md). User correction takes priority
+over older help-button and log-expander decisions. All nine changes implemented
+locally on f230107. See SheetSkillsView, SheetAbilitiesView, SheetActionsView,
+DiceResultView (original WeaponRollView GUID), FeaturePoolView, InGameUIView,
+CharacterSheetCombatSectionView, GameLogService and DiegeticTheme.
+
+First run picked up a stale test assembly. Confirmed new names after reload.
+554/554 EditMode passed again after final Rest wording (Logs/NineFinalTests.json).
+Joined Playground at 720p with an in-memory Dragonborn Fighter. Verified via
+UI Toolkit submit events and field edits that inspection adds no rolls, a
+skill or attack adds one entry, and individual terms show Expertise or
+Proficiency. Checked all four action groups, Second Wind use, abilities,
+themed checkbox, exact damage and recovery (12 to 5 to 0 to 9), death saves
+only at zero and temp HP (8 to 5). See Logs/NineGrid.png, NineRollSource.png,
+NineAbilities.png, NineZero.png and NineUsed.png. Effects remain manual.
+Removed TempSkills and helper. Default Idle, clean MainMenu.
+
+Next verify physical input, DM inspection and switching to a legacy or
+non-Dragonborn actor, including detail reset and permissions. No standalone
+run. Keep all six gates open and party audit paused.
+
+# Skills and shared roll presentation
+
+Base f230107 pushed. Snapshot 20261221-112033-250. User wants one-click
+skills, optional explanations and roll math, minimal text across the UX.
+Reuse visual dice for skill and ability checks. Remove duplicate Overview
+skill list. Verify all skill mappings, training, and live layout. Keep
+existing saves, GUIDs and DM permissions. Implemented and checked above.
+
 # Visual weapon rolls
 
 Snapshot 20261221-111452-928. User wants separate visual hit and damage

@@ -632,33 +632,11 @@ namespace GameCore.UI.InGame
             }
 
             _sheetTabs = new CharacterSheetTabsView(_root, index => TabClicked?.Invoke(index));
-            // Wire up ability score buttons
-            WireAbilityButton("ability-str", "STR");
-            WireAbilityButton("ability-dex", "DEX");
-            WireAbilityButton("ability-con", "CON");
-            WireAbilityButton("ability-int", "INT");
-            WireAbilityButton("ability-wis", "WIS");
-            WireAbilityButton("ability-cha", "CHA");
+            SheetAbilitiesView.Build(_root, code => AbilityScoreClicked?.Invoke(code));
 
-            // Wire up skill buttons
-            WireSkillButton("skill-acrobatics", "Acrobatics");
-            WireSkillButton("skill-animal-handling", "Animal Handling");
-            WireSkillButton("skill-arcana", "Arcana");
-            WireSkillButton("skill-athletics", "Athletics");
-            WireSkillButton("skill-deception", "Deception");
-            WireSkillButton("skill-history", "History");
-            WireSkillButton("skill-insight", "Insight");
-            WireSkillButton("skill-intimidation", "Intimidation");
-            WireSkillButton("skill-investigation", "Investigation");
-            WireSkillButton("skill-medicine", "Medicine");
-            WireSkillButton("skill-nature", "Nature");
-            WireSkillButton("skill-perception", "Perception");
-            WireSkillButton("skill-performance", "Performance");
-            WireSkillButton("skill-persuasion", "Persuasion");
-            WireSkillButton("skill-religion", "Religion");
-            WireSkillButton("skill-sleight-of-hand", "Sleight of Hand");
-            WireSkillButton("skill-stealth", "Stealth");
-            WireSkillButton("skill-survival", "Survival");
+            SheetHelpView.BindSectionHints(_root);
+            SheetSkillsView.Build(_root, skill => SkillClicked?.Invoke(skill));
+            WireButtons("overview-skills", () => TabClicked?.Invoke(1));
 
             WireButtons("overview-actions", () => TabClicked?.Invoke(2));
             WireButtons("ac-container", () => CharacterSheetHeaderView.ToggleArmor(_root));
@@ -1048,34 +1026,23 @@ namespace GameCore.UI.InGame
             }
         }
 
-        /// <summary>
-        /// Wires up an ability score button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireAbilityButton(string buttonName, string abilityName)
-        {
-            WireButtons(buttonName, () => AbilityScoreClicked?.Invoke(abilityName));
-        }
-
-        /// <summary>
-        /// Wires up a skill button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireSkillButton(string buttonName, string skillName)
-        {
-            WireButtons(buttonName, () => SkillClicked?.Invoke(skillName));
-        }
-
-
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm)
         {
             if (_root == null) return;
+            void Request(LimitedFeature id, bool refund, int count) => FeatureClicked?.Invoke(id, refund, count);
+            var bonus = _root.Q("bonus-features");
+            if (bonus != null)
+            {
+                bonus.Clear();
+                foreach (var pool in pools)
+                    if (pool.Id == LimitedFeature.SecondWind || pool.Id == LimitedFeature.BardicInspiration)
+                        bonus.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), canSpend, dm, Request));
+            }
             foreach (var list in _root.Query<VisualElement>("features-list").ToList())
             {
                 list.Clear();
                 foreach (var pool in pools)
-                    list.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), canSpend, dm,
-                        (id, refund, count) => FeatureClicked?.Invoke(id, refund, count)));
+                    list.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), canSpend, dm, Request));
                 var note = new Label(list.childCount == 0 ? "No tracked uses for this class." :
                     "Track uses here. Resolve effects at the table.");
                 note.AddToClassList("feature-detail");
@@ -1311,12 +1278,12 @@ namespace GameCore.UI.InGame
         /// </summary>
         public bool EnsureReadyForSheetUpdate() => EnsureVisualTreeReadyForUpdate();
 
-        public void BindCombatSection(CharacterCombatState combat, int maxHp)
+        public void BindCombatSection(CharacterCombatState combat, int maxHp, ulong actorId)
         {
             if (!EnsureVisualTreeReadyForUpdate())
                 return;
 
-            _combatSectionView.Bind(combat, maxHp);
+            _combatSectionView.Bind(combat, maxHp, actorId);
         }
 
         private void WireCombatSectionEvents()

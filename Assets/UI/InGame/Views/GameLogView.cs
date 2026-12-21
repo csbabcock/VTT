@@ -212,10 +212,10 @@ namespace GameCore.UI.InGame
 
             var cardHeader = CreateLogEntryHeader(entry, card);
             card.Add(cardHeader);
-            if (entry.WeaponRolls != null)
+            if (entry.DiceResults != null)
             {
-                card.AddToClassList("weapon-card");
-                card.Add(WeaponRollView.Build(entry.WeaponRolls));
+                card.AddToClassList("dice-card");
+                card.Add(DiceResultView.Build(entry.DiceResults));
             }
             else card.Add(CreateLogEntryContent(entry));
 
@@ -229,7 +229,7 @@ namespace GameCore.UI.InGame
 
             if (!string.IsNullOrEmpty(entry.CharacterName))
             {
-                string title = entry.WeaponRolls == null && string.IsNullOrEmpty(entry.CombatSummary)
+                string title = entry.DiceResults == null && string.IsNullOrEmpty(entry.CombatSummary)
                     ? entry.CharacterName
                     : $"{entry.CharacterName}   ·   {entry.ActionType}";
                 var characterNameLabel = new Label(title) { enableRichText = false };

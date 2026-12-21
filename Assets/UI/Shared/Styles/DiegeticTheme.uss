@@ -299,3 +299,53 @@
     border-color: var(--enc-line);
     opacity: 0.75;
 }
+
+/* Preserve native check marks and scrollbar hit areas across all panels. */
+.unity-toggle .unity-toggle__checkmark {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: var(--enc-line);
+    background-color: var(--enc-raised);
+    -unity-background-image-tint-color: var(--enc-gold);
+}
+
+.unity-toggle:checked .unity-toggle__checkmark,
+.unity-toggle:hover .unity-toggle__checkmark,
+.unity-toggle:focus .unity-toggle__checkmark {
+    border-color: var(--enc-gold);
+}
+
+.unity-scroller, .unity-scroller .unity-base-slider__tracker,
+.unity-scroller .unity-base-slider__drag-container {
+    background-color: var(--enc-bg);
+    background-image: none;
+    border-width: 0;
+}
+
+.unity-scroller .unity-scroller__low-button,
+.unity-scroller .unity-scroller__high-button {
+    background-color: var(--enc-panel);
+    border-width: 0;
+    -unity-background-image-tint-color: var(--enc-muted);
+}
+
+.unity-scroller .unity-base-slider__dragger-border {
+    background-image: none;
+    background-color: transparent;
+    border-width: 0;
+}
+
+.unity-scroller .unity-base-slider__dragger {
+    border-width: 2px;
+    border-color: var(--enc-bg);
+    border-radius: 8px;
+    background-image: none;
+    background-color: #66748a;
+}
+
+.unity-scroller .unity-base-slider__dragger:hover,
+.unity-scroller .unity-base-slider__dragger:active {
+    background-color: var(--enc-gold);
+}

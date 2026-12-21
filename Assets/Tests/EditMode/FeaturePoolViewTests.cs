@@ -92,6 +92,8 @@ namespace GameCore.Tests.EditMode
         {
             var pool = new FeaturePool(LimitedFeature.ChannelDivinity, "Channel Divinity", 1, true);
             var card = new FeaturePoolView(pool, 1, true, true, null);
+            Assert.AreEqual("Use", card.Q<Button>("spend").text);
+            Assert.AreEqual("Refund", card.Q<Button>("refund").text);
             Assert.IsNull(card.Q<IntegerField>());
             Assert.IsFalse(card.Q<Button>("spend").enabledSelf);
             Assert.IsTrue(card.Q<Button>("refund").enabledSelf);

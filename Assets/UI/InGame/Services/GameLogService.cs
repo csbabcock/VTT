@@ -5,18 +5,36 @@ using System.Text;
 
 namespace GameCore.UI.InGame.Services
 {
-    public readonly struct WeaponRollPart
+    public enum DiceResultKind { Check, Attack, Damage }
+
+    public readonly struct DiceResultPart
     {
+        public readonly DiceResultKind Kind;
         public readonly string Label, Formula, Breakdown;
         public readonly int DieType, Total;
+        public readonly IReadOnlyList<ModifierBreakdown> Terms;
 
-        public WeaponRollPart(string label, int dieType, FormattedLogEntry roll)
+        public DiceResultPart(DiceResultKind kind, string label, RollResult result, FormattedLogEntry roll)
         {
+            Kind = kind;
             Label = label;
-            DieType = dieType;
-            Total = roll.Result.Value;
+            DieType = result.DieType;
+            Total = result.Total;
             Formula = roll.DiceFormula;
             Breakdown = roll.DiceBreakdown;
+
+            // Copy the operands so later sheet edits or actor changes cannot alter an old roll.
+            var terms = new List<ModifierBreakdown>();
+            for (int i = 0; i < result.DieResults.Count; i++)
+            {
+                string die = result.DieResults.Count == 1 ? $"d{DieType} roll" : $"d{DieType} roll {i + 1}";
+                terms.Add(new ModifierBreakdown { Source = die, Value = result.DieResults[i] });
+            }
+            if (result.ModifierBreakdowns?.Count > 0)
+                terms.AddRange(result.ModifierBreakdowns);
+            else if (result.Modifier != 0)
+                terms.Add(new ModifierBreakdown { Source = "Modifier", Value = result.Modifier });
+            Terms = terms.AsReadOnly();
         }
     }
 
@@ -27,7 +45,7 @@ namespace GameCore.UI.InGame.Services
     {
         public string CombatSummary;
         public string CombatDetail;
-        public WeaponRollPart[] WeaponRolls;
+        public DiceResultPart[] DiceResults;
         public string CharacterName;
         public string ActionType; // e.g., "ARCANA", "INVESTIGATION", "ATTACK"
         public string SubActionType; // e.g., "CHECK", "ROLL", "HEAL"
@@ -44,6 +62,13 @@ namespace GameCore.UI.InGame.Services
     /// </summary>
     public class GameLogService
     {
+        public FormattedLogEntry FormatCheck(RollResult roll)
+        {
+            var entry = FormatRollResult(roll);
+            entry.DiceResults = new[] { new DiceResultPart(DiceResultKind.Check, "CHECK", roll, entry) };
+            return entry;
+        }
+
         /// <summary>
         /// Formats a roll result into a structured log entry.
         /// </summary>
@@ -170,14 +195,14 @@ namespace GameCore.UI.InGame.Services
             }
 
             // This roll has no target AC. Display the dice without declaring a hit or applying HP.
-            var hit = new WeaponRollPart(attackRoll.IsCriticalMiss ? "MISS" : "TO HIT", attackRoll.DieType, attackFormatted);
-            WeaponRollPart[] rolls;
+            var hit = new DiceResultPart(DiceResultKind.Attack, attackRoll.IsCriticalMiss ? "MISS" : "TO HIT", attackRoll, attackFormatted);
+            DiceResultPart[] rolls;
             var sb = new StringBuilder(attackFormatted.FullMessage);
             if (damageRoll.HasValue && !attackRoll.IsCriticalMiss)
             {
                 var damage = damageRoll.Value;
-                var damagePart = new WeaponRollPart(attackRoll.IsCritical ? "CRIT DAMAGE" : "DAMAGE",
-                    damage.DieType, FormatRollResult(damage));
+                var damagePart = new DiceResultPart(DiceResultKind.Damage, attackRoll.IsCritical ? "CRIT DAMAGE" : "DAMAGE",
+                    damage, FormatRollResult(damage));
                 rolls = new[] { hit, damagePart };
                 sb.Append($" → Damage: {damage.Total}");
             }
@@ -190,7 +215,7 @@ namespace GameCore.UI.InGame.Services
             return new FormattedLogEntry
             {
                 CharacterName = attackFormatted.CharacterName,
-                WeaponRolls = rolls,
+                DiceResults = rolls,
                 ActionType = attackFormatted.ActionType,
                 SubActionType = "ATTACK",
                 DiceFormula = attackFormatted.DiceFormula,

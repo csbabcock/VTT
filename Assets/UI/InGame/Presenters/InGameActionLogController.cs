@@ -46,7 +46,7 @@ namespace GameCore.UI.InGame
                     new ModifierBreakdown { Source = abilityName, Value = modifier }
                 });
 
-            _view.AddLogEntry(_gameLogService.FormatRollResult(rollResult));
+            _view.AddLogEntry(_gameLogService.FormatCheck(rollResult));
         }
 
         public void RollSkillCheck(string skillName)
@@ -81,7 +81,7 @@ namespace GameCore.UI.InGame
             }
 
             var rollResult = _diceRollService.RollD20Check(sheet.CharacterName, skillName, modifier, breakdowns);
-            _view.AddLogEntry(_gameLogService.FormatRollResult(rollResult));
+            _view.AddLogEntry(_gameLogService.FormatCheck(rollResult));
         }
 
         /// <summary>Logs a (non-dice) action; encounter side effects are handled by the presenter.</summary>
@@ -110,6 +110,24 @@ namespace GameCore.UI.InGame
                 weaponData.DamageDieType,
                 weaponData.DamageModifier);
 
+            if (!string.IsNullOrEmpty(weaponData.AbilityName))
+            {
+                var ability = new ModifierBreakdown { Source = weaponData.AbilityName, Value = weaponData.AbilityModifier };
+                if (ability.Value + weaponData.ProficiencyBonus == attackRoll.Modifier)
+                {
+                    attackRoll.ModifierBreakdowns = new List<ModifierBreakdown> { ability };
+                    if (weaponData.ProficiencyBonus != 0)
+                        attackRoll.ModifierBreakdowns.Add(new ModifierBreakdown
+                        {
+                            Source = "Proficiency", Value = weaponData.ProficiencyBonus
+                        });
+                }
+                if (damageRoll is RollResult damage && ability.Value == damage.Modifier)
+                {
+                    damage.ModifierBreakdowns = new List<ModifierBreakdown> { ability };
+                    damageRoll = damage;
+                }
+            }
             _view.AddLogEntry(_gameLogService.FormatAttackRoll(attackRoll, damageRoll));
         }
 

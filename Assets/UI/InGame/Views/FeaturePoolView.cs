@@ -67,8 +67,8 @@ namespace GameCore.UI.InGame
                 return button;
             }
 
-            var spend = CreateButton(false, points ? "Spend" : "Spend 1");
-            var refund = dm ? CreateButton(true, points ? "Refund" : "Refund 1") : null;
+            var spend = CreateButton(false, "Use");
+            var refund = dm ? CreateButton(true, "Refund") : null;
             Add(controls);
 
             var hint = new Label { name = "amount-hint" };
@@ -81,7 +81,7 @@ namespace GameCore.UI.InGame
                     !canSpend ? "Spending unavailable this turn or while incapacitated." :
                     count > remaining ? $"Only {remaining} remaining." : "";
                 spend.SetEnabled(reason.Length == 0);
-                spend.tooltip = reason.Length == 0 ? "Record spending without applying effects." : reason;
+                spend.tooltip = reason.Length == 0 ? "Record a use. Resolve the effect with the DM." : reason;
                 if (refund != null)
                 {
                     refund.SetEnabled(count > 0 && count <= spent);

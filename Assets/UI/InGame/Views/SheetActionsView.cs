@@ -16,8 +16,7 @@ namespace GameCore.UI.InGame
             guide.Add(groups);
             Button selectedGroup = null;
             VisualElement selectedList = null;
-            Button selectedHelp = null;
-            VisualElement openDetail = null;
+            var help = new SheetHelpView();
 
             VisualElement Group(string id, string title)
             {
@@ -32,7 +31,7 @@ namespace GameCore.UI.InGame
                     if (tab == selectedGroup) return;
                     selectedGroup?.RemoveFromClassList("enc-primary");
                     if (selectedList != null) selectedList.style.display = DisplayStyle.None;
-                    CloseDetail();
+                    help.Close();
                     selectedGroup = tab;
                     selectedList = list;
                     tab.AddToClassList("enc-primary");
@@ -44,17 +43,10 @@ namespace GameCore.UI.InGame
                 return list;
             }
 
-            void CloseDetail()
-            {
-                if (openDetail == null) return;
-                openDetail.style.display = DisplayStyle.None;
-                selectedHelp.RemoveFromClassList("action-open");
-                selectedHelp.text = "?";
-                selectedHelp = null;
-                openDetail = null;
-            }
 
-            var attacks = Group("attack", "Attack");
+            var standard = Group("action", "Action");
+            var attacks = new VisualElement();
+            standard.Add(attacks);
             var headings = new VisualElement();
             headings.AddToClassList("attack-headings");
             attacks.Add(headings);
@@ -66,11 +58,7 @@ namespace GameCore.UI.InGame
                 var line = new VisualElement();
                 line.AddToClassList("action-line");
                 list.Add(line);
-                var row = new Button(submit ?? (() => act(title)))
-                {
-                    name = id,
-                    tooltip = command ?? $"Add {title} to the game log"
-                };
+                var row = new Button { name = "info-" + id, tooltip = $"{title} details" };
                 row.AddToClassList("enc-button");
                 row.AddToClassList("action-choice");
                 if (list == attacks) AddColumns(row, title, purpose, "—", "—");
@@ -82,15 +70,22 @@ namespace GameCore.UI.InGame
                     row.Add(hint);
                 }
                 line.Add(row);
-                var help = new Button { name = "help-" + id, text = "?", tooltip = $"{title} details" };
-                help.AddToClassList("enc-button");
-                help.AddToClassList("action-help");
-                line.Add(help);
-
-                var detail = new VisualElement { name = "detail-" + id };
-                detail.AddToClassList("enc-card");
-                detail.AddToClassList("action-detail");
-                detail.style.display = DisplayStyle.None;
+                var use = new Button(submit ?? (() => act(title)))
+                {
+                    name = id, tooltip = command ?? $"Add {title} to the game log",
+                    text = command == null ? "Log" : id == "action-attack" ? "Target" : "Use"
+                };
+                if (list == attacks && id != "action-attack")
+                {
+                    use.text = "";
+                    use.Add(DiceResultView.DieIcon(20));
+                    use.Add(new Label("Roll") { pickingMode = PickingMode.Ignore });
+                }
+                use.AddToClassList("enc-button");
+                use.AddToClassList("action-use");
+                line.Add(use);
+                var detail = new VisualElement();
+                help.Bind(row, id, detail);
                 if (list == attacks)
                 {
                     foreach (string stat in new[] { "hit", "damage" })
@@ -106,21 +101,6 @@ namespace GameCore.UI.InGame
                 description.AddToClassList("action-description");
                 detail.Add(description);
                 list.Add(detail);
-                help.clicked += () =>
-                {
-                    bool closing = selectedHelp == help;
-                    CloseDetail();
-                    if (closing) return;
-                    selectedHelp = help;
-                    openDetail = detail;
-                    help.AddToClassList("action-open");
-                    help.text = "−";
-                    detail.style.display = DisplayStyle.Flex;
-                    detail.schedule.Execute(() =>
-                    {
-                        if (openDetail == detail) guide.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(detail);
-                    });
-                };
             }
 
             Choice(attacks, "action-attack", "Unarmed strike", "5 ft",
@@ -133,26 +113,41 @@ namespace GameCore.UI.InGame
                 "Beyond 80 ft, ask the DM about disadvantage. Maximum 320 ft.",
                 "Roll attack + damage", () => roll("Shortbow"));
 
-            var movement = Group("move", "Move & defend");
-            Choice(movement, "action-dash", "Dash", "Move farther this turn",
+            Choice(standard, "action-dash", "Dash", "Move farther this turn",
                 "Gain your speed again. With 30 ft of speed, move up to 60 ft this turn.",
                 "Dash this turn");
-            Choice(movement, "action-disengage", "Disengage", "Leave a fight safely",
+            Choice(standard, "action-disengage", "Disengage", "Leave a fight safely",
                 "Leaving an enemy’s reach won’t trigger a free attack this turn.");
-            Choice(movement, "action-dodge", "Dodge", "Make yourself harder to hit",
+            Choice(standard, "action-dodge", "Dodge", "Make yourself harder to hit",
                 "Until your next turn, foes you see take the lower of two rolls to hit. You take the higher on Dexterity saves. Ends if you can’t act or your speed drops to zero.");
 
-            var other = Group("other", "Other actions");
-            Choice(other, "action-help", "Help", "Give an ally a better chance",
+            Choice(standard, "action-help", "Help", "Give an ally a better chance",
                 "Assist a task or distract a nearby enemy. Ask the DM when your ally rolls twice and keeps the higher result.");
-            Choice(other, "action-hide", "Hide", "Try to go unnoticed",
+            Choice(standard, "action-hide", "Hide", "Try to go unnoticed",
                 "Find cover. If the DM agrees, roll Stealth in Skills.");
-            Choice(other, "action-ready", "Ready", "Wait for a specific event",
+            Choice(standard, "action-ready", "Ready", "Wait for a specific event",
                 "“If the guard opens the door, I shoot.” Spend your reaction if it happens before your next turn.");
-            Choice(other, "action-search", "Search", "Look for something hidden",
+            Choice(standard, "action-search", "Search", "Look for something hidden",
                 "Tell the DM where you look. They may ask for Perception or Investigation.");
-            Choice(other, "action-use-object", "Use Object", "Interact with an item",
-                "Pull a lever or use an item. Ask the DM if it costs an action.");
+            Choice(standard, "action-use-object", "Use Object", "Use an item",
+                "Use an item that needs an action, or interact with a second object on your turn.");
+
+            var bonus = Group("bonus", "Bonus Action");
+            bonus.Add(new VisualElement { name = "bonus-features" });
+            Choice(bonus, "action-offhand", "Two-weapon fighting", "Off-hand attack",
+                "After attacking with a light melee weapon, you may strike with a different light melee weapon in your other hand. Resolve the roll with the DM.");
+
+            var reaction = Group("reaction", "Reaction");
+            Choice(reaction, "action-opportunity", "Opportunity attack", "Foe leaves reach",
+                "When a foe you see leaves your reach, ask the DM if you can make a melee attack before it moves away.");
+            Choice(reaction, "action-readied", "Readied response", "Trigger occurs",
+                "If the event you named when you used Ready happens before your next turn, follow through or let it pass.");
+
+            var free = Group("free", "Free Action");
+            Choice(free, "action-interact", "Interact", "Draw or open",
+                "You can usually draw a weapon or open a door as part of moving or acting. A second interaction normally costs an action.");
+            Choice(free, "action-speak", "Speak", "Brief message",
+                "Say a few words or signal an ally during your turn.");
         }
 
         private static void AddColumns(VisualElement row, string title, string range, string hit, string damage)

@@ -1281,7 +1281,7 @@ namespace GameCore.UI.InGame
             if (targetActor != null)
             {
                 var combat = CharacterSheetAuthorityHelper.GetCombatState(targetActor);
-                _view.BindCombatSection(combat, CharacterSheetAuthorityHelper.GetMaxHitPoints(targetActor));
+                _view.BindCombatSection(combat, CharacterSheetAuthorityHelper.GetMaxHitPoints(targetActor), targetActor.ActorId);
                 RefreshDeathSaveButton();
                 RefreshFeatureUses();
                 RefreshRestOptions();
