@@ -33,6 +33,32 @@ namespace GameCore.Tests.EditMode
         public void TearDown() => Object.DestroyImmediate(_object);
 
         [Test]
+        public void ConfirmScores_RequiresSixAndProtectsAssignmentsUntilEdited()
+        {
+            var model = _presenter.Model;
+            Invoke(_presenter, "HandleStandardArrayClicked");
+            for (int i = 0; i < 5; i++) model.AssignRolledScoreToAbility(i, i);
+            Assert.AreEqual(5, model.State.AssignedScoreCount);
+            Invoke(_presenter, "HandleConfirmScoresClicked");
+            Assert.IsFalse(model.State.AbilityScoresLocked);
+
+            model.AssignRolledScoreToAbility(5, 5);
+            Invoke(_presenter, "HandleConfirmScoresClicked");
+            Assert.IsTrue(model.State.AbilityScoresLocked);
+            model.UnassignAbilityScore(0);
+            model.AssignRolledScoreToAbility(4, 0);
+            model.SetSelectedScoreMethod("PointBuy");
+            Assert.AreEqual("StandardArray", model.State.SelectedScoreMethod);
+            CollectionAssert.AreEqual(new[] { 15, 14, 13, 12, 10, 8 }, model.State.AbilityScores);
+
+            Invoke(_presenter, "HandleConfirmScoresClicked");
+            Assert.IsFalse(model.State.AbilityScoresLocked);
+            model.UnassignAbilityScore(0);
+            Assert.AreEqual(5, model.State.AssignedScoreCount);
+            Assert.AreEqual(15, model.State.RolledScores[0]);
+        }
+
+        [Test]
         public void DetailsFollowLastSelectionAndAllowRevisitingExistingChoices()
         {
             var detail = new Label();

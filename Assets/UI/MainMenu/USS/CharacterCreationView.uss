@@ -767,7 +767,13 @@
     transition-property: border-color, background-color, color;
 }
 
-.character-creation-confirm-scores-button:hover {
+.character-creation-confirm-scores-button:disabled {
+    border-color: var(--enc-line);
+    color: var(--enc-muted);
+    opacity: 1;
+}
+
+.character-creation-confirm-scores-button:enabled:hover {
     border-color: var(--enc-gold);
     background-color: var(--enc-raised);
     color: var(--enc-text);

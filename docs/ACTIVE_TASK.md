@@ -1,3 +1,29 @@
+# UI-11 score confirmation and create-to-join verification
+
+UI-10 pushed 4ec78c7. Snapshot 20261221-021116-832. CharacterCreationModel,
+Presenter, View and USS show assignment progress and allow Edit scores
+without rerolling. Incomplete scores cannot lock. Locked scores reject
+mutations. No changes to file format, save requirements or network protocol.
+CharacterCreationMenuFlowTests regression included. 529/529 EditMode passed
+(Logs/UI11-tests.json).
+
+Desktop automation delivered down and up at the destination. Unity Input
+System scheduled mouse events across frames exercised all six actual drops.
+Standard Array 15/13/14/8/12/10. Confirm, edit, confirm preserved values.
+Programmatic UI events for remaining actions. Fighter, Dragonborn, Soldier
+with Intimidation and Dice set saved and auto-selected. Verified JSON, then
+hosted Playground. Temporary virtual player helper selected the new file,
+joined loopback, loaded Playground. Two peers and matching remote replicated
+name on host. Existing CloneEditorRunNode assertion. Inspected 1280×720
+Logs/UI11-{partial,locked,saved}.png. Removed temporary file, helper, flag
+and scenario. Default Idle verified. Physical drag and standalone unverified.
+
+Next investigate Assets/GameData/Rulesets/DnD5e/races/dragonborn.json.
+Fixed bonuses include STR +2, CON +1, INT +2, CHA +1, while its primary
+feature says STR +2 and CHA +1. Other variants appear combined. No rules
+changes this iteration. Keep six gates open, matching builds for inventory
+and spells, and party audit paused.
+
 # UI-10 character creation
 
 UI-09 pushed e49ee2d. Snapshot 20261221-014928-436. MainMenu to New character

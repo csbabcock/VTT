@@ -369,24 +369,7 @@ namespace GameCore.UI.MainMenu
 
         private void HandleConfirmScoresClicked()
         {
-            if (Model.State.AbilityScoresLocked)
-                return;
-            var scores = Model.State.AbilityScores;
-            if (scores == null || scores.Length != 6)
-            {
-                Debug.LogWarning("CharacterCreationPresenter: Cannot confirm - ability scores not ready.");
-                return;
-            }
-            for (int i = 0; i < 6; i++)
-            {
-                if (scores[i] < CharacterCreationModel.MinManualAbilityEntryScore ||
-                    scores[i] > CharacterCreationModel.MaxManualAbilityEntryScore)
-                {
-                    Debug.LogWarning($"CharacterCreationPresenter: Cannot confirm - ability score at index {i} is {scores[i]}. All scores must be {CharacterCreationModel.MinManualAbilityEntryScore}–{CharacterCreationModel.MaxManualAbilityEntryScore}.");
-                    return;
-                }
-            }
-            Model.SetAbilityScoresLocked(true);
+            Model.SetAbilityScoresLocked(!Model.State.AbilityScoresLocked);
         }
 
         private static int GetPointBuyScoreForAbility(CharacterCreationState state, int abilityIndex)
@@ -445,6 +428,7 @@ namespace GameCore.UI.MainMenu
 
         private void HandleDragStartedFromRolledScore(int rolledScoreIndex, int scoreValue)
         {
+            if (Model.State.AbilityScoresLocked) return;
             if (Model.State.SelectedScoreMethod == "Manual" && Model.State.IsManualMode)
                 return;
             if (Model.State.RolledScores == null || rolledScoreIndex < 0 || rolledScoreIndex >= 6)
@@ -478,6 +462,7 @@ namespace GameCore.UI.MainMenu
 
         private void HandleDragStartedFromAbility(int abilityIndex)
         {
+            if (Model.State.AbilityScoresLocked) return;
             if (Model.State.SelectedScoreMethod == "Manual" && Model.State.IsManualMode)
                 return;
             if (abilityIndex < 0 || abilityIndex >= 6 || Model.State.AssignedRolledScoreIndices == null)

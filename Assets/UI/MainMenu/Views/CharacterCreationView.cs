@@ -1339,12 +1339,19 @@ namespace GameCore.UI.MainMenu
             if (_scorePoolTitle != null)
                 _scorePoolTitle.text = assigning ? "Drag each score to an ability" : "Ability Score Pool";
 
-            // When locked: hide pool, method buttons, and confirm button; show only final ability scores
+            if (_confirmScoresButton != null)
+            {
+                int count = state.AssignedScoreCount;
+                _confirmScoresButton.SetEnabled(state.AbilityScoresLocked || count == 6);
+                _confirmScoresButton.text = state.AbilityScoresLocked ? "Edit scores" :
+                    count == 6 ? "Confirm scores" :
+                    string.IsNullOrEmpty(state.SelectedScoreMethod) ? "Choose a score method" :
+                    $"{count} of 6 scores assigned";
+            }
             if (state.AbilityScoresLocked)
             {
                 if (_rolledScoresPool != null) _rolledScoresPool.style.display = DisplayStyle.None;
                 if (_scoreMethodButtonsContainer != null) _scoreMethodButtonsContainer.style.display = DisplayStyle.None;
-                if (_confirmScoresButton != null) _confirmScoresButton.style.display = DisplayStyle.None;
                 SetPointBuyControlsVisible(false);
                 SetAbilityScoreDirectEntryVisible(false);
             }
@@ -1353,7 +1360,6 @@ namespace GameCore.UI.MainMenu
                 bool useDirectManualEntry = state.SelectedScoreMethod == "Manual" && state.IsManualMode;
 
                 if (_scoreMethodButtonsContainer != null) _scoreMethodButtonsContainer.style.display = DisplayStyle.Flex;
-                if (_confirmScoresButton != null) _confirmScoresButton.style.display = DisplayStyle.Flex;
                 UpdateScoreMethodSelection(state.SelectedScoreMethod);
                 if (state.SelectedScoreMethod == "PointBuy")
                 {
