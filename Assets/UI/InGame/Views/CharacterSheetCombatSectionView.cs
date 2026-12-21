@@ -20,6 +20,7 @@ namespace GameCore.UI.InGame
         private int _boundDeathSuccesses;
         private int _boundDeathFailures;
         private bool _wired;
+        private bool _showUnusedSaves;
 
         public event Action<int> HitPointsAdjusted;
         public event Action<int> TemporaryHitPointsAdjusted;
@@ -35,6 +36,7 @@ namespace GameCore.UI.InGame
         public void Reset()
         {
             _wired = false;
+            _showUnusedSaves = false;
             _root = null;
             _deathSaveSuccesses = null;
             _deathSaveFailures = null;
@@ -67,6 +69,11 @@ namespace GameCore.UI.InGame
             WireButton(root, "temp-hp-minus-one", () => TemporaryHitPointsAdjusted?.Invoke(-1));
             WireButton(root, "temp-hp-plus-one", () => TemporaryHitPointsAdjusted?.Invoke(1));
             WireButton(root, "charsheet-death-reset", () => DeathSavesReset?.Invoke());
+            WireButton(root, "charsheet-death-toggle", () =>
+            {
+                _showUnusedSaves = !_showUnusedSaves;
+                UpdateDeathSaveVisibility(false);
+            });
             WireButton(root, "charsheet-exhaustion-minus", () => ExhaustionAdjusted?.Invoke(-1));
             WireButton(root, "charsheet-exhaustion-plus", () => ExhaustionAdjusted?.Invoke(1));
 
@@ -88,6 +95,8 @@ namespace GameCore.UI.InGame
             CharacterSheetHeaderView.BindHealth(_root, combat.CurrentHitPoints, maxHp, combat.TemporaryHitPoints);
 
             var status = CharacterCombatStateRules.GetLifeStatus(combat);
+            UpdateDeathSaveVisibility(status != CharacterLifeStatus.Conscious ||
+                combat.DeathSaveSuccesses > 0 || combat.DeathSaveFailures > 0);
             var label = _root.Q<Label>("charsheet-life-status");
             if (label != null) label.text = status == CharacterLifeStatus.Dying ? "Unconscious — dying" :
                 status == CharacterLifeStatus.Stable ? "Unconscious — stable" : status == CharacterLifeStatus.Conscious &&
@@ -117,6 +126,17 @@ namespace GameCore.UI.InGame
 
             _root.Q<Button>("charsheet-exhaustion-minus")?.SetEnabled(combat.ExhaustionLevel > 0);
             _root.Q<Button>("charsheet-exhaustion-plus")?.SetEnabled(combat.ExhaustionLevel < CharacterCombatStateRules.MaxExhaustionLevel);
+        }
+
+        private void UpdateDeathSaveVisibility(bool required)
+        {
+            var toggle = _root.Q<Button>("charsheet-death-toggle");
+            var card = _root.Q("charsheet-death-card");
+            if (toggle == null || card == null) return;
+
+            toggle.style.display = required ? DisplayStyle.None : DisplayStyle.Flex;
+            toggle.text = _showUnusedSaves ? "Hide death saves" : "Show death saves";
+            card.style.display = required || _showUnusedSaves ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         public void SetDeathSaveEnabled(bool enabled) =>

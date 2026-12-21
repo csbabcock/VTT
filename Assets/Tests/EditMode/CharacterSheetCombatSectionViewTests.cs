@@ -32,6 +32,35 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void DeathSaves_CollapseOnlyWhenConsciousWithEmptyTracks()
+        {
+            var toggle = _root.Q<Button>("charsheet-death-toggle");
+            var card = _root.Q("charsheet-death-card");
+            var healthy = new CharacterCombatState { CurrentHitPoints = 12 };
+            _view.Bind(healthy, 20);
+            Assert.AreEqual(DisplayStyle.None, card.style.display.value);
+            SimulateClick(toggle);
+            _view.Bind(healthy, 20);
+            Assert.AreEqual(DisplayStyle.Flex, card.style.display.value);
+            SimulateClick(toggle);
+            Assert.AreEqual(DisplayStyle.None, card.style.display.value);
+
+            foreach (var state in new[] {
+                new CharacterCombatState(),
+                new CharacterCombatState { CurrentHitPoints = 12, DeathSaveFailures = 1 },
+                new CharacterCombatState { CurrentHitPoints = 12, DeathSaveSuccesses = 1 }
+            })
+            {
+                _view.Bind(state, 20);
+                Assert.AreEqual(DisplayStyle.Flex, card.style.display.value);
+                Assert.AreEqual(DisplayStyle.None, toggle.style.display.value);
+                _view.Bind(healthy, 20);
+                Assert.AreEqual(DisplayStyle.None, card.style.display.value);
+                Assert.AreEqual(DisplayStyle.Flex, toggle.style.display.value);
+            }
+        }
+
+        [Test]
         public void Initialize_BuildsAllConditionChips()
         {
             var grid = _root.Q<VisualElement>("charsheet-condition-grid");
@@ -141,6 +170,8 @@ namespace GameCore.Tests.EditMode
         private static VisualElement BuildCombatSectionRoot()
         {
             var root = new VisualElement { name = "root" };
+            root.Add(new Button { name = "charsheet-death-toggle" });
+            root.Add(new VisualElement { name = "charsheet-death-card" });
             root.Add(new Label { name = "temp-hp-value" });
             root.Add(new VisualElement { name = "charsheet-death-successes" });
             root.Add(new VisualElement { name = "charsheet-death-failures" });

@@ -1,6 +1,26 @@
+# Overview death saves
+
+Base 19a0214, snapshot 20261221-100210-700. Joined Playground with
+in-memory Blue Dragonborn Fighter via loopback. Logs/BreathOwner.png
+inspected and Logs/BreathDM.txt confirmed matching DM label and bounds.
+Legacy Dragonborn and Human cleared the live owner label via direct view
+rebind, not a second network player. Breath effects remain manual.
+
+CharacterSheetCombatSectionView and InGameUI.uxml collapse unused death
+saves while conscious with a manual toggle. Non-conscious states and
+recorded saves keep the card visible. View only, no save or network changes.
+538/538 EditMode passed (Logs/OverviewTests.json). MainMenu restored.
+MPPM stalled launching after tests, stopped and restarted scenario.
+Joined again, inspected Logs/Overview{Healthy,Manual,Zero}.png. ClickEvent
+toggle, owner damage request to zero opened the card and healing to 5 HP
+collapsed it. Helper/scenario removed, default Idle and clean MainMenu.
+No physical input, DM screenshot or standalone check. Next test keyboard
+activation and DM switching across healthy and dying actors. Six gates
+open, audit paused, match inventory and spell builds.
+
 # Breath weapon reference
 
-Base 4df69c5, snapshot 20261221-023456-284. Uncommitted for review.
+Base 4df69c5, snapshot 20261221-023456-284. Pushed 19a0214.
 import_races.py generates optional optionDetails from the ten Dragonborn
 rows. CharacterCreationPresenter/View and CharacterSheetUIUpdater show
 damage, shape, dimensions and save. Missing or unknown choices hide the

@@ -222,9 +222,10 @@
                     <ui:VisualElement name="charsheet-combat-status" class="charsheet-combat-status">
                         <ui:VisualElement class="overview-row">
                             <ui:Label text="Combat status" class="overview-title" />
+                            <ui:Button name="charsheet-death-toggle" text="Show death saves" class="enc-button enc-help" />
                             <ui:Label name="charsheet-life-status" text="Conscious" class="overview-life" />
                         </ui:VisualElement>
-                        <ui:VisualElement class="enc-card">
+                        <ui:VisualElement name="charsheet-death-card" class="enc-card">
                             <ui:VisualElement class="overview-row">
                                 <ui:Label text="Death saves" class="overview-title" />
                                 <ui:Button name="charsheet-death-reset" text="Reset saves" tooltip="Clear both death save tracks." class="enc-button enc-help" />
