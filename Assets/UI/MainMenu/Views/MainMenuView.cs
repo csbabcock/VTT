@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace GameCore.UI.MainMenu
 {
     /// <summary>
-    /// Main Menu Controller - SpacetimeDB-Inspired Design
+    /// Main Menu Controller
     /// Handles UI interactions, hover effects, and audio feedback
     /// </summary>
     [RequireComponent(typeof(PanelRenderer))]
@@ -696,17 +696,19 @@ namespace GameCore.UI.MainMenu
         
         private VisualElement CreateSceneCard(string sceneName)
         {
-            VisualElement sceneCard = new VisualElement();
-            sceneCard.AddToClassList("menu-scene-card");
-            sceneCard.name = $"scene-card-{sceneName}";
-            
-            sceneCard.Add(CreateSceneCardLabel(sceneName.ToUpper(), "menu-scene-card-title", _robotoSemiBold));
-            sceneCard.Add(CreateSceneCardLabel("Click to select", "menu-scene-card-subtitle", _robotoRegular));
+            return CreateSelectionCard($"scene-card-{sceneName}", sceneName, "Map",
+                () => OnSceneCardClicked(sceneName));
+        }
 
-            sceneCard.RegisterCallback<ClickEvent>(evt => OnSceneCardClicked(sceneName));
-            sceneCard.RegisterCallback<MouseEnterEvent>(OnButtonHover);
-            
-            return sceneCard;
+        private Button CreateSelectionCard(string id, string title, string subtitle, Action select)
+        {
+            var card = new Button(select) { name = id, tooltip = title };
+            card.AddToClassList("menu-scene-card");
+            card.Add(CreateSceneCardLabel(title, "menu-scene-card-title", _robotoSemiBold));
+            card.Add(CreateSceneCardLabel(subtitle, "menu-scene-card-subtitle", _robotoRegular));
+            card.Add(CreateSceneCardLabel("Selected", "menu-card-marker", _robotoMedium));
+            card.RegisterCallback<MouseEnterEvent>(OnButtonHover);
+            return card;
         }
         
         private void UpdateSceneCardSelection(string[] scenes, string selectedScene)
@@ -747,7 +749,7 @@ namespace GameCore.UI.MainMenu
         {
             if (_selectedSceneNameLabel != null)
             {
-                _selectedSceneNameLabel.text = string.IsNullOrEmpty(selectedScene) ? "None" : selectedScene.ToUpper();
+                _selectedSceneNameLabel.text = string.IsNullOrEmpty(selectedScene) ? "No map selected" : selectedScene;
             }
         }
 
@@ -863,19 +865,9 @@ namespace GameCore.UI.MainMenu
 
         private VisualElement CreateCharacterCard(string fileName)
         {
-            VisualElement characterCard = new VisualElement();
-            characterCard.AddToClassList("menu-scene-card");
-            characterCard.name = $"character-card-{fileName}";
-
             CharacterCardDisplay display = ResolveCharacterDisplay(fileName);
-
-            characterCard.Add(CreateSceneCardLabel(display.Title, "menu-scene-card-title", _robotoSemiBold));
-            characterCard.Add(CreateSceneCardLabel(display.Subtitle, "menu-scene-card-subtitle", _robotoRegular));
-
-            characterCard.RegisterCallback<ClickEvent>(evt => OnCharacterCardClicked(fileName));
-            characterCard.RegisterCallback<MouseEnterEvent>(OnButtonHover);
-            
-            return characterCard;
+            return CreateSelectionCard($"character-card-{fileName}", display.Title, display.Subtitle,
+                () => OnCharacterCardClicked(fileName));
         }
 
         private CharacterCardDisplay ResolveCharacterDisplay(string fileName)
@@ -934,7 +926,7 @@ namespace GameCore.UI.MainMenu
 
             CharacterCardDisplay display = ResolveCharacterDisplay(selectedCharacterFileName);
             string displayName = string.IsNullOrEmpty(display.Title) ? selectedCharacterFileName : display.Title;
-            _selectedCharacterNameLabel.text = displayName.ToUpper();
+            _selectedCharacterNameLabel.text = displayName;
         }
 
     }

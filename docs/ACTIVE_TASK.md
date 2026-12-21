@@ -1,3 +1,18 @@
+# UI-09 MainMenu
+
+UI-08 pushed b709d8c. Snapshot 20261221-014009-813. MainMenuView UXML, USS
+and View share the encounter theme and selectable buttons. Preserve existing
+DM host and player join paths. First 1280x720 captures showed small text.
+Increased sizes. Inspected Logs/UI09-{dm,player,exit}.png. NavigationSubmitEvent
+selected Playground, selected a character from four, canceled exit and
+started a connected Playground host. Fresh MainMenu join started a client
+on loopback without a host. 527/527 EditMode passed (Logs/UI09-tests.json).
+MPPM CloneEditorRunNode assertion, clone stuck Launching with Pipeline HTTP
+off after Idle retries. Removed UI09Menu asset, verified default Idle.
+Next verify simultaneous host and player through Playground once the clone
+is accessible. Physical input and standalone unverified. Keep the six gates
+open and party audit paused. Matching builds for inventory and spells.
+
 # UI-08 spellbook
 
 UI-07 pushed as 6a91f66. Snapshot 20261220-211449-865. Empty spell catalog.

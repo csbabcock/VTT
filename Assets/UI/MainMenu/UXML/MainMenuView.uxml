@@ -1,23 +1,25 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="../../Shared/Styles/DiegeticTheme.uss"/>
     <Style src="project://database/Assets/UI/MainMenu/USS/MainMenuView.uss?fileID=7433441132597879392&amp;guid=d18d15f1da68f01429347d099ae25f64&amp;type=3#MainMenuView"/>
     <ui:VisualElement name="root" class="menu-root">
-        <ui:VisualElement name="background-gradient" class="menu-background-gradient"/>
-        <ui:Label name="version-label" class="menu-version-label-top-right"/>
         <ui:VisualElement name="main-container" class="menu-main-container">
             <ui:VisualElement name="sidebar" class="menu-sidebar">
                 <ui:Label name="title-label" text="VTT" class="menu-sidebar-title"/>
                 <ui:VisualElement name="nav-menu" class="menu-nav-menu">
                     <ui:Button name="nav-host" text="Host Session" class="menu-nav-item selected"/>
                     <ui:Button name="nav-join" text="Join Session" class="menu-nav-item"/>
+                    <ui:VisualElement class="menu-spacer"/>
                     <ui:Button name="nav-settings" text="Settings" class="menu-nav-item"/>
                     <ui:Button name="exit-button" text="Exit" class="menu-nav-item menu-exit-button"/>
+                    <ui:Label name="version-label" class="menu-text-muted"/>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="content-area" class="menu-content-area">
                 <ui:VisualElement name="host-content" class="menu-content-panel">
                     <ui:VisualElement name="host-header" class="menu-content-header">
-                        <ui:Label text="HOST SESSION" class="menu-content-header-title"/>
-                        <ui:Label text="Select a map to host" class="menu-content-header-subtitle"/>
+                        <ui:Label text="DUNGEON MASTER" class="menu-role"/>
+                        <ui:Label text="Choose a map" class="menu-content-header-title"/>
+                        <ui:Label text="Start hosting, then share your IP address with your players." class="menu-content-header-subtitle"/>
                     </ui:VisualElement>
                     <ui:ScrollView name="scene-grid-scroll" mode="Vertical" show-horizontal-scroller="false" vertical-scroller-visibility="Auto" class="menu-scene-grid-scroll">
                         <ui:VisualElement name="scene-grid-container" class="menu-scene-grid-container"/>
@@ -29,10 +31,12 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="join-content" class="menu-content-panel" style="display: none;">
                     <ui:VisualElement name="join-header" class="menu-content-header">
-                        <ui:Label text="JOIN SESSION" class="menu-content-header-title"/>
-                        <ui:Label text="Select a character to join with" class="menu-content-header-subtitle"/>
+                        <ui:Label text="PLAYER" class="menu-role"/>
+                        <ui:Label text="Choose a character" class="menu-content-header-title"/>
+                        <ui:Label text="Select a saved character or create one, then enter the host’s IP address." class="menu-content-header-subtitle"/>
                         <ui:Label name="character-status" class="menu-content-header-subtitle" style="display: none; white-space: normal;"/>
                     </ui:VisualElement>
+                    <ui:Button name="create-character-button" text="+  New character" class="menu-button-secondary"/>
                     <ui:ScrollView name="character-grid-scroll" mode="Vertical" show-horizontal-scroller="false" vertical-scroller-visibility="Auto" class="menu-scene-grid-scroll">
                         <ui:VisualElement name="character-grid-container" class="menu-scene-grid-container"/>
                     </ui:ScrollView>
@@ -40,27 +44,26 @@
                         <ui:Label name="selected-character-name" text="No character selected" class="menu-selected-scene-name"/>
                         <ui:TextField name="join-ip-field" label="Host IP" value="127.0.0.1" class="menu-ip-field"/>
                         <ui:VisualElement name="join-buttons" class="menu-join-buttons">
-                            <ui:Button name="create-character-button" text="Create New Character" class="menu-button-secondary"/>
                             <ui:Button name="join-session-button" text="Join Session" enabled="false" class="menu-button-primary"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="settings-content" class="menu-content-panel" style="display: none;">
                     <ui:VisualElement name="settings-header" class="menu-content-header">
-                        <ui:Label text="SETTINGS" class="menu-content-header-title"/>
-                        <ui:Label text="Configure your game preferences" class="menu-content-header-subtitle"/>
+                        <ui:Label text="Settings" class="menu-content-header-title"/>
+                        <ui:Label text="Game preferences" class="menu-content-header-subtitle"/>
                     </ui:VisualElement>
-                    <ui:Label text="Settings menu coming soon..." class="menu-text-muted"/>
+                    <ui:Label text="No settings are available yet." class="menu-text-muted"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="exit-confirmation-dialog" class="menu-dialog-overlay" style="display: none;">
             <ui:VisualElement name="dialog-content" class="menu-dialog-content">
-                <ui:Label text="EXIT GAME" class="menu-dialog-title"/>
-                <ui:Label text="Are you sure you want to exit?" class="menu-dialog-message"/>
+                <ui:Label text="Exit VTT?" class="menu-dialog-title"/>
+                <ui:Label text="This will close the application." class="menu-dialog-message"/>
                 <ui:VisualElement name="dialog-buttons" class="menu-dialog-buttons">
-                    <ui:Button name="dialog-yes" text="YES" class="menu-button-primary"/>
-                    <ui:Button name="dialog-no" text="NO" class="menu-button-primary"/>
+                    <ui:Button name="dialog-yes" text="Exit" class="menu-button-primary"/>
+                    <ui:Button name="dialog-no" text="Cancel" class="menu-button-secondary"/>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
