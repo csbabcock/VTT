@@ -214,6 +214,7 @@ namespace GameCore.Tests.EditMode
             Assert.IsTrue(catalog.TryGetRace("race.dragonborn", out var race));
             _content.Race = race;
             _state.SelectedRaceId = race.id;
+            _state.SelectedRaceChoices["choice.draconic_ancestry"] = "Red";
 
             Assert.IsTrue(_builder.TryBuild("Ada", _state, out var sheet, out var error), error);
             CollectionAssert.AreEqual(new[] { 17, 14, 13, 12, 10, 9 }, new[]
@@ -231,6 +232,47 @@ namespace GameCore.Tests.EditMode
             var breath = race.features.Single(f => f.name == "Breath Weapon");
             StringAssert.Contains("short or long rest", breath.description);
             Assert.IsFalse(race.features.Any(f => f.name == "Gem Flight" || f.name == "Chromatic Warding"));
+        }
+
+        [Test]
+        public void Dragonborn_RequiresAncestryAndKeepsTheChoiceAfterReload()
+        {
+            var catalog = new RulesetContentService("DnD5e");
+            Assert.IsTrue(catalog.TryGetRace("race.dragonborn", out var race));
+            _content.Race = race;
+            _state.SelectedRaceId = race.id;
+            const string id = "choice.draconic_ancestry";
+            var choice = race.selectableChoices.Single(c => c.id == id);
+            CollectionAssert.AreEqual(new[] { "Black", "Blue", "Brass", "Bronze", "Copper",
+                "Gold", "Green", "Red", "Silver", "White" }, choice.options);
+
+            Assert.IsFalse(_builder.TryBuild("Ada", _state, out _, out var missing));
+            StringAssert.Contains("draconic ancestry", missing);
+            _state.SelectedRaceChoices[id] = "Purple";
+            Assert.IsFalse(_builder.TryBuild("Ada", _state, out _, out _));
+            foreach (string color in choice.options)
+            {
+                _state.SelectedRaceChoices[id] = color;
+                Assert.IsTrue(_builder.TryBuild("Ada", _state, out var sheet, out var error), error);
+                var saved = JsonUtility.FromJson<DnD5eCharacterData>(JsonUtility.ToJson(sheet));
+                Assert.AreEqual("Dragonborn", saved.race);
+                Assert.AreEqual(color, saved.raceChoices.Single(c => c.id == id).value);
+                var card = new CharacterFileService.CharacterFileInfo { CharacterData = saved };
+                StringAssert.EndsWith(color + " Dragonborn", CharacterFileService.GetCharacterCardSubtitle(card));
+            }
+        }
+
+        [Test]
+        public void Dragonborn_OlderSavesAndOtherRacesKeepTheirNames()
+        {
+            var data = new DnD5eCharacterData { race = "Dragonborn", raceId = "race.dragonborn", raceChoices = null };
+            Assert.AreEqual("Dragonborn", data.RaceDisplayName);
+            data.raceChoices = new List<CharacterCreationChoice> {
+                new CharacterCreationChoice { id = "choice.draconic_ancestry", value = "Gold" }
+            };
+            data.race = "Human";
+            data.raceId = "race.human";
+            Assert.AreEqual("Human", data.RaceDisplayName);
         }
 
         [Test]

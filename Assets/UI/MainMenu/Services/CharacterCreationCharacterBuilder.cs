@@ -74,10 +74,13 @@ namespace GameCore.UI.MainMenu.Services
             foreach (SelectableChoiceDefinition choice in race.selectableChoices ?? new List<SelectableChoiceDefinition>())
             {
                 if (choice == null || string.IsNullOrEmpty(choice.id)) continue;
-                if (choice.count != 1 || state.SelectedRaceChoices == null ||
+                if (choice.count != 1)
+                    return Fail("Only one option per race choice is currently supported.", out error);
+                if (state.SelectedRaceChoices == null ||
                     !state.SelectedRaceChoices.TryGetValue(choice.id, out string selected) || string.IsNullOrWhiteSpace(selected) ||
                     choice.options == null || choice.options.Count == 0 || !choice.options.Contains(selected, StringComparer.OrdinalIgnoreCase))
-                    return Fail("Complete the race selections. Only one option per choice is currently supported.", out error);
+                    return Fail(string.IsNullOrWhiteSpace(choice.name) ? "Complete the race selections." :
+                        $"Open Race and select {race.name}. {choice.name}.", out error);
             }
             foreach (SelectableChoiceDefinition choice in background.selectableChoices ?? new List<SelectableChoiceDefinition>())
             {

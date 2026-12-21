@@ -395,7 +395,7 @@ def parse_effects(text, features):
     return effects
 
 
-def base_dragonborn(text):
+def base_dragonborn(text, choices):
     # This file appends complete alternate races after the 2014 Languages entry.
     # Bound the input for every mechanical parser, not just the displayed traits.
     base, boundary, _ = text.partition('\nChromatic Dragonborn\n')
@@ -416,20 +416,25 @@ def base_dragonborn(text):
         if heading == 'Draconic Ancestry':
             description, table = body.split('\nDraconic Ancestry\n')
             rows = table.strip().splitlines()[1:]
+            dragons = [row.split('\t')[0].strip() for row in rows]
+            if len(dragons) != 10 or len(set(dragons)) != 10 or not all(d.isalpha() for d in dragons):
+                raise ValueError('Check the Draconic Ancestry table in Dragonborn.txt')
+            choices.append({'id': 'choice.draconic_ancestry', 'type': 'draconicAncestry',
+                            'name': 'Choose a draconic ancestry', 'count': 1, 'options': dragons})
             body = description.strip() + '\n\n' + '\n'.join(row.replace('\t', ' — ') for row in rows)
         features.append({'name': heading, 'description': body})
     return base, features
 
 
 def build_race(name, source_file, text, parent_id='', inherited_text='', inherited_features=None, group_only=False):
+    choices = []
     if source_file == 'Dragonborn.txt':
-        text, own_features = base_dragonborn(text)
+        text, own_features = base_dragonborn(text, choices)
     else:
         own_features = parse_features(text, name)
     features = merge_features(name, inherited_features, own_features)
     merged_text = (inherited_text + '\n' + text).strip()
     fixed, asi_choices = parse_asi(merged_text)
-    choices = []
     effects = parse_effects(merged_text, features)
     parse_languages(merged_text, choices, effects)
     parse_choices(merged_text, choices)

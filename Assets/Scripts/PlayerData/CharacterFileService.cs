@@ -255,7 +255,7 @@ namespace GameCore.PlayerData
             {
                 if (!string.IsNullOrEmpty(subtitle))
                     subtitle += " - ";
-                subtitle += data.race;
+                subtitle += data.RaceDisplayName;
             }
 
             return string.IsNullOrEmpty(subtitle) ? "Click to select" : subtitle;

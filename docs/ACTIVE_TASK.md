@@ -1,3 +1,20 @@
+# Draconic ancestry
+
+Base Dragonborn pushed 0838844. Snapshot 20261221-022404-620. Generate ten
+choices from the ancestry table, require one for new Dragonborn and retain
+it via raceChoices. Display ancestry on join cards and sheet headers. No
+combat effects, migration or save schema changes. Import reproduced 58
+files with existing GUIDs. Created Gold Dragonborn Fighter, checked saved
+JSON, joined virtual host in Playground and checked owner header. Inspected
+Logs/Dragonborn-{open,selected,card,sheet}.png. Removed disposable file, helper
+and scenario. Fixed stale validation after selecting an ancestry. Early Play
+Mode start interrupted test scene restoration. Restored MainMenu and repeated
+missing → Gold with programmatic UI events. Warning cleared. 533/533 EditMode
+passed (Logs/Ancestry-tests.json). Clean MainMenu, default Idle verified.
+Physical input and standalone unverified. Next consider displaying damage
+type and breath shape alongside the chosen ancestry. Keep all six gates open,
+party audit paused and builds matched for inventory and spells.
+
 # Base Dragonborn creation fix
 
 UI-11 pushed 2c0ce9d. Snapshot 20261221-021931-877. import_races.py limits

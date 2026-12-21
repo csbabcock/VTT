@@ -17,7 +17,26 @@
     }
   ],
   "abilityScoreChoices": [],
-  "selectableChoices": [],
+  "selectableChoices": [
+    {
+      "id": "choice.draconic_ancestry",
+      "type": "draconicAncestry",
+      "name": "Choose a draconic ancestry",
+      "count": 1,
+      "options": [
+        "Black",
+        "Blue",
+        "Brass",
+        "Bronze",
+        "Copper",
+        "Gold",
+        "Green",
+        "Red",
+        "Silver",
+        "White"
+      ]
+    }
+  ],
   "mechanicalEffects": [
     {
       "type": "language",

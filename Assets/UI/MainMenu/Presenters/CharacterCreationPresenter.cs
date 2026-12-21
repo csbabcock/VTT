@@ -265,7 +265,10 @@ namespace GameCore.UI.MainMenu
             if (Model.State.SelectedRaceId == raceId)
                 UpdateDetailPanel(Model.State);
             else
+            {
+                _view.SetCreationStatus(string.Empty);
                 Model.SetSelectedRaceId(raceId);
+            }
         }
 
         private void HandleRaceAbilityScoreChoiceSelected(string choiceId, string abilityCode)
@@ -279,6 +282,7 @@ namespace GameCore.UI.MainMenu
         {
             if (!IsValidRaceChoice(Model.State, choiceId, selectedOption))
                 return;
+            _view.SetCreationStatus(string.Empty);
             Model.SetRaceChoice(choiceId, selectedOption);
         }
 

@@ -50,7 +50,7 @@ namespace GameCore.UI.InGame
             {
                 string role = string.IsNullOrWhiteSpace(dnd.characterClass) ? "Adventurer" : dnd.characterClass;
                 string details = $"Level {Mathf.Max(1, dnd.level)} {role}";
-                if (!string.IsNullOrWhiteSpace(dnd.race) && dnd.race != "Unknown") details += $" · {dnd.race}";
+                if (!string.IsNullOrWhiteSpace(dnd.race) && dnd.race != "Unknown") details += $" · {dnd.RaceDisplayName}";
                 CharacterSheetHeaderView.BindStats(root, details, dnd.armorClass, dnd.dexterityModifier,
                     dnd.walkingSpeed > 0 ? dnd.walkingSpeed : 30);
                 CharacterSheetHeaderView.BindHealth(root, dnd.currentHitPoints,

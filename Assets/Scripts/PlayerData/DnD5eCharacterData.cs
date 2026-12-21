@@ -47,6 +47,19 @@ namespace GameCore.PlayerData
         public List<CharacterCreationChoice> classAbilityChoices = new List<CharacterCreationChoice>();
         public List<CharacterCreationChoice> backgroundChoices = new List<CharacterCreationChoice>();
 
+        public string RaceDisplayName
+        {
+            get
+            {
+                if (raceId != "race.dragonborn" || string.IsNullOrWhiteSpace(race)) return race;
+                string ancestry = raceChoices?.Find(c => c?.id == "choice.draconic_ancestry")?.value;
+                if (string.IsNullOrEmpty(ancestry) || ancestry.Length > 16) return race;
+                foreach (char letter in ancestry)
+                    if (!char.IsLetter(letter)) return race;
+                return $"{ancestry} {race}";
+            }
+        }
+
         [Header("Ability Scores")]
         public int strength = 10;
         public int dexterity = 10;

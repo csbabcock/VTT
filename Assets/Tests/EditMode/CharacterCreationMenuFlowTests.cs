@@ -33,6 +33,24 @@ namespace GameCore.Tests.EditMode
         public void TearDown() => Object.DestroyImmediate(_object);
 
         [Test]
+        public void Ancestry_OnlyValidSelectionsClearThePromptAndChangingRaceResetsTheChoice()
+        {
+            const string choice = "choice.draconic_ancestry";
+            Invoke(_presenter, "HandleRaceSelected", "race.dragonborn");
+            _view.SetCreationStatus("Choose a draconic ancestry.");
+            Invoke(_presenter, "HandleRaceChoiceSelected", choice, "Purple");
+            Assert.IsNotEmpty(_status.text);
+            Assert.IsFalse(_presenter.Model.State.SelectedRaceChoices.ContainsKey(choice));
+
+            Invoke(_presenter, "HandleRaceChoiceSelected", choice, "Gold");
+            Assert.AreEqual(DisplayStyle.None, _status.style.display.value);
+            Invoke(_presenter, "HandleRaceSelected", "race.dragonborn");
+            Assert.AreEqual("Gold", _presenter.Model.State.SelectedRaceChoices[choice]);
+            Invoke(_presenter, "HandleRaceSelected", "race.aarakocra");
+            Assert.IsFalse(_presenter.Model.State.SelectedRaceChoices.ContainsKey(choice));
+        }
+
+        [Test]
         public void ConfirmScores_RequiresSixAndProtectsAssignmentsUntilEdited()
         {
             var model = _presenter.Model;
