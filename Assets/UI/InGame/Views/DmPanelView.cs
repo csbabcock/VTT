@@ -196,8 +196,6 @@ namespace GameCore.UI.InGame
             var button = new Button { name = $"dm-player-{actorId}" };
             button.AddToClassList("dm-player-button");
             button.AddToClassList("enc-button");
-            button.AddToClassList("enc-help");
-            button.tooltip = row.DisplayName;
             button.pickingMode = PickingMode.Position;
             button.focusable = true;
             if (row.IsSelected)

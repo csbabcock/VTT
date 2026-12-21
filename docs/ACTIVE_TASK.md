@@ -1,3 +1,22 @@
+# Player mouse and roster follow-up
+
+DM fix pushed as 38be874. Snapshot 20261221-210504-550. Removed redundant
+name tooltip and enc-help on DmPanelView roster buttons. Added checks to
+DmActorSelectionTests. Joined Playground as an in-memory Human Fighter.
+Background Editor blocked input. Used temporary in-memory input settings
+and queued MouseState on dynamic updates. Stealth and Longsword added one
+entry each. Earlier bitfield input experiment threw in UI scheduler, and
+screenshots lagged actual state. Restored settings and restarted. Clean run
+with simulated Tab and mouse input on the joined player verified row vs roll,
+Expertise source, combined attack, AC, Dexterity, HP focus, Damage and Heal
+(20 to 13 to 16). See Logs/NineOwnerFinal{Skill,Attack,Ability}.png.
+Simulated typing did not populate HP, amounts entered via field API.
+Removed TempOwnerMouse, restored original settings asset, clean MainMenu,
+default Idle. 555/555 EditMode passed (Logs/OwnerMouseFinalTests.json).
+Roster tooltip change covered by EditMode, no fresh live DM hover check.
+Next check hardware typing in the HP field and mouse hover in a focused
+Game view or standalone build. No general UI expansion in this iteration.
+
 # DM inspection and mouse checks
 
 Reviewed UI pushed as cfdd044. Snapshot 20261221-205411-930. With permission
@@ -16,8 +35,7 @@ Mouse events queued through Input System, HP amount set through the field API.
 No hardware mouse or standalone check. Removed helper, markers and scenario.
 Default Idle and clean MainMenu. 555/555 EditMode (Logs/InspectFinalTests.json),
 including SwitchingActorsClosesDetailsAndAllowsFirstClickToReopen. Diff check clean.
-Fix uncommitted. Next review roster hover (redundant name tooltip can cover
-filters) and owner mouse interactions before further UI polish.
+Fix pushed as 38be874. See follow-up above.
 
 # Nine UI review tasks
 

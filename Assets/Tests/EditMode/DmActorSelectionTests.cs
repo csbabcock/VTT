@@ -33,6 +33,9 @@ namespace GameCore.Tests.EditMode
             var second = root.Q<Button>("dm-player-102");
             Assert.IsNotNull(first);
             Assert.IsNotNull(second);
+            Assert.AreEqual("First creature", first.Q<Label>(className: "dm-player-row-name").text);
+            Assert.IsTrue(string.IsNullOrEmpty(first.tooltip));
+            Assert.IsFalse(second.ClassListContains("enc-help"));
             Assert.IsTrue(first.ClassListContains("diegetic-button-selected"));
             Assert.IsFalse(second.ClassListContains("diegetic-button-selected"));
             ulong selected = 0;
