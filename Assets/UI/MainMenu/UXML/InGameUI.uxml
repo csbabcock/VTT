@@ -76,6 +76,11 @@
             <ui:ScrollView name="dm-player-list-scroll" class="dm-player-list-scroll">
                 <ui:VisualElement name="dm-player-list" class="dm-player-list" />
             </ui:ScrollView>
+            <ui:Button name="dm-spectate-button" text="Player View" class="dm-spectate-button enc-button" />
+            <ui:VisualElement class="dm-filters">
+                <ui:Button name="dm-combat-menu" text="Turn controls" class="enc-button" />
+                <ui:Button name="dm-tools-menu" text="Enemy tools" class="enc-button" />
+            </ui:VisualElement>
             <ui:VisualElement name="dm-encounter-controls" class="dm-encounter-controls">
                 <ui:Label name="dm-phase" text="Exploration" class="dm-encounter-title" />
                 <ui:Button name="dm-inspect-turn" class="enc-button enc-help" />
@@ -85,8 +90,7 @@
                     <ui:Button name="dm-next-turn-button" text="Next Turn" class="dm-encounter-button enc-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Button name="dm-spectate-button" text="Player View" class="dm-spectate-button enc-button" />
-            <ui:ScrollView name="dm-enemy-scroll" class="dm-enemy-scroll" />
+            <ui:ScrollView name="dm-enemy-scroll" class="dm-enemy-scroll" style="display: none;" />
         </ui:VisualElement>
 
         <!-- DM controls cheat sheet - host/DM only at runtime -->
@@ -189,10 +193,11 @@
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement class="header-row header-stats">
-                    <ui:VisualElement name="ac-container" class="header-row stat-container">
-                        <ui:Label text="AC" class="stat-label" />
-                        <ui:Label name="ac-value" text="—" class="stat-value" />
-                    </ui:VisualElement>
+                    <ui:Button name="ac-container" class="header-row enc-button" tooltip="Armor Class details">
+                        <ui:Label text="AC" class="stat-label" picking-mode="Ignore" />
+                        <ui:Label name="ac-value" text="—" class="stat-value" picking-mode="Ignore" />
+                        <ui:Label name="ac-indicator" text="+" picking-mode="Ignore" />
+                    </ui:Button>
                     <ui:VisualElement name="initiative-container" class="header-row stat-container">
                         <ui:Label text="Initiative" class="stat-label" />
                         <ui:Label name="initiative-value" text="—" class="stat-value" />
@@ -202,6 +207,18 @@
                         <ui:Label name="speed-value" text="— / — ft" class="stat-value" />
                     </ui:VisualElement>
                     <ui:Button name="move-button" class="enc-button" text="Move" />
+                </ui:VisualElement>
+                <ui:VisualElement name="ac-detail" class="enc-card" style="display: none;">
+                    <ui:VisualElement class="header-row ac-line">
+                        <ui:Label text="Armor Class" class="overview-title" />
+                        <ui:Label name="ac-total" class="overview-title" />
+                    </ui:VisualElement>
+                    <ui:Label text="An attack usually hits if its total reaches your AC." class="action-hint" />
+                    <ui:VisualElement class="header-row ac-line">
+                        <ui:Label text="Unarmored reference" />
+                        <ui:Label name="ac-reference" />
+                    </ui:VisualElement>
+                    <ui:Label name="ac-note" class="action-description" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -382,25 +399,7 @@
                         </ui:Button>
                     </ui:VisualElement>
 
-                    <!-- Actions & Attacks -->
-                    <ui:Label text="Actions" class="section-title" />
-                    <ui:VisualElement name="actions-list" class="actions-list">
-                        <ui:Button name="action-attack" class="action-button" text="Attack" />
-                        <ui:Button name="action-dash" class="action-button" text="Dash" />
-                        <ui:Button name="action-disengage" class="action-button" text="Disengage" />
-                        <ui:Button name="action-dodge" class="action-button" text="Dodge" />
-                        <ui:Button name="action-help" class="action-button" text="Help" />
-                        <ui:Button name="action-hide" class="action-button" text="Hide" />
-                        <ui:Button name="action-ready" class="action-button" text="Ready" />
-                        <ui:Button name="action-search" class="action-button" text="Search" />
-                        <ui:Button name="action-use-object" class="action-button" text="Use Object" />
-                    </ui:VisualElement>
-
-                    <ui:Label text="Attacks" class="section-title" />
-                    <ui:VisualElement name="attacks-list" class="actions-list">
-                        <ui:Button name="attack-longsword" class="attack-button" text="Attack" />
-                        <ui:Button name="attack-shortbow" class="attack-button" text="Attack" />
-                    </ui:VisualElement>
+                    <ui:Button name="overview-actions" class="enc-button action-shortcut" text="Explore combat actions" />
 
                     <!-- Spells -->
                     <ui:VisualElement class="overview-row">
@@ -544,26 +543,9 @@
                     </ui:VisualElement>
                 </ui:ScrollView>
 
-                <!-- TAB 2: Actions & Attacks -->
+                <!-- TAB 2: Actions -->
                 <ui:ScrollView name="tab-actions-content" class="charsheet-tab-panel">
-                    <ui:Label text="Actions" class="section-title" />
-                    <ui:VisualElement name="actions-list" class="actions-list">
-                        <ui:Button name="action-attack" class="action-button" text="Attack" />
-                        <ui:Button name="action-dash" class="action-button" text="Dash" />
-                        <ui:Button name="action-disengage" class="action-button" text="Disengage" />
-                        <ui:Button name="action-dodge" class="action-button" text="Dodge" />
-                        <ui:Button name="action-help" class="action-button" text="Help" />
-                        <ui:Button name="action-hide" class="action-button" text="Hide" />
-                        <ui:Button name="action-ready" class="action-button" text="Ready" />
-                        <ui:Button name="action-search" class="action-button" text="Search" />
-                        <ui:Button name="action-use-object" class="action-button" text="Use Object" />
-                    </ui:VisualElement>
-
-                    <ui:Label text="Attacks" class="section-title" />
-                    <ui:VisualElement name="attacks-list" class="actions-list">
-                        <ui:Button name="attack-longsword" class="attack-button" text="Attack" />
-                        <ui:Button name="attack-shortbow" class="attack-button" text="Attack" />
-                    </ui:VisualElement>
+                    <ui:VisualElement name="action-guide" />
                 </ui:ScrollView>
 
                 <!-- TAB 3: Spells -->

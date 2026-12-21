@@ -76,8 +76,23 @@ namespace GameCore.UI.InGame
             _turn = WireButton(root, "dm-inspect-turn", InspectTurn);
             if (_turn != null) _turn.enableRichText = false;
             Enemies.Initialize(_panel.Q("dm-enemy-scroll") ?? _panel);
+            WireButton(root, "dm-combat-menu", () => ShowEnemyTools(false));
+            WireButton(root, "dm-tools-menu", () => ShowEnemyTools(true));
+            ShowEnemyTools(false);
 
             SetVisible(false);
+        }
+
+        private void ShowEnemyTools(bool show)
+        {
+            var tools = _panel.Q("dm-enemy-scroll");
+            var turns = _panel.Q("dm-encounter-controls");
+            if (tools == null || turns == null) return;
+            if (!show) Enemies.Cancel();
+            tools.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            turns.style.display = show ? DisplayStyle.None : DisplayStyle.Flex;
+            _panel.Q<Button>("dm-combat-menu")?.EnableInClassList("dm-filter-active", !show);
+            _panel.Q<Button>("dm-tools-menu")?.EnableInClassList("dm-filter-active", show);
         }
 
         public void SetVisible(bool visible)
@@ -169,7 +184,7 @@ namespace GameCore.UI.InGame
                 }
             }
             if (_playerList.childCount > 0) return;
-            var empty = new Label(filter == Filter.Enemies ? "No enemies yet. Use Add enemy below."
+            var empty = new Label(filter == Filter.Enemies ? "No enemies yet. Open Enemy tools to add one."
                 : filter == Filter.Players ? "No players connected." : "No participants yet.");
             empty.AddToClassList("dm-empty-label");
             _playerList.Add(empty);

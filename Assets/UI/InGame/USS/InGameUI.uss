@@ -242,6 +242,34 @@
     min-height: 42px;
 }
 
+#ac-container {
+    margin: 0;
+    padding: 0 6px;
+    height: 34px;
+}
+
+#ac-indicator {
+    color: var(--enc-gold);
+    margin-left: 5px;
+}
+
+#ac-detail {
+    margin-top: 5px;
+    padding: 8px 12px;
+}
+
+.ac-line, .attack-source {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 26px;
+}
+
+#ac-note {
+    margin: 4px 0 0;
+    font-size: var(--enc-body);
+}
+
 .stat-value {
     margin-left: 6px;
     color: var(--enc-text);
@@ -579,55 +607,114 @@
 }
 
 /* Actions Tab */
-.actions-list {
-    flex-direction: column;
-    margin-bottom: var(--vtt-spacing-large);
+.attack-headings {
+    flex-direction: row;
+    color: var(--enc-muted);
+    font-size: var(--enc-body);
+    padding: 0 57px 0 13px;
 }
 
-.actions-list > * {
-    margin-bottom: var(--vtt-spacing-small);
+.attack-title {
+    flex-grow: 1;
+    -unity-text-align: middle-left;
 }
 
-.action-button {
-    width: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
-    border-radius: var(--vtt-radius-medium);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    color: var(--vtt-text-main);
+.attack-range, .attack-hit, .attack-damage {
+    width: 74px;
+    -unity-text-align: middle-center;
+}
+
+.attack-hit {
+    width: 58px;
+}
+
+.attack-damage {
+    width: 92px;
+}
+
+.action-choice .attack-hit, .action-choice .attack-damage, #hit-source, #damage-source {
+    color: var(--enc-gold);
+}
+
+.attack-source {
+    margin-bottom: 5px;
+    font-size: var(--enc-body);
+}
+.action-hint, .action-purpose {
+    color: var(--enc-muted);
+    font-size: var(--enc-body);
+    white-space: normal;
+}
+
+.action-hint {
+    margin: 5px 0 10px;
+}
+
+.action-groups, .action-choice, .action-line {
+    flex-direction: row;
+    align-items: center;
+}
+
+.action-groups {
+    margin-bottom: 8px;
+    justify-content: space-between;
+}
+
+.enc-button.action-group, .enc-button.action-shortcut {
+    margin: 3px 0;
+}
+
+.enc-button.action-group {
+    padding: 0 7px;
+    flex-grow: 1;
+    margin-right: 4px;
+}
+
+#action-guide .enc-button.enc-primary:active {
+    background-color: var(--enc-panel);
+    color: var(--enc-gold);
+    border-color: var(--enc-gold);
+}
+
+.enc-button.action-choice {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 3px 0;
+    min-height: 44px;
+    height: auto;
+    padding: 8px 12px;
+    -unity-font-style: bold;
+}
+
+.action-choice .action-purpose {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 10px;
+    -unity-font-style: normal;
+    -unity-text-align: middle-right;
+}
+
+.enc-button.action-help {
+    margin: 3px 0 3px 6px;
+    width: 38px;
+    height: 44px;
+    padding: 0;
+    color: var(--enc-muted);
+}
+
+.action-help.action-open {
+    color: var(--enc-gold);
+    border-color: var(--enc-gold);
+}
+
+.action-detail {
+    margin-bottom: 6px;
+}
+
+.action-description {
+    white-space: normal;
     font-size: 16px;
-    padding: var(--vtt-spacing-small) var(--vtt-spacing-medium);
-    margin-bottom: var(--vtt-spacing-small);
-    justify-content: flex-start;
-    transition-duration: 0.2s;
-    transition-property: scale, background-color, border-color;
-}
-
-.action-button:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-color: var(--vtt-accent-primary);
-    scale: 1.05;
-}
-
-.attack-button {
-    width: 100%;
-    background-color: rgba(0, 0, 0, 0.3);
-    border-radius: var(--vtt-radius-medium);
-    border-width: 1px;
-    border-color: var(--vtt-border-color);
-    color: var(--vtt-text-main);
-    font-size: 16px;
-    padding: var(--vtt-spacing-small) var(--vtt-spacing-medium);
-    margin-bottom: var(--vtt-spacing-small);
-    justify-content: flex-start;
-    transition-duration: 0.2s;
-    transition-property: scale, background-color, border-color;
-}
-
-.attack-button:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-    border-color: #ef4444; /* Red for attacks */
-    scale: 1.05;
+    color: var(--enc-text);
 }
 
 /* Spellbook */
@@ -900,6 +987,97 @@
     -unity-text-align: middle-center;
     font-size: 19px;
     -unity-font-style: bold;
+}
+
+.game-log-entries .game-log-card.weapon-card {
+    background-color: transparent;
+    border-width: 0;
+}
+
+.weapon-card .game-log-card-header {
+    background-color: transparent;
+    padding: 0 1px 2px;
+    border-width: 0;
+}
+
+.weapon-card .game-log-character-name {
+    color: var(--enc-muted);
+    font-size: 15px;
+}
+
+.weapon-result {
+    flex-direction: row;
+    align-items: center;
+    background-color: #152432;
+    color: #65cfff;
+    border-color: #398fc2;
+    border-width: 1px;
+    border-radius: 10px;
+    margin: 2px 0;
+    padding: 5px 10px;
+    min-height: 52px;
+    flex-shrink: 0;
+}
+
+.weapon-result.damage-result, .log-attack-miss .weapon-result {
+    color: #ff9589;
+    border-color: #be6867;
+    background-color: #29212b;
+}
+
+.log-attack-critical .weapon-result {
+    border-color: var(--enc-gold);
+    color: var(--enc-gold);
+}
+
+.weapon-card .weapon-result:hover, .weapon-card .weapon-result:focus {
+    border-color: var(--enc-text);
+}
+
+.weapon-result.expanded {
+    min-height: 66px;
+}
+
+.roll-die {
+    width: 28px;
+    height: 28px;
+    margin-right: 12px;
+}
+
+.roll-caption {
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+}
+
+.roll-label {
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+.roll-formula {
+    color: var(--enc-muted);
+    font-size: 15px;
+}
+
+.roll-math {
+    font-size: 20px;
+    color: var(--enc-text);
+    margin-right: 14px;
+}
+
+.roll-total {
+    width: 68px;
+    color: var(--enc-text);
+    border-left-width: 1px;
+    border-left-color: #738091;
+    font-size: 28px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.roll-indicator {
+    width: 14px;
+    font-size: 18px;
 }
 
 .combat-summary {

@@ -1,11 +1,58 @@
 using GameCore.Combat.Models;
 using GameCore.UI.InGame.Services;
+using GameCore.UI.InGame.Models;
+using GameCore.UI.InGame;
+using UnityEngine.UIElements;
 using NUnit.Framework;
 
 namespace GameCore.Tests.EditMode
 {
     public sealed class CombatLogOutcomeTests
     {
+        [TestCase(15, "DAMAGE", "1d8+3", "5 + 3", 8)]
+        [TestCase(20, "CRIT DAMAGE", "2d8+3", "5 + 4 + 3", 12)]
+        [TestCase(1, "MISS", "1d20+6", "1 + 6", 7)]
+        public void ManualWeaponRoll_ShowsBothResultsUnlessNaturalOne(int natural, string label, string formula, string math, int total)
+        {
+            var attack = new RollResult
+            {
+                RollType = "Longsword Attack", NumberOfDice = 1, DieType = 20, DieResults = new() { natural },
+                Modifier = 6, Total = natural + 6, IsCritical = natural == 20, IsCriticalMiss = natural == 1
+            };
+            var damage = new RollResult
+            {
+                RollType = "Longsword Damage", NumberOfDice = natural == 20 ? 2 : 1, DieType = 8,
+                DieResults = natural == 20 ? new() { 5, 4 } : new() { 5 }, Modifier = 3, Total = natural == 20 ? 12 : 8
+            };
+            var entry = new GameLogService().FormatAttackRoll(attack, natural == 1 ? null : damage);
+            Assert.IsNull(entry.CombatSummary);
+            Assert.AreEqual(natural == 1 ? 1 : 2, entry.WeaponRolls.Length);
+            Assert.AreEqual(natural + 6, entry.WeaponRolls[0].Total);
+            var last = entry.WeaponRolls[^1];
+            Assert.AreEqual(label, last.Label);
+            Assert.AreEqual(formula, last.Formula);
+            Assert.AreEqual(math, last.Breakdown);
+            Assert.AreEqual(total, last.Total);
+
+            using var host = new UiToolkitTestHost();
+            var root = WeaponRollView.Build(entry.WeaponRolls);
+            host.Attach(root);
+            Assert.AreEqual(entry.WeaponRolls.Length, root.childCount);
+            foreach (var row in root.Children())
+                Assert.AreEqual(DisplayStyle.None, row.Q<Label>(className: "roll-math").style.display.value);
+            var button = root.Q<Button>(natural == 1 ? "hit-result" : "damage-result");
+            foreach (var expected in new[] { DisplayStyle.Flex, DisplayStyle.None })
+            {
+                using var submit = NavigationSubmitEvent.GetPooled();
+                submit.target = button;
+                button.SendEvent(submit);
+                Assert.AreEqual(expected, button.Q<Label>(className: "roll-math").style.display.value);
+                Assert.AreEqual(expected, button.Q<Label>(className: "roll-formula").style.display.value);
+                if (natural != 1)
+                    Assert.AreEqual(DisplayStyle.None, root[0].Q<Label>(className: "roll-math").style.display.value);
+            }
+        }
+
         [TestCase(1)]
         [TestCase(8)]
         public void Miss_IsVisibleInRollCard_WithRollTotalPreserved(int naturalRoll)
@@ -13,6 +60,7 @@ namespace GameCore.Tests.EditMode
             var outcome = AttackOutcome.Miss(naturalRoll, naturalRoll + 3, 16);
             var result = CombatActionResult.Completed(outcome, "Attacker", "Target", "Unarmed Strike");
             var entry = new GameLogService().FormatCombatAttackRoll(result);
+            Assert.IsNull(entry.WeaponRolls);
             Assert.AreEqual("TO HIT - MISS", entry.SubActionType);
             Assert.AreEqual(naturalRoll + 3, entry.Result);
             Assert.AreEqual("log-attack-miss", entry.CssClass);

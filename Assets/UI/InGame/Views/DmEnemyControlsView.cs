@@ -76,7 +76,7 @@ namespace GameCore.UI.InGame
             _confirmation.schedule.Execute(() => _confirmation.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(_confirmation));
         }
 
-        private void Cancel()
+        internal void Cancel()
         {
             _pending = Pending.None;
             _confirmation.style.display = DisplayStyle.None;

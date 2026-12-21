@@ -5,6 +5,21 @@ using System.Text;
 
 namespace GameCore.UI.InGame.Services
 {
+    public readonly struct WeaponRollPart
+    {
+        public readonly string Label, Formula, Breakdown;
+        public readonly int DieType, Total;
+
+        public WeaponRollPart(string label, int dieType, FormattedLogEntry roll)
+        {
+            Label = label;
+            DieType = dieType;
+            Total = roll.Result.Value;
+            Formula = roll.DiceFormula;
+            Breakdown = roll.DiceBreakdown;
+        }
+    }
+
     /// <summary>
     /// Result of formatting a log entry, containing structured data for display.
     /// </summary>
@@ -12,6 +27,7 @@ namespace GameCore.UI.InGame.Services
     {
         public string CombatSummary;
         public string CombatDetail;
+        public WeaponRollPart[] WeaponRolls;
         public string CharacterName;
         public string ActionType; // e.g., "ARCANA", "INVESTIGATION", "ATTACK"
         public string SubActionType; // e.g., "CHECK", "ROLL", "HEAL"
@@ -153,21 +169,28 @@ namespace GameCore.UI.InGame.Services
                 cssClass = "log-attack-miss";
             }
 
-            // Build full message with damage if applicable
+            // This roll has no target AC. Display the dice without declaring a hit or applying HP.
+            var hit = new WeaponRollPart(attackRoll.IsCriticalMiss ? "MISS" : "TO HIT", attackRoll.DieType, attackFormatted);
+            WeaponRollPart[] rolls;
             var sb = new StringBuilder(attackFormatted.FullMessage);
-            if (damageRoll.HasValue)
+            if (damageRoll.HasValue && !attackRoll.IsCriticalMiss)
             {
                 var damage = damageRoll.Value;
+                var damagePart = new WeaponRollPart(attackRoll.IsCritical ? "CRIT DAMAGE" : "DAMAGE",
+                    damage.DieType, FormatRollResult(damage));
+                rolls = new[] { hit, damagePart };
                 sb.Append($" → Damage: {damage.Total}");
             }
-            else if (attackRoll.IsCriticalMiss)
+            else
             {
-                sb.Append(" → Miss");
+                rolls = new[] { hit };
+                if (attackRoll.IsCriticalMiss) sb.Append(" → Miss");
             }
 
             return new FormattedLogEntry
             {
                 CharacterName = attackFormatted.CharacterName,
+                WeaponRolls = rolls,
                 ActionType = attackFormatted.ActionType,
                 SubActionType = "ATTACK",
                 DiceFormula = attackFormatted.DiceFormula,

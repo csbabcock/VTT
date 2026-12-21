@@ -61,6 +61,7 @@ namespace GameCore.UI.InGame
         {
             return new Dictionary<string, string>
             {
+                { "action-attack", "Unarmed Strike" },
                 { "attack-longsword", "Longsword" },
                 { "attack-shortbow", "Shortbow" }
             };

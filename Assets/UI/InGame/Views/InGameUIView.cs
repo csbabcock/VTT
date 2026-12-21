@@ -660,20 +660,9 @@ namespace GameCore.UI.InGame
             WireSkillButton("skill-stealth", "Stealth");
             WireSkillButton("skill-survival", "Survival");
 
-            // Wire up action buttons
-            WireActionButton("action-attack", "Attack");
-            WireActionButton("action-dash", "Dash");
-            WireActionButton("action-disengage", "Disengage");
-            WireActionButton("action-dodge", "Dodge");
-            WireActionButton("action-help", "Help");
-            WireActionButton("action-hide", "Hide");
-            WireActionButton("action-ready", "Ready");
-            WireActionButton("action-search", "Search");
-            WireActionButton("action-use-object", "Use Object");
-
-            // Wire up attack buttons
-            WireAttackButton("attack-longsword", "Longsword");
-            WireAttackButton("attack-shortbow", "Shortbow");
+            WireButtons("overview-actions", () => TabClicked?.Invoke(2));
+            WireButtons("ac-container", () => CharacterSheetHeaderView.ToggleArmor(_root));
+            SheetActionsView.Build(_root, action => ActionClicked?.Invoke(action), weapon => AttackClicked?.Invoke(weapon));
 
             // Wire up rest buttons
             WireButtons("short-rest-recharge", () => RestClicked?.Invoke(RestKind.ShortRest));
@@ -1077,23 +1066,6 @@ namespace GameCore.UI.InGame
             WireButtons(buttonName, () => SkillClicked?.Invoke(skillName));
         }
 
-        /// <summary>
-        /// Wires up an action button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireActionButton(string buttonName, string actionName)
-        {
-            WireButtons(buttonName, () => ActionClicked?.Invoke(actionName));
-        }
-
-        /// <summary>
-        /// Wires up an attack button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireAttackButton(string buttonName, string attackName)
-        {
-            WireButtons(buttonName, () => AttackClicked?.Invoke(attackName));
-        }
 
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm)
         {

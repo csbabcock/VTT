@@ -1,4 +1,3 @@
-using GameCore.UI.InGame.Models;
 using GameCore.PlayerData;
 using GameCore.PlayerData.Rulesets;
 using GameCore.PlayerData.Rulesets.Definitions;
@@ -53,6 +52,7 @@ namespace GameCore.UI.InGame
                 if (!string.IsNullOrWhiteSpace(dnd.race) && dnd.race != "Unknown") details += $" · {dnd.RaceDisplayName}";
                 CharacterSheetHeaderView.BindStats(root, details, dnd.armorClass, dnd.dexterityModifier,
                     dnd.walkingSpeed > 0 ? dnd.walkingSpeed : 30);
+                CharacterSheetHeaderView.BindArmor(root, dnd);
                 CharacterSheetHeaderView.BindHealth(root, dnd.currentHitPoints,
                     CharacterHitPoints.GetDisplayMaxHp(dnd), dnd.temporaryHitPoints);
             }
@@ -181,86 +181,36 @@ namespace GameCore.UI.InGame
             return true;
         }
 
-        /// <summary>
-        /// Updates all attack buttons using the ruleset adapter.
-        /// </summary>
         private static void UpdateAttacks(VisualElement root, ICharacterDataAdapter adapter,
             IRulesetCalculator calculator, object rulesetData)
         {
-            var attackMapping = CharacterSheetUIMapper.GetAttackMapping();
-
-            foreach (var kvp in attackMapping)
+            var guide = root.Q("action-guide");
+            if (guide == null) return;
+            foreach (var entry in CharacterSheetUIMapper.GetAttackMapping())
             {
-                string buttonName = kvp.Key;
-                string weaponName = kvp.Value;
+                var row = guide.Q<Button>(entry.Key);
+                var detail = guide.Q("detail-" + entry.Key);
+                if (row == null || detail == null) continue;
 
-                var buttons = root.Query<Button>(name: buttonName).ToList();
-
-                foreach (var button in buttons)
-                {
-                    WeaponData weaponData = adapter.GetWeaponData(weaponName, rulesetData, calculator);
-                    UpdateAttackButton(button, weaponData, calculator);
-                }
+                var weapon = adapter.GetWeaponData(entry.Value, rulesetData, calculator);
+                var properties = calculator.GetWeaponProperties(entry.Value);
+                if (!properties.HasValue || weapon == null) continue;
+                var props = properties.Value;
+                string ability = weapon.AbilityName;
+                int modifier = weapon.DamageModifier;
+                int proficiency = weapon.ProficiencyBonus;
+                string training = proficiency == 0 ? "" : $"   {proficiency:+0;-0} proficiency";
+                string basis = weapon.DamageDice == 0 ? props.FlatBaseDamage.ToString()
+                    : $"{weapon.DamageDice}d{weapon.DamageDieType}";
+                string damage = weapon.DamageDice == 0
+                    ? Mathf.Max(0, props.FlatBaseDamage + modifier).ToString()
+                    : basis + (modifier == 0 ? "" : modifier.ToString("+0;-0"));
+                row.Q<Label>("hit").text = weapon.AttackBonus.ToString("+0;-0;+0");
+                row.Q<Label>("damage").text = damage;
+                detail.Q<Label>("hit-source").text = $"1d20   {weapon.AbilityModifier:+0;-0;+0} {ability}{training}";
+                detail.Q<Label>("damage-source").text =
+                    $"{basis}   {modifier:+0;-0;+0} {ability}   ·   {props.DamageType}";
             }
-        }
-
-        /// <summary>
-        /// Updates a single attack button.
-        /// </summary>
-        private static void UpdateAttackButton(Button button, WeaponData weaponData, IRulesetCalculator calculator)
-        {
-            if (button == null || weaponData == null)
-                return;
-
-            string attackBonusText = weaponData.AttackBonus >= 0
-                ? $"+{weaponData.AttackBonus}"
-                : weaponData.AttackBonus.ToString();
-
-            string damageText = FormatDamage(weaponData, calculator);
-            string newText = $"{weaponData.WeaponName} {attackBonusText} ({damageText})";
-
-            button.text = newText;
-        }
-
-        /// <summary>
-        /// Formats damage string.
-        /// </summary>
-        private static string FormatDamage(WeaponData weaponData, IRulesetCalculator calculator)
-        {
-            var properties = calculator.GetWeaponProperties(weaponData.WeaponName);
-
-            if (weaponData.DamageDice == 0
-                && properties.HasValue
-                && properties.Value.FlatBaseDamage > 0)
-            {
-                string baseText = properties.Value.FlatBaseDamage.ToString();
-                string modifierText = weaponData.DamageModifier != 0
-                    ? weaponData.DamageModifier >= 0
-                        ? $"+{weaponData.DamageModifier}"
-                        : weaponData.DamageModifier.ToString()
-                    : string.Empty;
-
-                string damageType = properties.Value.DamageType?.ToLower() ?? "damage";
-                return $"{baseText}{modifierText} {damageType}";
-            }
-
-            if (weaponData.DamageDice == 0)
-            {
-                return "0 damage";
-            }
-
-            string diceText = $"{weaponData.DamageDice}d{weaponData.DamageDieType}";
-            string diceModifierText = weaponData.DamageModifier != 0
-                ? weaponData.DamageModifier >= 0
-                    ? $"+{weaponData.DamageModifier}"
-                    : weaponData.DamageModifier.ToString()
-                : string.Empty;
-
-            string diceDamageType = properties.HasValue
-                ? properties.Value.DamageType?.ToLower() ?? "damage"
-                : "damage";
-
-            return $"{diceText}{diceModifierText} {diceDamageType}";
         }
     }
 }

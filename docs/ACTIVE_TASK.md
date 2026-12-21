@@ -1,3 +1,83 @@
+# Visual weapon rolls
+
+Snapshot 20261221-111452-928. User wants separate visual hit and damage
+results with fewer words like supplied reference. Keep one-click rolling,
+one entry per attack, optional math and no duplicate map notice.
+GameLogService emits WeaponRollPart data. GameLogView groups separate
+WeaponRollView results. CombatLogOutcomeTests covers independent expansion,
+criticals and misses. 544/544 passed (Logs/DiceTests.json). MainMenu
+restored. Restarted stalled MPPM, joined Playground and verified one
+entry per attack, no notice, optional independent damage math, d20/d6/d8
+icons. Fixed duplicate critical border via USS and rechecked in play.
+720p Logs/ActionsDice{Normal,Expanded,Math}.png. Temporary setup removed.
+Programmatic input, no standalone run. Next consider the same optional
+breakdown for skills. User wants minimal text and immediate actions.
+Uncommitted for review. Six gates open, party audit paused.
+
+# One-click actions
+
+Snapshot 20261221-110627-673. User correction supersedes preview-first
+behavior. Main buttons act immediately, help and roll math only on request.
+No duplicate map notice for manual weapon rolls. Preserve targeting, DM
+adjudication, optional AC and menu work. SheetActionsView separates the
+action and help buttons. GameLogView offers per-roll Details, InGameUIView
+suppresses the manual result overlay. Updated routing and log tests.
+544/544 passed (Logs/QuickTests.json), MainMenu clean after test run.
+First MPPM launch stalled, restart worked. Joined Playground, verified
+five submissions including keyboard navigation handler produced five
+entries, no notice or automatic expansion. Help and first log Details
+opened independently without extra rolls. Inspected 720p screenshots
+Logs/ActionsQuick{,Help,Final}.png. Removed helper and scenario.
+Programmatic input only, no standalone rerun. Next apply direct rolls
+and optional help to Skills. Keep changes uncommitted for review.
+
+# Compact attacks, Armor Class and DM tools
+
+Snapshot 20261221-104105-975. Continue uncommitted Actions work. User
+prefers compact numbers like the two visual references, modifier sources
+on selection, a combined roll and dedicated DM menus. Keep the roster
+available. AC is a saved total without an equipment ledger, so label the
+unarmored comparison separately. DnD5eCharacterDataAdapter, WeaponData
+and sheet views show dice, ability and proficiency. DmPanelView switches
+turn controls / enemy tools and cancels pending confirmation. First run
+found AC toggle assumed inline style resolved in detached trees. Fixed
+initial state. 541/541 EditMode passed (Logs/StatsFinalTests.json).
+MainMenu restored. Joined DM inspection in Playground showed 17 AC,
+12 unarmored reference and correct +6 / 1d8+3 sword. Checked both menus
+in Logs/Actions{Stats,Armor}.png. Logs/ActionsCombined.png showed only
+attack total despite damage in fallback text. GameLogService now uses
+the visible summary and detail with conditional damage. CombatLogOutcomeTests
+covers normal, critical and natural 1. 544/544 passed in Logs/StatsLogTests.json.
+After tests MPPM stalled, stop/restart worked. Joined again and inspected
+Logs/Actions{HitLog,FinalArmor}.png at 720p. To hit 8 (2+6), damage on
+hit 7 (4+3). Removed helper, flag and scenario. Programmatic interaction,
+no physical input or standalone run. No equipment automation or save changes.
+Next apply compact totals and optional modifier sources to Skills.
+Uncommitted, six gates open, party audit paused.
+
+# Beginner-friendly Actions
+
+Base 668332f, snapshot 20261221-102345-987. User wants a minimal,
+modular sheet with D&D Beyond-style explanations of each action. Assume
+no rules knowledge and avoid overwhelming any page. Remove duplicated
+Overview actions. Preview safely before targeting, rolling or logging.
+SheetActionsView, InGameUIView, CharacterSheetUIUpdater, InGameUI.uxml
+and USS show one group and at most one expanded preview. Preserved attack
+targeting, weapon dice, Dash and log-only actions. CharacterSheetTabsViewTests
+checks previews and command routing. 539/539 EditMode passed
+(Logs/ActionsTests.json). MainMenu restored. MPPM stalled on first start
+after tests, stop and restart worked. Joined Playground with in-memory
+Blue Fighter, Overview shortcut, Longsword roll, Use Object log entry and
+unarmed targeting prompt confirmed via NavigationSubmitEvent. Inspected
+Logs/Actions{Sword,Object,Dodge,Ready}.png at 720p. Found brief low
+contrast on pressed group. Fixed active colors and simplified log label.
+539/539 EditMode passed again (Logs/ActionsFinalTests.json). Second join
+confirmed pressed colors and Ready example (Logs/ActionsColors.txt and
+Logs/ActionsFinalReady.png). Temporary helper and scenario removed.
+No physical input or standalone run. No new automation or equipment
+binding. Next apply plain-language use cases and safe previews to Skills.
+Six gates open, party audit paused. Uncommitted for review.
+
 # Overview death saves
 
 Base 19a0214, snapshot 20261221-100210-700. Joined Playground with

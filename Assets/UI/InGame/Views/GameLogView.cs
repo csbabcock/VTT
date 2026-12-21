@@ -211,10 +211,13 @@ namespace GameCore.UI.InGame
             card.pickingMode = PickingMode.Ignore;
 
             var cardHeader = CreateLogEntryHeader(entry, card);
-            var mainContent = CreateLogEntryContent(entry);
-
             card.Add(cardHeader);
-            card.Add(mainContent);
+            if (entry.WeaponRolls != null)
+            {
+                card.AddToClassList("weapon-card");
+                card.Add(WeaponRollView.Build(entry.WeaponRolls));
+            }
+            else card.Add(CreateLogEntryContent(entry));
 
             return card;
         }
@@ -226,7 +229,7 @@ namespace GameCore.UI.InGame
 
             if (!string.IsNullOrEmpty(entry.CharacterName))
             {
-                string title = string.IsNullOrEmpty(entry.CombatSummary)
+                string title = entry.WeaponRolls == null && string.IsNullOrEmpty(entry.CombatSummary)
                     ? entry.CharacterName
                     : $"{entry.CharacterName}   ·   {entry.ActionType}";
                 var characterNameLabel = new Label(title) { enableRichText = false };
