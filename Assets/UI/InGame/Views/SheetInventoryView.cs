@@ -37,9 +37,11 @@ namespace GameCore.UI.InGame
                     }
                 }
             }
-            var row = root.Q("overview-inventory");
-            if (row != null) row.style.display = worn + packed > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            if (preview != null) preview.style.display = worn > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            Show(root.Q("overview-inventory"), worn + packed > 0);
+            Show(preview, worn > 0);
+            Show(root.Q("inventory-empty"), worn + packed == 0);
+            Show(root.Q("equipped-section"), worn > 0);
+            Show(root.Q("carried-section"), packed > 0);
             SetText(root, "inventory-summary", (worn, packed) switch
             {
                 (0, 0) => string.Empty,
@@ -49,12 +51,15 @@ namespace GameCore.UI.InGame
             });
             SetText(root, "equipped-count", Entries(worn));
             SetText(root, "carried-count", Entries(packed));
-            if (worn == 0) equipped?.Add(Hint("No equipped items."));
-            if (packed == 0) carried?.Add(Hint("No carried items."));
             if (worn > 3) preview?.Add(Hint($"View {worn - 3} more in Inventory."));
         }
 
-        private static string Entries(int count) => count == 1 ? "1 entry" : $"{count} entries";
+        private static void Show(VisualElement element, bool visible)
+        {
+            if (element != null) element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private static string Entries(int count) => count > 1 ? $"{count} entries" : string.Empty;
 
         private static void SetText(VisualElement root, string name, string text)
         {

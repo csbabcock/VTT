@@ -1,3 +1,27 @@
+# Dedicated Spells and Inventory tabs
+
+Overview pushed as 2e374ba. Snapshot 20261222-023145-376. SheetSpellbookView,
+SheetInventoryView and InGameUI.uxml keep one empty message, on-demand help
+and permission-aware Manage buttons. Hide empty gear groups. Filter only
+when useful and clear a no-match search in one click. Added rebinding and
+filter tests in CharacterSheetTabsViewTests. Joined Playground as owner,
+opened and cancelled both editors. Used detached records for populated
+visual checks. First preview showed redundant single entries and ambiguous
+Show all wording. Removed single-entry counts and kept Prepared only as a
+highlighted toggle. Clear filters restored all three example spells.
+See Logs/TabCheck{EmptySpells,EmptyInventory,Spells,FinalFilter,FinalGear}.png.
+Known CloneEditorRunNode assertion and stalled restart recovered on retry.
+Removed TempTabCheck. Default Idle, clean MainMenu, 559/559 EditMode passed
+(Logs/TabCheckTests.json). No standalone, DM or save round trip this pass.
+Reviewed for commit. Finish this UI pass with the Spells and Inventory
+Manage editors, then resume S-04. Use compact controls, short labels and
+on-demand instructions. Verify adding, editing, removing, cancelling and
+saving disposable records, including empty and populated layouts and the
+existing permissions. Follow [interaction guidance](ui/INTERACTIONS.md).
+Avoid extending the UI pass into unrelated polish. See the S-04 checkpoint
+at the end of this file for Fighter Indomitable tracking and long-rest reset.
+Keep all six gates open and party audit paused.
+
 # Owner controls and Overview summaries
 
 Conditions pushed as 68296fa. Snapshot 20261222-020319-968. SheetSpellbookView,

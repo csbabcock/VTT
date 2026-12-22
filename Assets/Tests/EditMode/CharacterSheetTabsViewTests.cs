@@ -51,6 +51,74 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void InventoryShowsOnlyGroupsWithItemsAndOneEmptyMessage()
+        {
+            var root = BuildSheet();
+            var items = new DnD5eCharacterData().inventory;
+            void Check(bool worn, bool packed)
+            {
+                SheetInventoryView.Bind(root, items);
+                Assert.AreEqual(worn ? DisplayStyle.Flex : DisplayStyle.None, root.Q("equipped-section").style.display.value);
+                Assert.AreEqual(packed ? DisplayStyle.Flex : DisplayStyle.None, root.Q("carried-section").style.display.value);
+                Assert.AreEqual(worn || packed ? DisplayStyle.None : DisplayStyle.Flex, root.Q("inventory-empty").style.display.value);
+            }
+            Check(false, false);
+            items.Add(new SheetItem { name = "Shield", equipped = true });
+            Check(true, false);
+            items.Add(new SheetItem { name = "Rope" });
+            Check(true, true);
+            items.RemoveAt(0);
+            Check(false, true);
+            Assert.IsEmpty(root.Q<Label>("carried-count").text);
+            items.Add(new SheetItem { name = "Torch", quantity = 4 });
+            Check(false, true);
+            Assert.AreEqual("2 entries", root.Q<Label>("carried-count").text);
+            items.Clear();
+            Check(false, false);
+            Assert.Zero(root.Q("equipped-items").childCount);
+            Assert.Zero(root.Q("inventory-grid").childCount);
+        }
+
+        [Test]
+        public void SpellFiltersRecoverFromNoMatchesAndNeverHideTheOnlySpell()
+        {
+            using var host = new UiToolkitTestHost();
+            var root = BuildSheet();
+            host.Attach(root);
+            using var tabs = new CharacterSheetTabsView(root, _ => { });
+            tabs.Show(3);
+            var sheet = new DnD5eCharacterData();
+            SheetSpellbookView.Bind(root, sheet);
+            var filters = root.Q("spell-filters");
+            var search = root.Q<TextField>("spell-search");
+            var prepared = root.Q<Button>("spell-prepared");
+            Assert.AreEqual(DisplayStyle.None, filters.style.display.value);
+            sheet.spellbook.Add(new SheetSpell { name = "Light" });
+            sheet.spellbook.Add(new SheetSpell { name = "Bless", level = 1, status = SpellRecordStatus.Prepared });
+            SheetSpellbookView.Bind(root, sheet);
+            Assert.AreEqual(DisplayStyle.Flex, filters.style.display.value);
+            Assert.AreEqual(DisplayStyle.Flex, prepared.style.display.value);
+            Submit(root, "spell-prepared");
+            Assert.IsTrue(prepared.ClassListContains("enc-primary"));
+            search.value = "Light";
+            Assert.IsNull(root.Q(className: "spell-name"));
+            Submit(root, "spell-clear");
+            Assert.IsFalse(prepared.ClassListContains("enc-primary"));
+            Assert.IsEmpty(search.value);
+            Assert.AreEqual(2, root.Query(className: "spell-name").ToList().Count);
+            Submit(root, "spell-prepared");
+            sheet.spellbook[1].status = SpellRecordStatus.Known;
+            SheetSpellbookView.Bind(root, sheet);
+            Assert.AreEqual(DisplayStyle.None, prepared.style.display.value);
+            Assert.AreEqual(2, root.Query(className: "spell-name").ToList().Count);
+            search.value = "Bless";
+            sheet.spellbook.RemoveAt(1);
+            SheetSpellbookView.Bind(root, sheet);
+            Assert.AreEqual(DisplayStyle.None, filters.style.display.value);
+            Assert.AreEqual("Light", root.Q<Label>(className: "spell-name").text);
+        }
+
+        [Test]
         public void EachDestinationSelectsExactlyOneMatchingPage()
         {
             var root = BuildSheet();

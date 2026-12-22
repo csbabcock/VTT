@@ -320,8 +320,8 @@
                 <!-- TAB 3: Spells -->
                 <ui:ScrollView name="tab-spells-content" class="charsheet-tab-panel">
                     <ui:VisualElement name="spells-heading" class="overview-row">
-                        <ui:Label text="Spellbook · Manual" class="overview-title" />
-                        <ui:Button name="spell-edit" text="Manage spells" class="enc-button enc-primary" />
+                        <ui:Label text="Spellbook" class="overview-title" />
+                        <ui:Button name="spell-edit" text="Manage" class="enc-button enc-primary" />
                     </ui:VisualElement>
                     <ui:Label name="spells" class="section-hint" text="Use this list for reference. Resolve casting and track spell slots at the table." />
                     <ui:VisualElement name="spellbook" />
@@ -330,20 +330,25 @@
                 <!-- TAB 4: Inventory -->
                 <ui:ScrollView name="tab-inventory-content" class="charsheet-tab-panel">
                     <ui:VisualElement name="inventory-heading" class="overview-row">
-                        <ui:Label text="Inventory · Manual" class="overview-title" />
-                        <ui:Button name="inventory-edit" text="Manage items" class="enc-button enc-primary" />
+                        <ui:Label text="Inventory" class="overview-title" />
+                        <ui:Button name="inventory-edit" text="Manage" class="enc-button enc-primary" />
                     </ui:VisualElement>
                     <ui:Label name="inventory" class="section-hint" text="Equipped items are marked for reference. Adjust AC and rolls separately." />
-                    <ui:VisualElement class="overview-row">
-                        <ui:Label text="Equipped" class="overview-title" />
-                        <ui:Label name="equipped-count" class="overview-caption" />
+                    <ui:Label name="inventory-empty" text="No items recorded." class="inventory-hint" />
+                    <ui:VisualElement name="equipped-section" style="display: none;">
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Equipped" class="overview-title" />
+                            <ui:Label name="equipped-count" class="overview-caption" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="equipped-items" class="inventory-list enc-card" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="equipped-items" class="inventory-list enc-card" />
-                    <ui:VisualElement class="overview-row">
-                        <ui:Label text="Carried" class="overview-title" />
-                        <ui:Label name="carried-count" class="overview-caption" />
+                    <ui:VisualElement name="carried-section" style="display: none;">
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Carried" class="overview-title" />
+                            <ui:Label name="carried-count" class="overview-caption" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="inventory-grid" class="inventory-list enc-card" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="inventory-grid" class="inventory-list enc-card" />
                 </ui:ScrollView>
 
                 <!-- TAB 5: Features -->

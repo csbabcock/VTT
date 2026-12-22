@@ -10,26 +10,26 @@ namespace GameCore.UI.InGame
     {
         private static readonly List<string> Statuses = new() { "Known", "In book", "Prepared", "Always prepared" };
         private readonly TextField _search = new() { name = "spell-search" };
-        private readonly Button _prepared = new() { name = "spell-prepared" };
+        private readonly Button _prepared = new() { name = "spell-prepared", text = "Prepared only" };
+        private readonly VisualElement _filters = new() { name = "spell-filters" };
         private readonly VisualElement _list = new();
         private DnD5eCharacterData _sheet;
         private bool _preparedOnly;
 
         private SheetSpellbookView()
         {
-            var filters = new VisualElement();
-            filters.AddToClassList("spell-row");
+            _filters.AddToClassList("spell-row");
             _search.textEdition.placeholder = "Find a spell or source";
             _search.RegisterValueChangedCallback(_ => Render());
-            filters.Add(_search);
+            _filters.Add(_search);
             _prepared.AddToClassList("enc-button");
             _prepared.clicked += () =>
             {
                 _preparedOnly = !_preparedOnly;
                 Render();
             };
-            filters.Add(_prepared);
-            Add(filters);
+            _filters.Add(_prepared);
+            Add(_filters);
             Add(_list);
         }
 
@@ -38,11 +38,12 @@ namespace GameCore.UI.InGame
             var summary = root.Q<Label>("spell-summary");
             var spells = sheet?.spellbook?.Take(SheetSpell.MaxEntries);
             int count = spells?.Count(s => s != null) ?? 0;
+            int prepared = spells?.Count(s => s?.IsPrepared == true) ?? 0;
             var row = root.Q("overview-spells");
             if (row != null) row.style.display = count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (summary != null)
                 summary.text = count == 0 ? string.Empty :
-                    $"{count} total   ·   {spells.Count(s => s?.IsPrepared == true)} prepared";
+                    $"{count} total   ·   {prepared} prepared";
 
             var host = root.Q("spellbook");
             if (host == null) return;
@@ -52,13 +53,19 @@ namespace GameCore.UI.InGame
                 view = new SheetSpellbookView();
                 host.Add(view);
             }
-            if (!ReferenceEquals(view._sheet, sheet))
-            {
-                view._search.SetValueWithoutNotify("");
-                view._preparedOnly = false;
-            }
+            bool canFilterPrepared = prepared > 0 && prepared < count;
+            view._filters.style.display = count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            view._prepared.style.display = canFilterPrepared ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!ReferenceEquals(view._sheet, sheet) || count <= 1) view.ResetFilters();
+            if (!canFilterPrepared) view._preparedOnly = false;
             view._sheet = sheet;
             view.Render();
+        }
+
+        private void ResetFilters()
+        {
+            _search.SetValueWithoutNotify("");
+            _preparedOnly = false;
         }
 
         private static Label Text(string value, string style)
@@ -71,10 +78,9 @@ namespace GameCore.UI.InGame
         private void Render()
         {
             _list.Clear();
-            _prepared.text = _preparedOnly ? "Show all" : "Prepared only";
             _prepared.EnableInClassList("enc-primary", _preparedOnly);
             var spells = _sheet?.spellbook;
-            if (spells == null || spells.Count == 0)
+            if (spells == null || !spells.Take(SheetSpell.MaxEntries).Any(s => s != null))
             {
                 _list.Add(Text("No spells recorded.", "spell-hint"));
                 return;
@@ -106,7 +112,13 @@ namespace GameCore.UI.InGame
                     _list.Add(row);
                 }
             }
-            if (_list.childCount == 0) _list.Add(Text("No spells match these filters.", "spell-hint"));
+            if (_list.childCount == 0)
+            {
+                _list.Add(Text("No matching spells.", "spell-hint"));
+                var clear = new Button(() => { ResetFilters(); Render(); }) { name = "spell-clear", text = "Clear filters" };
+                clear.AddToClassList("enc-button");
+                _list.Add(clear);
+            }
         }
 
         public static void BuildEditor(VisualElement body, List<SheetSpell> draft)
