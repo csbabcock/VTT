@@ -123,10 +123,10 @@ namespace GameCore.UI.InGame
 
         public static void BuildEditor(VisualElement body, List<SheetSpell> draft)
         {
-            body.Add(Text("Use level 0 for cantrips. Enter a class, feat or item as the source. Check preparation limits at the table.", "spell-hint"));
             var add = new Button { name = "spell-add" };
             add.AddToClassList("enc-button");
-            body.Add(add);
+            SheetEditView.AddListHeader(body, add,
+                "Use level 0 for cantrips. Source is the class, feat or item that grants the spell. Check preparation limits and resolve effects at the table.");
             var list = new ScrollView(ScrollViewMode.Vertical) { name = "spell-draft" };
             body.Add(list);
 
@@ -144,17 +144,21 @@ namespace GameCore.UI.InGame
                 card.AddToClassList("spell-edit-row");
                 var title = new TextField("Spell") { name = "spell-name", value = spell.name, maxLength = SheetSpell.MaxName };
                 title.RegisterValueChangedCallback(e => spell.name = e.newValue.Trim());
-                card.Add(title);
+                var first = new VisualElement();
+                first.AddToClassList("sheet-entry-line");
+                first.Add(title);
+                card.Add(first);
                 var source = new TextField("Source") { name = "spell-source", value = spell.source, maxLength = SheetSpell.MaxSource };
                 source.RegisterValueChangedCallback(e => spell.source = e.newValue.Trim());
-                card.Add(source);
+
                 var controls = new VisualElement();
                 controls.AddToClassList("spell-row");
                 var level = new IntegerField("Level") { name = "spell-level", value = spell.level };
                 level.RegisterValueChangedCallback(e => spell.level = e.newValue);
-                controls.Add(level);
+                first.Add(level);
                 var status = new DropdownField(Statuses, (int)spell.status) { name = "spell-status" };
                 status.RegisterValueChangedCallback(e => spell.status = (SpellRecordStatus)Statuses.IndexOf(e.newValue));
+                controls.Add(source);
                 controls.Add(status);
                 var remove = new Button(() =>
                 {
@@ -180,7 +184,7 @@ namespace GameCore.UI.InGame
                 RefreshLimit();
                 title.schedule.Execute(() =>
                 {
-                    list.ScrollTo(title.parent);
+                    list.ScrollTo(title.parent.parent);
                     title.Focus();
                 });
             };

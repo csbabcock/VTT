@@ -92,9 +92,8 @@ namespace GameCore.UI.InGame
             var list = new ScrollView(ScrollViewMode.Vertical) { name = "inventory-draft" };
             var add = new Button { name = "inventory-add", text = "+ Add item" };
             add.AddToClassList("enc-button");
-            var hint = Hint("Mark gear as equipped for reference. Save changes to update the character file.");
-            body.Add(hint);
-            body.Add(add);
+            SheetEditView.AddListHeader(body, add,
+                "Qty is how many you carry. Equipped is a reminder only. Apply bonuses and effects at the table.");
             body.Add(list);
 
             void RefreshLimit()
@@ -111,12 +110,15 @@ namespace GameCore.UI.InGame
                 row.AddToClassList("inventory-edit-row");
                 var title = new TextField("Item") { name = "item-name", value = item.name, maxLength = SheetItem.MaxNameLength };
                 title.RegisterValueChangedCallback(e => item.name = e.newValue.Trim());
-                row.Add(title);
+                var first = new VisualElement();
+                first.AddToClassList("sheet-entry-line");
+                first.Add(title);
+                row.Add(first);
                 var controls = new VisualElement();
                 controls.AddToClassList("inventory-row");
                 var quantity = new IntegerField("Qty") { name = "item-quantity", value = item.quantity };
                 quantity.RegisterValueChangedCallback(e => item.quantity = e.newValue);
-                controls.Add(quantity);
+                first.Add(quantity);
                 var equipped = new Toggle { name = "item-equipped", text = "Equipped", value = item.equipped };
                 equipped.RegisterValueChangedCallback(e => item.equipped = e.newValue);
                 controls.Add(equipped);
@@ -144,7 +146,7 @@ namespace GameCore.UI.InGame
                 RefreshLimit();
                 field.schedule.Execute(() =>
                 {
-                    list.ScrollTo(field.parent);
+                    list.ScrollTo(field.parent.parent);
                     field.Focus();
                 });
             };

@@ -65,6 +65,8 @@ namespace GameCore.Networking
             serializer.SerializeValue(ref Features.SecondWind);
             serializer.SerializeValue(ref Features.ActionSurge);
             serializer.SerializeValue(ref Features.LayOnHands);
+            serializer.SerializeValue(ref Features.Indomitable);
+            serializer.SerializeValue(ref Features.AdrenalineRush);
         }
 
         public bool Equals(CharacterCombatStateNetwork other)

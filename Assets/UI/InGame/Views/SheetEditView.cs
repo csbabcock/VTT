@@ -91,6 +91,20 @@ namespace GameCore.UI.InGame
             _overlay.Focus();
         }
 
+        internal static void AddListHeader(VisualElement body, Button add, string instructions)
+        {
+            var row = Row();
+            var help = new Button { text = "Help" };
+            help.AddToClassList("sheet-edit-button");
+            help.name = "sheet-edit-help";
+            var detail = Text(instructions, "sheet-edit-caption");
+            new SheetHelpView().Bind(help, "sheet-edit-help", detail);
+            row.Add(add);
+            row.Add(help);
+            body.Add(row);
+            body.Add(detail);
+        }
+
         private void SelectPage(int index)
         {
             for (int i = 0; i < _pages.Length; i++)

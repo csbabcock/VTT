@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace GameCore.PlayerData
 {
-    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands }
+    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush }
 
     // Session counters store expenditure, so a change in maximum does not refill a pool.
     public struct FeatureUses : IEquatable<FeatureUses>
     {
-        public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands;
+        public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush;
 
         public int Spent(LimitedFeature feature) => feature switch
         {
@@ -18,6 +18,8 @@ namespace GameCore.PlayerData
             LimitedFeature.SecondWind => SecondWind,
             LimitedFeature.ActionSurge => ActionSurge,
             LimitedFeature.LayOnHands => LayOnHands,
+            LimitedFeature.Indomitable => Indomitable,
+            LimitedFeature.AdrenalineRush => AdrenalineRush,
             _ => 0
         };
 
@@ -31,15 +33,18 @@ namespace GameCore.PlayerData
                 case LimitedFeature.SecondWind: SecondWind = spent; break;
                 case LimitedFeature.ActionSurge: ActionSurge = spent; break;
                 case LimitedFeature.LayOnHands: LayOnHands = spent; break;
+                case LimitedFeature.Indomitable: Indomitable = spent; break;
+                case LimitedFeature.AdrenalineRush: AdrenalineRush = spent; break;
             }
         }
 
         public bool Equals(FeatureUses other) => BardicInspiration == other.BardicInspiration &&
             DivineSense == other.DivineSense && ChannelDivinity == other.ChannelDivinity &&
-            SecondWind == other.SecondWind && ActionSurge == other.ActionSurge && LayOnHands == other.LayOnHands;
+            SecondWind == other.SecondWind && ActionSurge == other.ActionSurge && LayOnHands == other.LayOnHands &&
+            Indomitable == other.Indomitable && AdrenalineRush == other.AdrenalineRush;
         public override bool Equals(object obj) => obj is FeatureUses other && Equals(other);
         public override int GetHashCode() =>
-            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands);
+            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush);
     }
 
     public readonly struct FeaturePool
@@ -60,11 +65,13 @@ namespace GameCore.PlayerData
 
     public static class FeatureUseRules
     {
-        // Only use total level for single-class sheets. Multiclass sheets do not
-        // yet provide a reliable class-level breakdown.
         public static IEnumerable<FeaturePool> Pools(DnD5eCharacterData sheet)
         {
             if (sheet == null || sheet.level < 1 || sheet.level > 20) yield break;
+            if (sheet.raceId == "race.orc")
+                yield return new FeaturePool(LimitedFeature.AdrenalineRush, "Adrenaline Rush", sheet.proficiencyBonus, false);
+
+            // Only single-class sheets provide a reliable class level.
             switch (sheet.characterClass?.Trim().ToLowerInvariant())
             {
                 case "bard":
@@ -82,6 +89,9 @@ namespace GameCore.PlayerData
                     yield return new FeaturePool(LimitedFeature.SecondWind, "Second Wind", 1, true);
                     if (sheet.level >= 2)
                         yield return new FeaturePool(LimitedFeature.ActionSurge, "Action Surge", sheet.level >= 17 ? 2 : 1, true);
+                    if (sheet.level >= 9)
+                        yield return new FeaturePool(LimitedFeature.Indomitable, "Indomitable",
+                            sheet.level >= 17 ? 3 : sheet.level >= 13 ? 2 : 1, false);
                     break;
             }
         }

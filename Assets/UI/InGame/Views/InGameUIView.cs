@@ -1038,7 +1038,7 @@ namespace GameCore.UI.InGame
             {
                 bonus.Clear();
                 foreach (var pool in pools)
-                    if (pool.Id == LimitedFeature.SecondWind || pool.Id == LimitedFeature.BardicInspiration)
+                    if (pool.Id is LimitedFeature.SecondWind or LimitedFeature.BardicInspiration or LimitedFeature.AdrenalineRush)
                         bonus.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), canSpend, dm, Request));
             }
             foreach (var list in _root.Query<VisualElement>("features-list").ToList())
@@ -1046,7 +1046,7 @@ namespace GameCore.UI.InGame
                 list.Clear();
                 foreach (var pool in pools)
                     list.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), canSpend, dm, Request));
-                var note = new Label(list.childCount == 0 ? "No tracked uses for this class." :
+                var note = new Label(list.childCount == 0 ? "No tracked uses for this character." :
                     "Track uses here. Resolve effects at the table.");
                 note.AddToClassList("feature-detail");
                 list.Add(note);

@@ -289,6 +289,81 @@ namespace GameCore.Tests.EditMode
             finally { window.Close(); }
         }
 
+        [TestCase(SheetEditSection.Spells, "spell-add", "spell")]
+        [TestCase(SheetEditSection.Inventory, "inventory-add", "item")]
+        public void ManageEntriesCancelAndSave(SheetEditSection section, string add, string prefix)
+        {
+            WithPlayerFile((service, file) =>
+            {
+                var window = UnityEngine.ScriptableObject.CreateInstance<UnityEditor.EditorWindow>();
+                try
+                {
+                    window.ShowUtility();
+                    var root = window.rootVisualElement;
+                    void Click(string name)
+                    {
+                        using var submit = NavigationSubmitEvent.GetPooled();
+                        var button = root.Q<Button>(name);
+                        submit.target = button;
+                        button.SendEvent(submit);
+                    }
+
+                    var data = service.GetDnD5eCharacterData();
+                    var before = File.ReadAllText(file);
+                    foreach (bool cancel in new[] { true, false })
+                    {
+                        var draft = SheetEditData.FromSheet(data);
+                        var original = draft.Serialize();
+                        SheetEditView editor = null;
+                        editor = new SheetEditView(root, draft, updated =>
+                        {
+                            Assert.True(service.TrySaveEdit(original, updated, out var error), error);
+                            editor.Close();
+                        }, () => editor.Close(), section: section);
+                        var help = root.Q("detail-sheet-edit-help");
+                        Assert.AreEqual(DisplayStyle.None, help.style.display.value);
+                        Click("sheet-edit-help");
+                        Assert.AreEqual(DisplayStyle.Flex, help.style.display.value);
+                        Click("sheet-edit-help");
+                        Click(add);
+                        Click(prefix + "-remove");
+                        Assert.IsNull(root.Q(prefix + "-name"));
+                        Click(add);
+                        root.Q<TextField>(prefix + "-name").value = "Light";
+                        if (section == SheetEditSection.Spells)
+                        {
+                            root.Q<TextField>("spell-source").value = "Wizard";
+                            root.Q<IntegerField>("spell-level").value = 1;
+                            root.Q<DropdownField>("spell-status").index = 2;
+                        }
+                        else
+                        {
+                            root.Q<IntegerField>("item-quantity").value = 3;
+                            root.Q<Toggle>("item-equipped").value = true;
+                        }
+                        Assert.IsEmpty(data.inventory);
+                        Assert.IsEmpty(data.spellbook);
+                        Click(cancel ? "sheet-edit-cancel" : "sheet-edit-save");
+                        Assert.IsNull(root.Q("sheet-editor"));
+                        if (cancel) Assert.AreEqual(before, File.ReadAllText(file));
+                    }
+                    var loaded = new JsonPlayerDataService(file).GetDnD5eCharacterData();
+                    if (section == SheetEditSection.Spells)
+                    {
+                        var spell = loaded.spellbook.Single();
+                        Assert.AreEqual(("Light", "Wizard", 1, SpellRecordStatus.Prepared),
+                            (spell.name, spell.source, spell.level, spell.status));
+                    }
+                    else
+                    {
+                        var item = loaded.inventory.Single();
+                        Assert.AreEqual(("Light", 3, true), (item.name, item.quantity, item.equipped));
+                    }
+                }
+                finally { window.Close(); }
+            });
+        }
+
         private static void WithPlayerFile(Action<JsonPlayerDataService, string> check)
         {
             string filename = "S03-" + Guid.NewGuid().ToString("N") + ".json";

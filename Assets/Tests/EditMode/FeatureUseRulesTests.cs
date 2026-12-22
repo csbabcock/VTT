@@ -13,6 +13,44 @@ namespace GameCore.Tests.EditMode
             temporaryHitPoints = 3, exhaustionLevel = 1, hasInspiration = true
         };
 
+        [TestCase("Fighter", 1, 2)]
+        [TestCase("Cleric", 5, 3)]
+        [TestCase("Fighter", 9, 4)]
+        [TestCase("Fighter/Bard", 13, 5)]
+        [TestCase("Wizard", 20, 6)]
+        public void OrcRushTracksProficiencyAndOnlyRechargesOnLongRest(string name, int level, int maximum)
+        {
+            var sheet = Sheet(name, level);
+            sheet.raceId = "race.orc";
+            const LimitedFeature rush = LimitedFeature.AdrenalineRush;
+            var pool = FeatureUseRules.Pools(sheet).Single(p => p.Id == rush);
+            Assert.AreEqual(maximum, pool.Maximum);
+            Assert.False(pool.ShortRest);
+            var initial = CharacterCombatState.FromSheet(sheet);
+            var state = initial;
+            for (int i = 0; i <= maximum; i++)
+                state = FeatureUseRules.Record(state, sheet, rush, false, false, true);
+            var expected = initial;
+            expected.Features.AdrenalineRush = (byte)maximum;
+            Assert.AreEqual(expected, state);
+            var rested = CharacterRestRules.Apply(state, sheet, RestKind.ShortRest, false, null);
+            Assert.AreEqual(maximum, rested.Features.AdrenalineRush);
+            Assert.Zero(CharacterRestRules.Apply(rested, sheet, RestKind.LongRest, false, null).Features.AdrenalineRush);
+        }
+
+        [TestCase("")]
+        [TestCase("race.half_orc")]
+        [TestCase("race.human")]
+        public void OrcRushRequiresCatalogAncestryEvenForDm(string raceId)
+        {
+            var sheet = Sheet("Fighter", 9);
+            sheet.race = "Orc";
+            sheet.raceId = raceId;
+            var state = CharacterCombatState.FromSheet(sheet);
+            Assert.False(FeatureUseRules.Pools(sheet).Any(p => p.Id == LimitedFeature.AdrenalineRush));
+            Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, LimitedFeature.AdrenalineRush, false, true, true));
+        }
+
         [TestCase("Bard", 4, LimitedFeature.BardicInspiration, 4, false)]
         [TestCase("Bard", 5, LimitedFeature.BardicInspiration, 4, true)]
         [TestCase("Paladin", 1, LimitedFeature.LayOnHands, 5, false)]
@@ -23,6 +61,11 @@ namespace GameCore.Tests.EditMode
         [TestCase("Fighter", 1, LimitedFeature.SecondWind, 1, true)]
         [TestCase("Fighter", 16, LimitedFeature.ActionSurge, 1, true)]
         [TestCase("Fighter", 17, LimitedFeature.ActionSurge, 2, true)]
+        [TestCase("Fighter", 9, LimitedFeature.Indomitable, 1, false)]
+        [TestCase("Fighter", 12, LimitedFeature.Indomitable, 1, false)]
+        [TestCase("Fighter", 13, LimitedFeature.Indomitable, 2, false)]
+        [TestCase("Fighter", 16, LimitedFeature.Indomitable, 2, false)]
+        [TestCase("Fighter", 17, LimitedFeature.Indomitable, 3, false)]
         public void CountsAreBoundedAndRespectRestType(string name, int level, LimitedFeature feature,
             int maximum, bool shortRest)
         {
@@ -48,6 +91,8 @@ namespace GameCore.Tests.EditMode
         [TestCase("Wizard", 8, LimitedFeature.BardicInspiration)]
         [TestCase("Bard", 0, LimitedFeature.BardicInspiration)]
         [TestCase("Bard", 8, (LimitedFeature)255)]
+        [TestCase("Fighter", 8, LimitedFeature.Indomitable)]
+        [TestCase("Paladin", 17, LimitedFeature.Indomitable)]
         public void UnknownOrUnavailableFeaturesCannotBeSpent(string name, int level, LimitedFeature feature)
         {
             var sheet = Sheet(name, level);

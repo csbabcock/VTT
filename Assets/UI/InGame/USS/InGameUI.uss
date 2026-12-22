@@ -844,6 +844,32 @@
     -unity-background-image-tint-color: var(--enc-gold);
 }
 
+.sheet-entry-line {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.sheet-entry-line .unity-text-field, #spell-source {
+    min-width: 0;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+#spell-status {
+    flex-basis: 186px;
+    flex-grow: 0;
+}
+
+#sheet-edit-help {
+    flex-grow: 0;
+    flex-basis: 74px;
+}
+
+.sheet-editor #inventory-add, .sheet-editor #spell-add {
+    flex-grow: 1;
+}
+
 .spell-edit-row {
     flex-shrink: 0;
     margin: 4px 0;
@@ -920,10 +946,6 @@
 #inventory-draft .unity-integer-field {
     width: 126px;
     margin: 0;
-}
-
-#inventory-draft .unity-text-field {
-    margin: 0 0 8px;
 }
 
 #inventory-draft .unity-toggle {
@@ -1874,6 +1896,10 @@
 }
 
 /* Sheet editor stays inside the inspected character panel. */
+.charsheet-panel.editing-sheet {
+    max-height: 98%;
+}
+
 .sheet-editor {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;

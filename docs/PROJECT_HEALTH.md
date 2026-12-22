@@ -1,5 +1,20 @@
 # Project Health
 
+## S-04a Orc Adrenaline Rush — 2026-12-22
+
+576/576 EditMode passed on 6000.7.0a6 (Logs/RushAll.json). DM host and
+level 9 Orc owner agreed on uses, refund, short-rest preservation and
+long-rest recovery in Playground. Session counter requires matching
+builds. Movement, temporary HP and action cost remain manual.
+
+## S-04a Fighter Indomitable and Manage editors — 2026-12-22
+
+568/568 EditMode passed on 6000.7.0a6 (Logs/ManageFighterFinal.json).
+DM and owner verified level 9 use, cap, refund and short/long rests in
+Playground. Matching builds required for the new session counter.
+Rerolls remain manual. Verified spell and inventory edits on a disposable
+owner file and inspected 720p layouts. See [handoff](ACTIVE_TASK.md).
+
 ## S-04a Lay on Hands points — 2026-12-20
 
 490/490 EditMode passed on 6000.7.0a6 (Logs/S04f-tests.json).
