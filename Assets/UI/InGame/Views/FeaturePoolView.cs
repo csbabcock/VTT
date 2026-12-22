@@ -67,7 +67,8 @@ namespace GameCore.UI.InGame
                 return button;
             }
 
-            var spend = CreateButton(false, "Use");
+            bool endurance = pool.Id == LimitedFeature.RelentlessEndurance;
+            var spend = CreateButton(false, endurance ? "Stay at 1 HP" : "Use");
             var refund = dm ? CreateButton(true, "Refund") : null;
             Add(controls);
 
@@ -78,10 +79,12 @@ namespace GameCore.UI.InGame
             void Refresh(int count)
             {
                 string reason = count < 1 ? "Enter at least 1." :
+                    endurance && !canSpend ? "Available when damage drops you to 0 HP without killing you." :
                     !canSpend ? "Spending unavailable this turn or while incapacitated." :
                     count > remaining ? $"Only {remaining} remaining." : "";
                 spend.SetEnabled(reason.Length == 0);
-                spend.tooltip = reason.Length == 0 ? "Record a use. Resolve the effect with the DM." : reason;
+                spend.tooltip = reason.Length > 0 ? reason : endurance ? "Spend this use to stay at 1 HP." :
+                    "Record a use. Resolve the effect with the DM.";
                 if (refund != null)
                 {
                     refund.SetEnabled(count > 0 && count <= spent);

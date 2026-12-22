@@ -1,7 +1,7 @@
 # S-04a combat resources
 
-Base 2172b49 on codex/character-sheet-ui. Snapshot 20261222-100549-892.
-Uncommitted for review. [Earlier checkpoints](tasks/2026-12-22-sheet-ui-and-s04.md)
+Base f2d2a77 on codex/character-sheet-ui. Snapshot 20261222-100549-892.
+Editors, Indomitable and Rush pushed. [Earlier checkpoints](tasks/2026-12-22-sheet-ui-and-s04.md)
 cover the reviewed tabs, prior UI, HP, rests and Lay on Hands.
 All six gates remain open. Keep the party history audit paused.
 
@@ -60,9 +60,31 @@ Both peers agreed, HP stayed 60, temp HP zero. Visually checked
 Logs/ManageRushBonus.png. Removed scenario, clean MainMenu, default Idle.
 Standalone and third peer unverified.
 
+## Relentless Endurance — ready for review
+
+Base f2d2a77 pushed. Snapshot 20261222-111008-511. New work uncommitted.
+CharacterCombatStateRules offers the catalog Orc trait on damage from
+positive HP to zero after temporary HP absorption, excluding instant death.
+NetworkCharacterIdentity, DirectCharacterSheetAuthority and CombatSheetMutator
+supply sheet context. FeatureUseRules permits an off-turn choice for 1 HP.
+InGameUIView and FeaturePoolView show the option beside death saves and in
+the feature lists. Zero HP applies until accepted. No timed pause.
+Further damage, death save, stabilization or HP/pip correction closes it.
+DM refund changes only availability. CharacterCombatStateNetwork appends
+one session byte. Matching builds required. No save format changes.
+
+57/57 focused and 589/589 full EditMode passed on 6000.7.0a6
+(Logs/EnduranceFocused.json and Logs/EnduranceAll.json).
+MainMenu to Playground with DM and level 9 Orc Fighter. Used DM damage
+adjustments and owner UI Toolkit submits. Inspected Logs/EnduranceChoice.png.
+Actor 3 accepted at zero during actor 4's turn. Both peers agreed on 1 HP,
+spent use, short rest preservation, refund at zero and long rest recovery.
+Repeat damage at zero and 120 damage from 60/60 denied further use with
+one and three failures respectively. Temporary scenario removed, default
+Idle, clean MainMenu. No standalone, offline scene or live attack roll.
+
 ## Next
 
-Continue S-04a with Relentless Endurance (S-F044/045). Trace damage,
-instant death and existing zero-HP transitions first. Preserve the player's
-choice and distinguish dropping to zero from taking damage while already
-at zero. Verify once per long rest, DM correction and both peers.
+Run an S-04 multiplayer regression using an actual attack to trigger
+Endurance and verify subsequent turn and death save behavior. Keep
+C-06-S3 open, party history audit paused and all six gates open.

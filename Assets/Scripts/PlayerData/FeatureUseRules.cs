@@ -3,12 +3,15 @@ using System.Collections.Generic;
 
 namespace GameCore.PlayerData
 {
-    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush }
+    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush, RelentlessEndurance }
+
+    public enum EnduranceState : byte { Ready, Offered, Spent }
 
     // Session counters store expenditure, so a change in maximum does not refill a pool.
     public struct FeatureUses : IEquatable<FeatureUses>
     {
         public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush;
+        public EnduranceState Endurance;
 
         public int Spent(LimitedFeature feature) => feature switch
         {
@@ -20,6 +23,7 @@ namespace GameCore.PlayerData
             LimitedFeature.LayOnHands => LayOnHands,
             LimitedFeature.Indomitable => Indomitable,
             LimitedFeature.AdrenalineRush => AdrenalineRush,
+            LimitedFeature.RelentlessEndurance => Endurance == EnduranceState.Spent ? 1 : 0,
             _ => 0
         };
 
@@ -41,10 +45,12 @@ namespace GameCore.PlayerData
         public bool Equals(FeatureUses other) => BardicInspiration == other.BardicInspiration &&
             DivineSense == other.DivineSense && ChannelDivinity == other.ChannelDivinity &&
             SecondWind == other.SecondWind && ActionSurge == other.ActionSurge && LayOnHands == other.LayOnHands &&
-            Indomitable == other.Indomitable && AdrenalineRush == other.AdrenalineRush;
+            Indomitable == other.Indomitable && AdrenalineRush == other.AdrenalineRush &&
+            Endurance == other.Endurance;
         public override bool Equals(object obj) => obj is FeatureUses other && Equals(other);
         public override int GetHashCode() =>
-            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush);
+            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind,
+                ActionSurge, LayOnHands, Indomitable, HashCode.Combine(AdrenalineRush, Endurance));
     }
 
     public readonly struct FeaturePool
@@ -68,8 +74,11 @@ namespace GameCore.PlayerData
         public static IEnumerable<FeaturePool> Pools(DnD5eCharacterData sheet)
         {
             if (sheet == null || sheet.level < 1 || sheet.level > 20) yield break;
-            if (sheet.raceId == "race.orc")
+            if (HasOrcTraits(sheet))
+            {
                 yield return new FeaturePool(LimitedFeature.AdrenalineRush, "Adrenaline Rush", sheet.proficiencyBonus, false);
+                yield return new FeaturePool(LimitedFeature.RelentlessEndurance, "Relentless Endurance", 1, false);
+            }
 
             // Only single-class sheets provide a reliable class level.
             switch (sheet.characterClass?.Trim().ToLowerInvariant())
@@ -96,10 +105,33 @@ namespace GameCore.PlayerData
             }
         }
 
+        internal static bool HasOrcTraits(DnD5eCharacterData sheet) =>
+            sheet?.raceId == "race.orc" && sheet.level >= 1 && sheet.level <= 20;
+
+        // This choice belongs to the hit, including hits outside the owner's turn.
+        private static CharacterCombatState ResolveEndurance(CharacterCombatState state,
+            DnD5eCharacterData sheet, bool refund, bool isDm)
+        {
+            if (!HasOrcTraits(sheet)) return state;
+            if (refund)
+            {
+                if (isDm && state.Features.Endurance == EnduranceState.Spent)
+                    state.Features.Endurance = EnduranceState.Ready;
+                return state;
+            }
+            if (state.Features.Endurance != EnduranceState.Offered || state.CurrentHitPoints != 0 ||
+                state.DeathSaveFailures != 0 || state.DeathSaveSuccesses != 0) return state;
+            state.Features.Endurance = EnduranceState.Spent;
+            state.CurrentHitPoints = 1;
+            return state;
+        }
+
         public static CharacterCombatState Record(CharacterCombatState state, DnD5eCharacterData sheet,
             LimitedFeature feature, bool refund, bool isDm, bool onTurn, int amount = 1)
         {
             if (amount < 1 || (feature != LimitedFeature.LayOnHands && amount != 1)) return state;
+            if (feature == LimitedFeature.RelentlessEndurance)
+                return ResolveEndurance(state, sheet, refund, isDm);
             // A DM can reconcile the ledger even after an off-turn reaction or knockout.
             if (!isDm && (refund || !onTurn || !CharacterCombatStateRules.CanMoveAndAct(state))) return state;
             foreach (var pool in Pools(sheet))

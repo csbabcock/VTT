@@ -121,7 +121,7 @@ namespace GameCore.Networking
             {
                 if (!_target.IsServer || amount <= 0) return;
                 _target.ApplyCombatStateAuthoritative(CharacterCombatStateRules.ApplyDamage(
-                    _target.CombatState, MaxHitPoints, amount, critical));
+                    _target.CombatState, MaxHitPoints, amount, critical, _target.GetSheetData()));
             }
         }
     }

@@ -113,7 +113,7 @@ namespace GameCore.Actors
             if (edit == CombatSheetEdit.RollDeathSave)
                 value = new GameCore.Combat.UnityRandomSource().RollDie(20);
 
-            CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary).ApplyToSheet(_data);
+            CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary, _data).ApplyToSheet(_data);
             NotifyChanged();
         }
 

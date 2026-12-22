@@ -13,6 +13,88 @@ namespace GameCore.Tests.EditMode
             temporaryHitPoints = 3, exhaustionLevel = 1, hasInspiration = true
         };
 
+        private const LimitedFeature Endurance = LimitedFeature.RelentlessEndurance;
+
+        private static DnD5eCharacterData Orc()
+        {
+            var sheet = Sheet("Fighter", 9);
+            sheet.raceId = "race.orc";
+            return sheet;
+        }
+
+        [TestCase(42, EnduranceState.Ready, 1, 0)]
+        [TestCase(43, EnduranceState.Offered, 0, 0)]
+        [TestCase(82, EnduranceState.Offered, 0, 0)]
+        [TestCase(83, EnduranceState.Ready, 0, 3)]
+        public void EnduranceChecksOverflowAfterTemporaryHp(int damage, EnduranceState expected, int hp, int failures)
+        {
+            var sheet = Orc();
+            var state = CharacterCombatStateRules.ApplyDamage(CharacterCombatState.FromSheet(sheet), 40, damage, true, sheet);
+            Assert.AreEqual(expected, state.Features.Endurance);
+            Assert.AreEqual(hp, state.CurrentHitPoints);
+            Assert.AreEqual(failures, state.DeathSaveFailures);
+            Assert.Zero(state.TemporaryHitPoints);
+            if (expected != EnduranceState.Offered)
+                Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, Endurance, false, true, true));
+        }
+
+        [Test]
+        public void EnduranceIsOptionalOffTurnAndLimitedUntilLongRest()
+        {
+            var sheet = Orc();
+            var hit = CharacterCombatStateRules.Apply(CharacterCombatState.FromSheet(sheet), 40,
+                CombatSheetEdit.AdjustHp, -43, sheet: sheet);
+            hit.ApplyToSheet(sheet);
+            Assert.AreEqual(hit, CharacterCombatState.FromSheet(sheet));
+            Assert.AreEqual(EnduranceState.Offered, hit.Features.Endurance);
+            Assert.AreEqual(hit, FeatureUseRules.Record(hit, sheet, Endurance, false, false, false, 2));
+            var used = FeatureUseRules.Record(hit, sheet, Endurance, false, false, false);
+            Assert.AreEqual(1, used.CurrentHitPoints);
+            Assert.AreEqual(1, used.Features.Spent(Endurance));
+            Assert.AreEqual(used, FeatureUseRules.Record(used, sheet, Endurance, false, false, false));
+            Assert.AreEqual(used, FeatureUseRules.Record(used, sheet, Endurance, true, false, true));
+            var corrected = FeatureUseRules.Record(used, sheet, Endurance, true, true, false);
+            Assert.AreEqual(1, corrected.CurrentHitPoints);
+            Assert.AreEqual(EnduranceState.Ready, corrected.Features.Endurance);
+            var rested = CharacterRestRules.Apply(used, sheet, RestKind.ShortRest, false, null);
+            Assert.AreEqual(EnduranceState.Spent, rested.Features.Endurance);
+            var second = CharacterCombatStateRules.ApplyDamage(rested, 40, 1, sheet: sheet);
+            Assert.AreEqual(0, second.CurrentHitPoints);
+            Assert.AreEqual(second, FeatureUseRules.Record(second, sheet, Endurance, false, false, true));
+            Assert.AreEqual(EnduranceState.Ready,
+                CharacterRestRules.Apply(rested, sheet, RestKind.LongRest, false, null).Features.Endurance);
+        }
+
+        [TestCase(CombatSheetEdit.AdjustHp, -1)]
+        [TestCase(CombatSheetEdit.AdjustHp, 1)]
+        [TestCase(CombatSheetEdit.SetHp, 0)]
+        [TestCase(CombatSheetEdit.SetDeathSaves, 0)]
+        [TestCase(CombatSheetEdit.RollDeathSave, 12)]
+        [TestCase(CombatSheetEdit.Stabilize, 0)]
+        [TestCase(CombatSheetEdit.Revive, 1)]
+        public void EnduranceOfferExpiresWithoutSpending(CombatSheetEdit edit, int value)
+        {
+            var sheet = Orc();
+            var hit = CharacterCombatStateRules.ApplyDamage(CharacterCombatState.FromSheet(sheet), 40, 43, sheet: sheet);
+            var state = CharacterCombatStateRules.Apply(hit, 40, edit, value, sheet: sheet);
+            Assert.AreEqual(EnduranceState.Ready, state.Features.Endurance);
+            Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, Endurance, false, false, true));
+        }
+
+        [Test]
+        public void EnduranceRejectsWrongAncestryAndManualZero()
+        {
+            var sheet = Orc();
+            var initial = CharacterCombatState.FromSheet(sheet);
+            var zero = CharacterCombatStateRules.Apply(initial, 40, CombatSheetEdit.SetHp, 0, sheet: sheet);
+            Assert.AreEqual(zero, FeatureUseRules.Record(zero, sheet, Endurance, false, true, true));
+            var hit = CharacterCombatStateRules.ApplyDamage(initial, 40, 43, sheet: sheet);
+            sheet.raceId = "race.human";
+            Assert.AreEqual(hit, FeatureUseRules.Record(hit, sheet, Endurance, false, true, true));
+            Assert.AreEqual(EnduranceState.Ready,
+                CharacterCombatStateRules.ApplyDamage(initial, 40, 43, sheet: sheet).Features.Endurance);
+        }
+
         [TestCase("Fighter", 1, 2)]
         [TestCase("Cleric", 5, 3)]
         [TestCase("Fighter", 9, 4)]

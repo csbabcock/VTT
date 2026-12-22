@@ -1033,6 +1033,20 @@ namespace GameCore.UI.InGame
         {
             if (_root == null) return;
             void Request(LimitedFeature id, bool refund, int count) => FeatureClicked?.Invoke(id, refund, count);
+            bool offered = uses.Endurance == EnduranceState.Offered;
+            var death = _root.Q("charsheet-death-card");
+            death?.Q("use-endurance")?.RemoveFromHierarchy();
+            if (offered && death != null)
+            {
+                var use = new Button(() => Request(LimitedFeature.RelentlessEndurance, false, 1))
+                {
+                    name = "use-endurance", text = "Use Relentless Endurance · Stay at 1 HP"
+                };
+                use.AddToClassList("enc-button");
+                use.AddToClassList("enc-primary");
+                death.Insert(0, use);
+            }
+
             var bonus = _root.Q("bonus-features");
             if (bonus != null)
             {
@@ -1045,7 +1059,10 @@ namespace GameCore.UI.InGame
             {
                 list.Clear();
                 foreach (var pool in pools)
-                    list.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), canSpend, dm, Request));
+                {
+                    bool enabled = pool.Id == LimitedFeature.RelentlessEndurance ? offered : canSpend;
+                    list.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), enabled, dm, Request));
+                }
                 var note = new Label(list.childCount == 0 ? "No tracked uses for this character." :
                     "Track uses here. Resolve effects at the table.");
                 note.AddToClassList("feature-detail");
