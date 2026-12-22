@@ -22,6 +22,44 @@ namespace GameCore.Tests.EditMode
             return sheet;
         }
 
+        [TestCase(RestKind.ShortRest)]
+        [TestCase(RestKind.SpendHitDie)]
+        [TestCase(RestKind.LongRest)]
+        [TestCase(RestKind.LongRestWithFoodAndWater)]
+        public void OrcFighterRestRecoversOnlyEligiblePoolsOutsideCombat(RestKind kind)
+        {
+            var sheet = Orc();
+            sheet.constitution = 14;
+            var state = CharacterCombatStateRules.ApplyDamage(CharacterCombatState.FromSheet(sheet), 40, 43, sheet: sheet);
+            state = FeatureUseRules.Record(state, sheet, Endurance, false, false, false);
+            foreach (var feature in new[] { LimitedFeature.SecondWind, LimitedFeature.ActionSurge,
+                         LimitedFeature.Indomitable, LimitedFeature.AdrenalineRush })
+                state = FeatureUseRules.Record(state, sheet, feature, false, false, true);
+
+            var longOnly = new FeatureUses { Indomitable = 1, AdrenalineRush = 1, Endurance = EnduranceState.Spent };
+            var spent = longOnly;
+            spent.SecondWind = spent.ActionSurge = 1;
+            Assert.AreEqual(spent, state.Features);
+            Assert.AreEqual(1, state.CurrentHitPoints);
+            Assert.AreEqual(state, CharacterRestRules.Apply(state, sheet, kind, true,
+                _ => throw new AssertionException("Blocked rest rolled a Hit Die.")));
+
+            int rolls = 0;
+            var rested = CharacterRestRules.Apply(state, sheet, kind, false, sides =>
+            {
+                Assert.AreEqual(10, sides);
+                rolls++;
+                return 5;
+            });
+            bool longRest = kind is RestKind.LongRest or RestKind.LongRestWithFoodAndWater;
+            bool spendDie = kind == RestKind.SpendHitDie;
+            Assert.AreEqual(longRest ? default(FeatureUses) : longOnly, rested.Features);
+            Assert.AreEqual(spendDie ? 1 : 0, rolls);
+            Assert.AreEqual(rolls, rested.HitDiceUsed);
+            Assert.AreEqual(longRest ? 40 : spendDie ? 8 : 1, rested.CurrentHitPoints);
+            Assert.AreEqual(kind == RestKind.LongRestWithFoodAndWater ? 0 : 1, rested.ExhaustionLevel);
+        }
+
         [TestCase(42, EnduranceState.Ready, 1, 0)]
         [TestCase(43, EnduranceState.Offered, 0, 0)]
         [TestCase(82, EnduranceState.Offered, 0, 0)]

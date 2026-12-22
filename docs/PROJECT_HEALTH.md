@@ -1,5 +1,12 @@
 # Project Health
 
+## S-04a mixed Orc Fighter recovery — 2026-12-22
+
+593/593 EditMode passed on 6000.7.0a6 (Logs/MixedRestAll.json).
+DM host and owner verified encounter rejection and both short and long
+rest options with five resources spent together. Both peers agreed on
+HP, Hit Dice, counters and exhaustion. See [mixed recovery](ACTIVE_TASK.md#s-04a-mixed-recovery-passed).
+
 ## S-04a Orc Relentless Endurance — 2026-12-22
 
 589/589 EditMode passed on 6000.7.0a6 (Logs/EnduranceAll.json). DM and

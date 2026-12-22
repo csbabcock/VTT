@@ -104,9 +104,28 @@ Logs/EnduranceAttack{Session,Setup,First,Use,Second,Save,Recovery,Decline}.txt.
 Removed temporary scenario. Clean MainMenu and default Idle. No production
 changes or new EditMode run. Standalone and additional clients unverified.
 
+## S-04a mixed recovery passed
+
+Base 4256702 pushed. Snapshot 20261222-112451-646. Added four cases to
+FeatureUseRulesTests. 61/61 focused and 593/593 full EditMode passed
+(Logs/MixedRestFocused.json and Logs/MixedRestAll.json).
+
+Unity 6000.7.0a6 MainMenu to Playground with DM and level 9 Orc Fighter.
+Programmatic owner requests spent one of each resource including Endurance
+after DM damage. Host and owner agreed. All four rest requests from either
+peer left state unchanged in combat. Outside combat, short rest at 1 HP
+recovered only Second Wind and Action Surge without using dice. Spent
+both again. A d10 rest restored the same two and healed to 5 HP. Spent
+both again. Long rest recovered all five, the die and 60 HP. Repeated
+all five spends. Only a provisioned long rest reduced exhaustion from
+1 to 0. Logs/MixedRest{Setup,Encounter,Short,Long}.txt. Default Idle,
+clean MainMenu, temporary scenario removed. No gameplay changes, standalone
+or additional client checks. New tests and notes uncommitted for review.
+
 ## Next
 
-S-04a candidate: verify mixed recovery on a single Orc Fighter with
-Second Wind, Action Surge, Indomitable, Adrenaline Rush and Endurance
-spent together. Check short rest with and without Hit Dice, long rest
-and encounter rejection. Keep C-06-S3 and all six gates open, audit paused.
+S-04a candidate: verify Bardic Inspiration at Bard levels 4 and 5 in
+Playground. Check that the short-rest recharge starts at 5, both recover
+on long rest and a Charisma edit preserves expenditure. Leave granting
+and resolving inspiration to C-06-A1. Keep C-06-S3 and all six gates
+open, party history audit paused.
