@@ -5,7 +5,10 @@
 589/589 EditMode passed on 6000.7.0a6 (Logs/EnduranceAll.json). DM and
 owner verified optional off-turn survival, duplicate rejection, DM refund,
 rest recovery, further damage and instant death using sheet damage in
-Playground. Matching builds required. Live attack path remains unverified.
+Playground. Matching builds required. At ba9fda1 a follow-up
+with three DM-controlled unarmed hits verified survival, a subsequent
+knockdown, one save per turn and expiry of an unused offer on rolling.
+See [live attack regression](ACTIVE_TASK.md#live-attack-regression-passed).
 
 ## S-04a Orc Adrenaline Rush — 2026-12-22
 

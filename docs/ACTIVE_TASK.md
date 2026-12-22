@@ -60,9 +60,9 @@ Both peers agreed, HP stayed 60, temp HP zero. Visually checked
 Logs/ManageRushBonus.png. Removed scenario, clean MainMenu, default Idle.
 Standalone and third peer unverified.
 
-## Relentless Endurance — ready for review
+## Relentless Endurance — pushed as ba9fda1
 
-Base f2d2a77 pushed. Snapshot 20261222-111008-511. New work uncommitted.
+Base f2d2a77 pushed. Snapshot 20261222-111008-511.
 CharacterCombatStateRules offers the catalog Orc trait on damage from
 positive HP to zero after temporary HP absorption, excluding instant death.
 NetworkCharacterIdentity, DirectCharacterSheetAuthority and CombatSheetMutator
@@ -83,8 +83,30 @@ Repeat damage at zero and 120 damage from 60/60 denied further use with
 one and three failures respectively. Temporary scenario removed, default
 Idle, clean MainMenu. No standalone, offline scene or live attack roll.
 
+## Live attack regression passed
+
+Snapshot 20261222-111941-719, commit ba9fda1. First scenario stalled
+before Play Mode. Restarted from Idle. MainMenu to Playground on both
+Editors. DM spawned a STR 30 Brawler beside the level 9 Orc owner,
+set HP to 1/60 and used NetworkCharacterIdentity.RequestAttack with
+unarmed_strike. Off-turn attack rejected. Three real hits rolled 8, 14
+and 12 for 11 damage each. Both peers agreed throughout.
+
+1. Owner used Endurance off-turn via the sheet. Restored 1 HP. Enemy
+   repeat rejected. No save due or accepted on the Orc turn.
+2. Spent use stayed unavailable. No off-turn roll. Two owner requests
+   plus DM retry gave one failure. Next Orc turn renewed the save.
+   Healing cleared the pending save and pips.
+3. DM refunded before the third hit. Owner rolled instead of using
+   Endurance. One success. Late use rejected, charge retained.
+
+Logs/EnduranceAttack{Session,Setup,First,Use,Second,Save,Recovery,Decline}.txt.
+Removed temporary scenario. Clean MainMenu and default Idle. No production
+changes or new EditMode run. Standalone and additional clients unverified.
+
 ## Next
 
-Run an S-04 multiplayer regression using an actual attack to trigger
-Endurance and verify subsequent turn and death save behavior. Keep
-C-06-S3 open, party history audit paused and all six gates open.
+S-04a candidate: verify mixed recovery on a single Orc Fighter with
+Second Wind, Action Surge, Indomitable, Adrenaline Rush and Endurance
+spent together. Check short rest with and without Hit Dice, long rest
+and encounter rejection. Keep C-06-S3 and all six gates open, audit paused.
