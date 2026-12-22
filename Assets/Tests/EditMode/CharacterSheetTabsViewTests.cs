@@ -15,6 +15,42 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void OverviewOnlyShowsPopulatedRecordsAndClearsThemWhenSwitchingSheets()
+        {
+            var root = BuildSheet();
+            var spells = root.Q("overview-spells");
+            var inventory = root.Q("overview-inventory");
+            var preview = root.Q("inventory-preview");
+            var sheet = new DnD5eCharacterData();
+            sheet.inventory.Add(new SheetItem { name = "Rope" });
+            SheetInventoryView.Bind(root, sheet.inventory);
+            Assert.AreEqual(DisplayStyle.Flex, inventory.style.display.value);
+            Assert.AreEqual("1 carried", root.Q<Label>("inventory-summary").text);
+            Assert.AreEqual(DisplayStyle.None, preview.style.display.value);
+            Assert.Zero(preview.childCount);
+
+            sheet.inventory[0].equipped = true;
+            sheet.spellbook.Add(new SheetSpell { name = "Light" });
+            SheetInventoryView.Bind(root, sheet.inventory);
+            SheetSpellbookView.Bind(root, sheet);
+            Assert.AreEqual(DisplayStyle.Flex, spells.style.display.value);
+            Assert.AreEqual("1 equipped", root.Q<Label>("inventory-summary").text);
+            Assert.AreEqual(DisplayStyle.Flex, preview.style.display.value);
+            Assert.AreEqual("Rope", preview.Q<Label>().text);
+
+            SheetInventoryView.Bind(root, null);
+            SheetSpellbookView.Bind(root, null);
+            Assert.AreEqual(DisplayStyle.None, spells.style.display.value);
+            Assert.AreEqual(DisplayStyle.None, inventory.style.display.value);
+            Assert.AreEqual(DisplayStyle.None, preview.style.display.value);
+            Assert.Zero(preview.childCount);
+            Assert.IsEmpty(root.Q<Label>("spell-summary").text);
+            Assert.IsEmpty(root.Q<Label>("inventory-summary").text);
+            Assert.IsNotNull(root.Q("tab-spells-content").Q<Button>("spell-edit"));
+            Assert.IsNotNull(root.Q("tab-inventory-content").Q<Button>("inventory-edit"));
+        }
+
+        [Test]
         public void EachDestinationSelectsExactlyOneMatchingPage()
         {
             var root = BuildSheet();

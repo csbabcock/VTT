@@ -1,3 +1,19 @@
+# Owner controls and Overview summaries
+
+Conditions pushed as 68296fa. Snapshot 20261222-020319-968. SheetSpellbookView,
+SheetInventoryView and InGameUI.uxml hide empty Overview rows and empty gear
+previews. Show only relevant gear counts. Dedicated tabs retain management.
+CharacterSheetTabsViewTests covers clearing and rebinding. 557/557 EditMode
+passed (Logs/OverviewOwnerTests.json). In joined Playground as owner at
+720p, UI Toolkit events applied and cleared Blinded and Poisoned. HP and log
+unchanged. Verified compact empty Overview and both dedicated tabs. Carried
+and populated previews used detached example records, not network edits.
+See Logs/OverviewOwner{Empty,Manage,Active,Carried,Populated,Spells,Gear}.png.
+Known CloneEditorRunNode assertion, successful join. Removed TempOverview.
+Default Idle, clean MainMenu. Changes uncommitted. Next simplify empty states
+inside dedicated tabs (hide empty search and redundant zero counts, keep
+Manage visible). All six gates open, party audit paused.
+
 # Overview conditions
 
 Base 219e3d4. Snapshot 20261222-015303-230. CharacterSheetCombatSectionView,

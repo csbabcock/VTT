@@ -281,16 +281,16 @@
                     </ui:VisualElement>
 
                     <!-- Spells -->
-                    <ui:VisualElement class="overview-row">
+                    <ui:VisualElement name="overview-spells" class="overview-row" style="display: none;">
                         <ui:Label text="Spellbook" class="overview-title" />
                         <ui:Label name="spell-summary" class="overview-caption" />
                     </ui:VisualElement>
 
-                    <ui:VisualElement class="overview-row">
+                    <ui:VisualElement name="overview-inventory" class="overview-row" style="display: none;">
                         <ui:Label text="Inventory" class="overview-title" />
                         <ui:Label name="inventory-summary" class="overview-caption" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="inventory-preview" class="inventory-list enc-card" />
+                    <ui:VisualElement name="inventory-preview" class="inventory-list enc-card" style="display: none;" />
 
                     <!-- Features -->
                     <ui:Label text="Class Features" class="section-title" />

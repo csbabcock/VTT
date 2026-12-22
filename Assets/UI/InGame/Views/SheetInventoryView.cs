@@ -37,12 +37,20 @@ namespace GameCore.UI.InGame
                     }
                 }
             }
-            SetText(root, "inventory-summary", $"{worn} equipped   ·   {packed} carried");
+            var row = root.Q("overview-inventory");
+            if (row != null) row.style.display = worn + packed > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (preview != null) preview.style.display = worn > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            SetText(root, "inventory-summary", (worn, packed) switch
+            {
+                (0, 0) => string.Empty,
+                (0, _) => $"{packed} carried",
+                (_, 0) => $"{worn} equipped",
+                _ => $"{worn} equipped   ·   {packed} carried"
+            });
             SetText(root, "equipped-count", Entries(worn));
             SetText(root, "carried-count", Entries(packed));
             if (worn == 0) equipped?.Add(Hint("No equipped items."));
             if (packed == 0) carried?.Add(Hint("No carried items."));
-            if (worn == 0) preview?.Add(Hint("No equipped items. Open Inventory to review gear."));
             if (worn > 3) preview?.Add(Hint($"View {worn - 3} more in Inventory."));
         }
 

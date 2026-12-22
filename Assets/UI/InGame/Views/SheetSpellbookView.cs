@@ -36,10 +36,13 @@ namespace GameCore.UI.InGame
         public static void Bind(VisualElement root, DnD5eCharacterData sheet)
         {
             var summary = root.Q<Label>("spell-summary");
-            int count = sheet?.spellbook?.Count ?? 0;
+            var spells = sheet?.spellbook?.Take(SheetSpell.MaxEntries);
+            int count = spells?.Count(s => s != null) ?? 0;
+            var row = root.Q("overview-spells");
+            if (row != null) row.style.display = count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             if (summary != null)
-                summary.text = count == 0 ? "No spells recorded" :
-                    $"{count} total   ·   {sheet.spellbook.Count(s => s?.IsPrepared == true)} prepared";
+                summary.text = count == 0 ? string.Empty :
+                    $"{count} total   ·   {spells.Count(s => s?.IsPrepared == true)} prepared";
 
             var host = root.Q("spellbook");
             if (host == null) return;
