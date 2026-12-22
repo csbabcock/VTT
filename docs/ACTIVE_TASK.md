@@ -1,3 +1,37 @@
+# Overview conditions
+
+Base 219e3d4. Snapshot 20261222-015303-230. CharacterSheetCombatSectionView,
+InGameUI.uxml and InGameUI.uss show active names or None active. Manage
+reveals the existing toggles. Done collapses them. Same actor refreshes
+preserve editing, switching actors closes it. Existing host requests unchanged.
+CharacterSheetCombatSectionViewTests covers summary, requests, and switching.
+556/556 EditMode passed (Logs/ConditionsTests.json). In two-peer Playground
+used UI Toolkit events as DM on a joined player. Confirmed apply, wrap and
+clear, matching roster and sheet, no HP/log changes. Inspected 720p
+Logs/Conditions{Empty,Managing,Active,Wrap}.png. Existing CloneEditorRunNode
+assertion appeared but session worked. Removed TempConditions and marker.
+Default Idle, clean MainMenu. No owner-side visual or standalone run this slice.
+Next verify owner controls and simplify empty Overview inventory and spell
+summaries. Keep party audit paused and all six gates open.
+
+# HP keyboard and live roster checks
+
+Roster cleanup pushed as 219e3d4. Joined Playground with disposable Lark.
+Hover highlighted the row without a name popup or filter obstruction
+(Logs/NineLiveHover.png). In focused main DM Game view Windows number keys
+entered 13, Backspace then 2 made 12. Overview stayed selected, zero
+disabled damage. UI Toolkit submits applied damage and healing, clearing
+input each time (20 to 8 to 15). Player HUD and DM agreed. See
+Logs/TypingTwelve.png, TypingDamage.png and TypingHeal.png. Tab did not
+open the sheet through desktop automation. After swapping roles, Windows
+Tab produced no Unity Input System key transitions. Queued Unity Tab down/up
+opened the joined owner sheet. Windows 6 entered 6 without changing tabs.
+Damage submit changed HP from 20 to 14 and cleared the field (Logs/TypingOwner.png
+shows entry). No field assignments. CloneEditorRunNode assertion still seen,
+restart recovered stalled clone launch. Removed TempTyping and marker.
+No production changes. Next check Tab on hardware or standalone and simplify
+Overview conditions using on-demand controls. Keep party audit paused.
+
 # Player mouse and roster follow-up
 
 DM fix pushed as 38be874. Snapshot 20261221-210504-550. Removed redundant

@@ -14,6 +14,10 @@ namespace GameCore.UI.InGame
         private VisualElement _deathSaveSuccesses;
         private VisualElement _deathSaveFailures;
         private VisualElement _conditionGrid;
+        private Button _manageConditions;
+        private Label _conditionSummary;
+        private readonly List<string> _activeConditions = new List<string>();
+        private bool _managingConditions;
         private Toggle _inspirationToggle;
         private Label _exhaustionValueLabel;
         private readonly List<Button> _conditionButtons = new List<Button>();
@@ -45,6 +49,12 @@ namespace GameCore.UI.InGame
             _deathSaveSuccesses = null;
             _deathSaveFailures = null;
             _conditionGrid = null;
+            if (_manageConditions != null)
+                _manageConditions.clicked -= ToggleConditionPicker;
+            _manageConditions = null;
+            _conditionSummary = null;
+            _activeConditions.Clear();
+            _managingConditions = false;
             _inspirationToggle = null;
             _exhaustionValueLabel = null;
             _conditionButtons.Clear();
@@ -63,6 +73,10 @@ namespace GameCore.UI.InGame
             _deathSaveSuccesses = root.Q<VisualElement>("charsheet-death-successes");
             _deathSaveFailures = root.Q<VisualElement>("charsheet-death-failures");
             _conditionGrid = root.Q<VisualElement>("charsheet-condition-grid");
+            _conditionSummary = root.Q<Label>("charsheet-condition-summary");
+            _manageConditions = root.Q<Button>("charsheet-condition-manage");
+            if (_manageConditions != null)
+                _manageConditions.clicked += ToggleConditionPicker;
             _inspirationToggle = root.Q<Toggle>("charsheet-inspiration-toggle");
             _exhaustionValueLabel = root.Q<Label>("charsheet-exhaustion-value");
 
@@ -88,6 +102,7 @@ namespace GameCore.UI.InGame
             WireButton(root, "charsheet-stabilize", () => Stabilized?.Invoke());
             WireButton(root, "charsheet-revive", () => Revived?.Invoke());
             BuildConditionButtons();
+            RefreshConditionPicker();
             _wired = true;
         }
 
@@ -115,7 +130,11 @@ namespace GameCore.UI.InGame
                 revive.style.display = GameCore.Networking.SessionRoleLocator.IsDungeonMaster ? DisplayStyle.Flex : DisplayStyle.None;
                 revive.SetEnabled(status != CharacterLifeStatus.Conscious);
             }
-            if (_actorId != actorId) _amount?.SetValueWithoutNotify(string.Empty);
+            if (_actorId != actorId)
+            {
+                _amount?.SetValueWithoutNotify(string.Empty);
+                _managingConditions = false;
+            }
             _actorId = actorId;
             _canHeal = status != CharacterLifeStatus.Dead;
             RefreshHealthButtons();
@@ -218,18 +237,35 @@ namespace GameCore.UI.InGame
         private void RefreshConditionButtons(uint flags)
         {
             IReadOnlyList<string> ids = DnD5eConditions.AllConditionIds;
-            int count = 0;
+            _activeConditions.Clear();
             for (int i = 0; i < _conditionButtons.Count && i < ids.Count; i++)
             {
                 bool active = DnD5eConditions.Has(flags, ids[i]);
-                if (active) count++;
+                if (active) _activeConditions.Add(ids[i]);
                 var button = _conditionButtons[i];
                 button.EnableInClassList("charsheet-condition-chip-active", active);
                 button.tooltip = active ? $"Remove {ids[i]}" : $"Apply {ids[i]}";
             }
 
-            var summary = _root.Q<Label>("charsheet-condition-count");
-            if (summary != null) summary.text = count == 0 ? "None active" : $"{count} active";
+            RefreshConditionPicker();
+        }
+
+        private void ToggleConditionPicker()
+        {
+            _managingConditions = !_managingConditions;
+            RefreshConditionPicker();
+        }
+
+        private void RefreshConditionPicker()
+        {
+            if (_manageConditions == null || _conditionGrid == null) return;
+            _manageConditions.text = _managingConditions ? "Done" : "Manage";
+            _conditionGrid.style.display = _managingConditions ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_conditionSummary == null) return;
+            int count = _activeConditions.Count;
+            _conditionSummary.EnableInClassList("has-conditions", count > 0);
+            _conditionSummary.text = count == 0 ? "None active" :
+                _managingConditions ? $"{count} active" : string.Join(" · ", _activeConditions);
         }
 
         private void RefreshDeathSavePips(VisualElement container, int count, bool successes)

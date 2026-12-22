@@ -257,9 +257,10 @@
                         </ui:VisualElement>
                         <ui:VisualElement class="overview-row">
                             <ui:Label text="Conditions" class="overview-title" />
-                            <ui:Label name="charsheet-condition-count" class="overview-caption" />
+                            <ui:Label name="charsheet-condition-summary" text="None active" class="overview-caption condition-summary" />
+                            <ui:Button name="charsheet-condition-manage" text="Manage" class="enc-button condition-manage" />
                         </ui:VisualElement>
-                        <ui:VisualElement name="charsheet-condition-grid" class="charsheet-condition-grid" />
+                        <ui:VisualElement name="charsheet-condition-grid" class="charsheet-condition-grid" style="display: none;" />
                         <ui:VisualElement class="enc-card overview-row overview-resources">
                             <ui:Toggle name="charsheet-inspiration-toggle" text="Inspiration" tooltip="Track whether you have inspiration." class="charsheet-inspiration-toggle enc-help" />
                             <ui:Label text="Exhaustion" />

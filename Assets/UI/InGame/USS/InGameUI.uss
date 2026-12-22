@@ -481,6 +481,22 @@
     border-color: var(--enc-gold);
 }
 
+.condition-summary {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 4px 12px;
+    white-space: normal;
+}
+
+.condition-summary.has-conditions {
+    color: var(--enc-gold);
+}
+
+.charsheet-combat-status .condition-manage {
+    min-width: 96px;
+    flex-shrink: 0;
+}
+
 .charsheet-condition-grid, .ability-grid {
     flex-direction: row;
     flex-wrap: wrap;

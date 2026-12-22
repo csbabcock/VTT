@@ -74,16 +74,15 @@ namespace GameCore.Tests.EditMode
         [Test]
         public void Bind_RefreshesManualConditionsSeparatelyFromLifeStatus()
         {
-            _root.Add(new Label { name = "charsheet-condition-count" });
             _root.Add(new Label { name = "charsheet-life-status" });
             var first = _root.Q<VisualElement>("charsheet-condition-grid")[0];
             _view.Bind(new CharacterCombatState { CurrentHitPoints = 10, ConditionFlags = 3 }, 20);
-            Assert.AreEqual("2 active", _root.Q<Label>("charsheet-condition-count").text);
+            Assert.AreEqual("Blinded · Charmed", _root.Q<Label>("charsheet-condition-summary").text);
             Assert.True(first.ClassListContains("charsheet-condition-chip-active"));
             StringAssert.StartsWith("Remove ", first.tooltip);
 
             _view.Bind(new CharacterCombatState(), 20);
-            Assert.AreEqual("None active", _root.Q<Label>("charsheet-condition-count").text);
+            Assert.AreEqual("None active", _root.Q<Label>("charsheet-condition-summary").text);
             Assert.False(first.ClassListContains("charsheet-condition-chip-active"));
             StringAssert.StartsWith("Apply ", first.tooltip);
             Assert.True(_root.Q<Label>("charsheet-life-status").ClassListContains("life-impaired"));
@@ -142,6 +141,46 @@ namespace GameCore.Tests.EditMode
             Assert.False(_root.Q<Button>("hp-heal").enabledSelf);
         }
 
+        [Test]
+        public void ConditionPicker_OnlyEditsOnRequestAndResetsOnActorSwitch()
+        {
+            var grid = _root.Q("charsheet-condition-grid");
+            var manage = _root.Q<Button>("charsheet-condition-manage");
+            var summary = _root.Q<Label>("charsheet-condition-summary");
+            int requests = 0;
+            _view.ConditionToggled += _ => requests++;
+            var state = new CharacterCombatState { CurrentHitPoints = 12 };
+            _view.Bind(state, 20, 1);
+            Assert.AreEqual(DisplayStyle.None, grid.style.display.value);
+            Assert.AreEqual("Manage", manage.text);
+            Submit(manage);
+            Assert.AreEqual("Done", manage.text);
+            Assert.AreEqual(DisplayStyle.Flex, grid.style.display.value);
+            Assert.Zero(requests);
+            SimulateClick(grid[0]);
+            Assert.AreEqual(1, requests);
+            Assert.AreEqual("None active", summary.text);
+            state.ConditionFlags = 3;
+            _view.Bind(state, 20, 1);
+            Assert.AreEqual("2 active", summary.text);
+            Assert.AreEqual(DisplayStyle.Flex, grid.style.display.value);
+            Submit(manage);
+            Assert.AreEqual("Blinded · Charmed", summary.text);
+            Assert.AreEqual(DisplayStyle.None, grid.style.display.value);
+            Submit(manage);
+            _view.Bind(new CharacterCombatState { CurrentHitPoints = 10 }, 20, 2);
+            Assert.AreEqual(DisplayStyle.None, grid.style.display.value);
+            Assert.AreEqual("None active", summary.text);
+            Assert.AreEqual(1, requests);
+        }
+
+        private static void Submit(Button button)
+        {
+            using var submit = NavigationSubmitEvent.GetPooled();
+            submit.target = button;
+            button.SendEvent(submit);
+        }
+
         [UnityTest]
         public IEnumerator ConditionToggled_FiresWhenConditionChipClicked()
         {
@@ -149,6 +188,7 @@ namespace GameCore.Tests.EditMode
 
             string captured = null;
             _view.ConditionToggled += id => captured = id;
+            Submit(_root.Q<Button>("charsheet-condition-manage"));
 
             var grid = _root.Q<VisualElement>("charsheet-condition-grid");
             SimulateClick(grid[0]);
@@ -192,6 +232,8 @@ namespace GameCore.Tests.EditMode
             root.Add(new Label { name = "temp-hp-value" });
             root.Add(new VisualElement { name = "charsheet-death-successes" });
             root.Add(new VisualElement { name = "charsheet-death-failures" });
+            root.Add(new Label { name = "charsheet-condition-summary" });
+            root.Add(new Button { name = "charsheet-condition-manage" });
             root.Add(new VisualElement { name = "charsheet-condition-grid" });
             root.Add(new Toggle { name = "charsheet-inspiration-toggle" });
             root.Add(new Label { name = "charsheet-exhaustion-value" });
