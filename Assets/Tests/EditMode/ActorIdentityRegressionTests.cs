@@ -261,7 +261,7 @@ namespace GameCore.Tests.EditMode
 
     public sealed class ActorMovementSpy : MonoBehaviour, IEncounterLocomotion
     {
-        public GridCell Cell;
+        [System.NonSerialized] public GridCell Cell;
         public int Elevation;
         public void ApplyMove(GridCell cell, int elevation) { Cell = cell; Elevation = elevation; }
     }

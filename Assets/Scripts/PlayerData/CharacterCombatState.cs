@@ -12,7 +12,8 @@ namespace GameCore.PlayerData
         public int CurrentHitPoints;
         public int TemporaryHitPoints;
         public int HitDiceUsed;
-        public FeatureUses Features;
+        // Session only. CharacterCombatStateNetwork serializes each counter explicitly.
+        [NonSerialized] public FeatureUses Features;
         public int DeathSaveSuccesses;
         public int DeathSaveFailures;
         public uint ConditionFlags;

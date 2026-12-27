@@ -45,6 +45,28 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void EquippedLongswordUsesOneActionAndRequiresACarriedWeapon()
+        {
+            var sheet = (DnD5eCharacterData)_attacker.Sheet;
+            sheet.characterName = "Fighter";
+            sheet.armorClass = 15;
+            var draft = SheetEditData.FromSheet(sheet);
+            Assert.True(draft.TryChangeStack("Longsword", 1, out _));
+            AssertRejected(Execute(attack: "longsword"), CombatFailureReason.UnknownAttack);
+            Assert.True(draft.TryEquip("Longsword", true, out _));
+            Assert.True(draft.TryApply(sheet, out var error), error);
+            var hit = Execute(2, attack: "longsword");
+            Assert.True(hit.Succeeded);
+            Assert.AreEqual(8, hit.AttackOutcome.DamageAmount); // 5 on d8 + 3 STR
+            Assert.AreEqual(CombatFailureReason.ActionAlreadyUsed, Execute(3, attack: "longsword").FailureReason);
+            Assert.AreEqual(1, _target.DamageCalls);
+            Assert.AreEqual(2, _random.Calls);
+            Assert.True(draft.TryChangeStack("Longsword", -1, out _));
+            Assert.True(draft.TryApply(sheet, out error), error);
+            Assert.False(DnD5eWeaponCalculator.HasLongswordEquipped(sheet));
+        }
+
+        [Test]
         public void ValidRequest_UsesHostStatsAndRoll_AppliesDamageOnceAndSpendsAction()
         {
             var result = Execute();
@@ -199,7 +221,7 @@ namespace GameCore.Tests.EditMode
         {
             public int Calls;
             public int Roll = 15;
-            public int RollDie(int sides) { Calls++; return Roll; }
+            public int RollDie(int sides) { Calls++; return sides == 8 ? 5 : Roll; }
         }
 
         private sealed class Target : IDamageable

@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace GameCore.PlayerData
 {
-    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge }
+    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands }
 
     // Session counters store expenditure, so a change in maximum does not refill a pool.
     public struct FeatureUses : IEquatable<FeatureUses>
     {
-        public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge;
+        public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands;
 
         public int Spent(LimitedFeature feature) => feature switch
         {
@@ -17,6 +17,7 @@ namespace GameCore.PlayerData
             LimitedFeature.ChannelDivinity => ChannelDivinity,
             LimitedFeature.SecondWind => SecondWind,
             LimitedFeature.ActionSurge => ActionSurge,
+            LimitedFeature.LayOnHands => LayOnHands,
             _ => 0
         };
 
@@ -28,16 +29,17 @@ namespace GameCore.PlayerData
                 case LimitedFeature.DivineSense: DivineSense = spent; break;
                 case LimitedFeature.ChannelDivinity: ChannelDivinity = spent; break;
                 case LimitedFeature.SecondWind: SecondWind = spent; break;
+                case LimitedFeature.LayOnHands: LayOnHands = spent; break;
                 case LimitedFeature.ActionSurge: ActionSurge = spent; break;
             }
         }
 
         public bool Equals(FeatureUses other) => BardicInspiration == other.BardicInspiration &&
             DivineSense == other.DivineSense && ChannelDivinity == other.ChannelDivinity &&
-            SecondWind == other.SecondWind && ActionSurge == other.ActionSurge;
+            SecondWind == other.SecondWind && ActionSurge == other.ActionSurge && LayOnHands == other.LayOnHands;
         public override bool Equals(object obj) => obj is FeatureUses other && Equals(other);
         public override int GetHashCode() =>
-            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge);
+            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands);
     }
 
     public readonly struct FeaturePool
@@ -72,6 +74,7 @@ namespace GameCore.PlayerData
                 case "paladin":
                     yield return new FeaturePool(LimitedFeature.DivineSense, "Divine Sense",
                         Math.Max(0, 1 + sheet.charismaModifier), false);
+                    yield return new FeaturePool(LimitedFeature.LayOnHands, "Lay on Hands", 5 * sheet.level, false);
                     if (sheet.level >= 3)
                         yield return new FeaturePool(LimitedFeature.ChannelDivinity, "Channel Divinity", 1, true);
                     break;
@@ -84,16 +87,17 @@ namespace GameCore.PlayerData
         }
 
         public static CharacterCombatState Record(CharacterCombatState state, DnD5eCharacterData sheet,
-            LimitedFeature feature, bool refund, bool isDm, bool onTurn)
+            LimitedFeature feature, bool refund, bool isDm, bool onTurn, int amount = 1)
         {
+            if (amount <= 0 || (amount != 1 && feature != LimitedFeature.LayOnHands)) return state;
             // A DM can reconcile the ledger even after an off-turn reaction or knockout.
             if (!isDm && (refund || !onTurn || !CharacterCombatStateRules.CanMoveAndAct(state))) return state;
             foreach (var pool in Pools(sheet))
             {
                 if (pool.Id != feature) continue;
                 int spent = state.Features.Spent(feature);
-                if (refund ? spent > 0 : spent < pool.Maximum)
-                    state.Features.Set(feature, (byte)(spent + (refund ? -1 : 1)));
+                if (refund ? amount <= spent : amount <= pool.Maximum - spent)
+                    state.Features.Set(feature, (byte)(spent + (refund ? -amount : amount)));
                 break;
             }
             return state;

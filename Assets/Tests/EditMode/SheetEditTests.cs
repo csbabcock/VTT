@@ -36,6 +36,30 @@ namespace GameCore.Tests.EditMode
         };
 
         [Test]
+        public void TorchesStackPersistAndCanBeRemoved()
+        {
+            WithPlayerFile((service, file) =>
+            {
+                var sheet = service.GetDnD5eCharacterData();
+                var draft = SheetEditData.FromSheet(sheet);
+                var original = draft.Serialize();
+                Assert.True(draft.TryChangeStack("Torch", 3, out _));
+                Assert.True(draft.TryChangeStack(" torch ", 1, out _));
+                Assert.True(draft.TryChangeStack("Torch", -1, out _));
+                Assert.False(draft.TryChangeStack("Torch", -4, out _));
+                Assert.AreEqual(original, SheetEditData.FromSheet(sheet).Serialize());
+                Assert.True(service.TrySaveEdit(original, draft, out string error), error);
+                var loaded = new JsonPlayerDataService(file).GetDnD5eCharacterData();
+                Assert.AreEqual(3, loaded.inventory.Single().quantity);
+                Assert.True(draft.TryChangeStack("Torch", -3, out _));
+                Assert.IsEmpty(draft.inventory);
+                Assert.AreEqual(3, sheet.inventory.Single().quantity);
+                draft.inventory = new[] { new ItemStack { name = "Torch", quantity = -1 } };
+                Assert.False(draft.TryApply(sheet, out _));
+            });
+        }
+
+        [Test]
         public void DraftIsDetachedAndBadInputCannotPartiallyApply()
         {
             var data = Character();

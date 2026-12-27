@@ -1,10 +1,21 @@
 # Feature roadmap
 
+## You are here — 2026-12-27
+
+**Milestone 3 — equipped melee attack verified. Spellcasting is next.**
+
+Build one playable example per pillar. Test the connected flow, defer variants
+and move on. See the [delivery sequence](IMPLEMENTATION_PLAN.md#current-delivery-direction-2026-12-27).
+
+- **Verified** — Character resources, inventory and a one-handed longsword. The host resolved a critical hit once and rejected a repeat on the same turn.
+- **Next (C-05)** — Cast one spell, spend a slot and apply one host-validated effect.
+- **Then** — One lootable chest, synchronized combat visuals and a group rehearsal. Broader coverage and the six-instance check remain open.
+
 Rules decision (confirmed): Rowan keeps the Artificer class and Cartographer subclass from the supplied published Eberron: Forge of the Artificer sheet. This is the sole revised-rules exception. Everything else uses 2014 rules, including spells, feats, equipment and general combat. Exported 2024 labels outside the retained class/subclass mechanics are provenance only, not selected rules. This supersedes the earlier discretionary mixed-edition policy.
 
 Confirmed scope: the first release supports the actual party's classes, levels, spells and features, not every 2014 core class across levels 1-20. All six required systems still gate the first group encounter. The five level-9 characters are recorded in [PARTY_ROSTER](PARTY_ROSTER.md); sheet selections are captured in PARTY_FEATURE_COVERAGE.md; the rules policy is confirmed; the [664 source mappings](PARTY_FEATURE_COVERAGE.md) are recorded. Reconciliation remains open.
 
-Updated 2026-12-11. Target: Windows PC, about six users including DM, D&D 5e **2014**.
+Updated 2026-12-27. Target: Windows PC, about six users including DM, D&D 5e **2014**.
 Pace: aim for one or two small, finished feature slices per week. This is a planning
 cadence, not an estimate that an entire subsystem takes one week. No deadline set.
 
@@ -35,7 +46,7 @@ content mappings follow the execution plan; do not silently redefine functional 
 - [Active task](ACTIVE_TASK.md): one current task and exact next action.
 - [Previous roadmap](tasks/2026-12-11-roadmap-before-replan.md): archived plan.
 
-F-01 passed on 2026-12-12; F-02 has a successful Windows build and local host launch, with client/remote checks incomplete. F-03 implementation and automated validation passed (301 EditMode tests); live multiplayer verification is pending. F-04 implementation passed 324 EditMode tests on 2026-12-13; live two-actor checks remain pending. F-05 passed 340 EditMode tests and a single-host Editor runtime scenario on 2026-12-13; remote-client permissions, replication, and manual enemy movement/attack UI remain pending. S-02a creation/save/reload passed in the connected Editor with 383/383 full EditMode tests; standalone text-catalog packaging and runtime write-failure paths remain unverified. S-01a mapping is recorded with one unresolved occurrence (Rowan’s Martial Weapon Training). S-03a passed owner and DM edits, save conflict and rejoin checks with two local Editor clients. Standalone verification remains open. S-04a HP, temporary HP and zero-HP/death outcomes passed host/client Editor checks, including stabilization, host-rolled death saves and DM revival. Host and client verified turn-gated saves and unconscious grid movement, Dash and attack restrictions. Short-rest Hit Dice and long-rest recovery passed local host/client checks. Five single-class resource counters have EditMode coverage, with Paladin short/long recharge verified on host and client. Other unconscious effects, additional pools and feature resolution remain open. Existing code is a starting
+F-01 passed on 2026-12-12; F-02 has a successful Windows build and local host launch, with client/remote checks incomplete. F-03 implementation and automated validation passed (301 EditMode tests); live multiplayer verification is pending. F-04 implementation passed 324 EditMode tests on 2026-12-13; live two-actor checks remain pending. F-05 passed 340 EditMode tests and a single-host Editor runtime scenario on 2026-12-13; remote-client permissions, replication, and manual enemy movement/attack UI remain pending. S-02a creation/save/reload passed in the connected Editor with 383/383 full EditMode tests; standalone text-catalog packaging and runtime write-failure paths remain unverified. S-01a mapping is recorded with one unresolved occurrence (Rowan’s Martial Weapon Training). S-03a passed owner and DM edits, save conflict and rejoin checks with two local Editor clients. Standalone verification remains open. S-04a HP, temporary HP and zero-HP/death outcomes passed host/client Editor checks, including stabilization, host-rolled death saves and DM revival. Host and client verified turn-gated saves and unconscious grid movement, Dash and attack restrictions. Short-rest Hit Dice and long-rest recovery passed local host/client checks. Six single-class resource counters have EditMode coverage. Local host and client verified Paladin recharge, variable Lay on Hands spending, DM refunds and turn and zero-HP restrictions. A DM and two local Editor clients verified Bardic Inspiration, Second Wind and Action Surge caps, permissions, DM refunds, turn restrictions and rest recovery. Other unconscious effects, additional pools and feature resolution remain open. Existing code is a starting
 point, not a Done verdict. Use Ready / In progress / Blocked / Done and record dated
 acceptance evidence. Keep one task in progress. Copy its done check into ACTIVE_TASK,
 then split any large row into one observable behavior per development session.
@@ -84,9 +95,9 @@ equipment effects are not established. Derived AC currently documents no equippe
 
 | ID | Feature slice | Depends on | Acceptance |
 | --- | --- | --- | --- |
-| I-01 | Item definitions/instances, quantities and character inventory persistence. | S-02 | Add/remove/stack/split supported items; save/reload preserves identity and quantities. |
-| I-02 | Inventory UI and authorized item mutations. | I-01, F-03 authority pattern | Player manages own inventory; DM can adjudicate; invalid quantities/ownership requests rejected and peers agree. |
-| I-03 | Equip/unequip weapons, armor and shields; connect derived stats and actions. | I-02, S-03 | Loadout updates AC/attack choices under agreed rules; incompatible equipment handled clearly. |
+| I-01 Partial | Item definitions/instances, quantities and character inventory persistence. | S-02 | Add/remove/stack/split supported items; save/reload preserves identity and quantities. |
+| I-02 Partial | Inventory UI and authorized item mutations. | I-01, F-03 authority pattern | Player manages own inventory; DM can adjudicate; invalid quantities/ownership requests rejected and peers agree. |
+| I-03 Partial | Equip/unequip weapons, armor and shields; connect derived stats and actions. | I-02, S-03 | Loadout updates AC/attack choices under agreed rules; incompatible equipment handled clearly. |
 | I-04 | Consumables, ammunition, currency and item transfers. | I-02, C-02 for ammunition | Use/transfer consumes exactly once; concurrent requests cannot duplicate items; failures do not lose items. |
 | I-05 | Loot container -> inventory integration. | I-04, O-03 | Two players attempt same loot; only valid transfer succeeds, quantity remains consistent, and state persists. |
 
@@ -103,10 +114,10 @@ Develop the host rules path before connecting richer presentation.
 | ID | Feature slice | Depends on | Acceptance |
 | --- | --- | --- | --- |
 | C-01 | Turn/action economy and movement rules audit against agreed 2014 coverage. | F-03 through F-05, S-01 | Movement, action/bonus action/reaction availability and selected common actions behave correctly; invalid requests fail with useful reasons. |
-| C-02 | Equipped melee and ranged weapons with dice damage. | C-01, I-03 | Normal/critical outcomes, selected weapon properties, range and ammunition resolve on host and replicate once. Split melee/ranged into separate weekly slices. |
+| C-02 Partial | Equipped melee and ranged weapons with dice damage. | C-01, I-03 | Normal/critical outcomes, selected weapon properties, range and ammunition resolve on host and replicate once. Split melee/ranged into separate weekly slices. |
 | C-03 | Saving throws, damage/healing effects and applicable defenses. | C-01, S-04 | Deterministic tests and live scenarios cover selected resistance/immunity/vulnerability, saves and damage interactions. |
 | C-04 | Conditions, durations, concentration and reaction timing. | C-03 | Selected ongoing effects expire/update at agreed times; interrupts/reactions do not corrupt turns; DM correction remains possible. |
-| C-05 | Spell selection, preparation/resource use and targeting. | C-03, C-04, S-03 | Class-appropriate preparation changes persist, with limits and always-prepared spells respected; selected attacks, saves, healing/buffs and area effects work; invalid/cancelled casts do not wrongly consume resources. |
+| C-05 Next | Spell selection, preparation/resource use and targeting. | C-03, C-04, S-03 | Class-appropriate preparation changes persist, with limits and always-prepared spells respected; selected attacks, saves, healing/buffs and area effects work; invalid/cancelled casts do not wrongly consume resources. |
 | C-06 | Party class features and remaining required 2014 cases. | C-02 through C-05, S-01 | Coverage matrix has no unsupported must-have party action; each has focused tests and multiplayer scenarios. |
 | C-07 | Encounter history and understandable rejection/result feedback. | C-06 | Everyone sees appropriate rolls, modifiers, targets, costs and results; correction history is clear and UI does not recalculate outcomes. |
 

@@ -1,4 +1,9 @@
-# Active task — S-04a combat resources
+# Active task — one spell
+
+See the [next playable example](#next-playable-example). Prior checks follow.
+
+## S-04a combat resources
+
 
 Updated 2026-12-18. Implementation base fc9a195.
 Prior slice passed 429/429 EditMode and local host/client checks.
@@ -130,10 +135,85 @@ Hit Dice, long rest restoring both pools. Inspected both panels in
 Logs/S04e-c.png and Logs/S04e-h.png. Evidence Logs/S04e-*.json.
 Play Mode stopped, default Idle confirmed and temporary asset removed.
 
-## Limits and next step
+## S-04f Lay on Hands checkpoint (2026-12-26, base aa6a8e8)
 
-Bard and Fighter have EditMode coverage only. Standalone, latency, rejoin,
-offline scene and interrupted movement remain unverified. Next small slice
-is a variable-point pool for Lay on Hands with DM correction and long-rest
-reset. Keep C-06 target/effect resolution separate. F-06 remains open.
-Keep the party history audit paused.
+FeatureUseRules and CharacterCombatStateNetwork add a sixth session counter.
+Single-class Paladins have five points per level. The sheet sends an amount
+through both authority adapters. The host rejects invalid amounts, off-turn
+owner requests and owner refunds. DM corrections use the same bounds.
+Short rests retain expenditure and long rests clear it. Use matching builds
+because the RPC and network payload changed. No target or healing effect.
+
+New laptop has Unity CLI 1.4.0 and pinned 6000.7.0a6. Hub lists VTT.
+Pipeline 1.0.1 was missing from the local cache. Reinstalling the pinned
+version restored the connection. After warning fixes, compilation succeeded,
+Console showed zero errors and warnings, and 479/479 EditMode tests passed
+(Logs/S04f-tests.json). Local multiplayer verified in Playground with Gideon and a DM host.
+Both sheets showed 40 -> 9 after spending 31, rejected a further 10
+(disabled button and direct owner request), then showed 16 after a DM
+refund of 7. Short rest kept 16, long rest restored 40. Spending left
+76 HP unchanged. Owner spend was disabled and rejected at zero HP and
+on enemy turn 4. On Gideon's turn (actor 3), spending 10 left both at 30.
+Inspected Logs/S04f-c.png and Logs/S04f-h.png. Both sheet tabs agreed.
+
+The first scenario stalled with a pre-existing clone in Edit Mode. Stop
+and restart brought both to six MainMenu roots. Unity MPPM logged one
+CloneEditorRunNode assertion during startup (04:17:55 UTC), with no
+subsequent game errors. Returned to default Idle and removed S04fCheck.
+
+## S-04g Bard and Fighter multiplayer verification (2026-12-27)
+
+Local Playground DM host plus two simultaneous Editor clients, Apateon
+(Bard 8) and Sergio (Fighter 8). All three agreed on expenditure at every
+sample in Logs/S04g-checks.txt. Both tabs reflected corrections. Bardic
+Inspiration capped at four, Second Wind and Action Surge at one each.
+Duplicate, wrong-class, unauthorized refund and cross-owner requests did
+not change balances. DM refunds worked, including off-turn Action Surge.
+Short rests restored only the resting character's pools. An encounter
+blocked a short rest. Spending worked on turn and failed off turn and at
+zero HP. Both long rests restored all three spent pools. No HP effects.
+
+First long-rest check missed Action Surge because the tab was hidden.
+Reopened sheets, confirmed all three spent and repeated successfully.
+Two Unity MPPM CloneEditorRunNode startup assertions on host, one per
+clone. Both clients had zero console errors and warnings. No gameplay
+exceptions. Stopped Play Mode, restored default Idle, deleted S04gCheck.
+
+## I-01/I-02 carried stacks verified (2026-12-27)
+
+User direction: prioritize one end-to-end example per major system, verify it
+and move on. Keep class and ancestry variants in the backlog. Party audit paused.
+
+Inventory uses ItemStack on DnD5eCharacterData and the existing SheetEditData
+validation, host conflict check and owner save. Overview shows quantities.
+Inventory supports named stacks and +/- for the player or DM. Names match
+case-insensitively, up to 32 stacks and 999 per stack. No unique equipment,
+transfer, currency or mechanical effects yet.
+
+480/480 EditMode passed (Logs/I01-tests.json). Temporary Sergio copy in local
+Playground: player added three torches, DM removed one. Both panels and
+a fresh JSON load agreed on two. Inspected Logs/Pack1.png. MPPM repeated
+its CloneEditorRunNode startup assertion. Removed temporary scenario and
+test character. Default Idle restored.
+
+## I-03/C-01/C-02 one-handed longsword verified (2026-12-27)
+
+Carried Longsword stacks support Equip and Unequip via the existing sheet save.
+The last copy leaving inventory removes the equipped weapon. Actions uses the
+equipped weapon or an unarmed strike. Manual Rolls remain separate. The host
+matches the requested attack to its sheet and rolls weapon dice on a hit.
+
+481/481 EditMode tests passed (Logs/C02-tests.json). Local DM and temporary
+Sergio client agreed on equipped status. Reloaded the owner save. Triggered the
+Actions button and supplied the adjacent Practice Guard to the targeting
+controller through Pipeline. Critical hit for 14, 40 to 26 HP on both peers.
+Second button press did not start targeting. Direct repeat returned
+ActionAlreadyUsed and HP stayed 26. Logs/C02-inventory.png and C02-hit.png.
+No manual pointer selection test. Existing animation, no visible sword model.
+One known MPPM CloneEditorRunNode startup assertion. Default Idle restored,
+temporary player file and scenario removed.
+
+## Next playable example
+
+C-05: cast one spell with a slot cost and one host-validated effect, then
+move on to a lootable chest. Defer variants and the wider action audit.

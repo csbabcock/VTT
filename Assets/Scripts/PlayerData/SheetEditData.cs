@@ -18,6 +18,7 @@ namespace GameCore.PlayerData
         // Indexed by DnD5eSkill. 0 = untrained, 1 = proficient, 2 = expertise.
         public int[] training;
         public string[] tools, languages, armor, weapons;
+        public ItemStack[] inventory;
 
         public static SheetEditData FromSheet(DnD5eCharacterData data)
         {
@@ -28,6 +29,7 @@ namespace GameCore.PlayerData
                 characterName = data.characterName ?? "", background = data.background ?? "",
                 alignment = data.alignment ?? "", playerName = data.playerName ?? "",
                 sheetNotes = data.sheetNotes ?? "",
+                inventory = data.inventory?.ToArray() ?? Array.Empty<ItemStack>(),
                 scores = new[] { data.strength, data.dexterity, data.constitution,
                     data.intelligence, data.wisdom, data.charisma },
                 armorClass = data.armorClass,
@@ -46,6 +48,61 @@ namespace GameCore.PlayerData
             values.All(v => TextValid(v) && v.Length > 0 && v == v.Trim() && !v.Contains(";")) &&
             values.Distinct(StringComparer.OrdinalIgnoreCase).Count() == values.Length;
 
+        // One equipped copy remains in a stack until its last item is removed.
+        public bool TryChangeStack(string name, int delta, out string error)
+        {
+            name = name?.Trim();
+            var items = new List<ItemStack>(inventory ?? Array.Empty<ItemStack>());
+            int index = items.FindIndex(s => string.Equals(s.name, name, StringComparison.OrdinalIgnoreCase));
+            long count = (index < 0 ? 0L : items[index].quantity) + delta;
+            if (delta == 0 || count < 0 || count > 999)
+            {
+                error = "Choose a quantity from 1 to 999 within the stack limit.";
+                return false;
+            }
+            if (index < 0) items.Add(new ItemStack { name = name, quantity = delta });
+            else if (count == 0) items.RemoveAt(index);
+            else
+            {
+                var stack = items[index];
+                stack.quantity = (int)count;
+                items[index] = stack;
+            }
+            if (!ValidInventory(items, out error)) return false;
+            inventory = items.ToArray();
+            return true;
+        }
+
+        public bool TryEquip(string name, bool equipped, out string error)
+        {
+            int index = Array.FindIndex(inventory, s => s.CanEquip &&
+                string.Equals(s.name, name, StringComparison.OrdinalIgnoreCase));
+            if (index < 0)
+            {
+                error = "Choose a carried weapon.";
+                return false;
+            }
+            inventory[index].equipped = equipped;
+            error = null;
+            return true;
+        }
+
+        private static bool ValidInventory(IReadOnlyList<ItemStack> items, out string error)
+        {
+            error = null;
+            if (items == null || items.Count > 32) error = "Carry up to 32 different items.";
+            else if (items.Any(s => !TextValid(s.name) || string.IsNullOrWhiteSpace(s.name) ||
+                     s.name != s.name.Trim() || s.name.Length > 48))
+                error = "Enter an item name of up to 48 characters.";
+            else if (items.Any(s => s.quantity < 1 || s.quantity > 999))
+                error = "Each stack must contain 1 to 999 items.";
+            else if (items.Any(s => s.equipped && !s.CanEquip) || items.Count(s => s.equipped) > 1)
+                error = "Equip one supported weapon from your inventory.";
+            else if (items.Select(s => s.name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != items.Count)
+                error = "Combine items with the same name.";
+            return error == null;
+        }
+
         public bool Validate(out string error)
         {
             if (!TextValid(characterName) || string.IsNullOrWhiteSpace(characterName) ||
@@ -62,7 +119,7 @@ namespace GameCore.PlayerData
                 error = "Check your saving throws and skill training.";
             else if (!ListValid(tools) || !ListValid(languages) || !ListValid(armor) || !ListValid(weapons))
                 error = "Use up to 32 distinct entries per list, each at most 80 characters.";
-            else { error = null; return true; }
+            else return ValidInventory(inventory, out error);
             return false;
         }
 
@@ -76,6 +133,7 @@ namespace GameCore.PlayerData
             data.alignment = alignment;
             data.playerName = playerName;
             data.sheetNotes = sheetNotes;
+            data.inventory = inventory.ToArray();
             data.strength = scores[0]; data.dexterity = scores[1]; data.constitution = scores[2];
             data.intelligence = scores[3]; data.wisdom = scores[4]; data.charisma = scores[5];
             data.armorClass = armorClass;

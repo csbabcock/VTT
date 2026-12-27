@@ -14,7 +14,7 @@ namespace GameCore.Tests.EditMode
                 CurrentHitPoints = 12,
                 TemporaryHitPoints = 4,
                 HitDiceUsed = 3,
-                Features = new FeatureUses { BardicInspiration = 2, ChannelDivinity = 1, DivineSense = 3, SecondWind = 1, ActionSurge = 2 },
+                Features = new FeatureUses { BardicInspiration = 2, ChannelDivinity = 1, DivineSense = 3, SecondWind = 1, ActionSurge = 2, LayOnHands = 37 },
                 DeathSaveSuccesses = 1,
                 DeathSaveFailures = 2,
                 ConditionFlags = (uint)DnD5eConditionFlags.Poisoned,

@@ -80,7 +80,7 @@ namespace GameCore.Combat.Services
                     attackName);
             }
 
-            if (!stats.UsesFlatDamage)
+            if (!stats.UsesFlatDamage && (stats.DamageDice <= 0 || stats.DamageDieType <= 0))
             {
                 return CombatActionResult.Failed(
                     CombatFailureReason.UnknownAttack,
@@ -97,6 +97,16 @@ namespace GameCore.Combat.Services
                 target.ArmorClass,
                 stats.FlatBaseDamage,
                 stats.DamageAbilityModifier);
+
+            if (outcome.DidHit && !stats.UsesFlatDamage)
+            {
+                int damage = stats.DamageAbilityModifier;
+                int dice = stats.DamageDice * (outcome.IsCritical ? 2 : 1);
+                for (int i = 0; i < dice; i++)
+                    damage += _random.RollDie(stats.DamageDieType);
+                outcome = AttackOutcome.Hit(Math.Max(0, damage), outcome.IsCritical,
+                    natural, attackTotal, target.ArmorClass);
+            }
 
             if (outcome.DidHit && outcome.DamageAmount > 0)
             {

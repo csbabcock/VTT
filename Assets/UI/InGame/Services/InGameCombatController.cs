@@ -84,6 +84,9 @@ namespace GameCore.UI.InGame
             _targetingSession.Begin(UnarmedStrikeAttackDefinition.Instance);
         }
 
+        public void BeginEquippedAttackTargeting() =>
+            _targetingSession.Begin(LongswordAttackDefinition.ForSheet(_getLocalActor()?.Sheet));
+
         public void ClearTargetingHover() => _targetHighlighter.Clear();
 
         public void UpdateTargetingHover(Vector2 screenPosition)

@@ -24,8 +24,9 @@ namespace GameCore.Combat.Services
             IAttackParticipant attacker, IDamageable target,
             bool selfTarget, bool withinRange, EncounterContext context)
         {
+            var attack = LongswordAttackDefinition.ForSheet(attacker?.Sheet);
             CombatActionResult Reject(CombatFailureReason reason) => CombatActionResult.Failed(
-                reason, attacker?.DisplayName, target?.DisplayName, UnarmedStrikeAttackDefinition.WeaponNameValue);
+                reason, attacker?.DisplayName, target?.DisplayName, attack.DisplayName);
 
             // An unrelated sender cannot poison the owner's sequence. Reliable requests are monotonic
             // for the lifetime of this spawned actor, including rejected requests and later turns.
@@ -35,7 +36,7 @@ namespace GameCore.Combat.Services
                 return Reject(CombatFailureReason.DuplicateRequest);
             _lastRequestId = requestId;
 
-            if (attackId != UnarmedStrikeAttackDefinition.AttackIdValue)
+            if (attackId != attack.AttackId)
                 return Reject(CombatFailureReason.UnknownAttack);
             if (attacker?.Sheet == null || target == null)
                 return Reject(CombatFailureReason.InvalidTarget);
@@ -44,7 +45,7 @@ namespace GameCore.Combat.Services
             if (!withinRange)
                 return Reject(CombatFailureReason.OutOfRange);
 
-            return _executor.TryExecute(UnarmedStrikeAttackDefinition.Instance,
+            return _executor.TryExecute(attack,
                 attacker, target, context, _economy);
         }
     }

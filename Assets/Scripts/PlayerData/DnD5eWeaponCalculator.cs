@@ -10,6 +10,12 @@ namespace GameCore.PlayerData
     /// </summary>
     public static class DnD5eWeaponCalculator
     {
+        public const string Longsword = "Longsword";
+
+        public static bool HasLongswordEquipped(ICharacterSheet sheet) =>
+            sheet is DnD5eCharacterData data && data.inventory != null &&
+            System.Array.Exists(data.inventory, item => item.equipped && item.CanEquip);
+
         private static readonly string[] KnownWeaponNames =
         {
             "Club",
@@ -332,7 +338,7 @@ namespace GameCore.PlayerData
                     isRanged = false,
                     weaponCategory = "Martial"
                 },
-                "Longsword" => new WeaponProperties
+                Longsword => new WeaponProperties
                 {
                     name = "Longsword",
                     damageDice = 1,

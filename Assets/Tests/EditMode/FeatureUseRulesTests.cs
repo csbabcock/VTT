@@ -13,6 +13,26 @@ namespace GameCore.Tests.EditMode
             temporaryHitPoints = 3, exhaustionLevel = 1, hasInspiration = true
         };
 
+        [Test]
+        public void LayOnHandsRejectsInvalidRequestsAndAllowsDmCorrection()
+        {
+            var sheet = Sheet();
+            var initial = CharacterCombatState.FromSheet(sheet);
+            const LimitedFeature id = LimitedFeature.LayOnHands;
+            var state = FeatureUseRules.Record(initial, sheet, id, false, false, true, 31);
+            Assert.AreEqual(31, state.Features.LayOnHands);
+            Assert.AreEqual(initial.CurrentHitPoints, state.CurrentHitPoints);
+            foreach (int amount in new[] { -1, 0, 10, int.MaxValue })
+                Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, id, false, false, true, amount));
+            Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, id, false, false, false, 2));
+            Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, id, true, false, true, 2));
+            Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, id, true, true, false, 32));
+            Assert.AreEqual(state, FeatureUseRules.Record(state, sheet, LimitedFeature.DivineSense, false, true, true, 2));
+            var corrected = FeatureUseRules.Record(state, sheet, id, true, true, false, 7);
+            Assert.AreEqual(24, corrected.Features.LayOnHands);
+        }
+
+        [TestCase("Paladin", 8, LimitedFeature.LayOnHands, 40, false)]
         [TestCase("Bard", 4, LimitedFeature.BardicInspiration, 4, false)]
         [TestCase("Bard", 5, LimitedFeature.BardicInspiration, 4, true)]
         [TestCase("Paladin", 8, LimitedFeature.DivineSense, 5, false)]

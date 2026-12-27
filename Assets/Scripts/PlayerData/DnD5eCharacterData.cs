@@ -6,6 +6,17 @@ using UnityEngine;
 namespace GameCore.PlayerData
 {
     [Serializable]
+    public struct ItemStack
+    {
+        public string name;
+        public int quantity;
+        public bool equipped;
+
+        public bool CanEquip => quantity > 0 && string.Equals(name, DnD5eWeaponCalculator.Longsword,
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Serializable]
     public class CharacterCreationChoice
     {
         public string id;
@@ -29,6 +40,7 @@ namespace GameCore.PlayerData
         public string background = "";
         // Player/DM reference only. Never used to grant automatic bonuses.
         public string sheetNotes = "";
+        public ItemStack[] inventory = Array.Empty<ItemStack>();
         public string alignment = "";
         public string playerName = "";
         public int experiencePoints = 0;

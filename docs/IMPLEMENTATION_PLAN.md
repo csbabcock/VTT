@@ -1,6 +1,25 @@
 # First-encounter implementation plan
 
-Planning complete for execution, 2026-12-11. First task: F-01. This plan defines delivery order and acceptance, not a claim that features work. [ROADMAP](ROADMAP.md) retains parent IDs; [coverage catalog](PARTY_FEATURE_COVERAGE.md) retains every supplied sheet entry. No item in that catalog disappears merely because a representative scenario below does not name it.
+Planning complete for execution, 2026-12-11. First task: F-01. The current delivery direction below takes precedence over the original order and acceptance checklist, not a claim that features work. [ROADMAP](ROADMAP.md) retains parent IDs; [coverage catalog](PARTY_FEATURE_COVERAGE.md) retains every supplied sheet entry. No item in that catalog disappears merely because a representative scenario below does not name it.
+
+## Current delivery direction (2026-12-27)
+
+Build one playable example across each major system before expanding coverage.
+For each example, connect the UI to real game state, keep the existing authority
+and save boundaries, verify the example once end to end, then move on.
+Fix blockers that prevent the example from working. Record variants and broader
+regression work for later. The detailed tables below remain a coverage backlog.
+
+1. Character sheets and resources — stop here after the verified multiplayer counters.
+2. Inventory — carry a stack, change its count and reload it.
+3. Combat — equip one weapon and resolve one host-validated attack on a turn.
+4. Spellcasting — cast one spell, spend its resource and apply one effect.
+5. World interaction — take one item from a chest into that same inventory.
+6. Presentation — show one synchronized attack animation and one spell effect.
+7. Group rehearsal — play the connected encounter, then prioritize gaps from play.
+
+Keep the full party catalog available for later. Defer exhaustive class, ancestry,
+subclass and individual feature work during this pass.
 
 ## Fixed scope
 

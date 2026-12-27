@@ -1254,6 +1254,7 @@ namespace GameCore.UI.InGame
             BindEditButton(root);
 
             var targetActor = IsLocalPlayerDungeonMaster ? _inspectedActor : ActorRegistry.LocalActor;
+            BindInventory(targetActor);
             if (targetActor != null)
             {
                 var combat = CharacterSheetAuthorityHelper.GetCombatState(targetActor);
@@ -1299,7 +1300,7 @@ namespace GameCore.UI.InGame
             if (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) return;
             if (actionName == "Attack")
             {
-                BeginUnarmedStrikeTargeting();
+                BeginAttackTargeting();
                 return;
             }
 
@@ -1315,7 +1316,7 @@ namespace GameCore.UI.InGame
             }
         }
 
-        private void BeginUnarmedStrikeTargeting()
+        private void BeginAttackTargeting()
         {
             if (_combatController == null)
                 return;
@@ -1339,14 +1340,14 @@ namespace GameCore.UI.InGame
                         CombatFailureReason.ActionAlreadyUsed,
                         name,
                         string.Empty,
-                        "Unarmed Strike")));
+                        GameCore.Combat.Definitions.LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
                 return;
             }
 
             if (_encounterModeManager != null && _encounterModeManager.IsMovementModeActive)
                 _encounterModeManager.DisableMovementMode();
 
-            _combatController.BeginUnarmedStrikeTargeting();
+            _combatController.BeginEquippedAttackTargeting();
 
             var attackerSheet = GetActiveSheet();
             string attackerName = attackerSheet?.CharacterName ?? "You";
@@ -1355,13 +1356,13 @@ namespace GameCore.UI.InGame
 
         private void OnAttackClicked(string weaponName) => _actionLog.RollAttack(weaponName);
 
-        private void OnFeatureClicked(LimitedFeature feature, bool refund)
+        private void OnFeatureClicked(LimitedFeature feature, bool refund, int amount)
         {
             var authority = CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor());
             if (authority == null || GetActiveSheet() is not DnD5eCharacterData sheet) return;
-            authority.RequestFeatureUse(feature, refund);
+            authority.RequestFeatureUse(feature, refund, amount);
             foreach (var pool in FeatureUseRules.Pools(sheet))
-                if (pool.Id == feature) _actionLog.LogFeature(pool.Name, refund);
+                if (pool.Id == feature) _actionLog.LogFeature(feature == LimitedFeature.LayOnHands ? $"{pool.Name} ({amount} HP)" : pool.Name, refund);
             RefreshCharacterSheetAfterCombatEdit();
         }
 

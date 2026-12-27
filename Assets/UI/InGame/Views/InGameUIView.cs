@@ -325,7 +325,7 @@ namespace GameCore.UI.InGame
         /// <summary>
         /// Records a resource use or a DM refund without applying the feature effect.
         /// </summary>
-        public event System.Action<LimitedFeature, bool> FeatureClicked;
+        public event System.Action<LimitedFeature, bool, int> FeatureClicked;
 
         /// <summary>
         /// Requests an adjudicated short or long rest.
@@ -1259,6 +1259,86 @@ namespace GameCore.UI.InGame
             WireButtons(buttonName, () => AttackClicked?.Invoke(attackName));
         }
 
+        private Button _packAdd;
+        private System.Action<string, int> _changeStack;
+
+        public void ResetPackEntry()
+        {
+            _root?.Q<TextField>("pack-name")?.SetValueWithoutNotify("");
+            _root?.Q<IntegerField>("pack-quantity")?.SetValueWithoutNotify(1);
+        }
+
+        private void AddStack()
+        {
+            int amount = _root.Q<IntegerField>("pack-quantity").value;
+            _changeStack?.Invoke(_root.Q<TextField>("pack-name").value, System.Math.Max(0, amount));
+        }
+
+        public void BindInventory(ItemStack[] items, bool editable, bool saving, string message,
+            System.Action<string, int> change, System.Action<string, bool> equip)
+        {
+            var add = _root?.Q<Button>("pack-add");
+            if (add == null) return;
+            if (_packAdd != add)
+            {
+                if (_packAdd != null) _packAdd.clicked -= AddStack;
+                _packAdd = add;
+                _packAdd.clicked += AddStack;
+                _root.Q<TextField>("pack-name").textEdition.placeholder = "Item name";
+            }
+            _changeStack = change;
+            bool armed = items != null && items.Any(item => item.CanEquip && item.equipped);
+            foreach (var attack in _root.Query<Button>("action-attack").ToList())
+                attack.text = armed ? "Attack · Longsword" : "Attack · Unarmed";
+            _root.Q("pack-entry").SetEnabled(editable && !saving);
+            _root.Q<Label>("pack-status").text = saving ? "Saving…" :
+                !string.IsNullOrEmpty(message) ? message : !editable ? "Read only" :
+                armed ? "Longsword equipped · 1d8 slashing + STR" :
+                "Add a Longsword to equip it for melee attacks.";
+            var list = _root.Q("pack-list");
+            var summary = _root.Q("pack-summary");
+            list.Clear();
+            summary.Clear();
+            if (items == null || items.Length == 0)
+            {
+                foreach (var parent in new[] { list, summary })
+                {
+                    var empty = new Label("No carried items.");
+                    empty.AddToClassList("feature-detail");
+                    parent.Add(empty);
+                }
+                return;
+            }
+            foreach (var item in items)
+            {
+                var line = new Label($"{item.name}  × {item.quantity}" + (item.equipped ? " · Equipped" : "")) { enableRichText = false };
+                line.AddToClassList("pack-item");
+                summary.Add(line);
+                var row = new VisualElement();
+                row.AddToClassList("feature-pool");
+                var label = new Label(item.name) { enableRichText = false };
+                label.AddToClassList("pack-item");
+                row.Add(label);
+                if (item.CanEquip)
+                {
+                    var toggle = new Button(() => equip(item.name, !item.equipped))
+                        { name = "pack-equip", text = item.equipped ? "Unequip" : "Equip" };
+                    toggle.SetEnabled(editable && !saving);
+                    row.Add(toggle);
+                }
+                var count = new Label(item.quantity.ToString());
+                count.AddToClassList("pack-count");
+                row.Add(count);
+                var minus = new Button(() => change(item.name, -1)) { text = "−", name = "pack-minus" };
+                var plus = new Button(() => change(item.name, 1)) { text = "+", name = "pack-plus" };
+                minus.SetEnabled(editable && !saving);
+                plus.SetEnabled(editable && !saving && item.quantity < 999);
+                row.Add(minus);
+                row.Add(plus);
+                list.Add(row);
+            }
+        }
+
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm)
         {
             if (_root == null) return;
@@ -1279,17 +1359,30 @@ namespace GameCore.UI.InGame
                     detail.AddToClassList("feature-detail");
                     info.Add(detail);
                     row.Add(info);
-                    var spend = new Button(() => FeatureClicked?.Invoke(pool.Id, false))
-                        { name = "spend", text = dm ? "−1" : "Spend 1", tooltip = "Record one use" };
-                    spend.SetEnabled(canSpend && remaining > 0);
-                    row.Add(spend);
-                    if (dm)
+                    bool points = pool.Id == LimitedFeature.LayOnHands;
+                    int amount = 1;
+                    var spend = new Button(() => FeatureClicked?.Invoke(pool.Id, false, amount))
+                        { name = "spend", text = points ? "Spend" : dm ? "−1" : "Spend 1" };
+                    Button refund = dm ? new Button(() => FeatureClicked?.Invoke(pool.Id, true, amount))
+                        { name = "refund", text = points ? "Refund" : "+1" } : null;
+
+                    void UpdateButtons(int value)
                     {
-                        var refund = new Button(() => FeatureClicked?.Invoke(pool.Id, true))
-                            { name = "refund", text = "+1", tooltip = "Restore one use" };
-                        refund.SetEnabled(spent > 0);
-                        row.Add(refund);
+                        amount = value;
+                        spend.SetEnabled(canSpend && value > 0 && value <= remaining);
+                        refund?.SetEnabled(value > 0 && value <= spent);
                     }
+
+                    if (points)
+                    {
+                        var input = new IntegerField { name = "points", value = amount, tooltip = "Points to record" };
+                        input.style.width = 52;
+                        input.RegisterValueChangedCallback(evt => UpdateButtons(evt.newValue));
+                        row.Add(input);
+                    }
+                    UpdateButtons(amount);
+                    row.Add(spend);
+                    if (refund != null) row.Add(refund);
                     list.Add(row);
                 }
                 var note = new Label(list.childCount == 0 ? "No tracked uses for this class." :

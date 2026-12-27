@@ -366,7 +366,7 @@
                         <ui:Button name="action-use-object" class="action-button" text="Use Object" />
                     </ui:VisualElement>
 
-                    <ui:Label text="Attacks" class="section-title" />
+                    <ui:Label text="Manual Rolls" class="section-title" />
                     <ui:VisualElement name="attacks-list" class="actions-list">
                         <ui:Button name="attack-longsword" class="attack-button" text="Attack" />
                         <ui:Button name="attack-shortbow" class="attack-button" text="Attack" />
@@ -379,41 +379,8 @@
                     </ui:VisualElement>
 
                     <!-- Inventory -->
-                    <ui:Label text="Equipped" class="section-title" />
-                    <ui:VisualElement name="equipped-items" class="equipped-items">
-                        <ui:Button name="equipped-armor" class="equipment-button" text="Armor" />
-                        <ui:Button name="equipped-weapon-1" class="equipment-button" text="Weapon" />
-                        <ui:Button name="equipped-weapon-2" class="equipment-button" text="Weapon" />
-                    </ui:VisualElement>
-
                     <ui:Label text="Carried Items" class="section-title" />
-                    <ui:VisualElement name="inventory-grid" class="inventory-grid">
-                        <!-- Placeholder inventory slots -->
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+                    <ui:VisualElement name="pack-summary" class="features-list" />
 
                     <!-- Features -->
                     <ui:Label text="Class Features" class="section-title" />
@@ -560,7 +527,7 @@
                         <ui:Button name="action-use-object" class="action-button" text="Use Object" />
                     </ui:VisualElement>
 
-                    <ui:Label text="Attacks" class="section-title" />
+                    <ui:Label text="Manual Rolls" class="section-title" />
                     <ui:VisualElement name="attacks-list" class="actions-list">
                         <ui:Button name="attack-longsword" class="attack-button" text="Attack" />
                         <ui:Button name="attack-shortbow" class="attack-button" text="Attack" />
@@ -577,41 +544,14 @@
 
                 <!-- TAB 4: Inventory -->
                 <ui:VisualElement name="tab-inventory-content" class="charsheet-tab-panel">
-                    <ui:Label text="Equipped" class="section-title" />
-                    <ui:VisualElement name="equipped-items" class="equipped-items">
-                        <ui:Button name="equipped-armor" class="equipment-button" text="Armor" />
-                        <ui:Button name="equipped-weapon-1" class="equipment-button" text="Weapon" />
-                        <ui:Button name="equipped-weapon-2" class="equipment-button" text="Weapon" />
-                    </ui:VisualElement>
-
                     <ui:Label text="Carried Items" class="section-title" />
-                    <ui:VisualElement name="inventory-grid" class="inventory-grid">
-                        <!-- Placeholder inventory slots -->
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="inventory-slot">
-                            <ui:VisualElement class="inventory-slot-icon" />
-                        </ui:VisualElement>
+                    <ui:VisualElement name="pack-entry" class="feature-pool">
+                        <ui:TextField name="pack-name" max-length="48" tooltip="Item name" />
+                        <ui:IntegerField name="pack-quantity" value="1" tooltip="Quantity to add" />
+                        <ui:Button name="pack-add" text="Add" />
                     </ui:VisualElement>
+                    <ui:Label name="pack-status" class="feature-detail" />
+                    <ui:VisualElement name="pack-list" class="features-list" />
                 </ui:VisualElement>
 
                 <!-- TAB 5: Features -->

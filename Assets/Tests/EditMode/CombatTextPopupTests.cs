@@ -32,20 +32,20 @@ namespace GameCore.Tests.EditMode
                 animator.Rebind();
                 var motion = attacker.GetComponent<AttackMotionPresentation>();
                 attacker.GetComponent<IAttackAnimationPlayer>().PlayAttack(target.transform, didHit, damageAmount);
-                Assert.IsEmpty(Object.FindObjectsByType<CombatTextPopup>(FindObjectsSortMode.None));
+                Assert.IsEmpty(Object.FindObjectsByType<CombatTextPopup>());
                 TickAttack(motion, 1f);
                 animator.ResetTrigger("Attack");
                 animator.Play("Attack", 0, 0.2f);
                 animator.Update(0f);
                 TickAttack(motion, 0.01f);
-                Assert.IsEmpty(Object.FindObjectsByType<CombatTextPopup>(FindObjectsSortMode.None));
+                Assert.IsEmpty(Object.FindObjectsByType<CombatTextPopup>());
                 Assert.AreEqual(0, reaction.PlayCount);
 
                 animator.Play("Attack", 0, 0.4f);
                 animator.Update(0f);
                 TickAttack(motion, 0.01f);
                 TickAttack(motion, 0.01f);
-                var popups = Object.FindObjectsByType<CombatTextPopup>(FindObjectsSortMode.None);
+                var popups = Object.FindObjectsByType<CombatTextPopup>();
                 Assert.AreEqual(1, popups.Length);
                 Assert.AreEqual(didHit ? 1 : 0, reaction.PlayCount);
                 {
@@ -59,7 +59,7 @@ namespace GameCore.Tests.EditMode
             {
                 Object.DestroyImmediate(attacker);
                 Object.DestroyImmediate(target);
-                foreach (var popup in Object.FindObjectsByType<CombatTextPopup>(FindObjectsSortMode.None))
+                foreach (var popup in Object.FindObjectsByType<CombatTextPopup>())
                     Object.DestroyImmediate(popup.gameObject);
             }
         }

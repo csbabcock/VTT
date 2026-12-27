@@ -37,7 +37,7 @@ namespace GameCore.Networking
             if (!IsSpawned || !IsOwner || targetIdentity == null || !targetIdentity.IsSpawned || IsAttackPending)
             {
                 completed?.Invoke(CombatActionResult.Failed(CombatFailureReason.InvalidTarget,
-                    _playerActor?.DisplayName, target?.DisplayName, UnarmedStrikeAttackDefinition.WeaponNameValue));
+                    _playerActor?.DisplayName, target?.DisplayName, LongswordAttackDefinition.ForSheet(GetSheetData()).DisplayName));
                 return;
             }
 
