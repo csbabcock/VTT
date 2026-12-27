@@ -1,6 +1,58 @@
-# Active task — one synchronized melee attack
+# Active task — Milestone 5 local six-instance rehearsal complete
 
-See the [next playable example](#next-playable-example). Prior checks follow.
+Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
+Keep party content variants paused unless directed otherwise.
+
+## Latest checkpoint — 2026-12-27
+
+User requested six users, permissions, torch contention, disconnect recovery
+and blocker fixes with retesting. See [run and recovery steps](tasks/2026-12-27-f06-local.md).
+One local Windows DM plus five standalone clients passed. Rechecked after
+a client crash, clean client restart and duplicate join. Gideon retained
+67 HP, one spent slot and one torch. All six agreed on the next heal.
+
+NetworkCharacterIdentity and NetworkEncounterSession restore combat state
+via LocalReconnectKey and ReconnectLedger. EntityCombatOverlay skips missing
+graphics and GraphicsSettings includes the silhouette shader. A larger UDP
+queue failed. NetworkSessionLauncher uses WebSockets on loopback. Match builds.
+No party fixture expansion. No six-person UI or separate-PC result.
+
+495/495 EditMode passed after removing the driver (Logs/F06-tests.json).
+Logs/F06-local.txt contains final peer observations. Unity stopped, default
+Idle. Temporary data removed and 20 pre-build asset hashes verified.
+
+**Next action.** Verify crash recovery on separate PCs with the configured
+LAN transport before release. Keep the host alive and use the same save.
+Also rehearse actual HUD targeting with separated actors and check visual
+readability on all screens. G-03 and the six release gates remain open.
+
+## Cure Wounds and three-peer rehearsal, 2026-12-27
+
+NetworkCharacterIdentity.Spells.cs sends PresentHealingRpc on the confirmed
+recipient after applying state. CombatTextPopup shares placement, fade and
+cleanup with melee. The owner result remains separate. CombatTextPopupTests
+and AuthoritativeAttackBoundaryTests cover placement and server permission.
+
+493/493 EditMode passed (Logs/V03-tests.json). Run
+`unity command test run --mode editor --async-tests true --project-path "$PWD"`
+then poll `unity command test status --json --project-path "$PWD"`.
+
+Local DM, Gideon and Sergio using in-memory sheets and Pipeline requests,
+not pointer input. Full HP rejected. Sergio 74 to 76, one +2 HP on each
+peer, one slot and action spent. DM reduced HP to 66. Repeat rejected
+without another popup or cost. Turn 5 melee missed on all three. Next
+Gideon turn healed 66 to 76, one +10 HP per peer, two total slots spent.
+Destroyed the recipient popup early. All peers advanced to turn 5.
+Logs/HealLive.txt and Logs/HealView.png. Open sheet overlapped the HP suffix.
+Remote non-owner MaxHitPoints returned 1 without sheet data. DM and owner
+reported 76. Current HP agreed. Check for visible impact during F-06.
+
+MPPM initially stalled at Launching. Restarted and waited for both clients
+to report Application.isPlaying. Clone HTTP is disabled by design. Used
+the package Pipeline protocol for clone commands. Two startup assertions.
+Removed HealCheck and restored default Idle. No six-user result yet.
+
+## Earlier checkpoints
 
 ## S-04a combat resources
 
@@ -248,8 +300,15 @@ assertions on host startup. Both clients clean. Restored Idle and MainMenu.
 After HUD cancellation and click blocking cleanup, 489/489 EditMode tests
 passed including replacement of an active selection (Logs/O01-tests.json).
 
-## Next playable example
+## V-01/V-02 representative melee cue verified
 
-V-01/V-02: show one melee attack and outcome on host and client from the
-existing combat result. Verify delayed or absent visuals cannot block turns.
-Keep further content variants paused.
+Host resolves attack, replies to owner, then publishes a server-only swing
+through the existing animator adapter. Each observer presents one impact.
+Missing attack triggers use the existing motion timeout. No presentation
+callback owns turn progression or damage. 491/491 EditMode tests passed.
+
+Unity MPPM host and one player recorded motion and one 5 damage popup
+on both peers. With the player animator disabled, a missing remote popup
+exposed a dropped impact. After the fix, both saw one 5, the guard went
+from 40 to 35, the action was spent, and host advanced turn 4 to 5 on both.
+Scenario removed, default Idle restored. Other weapons and latency untested.

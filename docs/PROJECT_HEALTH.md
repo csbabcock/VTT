@@ -1,5 +1,13 @@
 # Project Health
 
+## F-06 local six-instance rehearsal — 2026-12-27
+
+495/495 EditMode passed after removing the temporary Windows driver.
+DM and five headless clients on one PC passed permissions, loot contention,
+combat replication and client restart after normal and abrupt disconnect.
+See [recovery steps, blockers and evidence](tasks/2026-12-27-f06-local.md).
+LAN transport and actual party UI remain unverified.
+
 ## S-04a limited uses — 2026-12-18
 
 477/477 EditMode passed on 6000.7.0a6 (Logs/S04e-tests.json).

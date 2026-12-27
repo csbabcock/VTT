@@ -58,6 +58,22 @@ namespace GameCore.Tests.EditMode
             AssertRpcPermission(method, "Server");
         }
 
+        [Test]
+        public void SwingCue_OnlyServerCanPublish()
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            AssertRpcPermission(typeof(OwnerNetworkAnimator).GetMethod("PresentSwingRpc", flags), "Server");
+            Assert.IsNull(typeof(OwnerNetworkAnimator).GetMethod("PresentOutcomeRpc", flags));
+            Assert.IsNull(typeof(OwnerNetworkAnimator).GetMethod("RequestHitReactionRpc", flags));
+        }
+
+        [Test]
+        public void HealingCue_OnlyServerCanPublish()
+        {
+            AssertRpcPermission(typeof(NetworkCharacterIdentity).GetMethod("PresentHealingRpc",
+                BindingFlags.Instance | BindingFlags.NonPublic), "Server");
+        }
+
         private static void AssertRpcPermission(MethodInfo method, string expected)
         {
             Assert.IsNotNull(method);

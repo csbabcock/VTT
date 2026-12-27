@@ -91,6 +91,7 @@ namespace GameCore.Combat.Feedback
                 return;
             if (_visualRoot == null || _animator == null || !_animator.isActiveAndEnabled)
             {
+                DeliverImpact();
                 Restore();
                 return;
             }
@@ -101,6 +102,7 @@ namespace GameCore.Combat.Feedback
                     && _animator.GetNextAnimatorStateInfo(0).IsName(HitAnimationFeedback.TriggerName));
             if (reacting)
             {
+                DeliverImpact();
                 Restore(false);
                 return;
             }
@@ -155,23 +157,28 @@ namespace GameCore.Combat.Feedback
             {
                 _enteredAttack = true;
                 if (state.normalizedTime >= ImpactNormalizedTime)
-                {
-                    var onImpact = _onImpact;
-                    _onImpact = null;
-                    onImpact?.Invoke();
-                }
+                    DeliverImpact();
             }
 
             // Also recover from interruption, a missing trigger/state, or despawn/disable.
             bool attackFinished = inAttack && state.normalizedTime >= 1f && blendingToReturn;
             if (attackFinished || (_enteredAttack && !inAttack) || (!_enteredAttack && _elapsed > 1f))
             {
+                // A remote trigger may never arrive. The result was already confirmed.
+                DeliverImpact();
                 _returnPosition = _visualRoot.localPosition;
                 _returnElapsed = 0f;
                 _returning = true;
                 if (_offset.sqrMagnitude > 0.0001f && !blendingToReturn && !state.IsName(ReturnState))
                     BlendToState(ReturnState);
             }
+        }
+
+        private void DeliverImpact()
+        {
+            var impact = _onImpact;
+            _onImpact = null;
+            impact?.Invoke();
         }
 
         private void BlendToState(string stateName)

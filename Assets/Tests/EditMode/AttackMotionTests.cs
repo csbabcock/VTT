@@ -47,6 +47,30 @@ namespace GameCore.Tests.EditMode
                 .Invoke(motion, new object[] { deltaTime });
         }
 
+        [Test]
+        public void MissingAttackTrigger_DeliversConfirmedImpactOnceAndReturns()
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var motion = actor.GetComponent<AttackMotionPresentation>();
+                actor.GetComponent<Animator>().Rebind();
+                actor.GetComponent<Animator>().Update(0f);
+                InvokeLifecycle(motion, "Awake");
+                int impacts = 0;
+                Assert.IsTrue(motion.Begin(actor.transform.position + Vector3.right, 0.5f, null, () => impacts++));
+                Tick(motion, 0.5f);
+                Tick(motion, 1.1f);
+                Tick(motion, 0.5f);
+                Assert.AreEqual(1, impacts);
+                Assert.IsFalse(motion.IsPlaying);
+            }
+            finally
+            {
+                Object.DestroyImmediate(actor);
+            }
+        }
+
         [TestCase(3f)]
         [TestCase(6f)]
         public void GameplayPrefab_RunsAtConfiguredSpeed_AndReturnsOnlyAfterAttackExits(float runSpeed)

@@ -71,7 +71,8 @@ namespace GameCore.Combat.Feedback
 
         private void EnsureBuilt()
         {
-            if (_isBuilt)
+            if (_isBuilt || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null ||
+                GetSilhouetteTemplate() == null)
                 return;
 
             SkinnedMeshRenderer[] skinnedRenderers =
@@ -210,6 +211,7 @@ namespace GameCore.Combat.Feedback
             if (shader == null)
                 shader = Shader.Find("Universal Render Pipeline/Unlit");
 
+            if (shader == null) return null;
             _silhouetteTemplate = new Material(shader);
             ConfigureTransparentMaterial(_silhouetteTemplate, GetSilhouetteColor());
             return _silhouetteTemplate;

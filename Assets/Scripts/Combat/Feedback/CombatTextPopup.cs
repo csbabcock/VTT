@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace GameCore.Combat.Feedback
 {
-    /// <summary>A short-lived, camera-facing world label for completed attack outcomes.</summary>
+    /// <summary>A short-lived, camera-facing world label for combat outcomes.</summary>
     public sealed class CombatTextPopup : MonoBehaviour
     {
         private const float Lifetime = 1.2f;
@@ -37,21 +37,33 @@ namespace GameCore.Combat.Feedback
 
         public static CombatTextPopup ShowAt(Vector3 position, bool didHit = false, int damageAmount = 0)
         {
-            var root = new GameObject(didHit ? "Damage Popup" : "Miss Popup");
+            return Create(position, didHit ? "Damage Popup" : "Miss Popup",
+                didHit ? $"{Mathf.Max(0, damageAmount)}" : "Miss",
+                didHit ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.9f, 0.55f));
+        }
+
+        public static CombatTextPopup ShowHealingAbove(Transform target, int restored)
+        {
+            if (target == null || restored <= 0) return null;
+            return Create(GetPositionAbove(target), "Healing Popup", $"+{restored} HP",
+                new Color(0.35f, 1f, 0.55f));
+        }
+
+        private static CombatTextPopup Create(Vector3 position, string name, string text, Color color)
+        {
+            var root = new GameObject(name);
             root.layer = 2; // Ignore Raycast: the visual must not interfere with targeting.
             root.transform.position = position;
             var popup = root.AddComponent<CombatTextPopup>();
             popup._origin = position;
             popup._label = root.AddComponent<TextMeshPro>();
-            popup._label.text = didHit ? $"{Mathf.Max(0, damageAmount)}" : "Miss";
+            popup._label.text = text;
             popup._label.fontSize = 3f;
             popup._label.fontStyle = FontStyles.Bold;
             popup._label.alignment = TextAlignmentOptions.Center;
             popup._label.textWrappingMode = TextWrappingModes.NoWrap;
             popup._label.overflowMode = TextOverflowModes.Overflow;
-            popup._label.color = didHit
-                ? new Color(1f, 0.3f, 0.25f, 1f)
-                : new Color(1f, 0.9f, 0.55f, 1f);
+            popup._label.color = color;
             if (popup._label.fontSharedMaterial != null)
             {
                 popup._material = new Material(popup._label.fontSharedMaterial);

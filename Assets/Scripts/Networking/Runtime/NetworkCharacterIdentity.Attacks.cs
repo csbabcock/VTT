@@ -1,3 +1,4 @@
+using GameCore.Combat.Feedback;
 using System;
 using GameCore.Actors;
 using GameCore.Combat;
@@ -71,6 +72,8 @@ namespace GameCore.Networking
                 target == this, inRange, context);
             _actionAvailable.Value = Attacks.ActionAvailable;
             AttackResultOwnerRpc(requestId, CombatActionResultNetwork.FromCore(result));
+            if (target != null)
+                AttackAnimationFeedback.PlayIfCompleted(transform, result, target.transform);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

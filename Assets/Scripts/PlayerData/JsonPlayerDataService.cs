@@ -12,6 +12,7 @@ namespace GameCore.PlayerData
     {
         private DnD5eCharacterData _dnD5eData;
         private readonly string _jsonFilePath;
+        public string CharacterFileName => Path.GetFileName(_jsonFilePath);
         private string _loadedJson;
         private string _loadedPath;
 

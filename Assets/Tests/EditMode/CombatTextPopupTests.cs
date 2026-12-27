@@ -8,6 +8,27 @@ namespace GameCore.Tests.EditMode
 {
     public sealed class CombatTextPopupTests
     {
+        [Test]
+        public void Healing_ShowsOnlyPositiveRecoveryAboveRecipient()
+        {
+            var target = new GameObject("Recipient");
+            target.transform.position = Vector3.right * 5f;
+            CombatTextPopup popup = null;
+            try
+            {
+                Assert.IsNull(CombatTextPopup.ShowHealingAbove(null, 3));
+                Assert.IsNull(CombatTextPopup.ShowHealingAbove(target.transform, 0));
+                popup = CombatTextPopup.ShowHealingAbove(target.transform, 3);
+                Assert.AreEqual("+3 HP", popup.GetComponent<TextMeshPro>().text);
+                Assert.AreEqual(CombatTextPopup.GetPositionAbove(target.transform), popup.transform.position);
+            }
+            finally
+            {
+                if (popup != null) Object.DestroyImmediate(popup.gameObject);
+                Object.DestroyImmediate(target);
+            }
+        }
+
         private static void TickAttack(AttackMotionPresentation motion, float deltaTime)
         {
             typeof(AttackMotionPresentation).GetMethod("Tick",

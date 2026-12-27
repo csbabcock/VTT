@@ -1,5 +1,6 @@
 using System;
 using GameCore.Actors;
+using GameCore.Combat.Feedback;
 using GameCore.EncounterMode;
 using GameCore.EncounterMode.Services;
 using GameCore.PlayerData;
@@ -52,7 +53,15 @@ namespace GameCore.Networking
             if (target == this) recipient.Features = caster.Features;
             else ApplyCombatStateAuthoritative(caster);
             target.ApplyCombatStateAuthoritative(recipient);
-            return $"{target.ReplicatedDisplayName} recovered {recipient.CurrentHitPoints - before} HP.";
+            int restored = recipient.CurrentHitPoints - before;
+            if (restored > 0) target.PresentHealingRpc(restored);
+            return $"{target.ReplicatedDisplayName} recovered {restored} HP.";
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void PresentHealingRpc(int restored)
+        {
+            CombatTextPopup.ShowHealingAbove(transform, restored);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

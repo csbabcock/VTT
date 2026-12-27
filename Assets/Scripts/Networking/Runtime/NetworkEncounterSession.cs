@@ -17,6 +17,9 @@ namespace GameCore.Networking
     public partial class NetworkEncounterSession : NetworkBehaviour, IEncounterSessionAuthority
     {
         private const ulong NoTurnActor = 0;
+        private readonly NetworkVariable<Unity.Collections.FixedString64Bytes> _sessionId = new();
+        internal string SessionId => _sessionId.Value.ToString();
+        internal readonly ReconnectLedger Reconnects = new();
 
         [SerializeField] private EncounterModeManager _encounterModeManager;
 
@@ -63,6 +66,7 @@ namespace GameCore.Networking
             if (_encounterModeManager == null)
                 _encounterModeManager = GetComponent<EncounterModeManager>();
 
+            if (IsServer) _sessionId.Value = Guid.NewGuid().ToString("N");
             EncounterSessionLocator.Authority = this;
             EncounterSessionLocator.Manager = _encounterModeManager;
 
@@ -87,6 +91,7 @@ namespace GameCore.Networking
             ActorRegistry.ActorUnregistered -= HandleActorUnregistered;
             ActorRegistry.ActorUpdated -= HandleActorUpdated;
             _turnOrderService.Clear();
+            Reconnects.Clear();
             _enemies.Clear();
 
             if (ReferenceEquals(EncounterSessionLocator.Authority, this))

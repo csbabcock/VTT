@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace GameCore.Networking
 {
-    /// <summary>Owner-driven attack animation and replicated visual melee motion.</summary>
+    /// <summary>Server-confirmed impacts with owner-driven animator state.</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(AttackMotionPresentation))]
     public class OwnerNetworkAnimator : NetworkAnimator, IAttackAnimationPlayer, IHitAnimationPlayer
@@ -15,56 +15,57 @@ namespace GameCore.Networking
 
         public void PlayAttack(Transform target, bool didHit = false, int damageAmount = 0)
         {
-            if (Animator == null || !Animator.isActiveAndEnabled || (IsSpawned && !IsOwner))
-                return;
-
-            if (target != null)
+            if (!IsSpawned)
             {
-                // Visual body contact; the gameplay colliders stay in their grid cells.
-                float contactDistance = MeleeStandoff.GetBodyRadius(transform)
-                    + MeleeStandoff.GetBodyRadius(target) + 0.02f;
-                if (GetComponent<AttackMotionPresentation>().Begin(target.position, contactDistance, TriggerAttack,
-                    () => PresentImpact(target, didHit, damageAmount)))
-                {
-                    if (IsSpawned)
-                        PresentAttackMotionRpc(target.position, contactDistance);
-                    return;
-                }
+                PresentSwing(target, didHit, damageAmount);
+                return;
             }
 
-            TriggerAttack();
+            if (IsServer && target != null && target.TryGetComponent<NetworkObject>(out var victim)
+                && victim.IsSpawned)
+                PresentSwingRpc(victim.NetworkObjectId, didHit, damageAmount);
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount)
+        {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var victim))
+                PresentSwing(victim.transform, didHit, damageAmount);
+        }
+
+        private void PresentSwing(Transform target, bool didHit, int damageAmount)
+        {
+            if (target == null)
+                return;
+
+            if (Animator != null && Animator.isActiveAndEnabled && Animator.runtimeAnimatorController != null)
+            {
+                float contact = MeleeStandoff.GetBodyRadius(transform) + MeleeStandoff.GetBodyRadius(target) + 0.02f;
+                if (TryGetComponent<AttackMotionPresentation>(out var motion)
+                    && motion.Begin(target.position, contact, TriggerAttack,
+                        () => PresentImpact(target, didHit, damageAmount)))
+                    return;
+
+                TriggerAttack();
+            }
+
             PresentImpact(target, didHit, damageAmount);
         }
 
-        private void PresentImpact(Transform target, bool didHit, int damageAmount)
+        private static void PresentImpact(Transform target, bool didHit, int damageAmount)
         {
             if (target == null)
                 return;
 
             HitAnimationFeedback.PlayIfHit(target, didHit);
-
-            Vector3 position = CombatTextPopup.GetPositionAbove(target);
-            CombatTextPopup.ShowAt(position, didHit, damageAmount);
-            if (IsSpawned)
-                PresentOutcomeRpc(position, didHit, damageAmount);
-        }
-
-        [Rpc(SendTo.NotOwner, InvokePermission = RpcInvokePermission.Owner)]
-        private void PresentOutcomeRpc(Vector3 position, bool didHit, int damageAmount)
-        {
-            CombatTextPopup.ShowAt(position, didHit, damageAmount);
+            CombatTextPopup.ShowAbove(target, didHit, damageAmount);
         }
 
         public void PlayHit()
         {
-            // A successful attacker can own a different NetworkObject than this target.
-            // Route cosmetic feedback to the target owner, then use normal Animator replication.
+            // Each observer gets the same cue. Only the owner publishes animator state.
             if (IsSpawned && !IsOwner)
-            {
-                RequestHitReactionRpc();
                 return;
-            }
-
             if (Animator == null || !Animator.isActiveAndEnabled)
                 return;
 
@@ -80,25 +81,13 @@ namespace GameCore.Networking
                 Animator.StringToHash("Base Layer." + HitAnimationFeedback.TriggerName), 0.08f, 0, 0f);
         }
 
-        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Everyone)]
-        private void RequestHitReactionRpc()
-        {
-            PlayHit();
-        }
         private void TriggerAttack()
         {
-            if (IsSpawned)
-                SetTrigger(AttackAnimationFeedback.TriggerName);
-            else
+            if (!IsSpawned)
                 Animator.SetTrigger(AttackAnimationFeedback.TriggerName);
+            else if (IsOwner)
+                SetTrigger(AttackAnimationFeedback.TriggerName);
         }
-
-        [Rpc(SendTo.NotOwner, InvokePermission = RpcInvokePermission.Owner)]
-        private void PresentAttackMotionRpc(Vector3 targetPosition, float contactDistance)
-        {
-            GetComponent<AttackMotionPresentation>().Begin(targetPosition, contactDistance);
-        }
-
         public override void OnNetworkDespawn()
         {
             GetComponent<AttackMotionPresentation>().Restore();

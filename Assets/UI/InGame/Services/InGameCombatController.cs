@@ -177,7 +177,6 @@ namespace GameCore.UI.InGame
                 CancelTargeting();
                 client.RequestAttack(attack.AttackId, targetActor, result =>
                 {
-                    AttackAnimationFeedback.PlayIfCompleted(localActor.Transform, result, targetActor.Transform);
                     PresentResult(attack, targetActor, result);
                 });
                 return;

@@ -31,6 +31,8 @@ namespace GameCore.Networking
                 NetworkVariableWritePermission.Server);
 
         private bool _hasCombatStateBaseline;
+        private System.Guid _reconnectKey;
+        private ReconnectLedger _ledger;
 
         public CharacterCombatState CombatState =>
             IsSpawned ? _combatState.Value.ToCore() : CharacterCombatState.FromSheet(GetSheetData());
@@ -87,6 +89,9 @@ namespace GameCore.Networking
 
         public override void OnNetworkDespawn()
         {
+            _ledger?.Leave(_reconnectKey, _combatState.Value.ToCore());
+            _ledger = null;
+            _reconnectKey = default;
             _saveUnconfirmed = _pendingSheet != null;
             _interactionResult = null;
             _castResult = null;
@@ -242,7 +247,9 @@ namespace GameCore.Networking
             for (int frame = 0; frame < maxFrames; frame++)
             {
                 var sheet = PlayerDataServiceLocator.Service?.GetCharacterSheet() as DnD5eCharacterData;
-                if (sheet != null && !string.IsNullOrEmpty(sheet.characterName))
+                if (sheet != null && !string.IsNullOrEmpty(sheet.characterName) &&
+                    EncounterSessionLocator.Authority is NetworkEncounterSession session &&
+                    !string.IsNullOrEmpty(session.SessionId))
                 {
                     SubmitLocalCharacter();
                     yield break;
@@ -259,14 +266,25 @@ namespace GameCore.Networking
             var sheet = PlayerDataServiceLocator.Service?.GetCharacterSheet() as DnD5eCharacterData;
             string json = sheet != null ? PlayerDataJsonLoader.ToJson(sheet, false) : string.Empty;
             string fallbackName = SessionRoleLocator.IsDungeonMaster ? "DM" : $"Player {OwnerClientId}";
-            SubmitCharacterServerRpc(json, fallbackName);
+            var session = EncounterSessionLocator.Authority as NetworkEncounterSession;
+            SubmitCharacterServerRpc(json, fallbackName, LocalReconnectKey.ForCurrentSave(session?.SessionId));
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void SubmitCharacterServerRpc(string characterJson, string fallbackName)
+        private void SubmitCharacterServerRpc(string characterJson, string fallbackName, string key)
         {
-            if (!NetworkObject.IsPlayerObject)
+            if (!NetworkObject.IsPlayerObject || _ledger != null ||
+                EncounterSessionLocator.Authority is not NetworkEncounterSession session)
                 return;
+
+            if (!System.Guid.TryParseExact(key, "N", out var id) ||
+                !session.Reconnects.TryJoin(id, out var previous))
+            {
+                NetworkManager.DisconnectClient(OwnerClientId, "Character already connected or invalid reconnect key.");
+                return;
+            }
+            _ledger = session.Reconnects;
+            _reconnectKey = id;
             DnD5eCharacterData data = null;
             if (!string.IsNullOrEmpty(characterJson))
                 data = PlayerDataJsonLoader.LoadFromJson(characterJson);
@@ -288,8 +306,8 @@ namespace GameCore.Networking
 
             if (data != null)
             {
-                CharacterHitPoints.EnsureFullHealth(data);
-                ApplyCombatStateAuthoritative(CharacterCombatState.FromSheet(data));
+                if (!previous.HasValue) CharacterHitPoints.EnsureFullHealth(data);
+                ApplyCombatStateAuthoritative(previous ?? CharacterCombatState.FromSheet(data));
             }
 
             if (_playerActor != null)
@@ -313,17 +331,18 @@ namespace GameCore.Networking
             if (!CharacterCombatStateRules.CanMoveAndAct(current.ToCore()))
                 GetComponent<PlayerController>()?.CancelEncounterGridMovement();
 
+            bool showDamage = _hasCombatStateBaseline;
+            _hasCombatStateBaseline = true;
+            ApplyCombatStateToLocalServices(current.ToCore());
+
             int previousHitPoints = previous.ToCore().CurrentHitPoints;
             int currentHitPoints = current.ToCore().CurrentHitPoints;
-            if (_hasCombatStateBaseline
+            if (showDamage
                 && currentHitPoints < previousHitPoints
                 && _playerActor?.Transform != null)
             {
                 DamageFlashIndicator.Flash(_playerActor.Transform);
             }
-
-            _hasCombatStateBaseline = true;
-            ApplyCombatStateToLocalServices(current.ToCore());
         }
 
         private void ApplyDisplayName(FixedString128Bytes value)
