@@ -23,7 +23,10 @@ namespace GameCore.UI.InGame
                 _view.HideInteraction();
                 caster.RequestCureWounds(target, ShowCastResult);
             });
-            _view.ShowInteraction("Select a wounded player within 5 ft", _targeting.Cancel);
+            // In exploration the open sheet keeps the cursor unlocked. In an encounter
+            // the tactical cursor stays available while we expose the ally and popup.
+            if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
+            _view.ShowInteraction("Pick a wounded ally within 5 ft", _targeting.Cancel);
         }
 
         private void ShowCastResult(string message)

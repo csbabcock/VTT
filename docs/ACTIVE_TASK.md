@@ -3,7 +3,23 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
-## Latest checkpoint — 2026-12-27
+## Rendered ally targeting — 2026-12-27
+
+F-06 and synchronized feedback pushed at f293137. InGameUIPresenter.Interaction
+now closes the sheet when aiming Cure Wounds in encounters. The Spells tab
+previously covered Sergio at one cell right of Gideon. Exploration keeps
+the sheet open for cursor control. Tab reopens it after a cast or cancel.
+
+495/495 EditMode passed (Logs/HudCheck-tests.json). MPPM host and two clients
+agreed on 66 to 74 HP, one slot and action spent. Inspected HudAim.png
+and HudHeal.png in Logs. Used UI Toolkit submit events then confirmed a
+projected torso point in TargetingSession after testing the UI input gate.
+Injected button edges were unreliable in the unfocused clone. Physical
+pointer input still needs checking. Reopened the sheet and cancelled on the
+next turn without spending the action. Restarted a stalled clone scenario.
+Removed HudCheck and restored default Idle.
+
+## Six-instance checkpoint — 2026-12-27
 
 User requested six users, permissions, torch contention, disconnect recovery
 and blocker fixes with retesting. See [run and recovery steps](tasks/2026-12-27-f06-local.md).
