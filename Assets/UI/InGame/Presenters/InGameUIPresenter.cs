@@ -107,10 +107,10 @@ namespace GameCore.UI.InGame
                 _view,
                 () => ActorRegistry.LocalActor,
                 BuildEncounterContext,
-                GetGameplayCamera,
                 GetEncounterGridGenerator,
                 GetFeetPerWorldUnit,
-                GetEncounterModeManager);
+                targetResolver: _actorPicker, targeting: _targeting,
+                onAttackTarget: target => StartCoroutine(CoCompleteAttackWithApproach(target)));
             _combatApproachService = new CombatMeleeApproachService(
                 GetEncounterModeManager,
                 GetEncounterGridGenerator,
@@ -167,6 +167,9 @@ namespace GameCore.UI.InGame
             _view.ActionClicked += OnActionClicked;
             _view.AttackClicked += OnAttackClicked;
             _view.FeatureClicked += OnFeatureClicked;
+            _view.CureRequested += OnCureRequested;
+            _view.AllyCureRequested += BeginAllyCure;
+            _targeting.Cancelled += _view.HideInteraction;
             _view.RestClicked += OnRestClicked;
             _view.ClearLogClicked += OnClearLogClicked;
             _view.LogEntryDeleteClicked += OnLogEntryDeleteClicked;
@@ -245,6 +248,7 @@ namespace GameCore.UI.InGame
 
         public void Dispose()
         {
+            _targeting.Cancel();
             if (!_initialized)
                 return;
 
@@ -256,6 +260,9 @@ namespace GameCore.UI.InGame
                 _view.ActionClicked -= OnActionClicked;
                 _view.AttackClicked -= OnAttackClicked;
                 _view.FeatureClicked -= OnFeatureClicked;
+                _view.CureRequested -= OnCureRequested;
+                _view.AllyCureRequested -= BeginAllyCure;
+                _targeting.Cancelled -= _view.HideInteraction;
                 _view.RestClicked -= OnRestClicked;
                 _view.ClearLogClicked -= OnClearLogClicked;
                 _view.LogEntryDeleteClicked -= OnLogEntryDeleteClicked;
@@ -426,10 +433,11 @@ namespace GameCore.UI.InGame
         private void OnActorUpdated(IActor actor)
         {
             RefreshDmPanelUi();
+            if (actor != null && actor == GetCombatTargetActor()) RefreshFeatureUses();
             if (actor == GetCombatTargetActor() && !CharacterCombatStateRules.CanMoveAndAct(
                     CharacterSheetAuthorityHelper.GetCombatState(actor)))
             {
-                _combatController?.CancelTargeting();
+                _targeting.Cancel();
                 _encounterModeManager?.DisableMovementMode();
             }
 
@@ -609,7 +617,7 @@ namespace GameCore.UI.InGame
             if (!isActive)
             {
                 _combatController?.ResetActionEconomyForNewTurn();
-                _combatController?.CancelTargeting();
+                _targeting.Cancel();
             }
         }
 
@@ -618,7 +626,7 @@ namespace GameCore.UI.InGame
             RefreshEncounterTurnUi();
             RefreshDmPanelUi();
             _combatController?.ResetActionEconomyForNewTurn();
-            _combatController?.CancelTargeting();
+            _targeting.Cancel();
             if (_encounterModeManager != null && !_encounterModeManager.IsLocalTurnActive)
                 _encounterModeManager.DisableMovementMode();
         }
@@ -666,7 +674,7 @@ namespace GameCore.UI.InGame
         {
             CloseSheetEditor();
             _controlledEnemyId = 0;
-            _combatController?.CancelTargeting();
+            _targeting.Cancel();
             _encounterModeManager?.DisableMovementMode();
             if (actor == null && DmPlayerSpectateLocator.IsSpectating)
                 ExitPlayerSpectate();
@@ -886,7 +894,7 @@ namespace GameCore.UI.InGame
             {
 #if ENABLE_INPUT_SYSTEM
                 HandleDmKeyboardInput();
-                if (IsControllingInspectedEnemy) HandleCombatTargetingInput();
+                if (IsControllingInspectedEnemy) HandleTargetingInput();
 #endif
                 return;
             }
@@ -896,7 +904,7 @@ namespace GameCore.UI.InGame
 #if ENABLE_INPUT_SYSTEM
             HandleMouseMovement();
             HandleKeyboardInput();
-            HandleCombatTargetingInput();
+            HandleTargetingInput();
 #endif
         }
 
@@ -907,20 +915,20 @@ namespace GameCore.UI.InGame
                 return;
 
 #if ENABLE_INPUT_SYSTEM
-            if (_combatController.IsTargeting)
+            if (_targeting.IsActive)
             {
                 var mouse = Mouse.current;
                 if (mouse != null)
                 {
                     if (UIInputGateLocator.ShouldBlockInput())
-                        _combatController.ClearTargetingHover();
+                        _targeting.ClearHover();
                     else
-                        _combatController.UpdateTargetingHover(mouse.position.ReadValue());
+                        _targeting.Hover(GetGameplayCamera(), mouse.position.ReadValue());
                 }
             }
 #endif
 
-            ProcessCombatTargetClick();
+            ProcessTargetClick();
         }
 
         private void UpdateLookInputState()
@@ -1298,6 +1306,11 @@ namespace GameCore.UI.InGame
         {
             if (IsUnconsciousInEncounter()) return;
             if (IsLocalPlayerDungeonMaster && !IsControllingInspectedEnemy) return;
+            if (actionName == "Use Object")
+            {
+                BeginWorldInteraction();
+                return;
+            }
             if (actionName == "Attack")
             {
                 BeginAttackTargeting();
@@ -1366,6 +1379,14 @@ namespace GameCore.UI.InGame
             RefreshCharacterSheetAfterCombatEdit();
         }
 
+        private void OnCureRequested()
+        {
+            if (CharacterSheetAuthorityHelper.TryGetMutableAuthority(GetCombatTargetActor())
+                is not ICureWoundsCaster caster || !caster.CanRequestCast) return;
+            _targeting.Cancel();
+            caster.RequestCureWounds(GetCombatTargetActor(), ShowCastResult);
+        }
+
         private void RefreshFeatureUses()
         {
             var actor = GetCombatTargetActor();
@@ -1376,6 +1397,12 @@ namespace GameCore.UI.InGame
                 _encounterAuthority.IsEncounterActive, _encounterAuthority.CurrentTurnActorId, actor.ActorId);
             _view.BindFeatureUses(FeatureUseRules.Pools(sheet), state.Features,
                 dm || (onTurn && CharacterCombatStateRules.CanMoveAndAct(state)), dm);
+            var caster = CharacterSheetAuthorityHelper.GetAuthority(actor) as ICureWoundsCaster;
+            string blocked = caster?.CanRequestCast != true ? "Only the owning player can cast" :
+                CureWoundsRules.BlockReason(sheet, state, onTurn,
+                    _encounterAuthority?.IsEncounterActive != true || caster.HasCastAction);
+            _view.BindCureWounds(CureWoundsRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
+                sheet.charismaModifier, blocked, state.CurrentHitPoints < CharacterHitPoints.GetDisplayMaxHp(sheet));
         }
 
         private void RefreshRestOptions()
@@ -1420,7 +1447,7 @@ namespace GameCore.UI.InGame
             if (!_encounterModeManager.IsLocalTurnActive)
                 return;
 
-            _combatController?.CancelTargeting();
+            _targeting.Cancel();
 
             // Toggle movement mode: if active, disable it; if not active, enable it
             if (_encounterModeManager.IsMovementModeActive)
@@ -1462,29 +1489,26 @@ namespace GameCore.UI.InGame
         }
 
 #if ENABLE_INPUT_SYSTEM
-        private void HandleCombatTargetingInput()
+        private void HandleTargetingInput()
         {
-            if (_combatController == null || !_combatController.IsTargeting)
+            if (!_targeting.IsActive && _combatController?.ActiveAttack == null && !_view.InteractionVisible)
                 return;
 
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
             {
-                _combatController.CancelTargeting();
+                _targeting.Cancel();
                 return;
             }
 
             var mouse = Mouse.current;
             if (mouse != null && mouse.rightButton.wasPressedThisFrame)
-                _combatController.CancelTargeting();
+                _targeting.Cancel();
         }
 
-        private void ProcessCombatTargetClick()
+        private void ProcessTargetClick()
         {
-            if (_combatController == null || !_combatController.IsTargeting)
-                return;
-
-            if (UIInputGateLocator.ShouldBlockInput())
+            if (!_targeting.IsActive)
                 return;
 
             var mouse = Mouse.current;
@@ -1494,22 +1518,22 @@ namespace GameCore.UI.InGame
             if (UIInputGateLocator.ShouldBlockInput())
                 return;
 
-            if (!_combatController.TryResolveTargetClick(mouse.position.ReadValue(), out IActor targetActor))
-                return;
-
-            StartCoroutine(CoCompleteAttackWithApproach(targetActor));
+            _targeting.Confirm(GetGameplayCamera(), mouse.position.ReadValue());
         }
 
         private IEnumerator CoCompleteAttackWithApproach(IActor targetActor)
         {
+            int revision = _targeting.Revision;
+            var attack = _combatController.ActiveAttack;
             IActor localActor = ActorRegistry.LocalActor;
-            if (localActor == null)
+            if (localActor == null || attack == null)
             {
-                _combatController.CancelTargeting();
+                _targeting.Cancel();
                 yield break;
             }
 
-            if (!_combatController.IsWithinMeleeReach(localActor, targetActor))
+            if (attack.RangeKind == AttackRangeKind.Melee5Feet &&
+                !_combatController.IsWithinMeleeReach(localActor, targetActor))
             {
                 bool approached = _combatApproachService.TryApproach(localActor, targetActor);
                 if (!approached)
@@ -1522,19 +1546,22 @@ namespace GameCore.UI.InGame
                             CombatFailureReason.OutOfRange,
                             attackerName,
                             targetName,
-                            "Unarmed Strike")));
-                    _combatController.CancelTargeting();
+                            attack.DisplayName)));
+                    _targeting.Cancel();
                     yield break;
                 }
 
                 yield return _combatApproachService.WaitForApproachComplete(localActor);
+                if (_targeting.Revision != revision) yield break;
                 yield return _combatApproachService.CoWaitUntilInMeleeRange(
                     localActor,
                     targetActor,
                     () => _combatController.IsWithinMeleeReach(localActor, targetActor));
 
+                if (_targeting.Revision != revision) yield break;
                 yield return _combatApproachService.FinalizeMeleeRange(localActor, targetActor);
                 yield return null;
+                if (_targeting.Revision != revision) yield break;
 
                 if (!_combatController.IsWithinMeleeReach(localActor, targetActor))
                 {
@@ -1546,8 +1573,8 @@ namespace GameCore.UI.InGame
                             CombatFailureReason.OutOfRange,
                             attackerName,
                             targetName,
-                            "Unarmed Strike")));
-                    _combatController.CancelTargeting();
+                            attack.DisplayName)));
+                    _targeting.Cancel();
                     yield break;
                 }
             }

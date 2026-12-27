@@ -78,7 +78,7 @@ namespace GameCore.Tests.EditMode
                 var sheet = new DnD5eCharacterData { maxHitPoints = 20, currentHitPoints = 20 };
                 target.SetDataService(new InMemoryPlayerDataService(sheet));
                 var controller = new InGameCombatController(null, null, () => attacker,
-                    () => new EncounterContext(true, true), () => null, () => null, () => 1.524f,
+                    () => new EncounterContext(true, true), () => null, () => 1.524f,
                     randomSource: new NeverRoll());
                 controller.BeginUnarmedStrikeTargeting();
                 controller.CompleteAttackAgainstTarget(target);

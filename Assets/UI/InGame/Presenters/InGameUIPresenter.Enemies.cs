@@ -33,7 +33,7 @@ namespace GameCore.UI.InGame
         private void OnEnemyControlRequested()
         {
             if (_inspectedActor == null || EnemyRoster?.CanControlEnemy(_inspectedActor.ActorId) != true) return;
-            _combatController?.CancelTargeting();
+            _targeting.Cancel();
             ExitPlayerSpectate();
             if (!ActorRegistry.TrySelectLocalActor(_inspectedActor.ActorId)) return;
             _controlledEnemyId = _inspectedActor.ActorId;
@@ -56,7 +56,7 @@ namespace GameCore.UI.InGame
             if (EnemyRoster == null) return;
             bool reset = EnemyRoster.TryResetEncounter(out string error);
             _controlledEnemyId = 0;
-            _combatController?.CancelTargeting();
+            _targeting.Cancel();
             _encounterModeManager?.DisableMovementMode();
             _view.DmPanel.Enemies.ShowStatus(reset ? "Enemies restored to their starting stats and positions. Player HP is unchanged." : error);
             RefreshDmPanelUi();
@@ -71,7 +71,7 @@ namespace GameCore.UI.InGame
                 canManage && ownedEnemy, IsControllingInspectedEnemy);
             if (!IsControllingInspectedEnemy)
             {
-                _combatController?.CancelTargeting();
+                _targeting.Cancel();
                 _view.SetMoveButtonVisible(false);
             }
         }

@@ -57,15 +57,13 @@ namespace GameCore.Networking
                 target = targetObject.GetComponent<NetworkCharacterIdentity>();
 
             var authority = EncounterSessionLocator.Authority;
-            var manager = EncounterSessionLocator.Manager;
             // Missing encounter authority is not permission to bypass turn validation.
             var context = authority == null
                 ? new EncounterContext(true, false)
                 : new EncounterContext(authority.IsEncounterActive,
                     EncounterTurnPolicy.CanAct(authority.IsEncounterActive,
                         authority.CurrentTurnActorId, _playerActor?.ActorId ?? 0));
-            bool inRange = target != null && MeleeRangeQuery.IsWithinMeleeReach(
-                _playerActor, target._playerActor, manager?.GridGenerator, manager != null ? manager.GridCellSize : 1.524f);
+            bool inRange = target != null && WithinReach(target.transform);
             var result = Attacks.Execute(requestId, rpcParams.Receive.SenderClientId, OwnerClientId, attackId,
                 CanMoveAndAct ? ActorCombatBridge.CreateAttackParticipant(_playerActor) : null,
                 target != null && target.IsSpawned && target.GetSheetData() != null

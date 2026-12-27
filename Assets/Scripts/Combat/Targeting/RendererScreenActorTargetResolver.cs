@@ -33,44 +33,9 @@ namespace GameCore.Combat.Targeting
             IActor excludeActor,
             out IActor target)
         {
-            target = null;
-
-            if (camera == null || candidates == null || candidates.Count == 0)
-                return false;
-
-            IActor best = null;
-            float bestHitDistance = float.MaxValue;
-
-            for (int i = 0; i < candidates.Count; i++)
-            {
-                IActor candidate = candidates[i];
-                if (candidate == null
-                    || ReferenceEquals(candidate, excludeActor)
-                    || candidate.Transform == null)
-                {
-                    continue;
-                }
-
-                if (!RendererScreenPickQuery.TryPickClosest(
-                        camera,
-                        screenPosition,
-                        candidate.Transform,
-                        _settings,
-                        _rendererFilter,
-                        out float hitDistance))
-                {
-                    continue;
-                }
-
-                if (hitDistance >= bestHitDistance)
-                    continue;
-
-                bestHitDistance = hitDistance;
-                best = candidate;
-            }
-
-            target = best;
-            return best != null;
+            target = ScreenTargetPicker.Closest(camera, screenPosition, candidates, actor => actor.Transform,
+                _settings, _rendererFilter, excludeActor);
+            return target != null;
         }
     }
 }

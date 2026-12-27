@@ -21,6 +21,10 @@
 
 ## Architecture
 
+- Before adding a gameplay path, trace the nearest working example from input to authoritative state and back to the view. Check existing services, tests and the reuse notes in `docs/ARCHITECTURE_STANDARDS.md`. Extend an existing responsibility or extract the smallest common behavior when a second consumer needs it.
+- Use the shared `TargetingSession` for aimed actions. Supply candidate resolution and a typed selection callback. Do not create another mouse loop, highlight system or target registry per spell, weapon or object type. Keep eligibility, approach, cost and effects out of the picker.
+- Deliver one connected example per pillar. Test the example and any shared code changed, record deferred variants, then move on. A new abstraction should simplify a concrete caller or isolate a real boundary. Avoid speculative frameworks.
+
 - Follow `docs/ARCHITECTURE_STANDARDS.md`: plain C# rules and services, thin Unity adapters, and MVP for non-trivial UI flows. Small visual widgets can remain View-only.
 - Keep authoritative state changes and validation on the host/server. UI and clients request actions; they do not bypass authority. Check ownership, turn/action restrictions, and DM permissions where relevant.
 - Keep D&D-specific rules behind the existing ruleset boundaries. Prefer existing domains and `GameCore.<Domain>` namespaces; keep Netcode and Editor dependencies in their appropriate assemblies.

@@ -76,6 +76,30 @@ namespace GameCore.UI.InGame
 
         public VisualElement Root => _root;
 
+        private System.Action _confirmInteraction, _cancelInteraction;
+        public bool InteractionVisible => _root?.Q("interaction-panel")?.style.display.value == DisplayStyle.Flex;
+
+        public void ShowInteraction(string message, System.Action close, string label = null, System.Action use = null)
+        {
+            var panel = _root?.Q("interaction-panel");
+            if (panel == null) return;
+            _confirmInteraction = use;
+            _cancelInteraction = close;
+            panel.Q<Label>("interaction-message").text = message;
+            var button = panel.Q<Button>("interaction-use");
+            button.text = label;
+            button.style.display = use == null ? DisplayStyle.None : DisplayStyle.Flex;
+            panel.style.display = DisplayStyle.Flex;
+            panel.BringToFront();
+        }
+
+        public void HideInteraction()
+        {
+            _confirmInteraction = _cancelInteraction = null;
+            var panel = _root?.Q("interaction-panel");
+            if (panel != null) panel.style.display = DisplayStyle.None;
+        }
+
         /// <summary>DM-only player list and encounter controls.</summary>
         public DmPanelView DmPanel => _dmPanelView;
 
@@ -274,6 +298,9 @@ namespace GameCore.UI.InGame
                 return false;
             }
 
+            if (element.name == "interaction-panel")
+                return true;
+
             if (_characterSheetPanel != null && element == _characterSheetPanel)
                 return IsCharacterSheetOpen();
 
@@ -326,6 +353,8 @@ namespace GameCore.UI.InGame
         /// Records a resource use or a DM refund without applying the feature effect.
         /// </summary>
         public event System.Action<LimitedFeature, bool, int> FeatureClicked;
+        public event System.Action CureRequested;
+        public event System.Action AllyCureRequested;
 
         /// <summary>
         /// Requests an adjudicated short or long rest.
@@ -762,6 +791,10 @@ namespace GameCore.UI.InGame
 
             // Wire up action buttons
             WireActionButton("action-attack", "Attack");
+            WireButtons("cast-cure", () => CureRequested?.Invoke());
+            WireButtons("cast-ally", () => AllyCureRequested?.Invoke());
+            WireButtons("interaction-use", () => _confirmInteraction?.Invoke());
+            WireButtons("interaction-cancel", () => _cancelInteraction?.Invoke());
             WireActionButton("action-dash", "Dash");
             WireActionButton("action-disengage", "Disengage");
             WireActionButton("action-dodge", "Dodge");
@@ -1337,6 +1370,23 @@ namespace GameCore.UI.InGame
                 row.Add(plus);
                 list.Add(row);
             }
+        }
+
+        public void BindCureWounds(int maximum, int spent, int modifier, string blocked, bool wounded)
+        {
+            if (_root == null) return;
+            string summary = maximum == 0 ? "No tracked spells" :
+                $"Level 1    {System.Math.Max(0, maximum - spent)} / {maximum} available   ·   Long rest";
+            foreach (var label in _root.Query<Label>("slot-summary").ToList())
+                label.text = summary;
+            var card = _root.Q("cure-wounds");
+            if (card == null) return;
+            card.style.display = maximum > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (maximum == 0) return;
+            card.Q<Label>("cure-detail").text = $"Heal 1d8 {modifier:+0;-0;+0} HP   ·   1 action";
+            card.Q<Label>("cure-status").text = blocked ?? "Uses one level 1 slot";
+            card.Q<Button>("cast-cure").SetEnabled(blocked == null && wounded);
+            card.Q<Button>("cast-ally").SetEnabled(blocked == null);
         }
 
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm)

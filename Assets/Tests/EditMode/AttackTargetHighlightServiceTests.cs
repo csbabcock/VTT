@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GameCore.Actors;
+using GameCore.Interaction;
 using GameCore.Combat.Targeting;
 using GameCore.PlayerData;
 using GameCore.Visuals.Highlight;
@@ -10,6 +11,28 @@ namespace GameCore.Tests.EditMode
 {
     public class AttackTargetHighlightServiceTests
     {
+        [Test]
+        public void ReplacingSelection_InvalidatesOldActionAndConsumesOneClick()
+        {
+            var target = new GameObject("Target");
+            try
+            {
+                var session = new TargetingSession(new RecordingHighlightPresenter());
+                int count = 0;
+                session.Begin<GameObject>((c, p) => target, x => x.transform, x => Assert.Fail());
+                int revision = session.Revision;
+                session.Begin<Transform>((c, p) => target.transform, x => x, x => count++);
+                Assert.AreNotEqual(revision, session.Revision);
+                Assert.IsTrue(session.Confirm(null, Vector2.zero));
+                Assert.IsFalse(session.Confirm(null, Vector2.zero));
+                Assert.AreEqual(1, count);
+            }
+            finally
+            {
+                Object.DestroyImmediate(target);
+            }
+        }
+
         [Test]
         public void UpdateHover_UsesResolverAndPresenter()
         {
@@ -26,18 +49,24 @@ namespace GameCore.Tests.EditMode
             var attacker = new StubActor(new GameObject("Attacker").transform);
             var target = new StubActor(targetRoot.transform);
             var presenter = new RecordingHighlightPresenter();
-            var service = new AttackTargetHighlightService(
-                presenter,
-                () => new List<IActor> { target });
+            var service = new TargetingSession(presenter);
             var resolver = new RendererScreenActorTargetResolver();
             Vector2 screenPoint = camera.WorldToScreenPoint(visual.GetComponent<Renderer>().bounds.center);
 
             try
             {
-                service.UpdateHover(attacker, camera, screenPoint, resolver);
+                IActor selected = null;
+                service.Begin<IActor>((cam, point) => resolver.TryResolveTarget(cam, point,
+                    new List<IActor> { target }, attacker, out var hit) ? hit : null,
+                    actor => actor.Transform, actor => selected = actor);
+                service.Hover(camera, screenPoint);
 
                 Assert.AreSame(targetRoot.transform, presenter.LastTarget);
                 Assert.IsTrue(presenter.LastHighlighted);
+                Assert.True(service.Confirm(camera, screenPoint));
+                Assert.AreSame(target, selected);
+                Assert.False(service.Confirm(camera, screenPoint));
+                Assert.False(presenter.LastHighlighted);
             }
             finally
             {
@@ -51,9 +80,9 @@ namespace GameCore.Tests.EditMode
         public void Clear_ClearsPresenterHighlight()
         {
             var presenter = new RecordingHighlightPresenter();
-            var service = new AttackTargetHighlightService(presenter);
+            var service = new TargetingSession(presenter);
 
-            service.Clear();
+            service.Cancel();
 
             Assert.AreEqual(0, presenter.HighlightCallCount);
             Assert.AreEqual(0, presenter.UnhighlightCallCount);

@@ -16,6 +16,7 @@ namespace GameCore.Networking
         private bool _requestedByOwner;
         private int _localRequest;
         private int _ownerRequest;
+        private bool _saveUnconfirmed;
 
         public bool CanEditSheet => IsSpawned && NetworkObject.IsPlayerObject &&
             (IsOwner || (IsServer && SessionRoleLocator.IsDungeonMaster)) && GetSheetData() != null;
@@ -81,7 +82,10 @@ namespace GameCore.Networking
         {
             yield return new WaitForSecondsRealtime(15);
             if (_pendingSheet != null && sequence == _editSequence)
+            {
+                _saveUnconfirmed = true;
                 CompleteSheetSave(false);
+            }
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

@@ -2,14 +2,14 @@
 
 ## You are here — 2026-12-27
 
-**Milestone 3 — equipped melee attack verified. Spellcasting is next.**
+**Milestone 4 complete for one chest. Milestone 5 is next.**
 
 Build one playable example per pillar. Test the connected flow, defer variants
 and move on. See the [delivery sequence](IMPLEMENTATION_PLAN.md#current-delivery-direction-2026-12-27).
 
-- **Verified** — Character resources, inventory and a one-handed longsword. The host resolved a critical hit once and rejected a repeat on the same turn.
-- **Next (C-05)** — Cast one spell, spend a slot and apply one host-validated effect.
-- **Then** — One lootable chest, synchronized combat visuals and a group rehearsal. Broader coverage and the six-instance check remain open.
+- **Verified** — Character resources, inventory, equipped longsword, self and ally Cure Wounds, and one chest transferring a torch into saved inventory.
+- **Next** — Show one synchronized melee attack and its outcome using the existing authoritative result.
+- **Then** — Group rehearsal. Broader coverage and the six-instance check remain open.
 
 Rules decision (confirmed): Rowan keeps the Artificer class and Cartographer subclass from the supplied published Eberron: Forge of the Artificer sheet. This is the sole revised-rules exception. Everything else uses 2014 rules, including spells, feats, equipment and general combat. Exported 2024 labels outside the retained class/subclass mechanics are provenance only, not selected rules. This supersedes the earlier discretionary mixed-edition policy.
 
@@ -99,7 +99,7 @@ equipment effects are not established. Derived AC currently documents no equippe
 | I-02 Partial | Inventory UI and authorized item mutations. | I-01, F-03 authority pattern | Player manages own inventory; DM can adjudicate; invalid quantities/ownership requests rejected and peers agree. |
 | I-03 Partial | Equip/unequip weapons, armor and shields; connect derived stats and actions. | I-02, S-03 | Loadout updates AC/attack choices under agreed rules; incompatible equipment handled clearly. |
 | I-04 | Consumables, ammunition, currency and item transfers. | I-02, C-02 for ammunition | Use/transfer consumes exactly once; concurrent requests cannot duplicate items; failures do not lose items. |
-| I-05 | Loot container -> inventory integration. | I-04, O-03 | Two players attempt same loot; only valid transfer succeeds, quantity remains consistent, and state persists. |
+| I-05 Partial | Loot container -> inventory integration. | I-04, O-03 | Two players attempt same loot; only valid transfer succeeds, quantity remains consistent, and state persists. |
 
 The named homebrew effects are deferred; published equipment remains in scope. Item definition authoring is planned in [OBJECT_ITEM_COMPOSITION](OBJECT_ITEM_COMPOSITION.md).
 
@@ -117,7 +117,7 @@ Develop the host rules path before connecting richer presentation.
 | C-02 Partial | Equipped melee and ranged weapons with dice damage. | C-01, I-03 | Normal/critical outcomes, selected weapon properties, range and ammunition resolve on host and replicate once. Split melee/ranged into separate weekly slices. |
 | C-03 | Saving throws, damage/healing effects and applicable defenses. | C-01, S-04 | Deterministic tests and live scenarios cover selected resistance/immunity/vulnerability, saves and damage interactions. |
 | C-04 | Conditions, durations, concentration and reaction timing. | C-03 | Selected ongoing effects expire/update at agreed times; interrupts/reactions do not corrupt turns; DM correction remains possible. |
-| C-05 Next | Spell selection, preparation/resource use and targeting. | C-03, C-04, S-03 | Class-appropriate preparation changes persist, with limits and always-prepared spells respected; selected attacks, saves, healing/buffs and area effects work; invalid/cancelled casts do not wrongly consume resources. |
+| C-05 Partial | Spell selection, preparation/resource use and targeting. | C-03, C-04, S-03 | Class-appropriate preparation changes persist, with limits and always-prepared spells respected; selected attacks, saves, healing/buffs and area effects work; invalid/cancelled casts do not wrongly consume resources. |
 | C-06 | Party class features and remaining required 2014 cases. | C-02 through C-05, S-01 | Coverage matrix has no unsupported must-have party action; each has focused tests and multiplayer scenarios. |
 | C-07 | Encounter history and understandable rejection/result feedback. | C-06 | Everyone sees appropriate rolls, modifiers, targets, costs and results; correction history is clear and UI does not recalculate outcomes. |
 
@@ -133,9 +133,9 @@ acceptance examples to confirm with the user, not a limit on the requested featu
 
 | ID | Feature slice | Depends on | Acceptance |
 | --- | --- | --- | --- |
-| O-01 | Select/inspect an object and request a validated interaction. | F-03 authority pattern, F-04 | Prompt appears; host checks actor/range/permission; blocked requests explain why. |
+| O-01 Partial | Select/inspect an object and request a validated interaction. | F-03 authority pattern, F-04 | Prompt appears; host checks actor/range/permission; blocked requests explain why. |
 | O-02 | Door open/close with shared state and movement consequences. | O-01 | Both peers see door state; movement/collision reflects it; repeated requests remain consistent. |
-| O-03 | Container open/inspect/loot and DM state controls. | O-01, I-02 | Access rules and contents agree across players; transfer uses inventory authority. |
+| O-03 Partial | Container open/inspect/loot and DM state controls. | O-01, I-02 | Access rules and contents agree across players; transfer uses inventory authority. |
 | O-04 | Switch/lever controlling one linked object. | O-01, O-02 | One interaction updates linked object consistently; DM can override and reset. |
 | O-05 | Persist/reset world-object state with the prepared encounter. | O-02 through O-04, I-05 | Reload/reset restores agreed object and loot state without duplication; simultaneous interaction cases tested. |
 

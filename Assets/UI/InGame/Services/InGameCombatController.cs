@@ -1,5 +1,6 @@
 using System;
 using GameCore.Actors;
+using GameCore.Interaction;
 using GameCore.Combat;
 using GameCore.Combat.ActionEconomy;
 using GameCore.Combat.Adapters;
@@ -18,40 +19,40 @@ namespace GameCore.UI.InGame
 {
     public sealed class InGameCombatController
     {
-        private readonly AttackTargetingSession _targetingSession = new();
+        private readonly TargetingSession _targetingSession;
+        private readonly Action<IActor> _onAttackTarget;
+        private int _attackRevision;
+        private IAttackDefinition _attack;
         private readonly CombatActionExecutor _executor;
         private readonly ActionEconomyTracker _actionEconomy = new();
-        private readonly AttackTargetHighlightService _targetHighlighter = new();
+
         private readonly IActorTargetResolver _targetResolver;
         private readonly GameLogService _gameLogService;
         private readonly InGameUIView _view;
         private readonly Func<IActor> _getLocalActor;
         private readonly Func<EncounterContext> _getEncounterContext;
-        private readonly Func<Camera> _getCamera;
         private readonly Func<IGridGenerator> _getGridGenerator;
         private readonly Func<float> _getFeetPerWorldUnit;
-        private readonly Func<IEncounterModeManager> _getEncounterModeManager;
 
         public InGameCombatController(
             GameLogService gameLogService,
             InGameUIView view,
             Func<IActor> getLocalActor,
             Func<EncounterContext> getEncounterContext,
-            Func<Camera> getCamera,
             Func<IGridGenerator> getGridGenerator,
             Func<float> getFeetPerWorldUnit,
-            Func<IEncounterModeManager> getEncounterModeManager = null,
             IActorTargetResolver targetResolver = null,
-            IRandomSource randomSource = null)
+            IRandomSource randomSource = null,
+            TargetingSession targeting = null, Action<IActor> onAttackTarget = null)
         {
+            _targetingSession = targeting ?? new TargetingSession();
+            _onAttackTarget = onAttackTarget ?? CompleteAttackAgainstTarget;
             _gameLogService = gameLogService;
             _view = view;
             _getLocalActor = getLocalActor;
             _getEncounterContext = getEncounterContext;
-            _getCamera = getCamera;
             _getGridGenerator = getGridGenerator;
             _getFeetPerWorldUnit = getFeetPerWorldUnit;
-            _getEncounterModeManager = getEncounterModeManager;
             _targetResolver = targetResolver ?? new RendererScreenActorTargetResolver();
 
             var calculator = RulesetCalculatorFactory.GetDefaultCalculator();
@@ -79,68 +80,21 @@ namespace GameCore.UI.InGame
             return context.IsLocalTurnActive && _actionEconomy.CanSpend(ActionCostKind.Action);
         }
 
-        public void BeginUnarmedStrikeTargeting()
-        {
-            _targetingSession.Begin(UnarmedStrikeAttackDefinition.Instance);
-        }
+        public void BeginUnarmedStrikeTargeting() => BeginAttack(UnarmedStrikeAttackDefinition.Instance);
 
         public void BeginEquippedAttackTargeting() =>
-            _targetingSession.Begin(LongswordAttackDefinition.ForSheet(_getLocalActor()?.Sheet));
+            BeginAttack(LongswordAttackDefinition.ForSheet(_getLocalActor()?.Sheet));
 
-        public void ClearTargetingHover() => _targetHighlighter.Clear();
-
-        public void UpdateTargetingHover(Vector2 screenPosition)
+        private void BeginAttack(IAttackDefinition attack)
         {
-            if (!_targetingSession.IsActive)
-                return;
-
-            _targetHighlighter.UpdateHover(
-                _getLocalActor(),
-                _getCamera(),
-                screenPosition,
-                _targetResolver);
+            _targetingSession.BeginActor(_getLocalActor(), _targetResolver, _onAttackTarget);
+            _attackRevision = _targetingSession.Revision;
+            _attack = attack;
         }
 
-        public void CancelTargeting()
-        {
-            _targetingSession.Cancel();
-            _targetHighlighter.Clear();
-        }
-
+        public void CancelTargeting() => _targetingSession.Cancel();
         public void ResetActionEconomyForNewTurn() => _actionEconomy.ResetForNewTurn();
-
-        public bool TryResolveTargetClick(Vector2 screenPosition, out IActor targetActor)
-        {
-            targetActor = null;
-            if (!_targetingSession.IsActive || _targetingSession.ActiveAttack == null)
-                return false;
-
-            IActor localActor = _getLocalActor();
-            if (localActor == null)
-            {
-                CancelTargeting();
-                return false;
-            }
-
-            Camera camera = _getCamera();
-            if (camera == null)
-                return false;
-
-            if (!_targetResolver.TryResolveTarget(
-                    camera,
-                    screenPosition,
-                    ActorRegistry.Actors,
-                    localActor,
-                    out targetActor))
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        public IAttackDefinition ActiveAttack =>
-            _targetingSession.IsActive ? _targetingSession.ActiveAttack : null;
+        public IAttackDefinition ActiveAttack => _attackRevision == _targetingSession.Revision ? _attack : null;
 
         public CombatActionResult ExecuteAgainstActor(
             IAttackDefinition attack,

@@ -569,6 +569,17 @@
     margin-bottom: var(--vtt-spacing-medium);
 }
 
+#interaction-panel {
+    position: absolute;
+    bottom: 56px;
+    left: 50%;
+    width: 340px;
+    margin-left: -170px;
+    padding: 14px;
+}
+#interaction-message { white-space: normal; margin-bottom: 8px; }
+#interaction-panel > Button { width: 100%; margin-top: 5px; }
+
 /* Inventory Tab */
 
 #pack-name { flex-grow: 1; flex-basis: 0; min-width: 0; }

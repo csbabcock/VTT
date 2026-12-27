@@ -14,6 +14,31 @@ namespace GameCore.Tests.EditMode
         };
 
         [Test]
+        public void CureWoundsConsumesASlotOnlyOnValidCastAndRechargesOnLongRest()
+        {
+            var sheet = Sheet();
+            var state = CharacterCombatState.FromSheet(sheet);
+            int rolls = 0;
+            int Roll(int sides) { Assert.AreEqual(8, sides); rolls++; return 5; }
+            string Cast(bool turn, bool action) =>
+                CureWoundsRules.Resolve(sheet, ref state, ref state, 40, turn, action, Roll);
+            Assert.NotNull(Cast(true, true));
+            state.CurrentHitPoints = 29;
+            Assert.NotNull(Cast(false, true));
+            Assert.NotNull(Cast(true, false));
+            state.Features.FirstLevelSlotsSpent = 3;
+            Assert.IsNull(Cast(true, true));
+            var healed = state;
+            Assert.AreEqual(38, healed.CurrentHitPoints);
+            Assert.AreEqual(4, healed.Features.FirstLevelSlotsSpent);
+            Assert.NotNull(Cast(true, true));
+            Assert.AreEqual(1, rolls);
+            var rested = CharacterRestRules.Apply(healed, sheet, RestKind.ShortRest, false, null);
+            Assert.AreEqual(4, rested.Features.FirstLevelSlotsSpent);
+            Assert.Zero(CharacterRestRules.Apply(rested, sheet, RestKind.LongRest, false, null).Features.FirstLevelSlotsSpent);
+        }
+
+        [Test]
         public void LayOnHandsRejectsInvalidRequestsAndAllowsDmCorrection()
         {
             var sheet = Sheet();

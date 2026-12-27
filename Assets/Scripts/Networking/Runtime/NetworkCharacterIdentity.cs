@@ -14,7 +14,7 @@ namespace GameCore.Networking
     /// replicates combat-tracking sheet fields to every client.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public partial class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver
+    public partial class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver, ICureWoundsCaster
     {
         [SerializeField] private PlayerActor _playerActor;
 
@@ -73,6 +73,7 @@ namespace GameCore.Networking
 
             _displayName.OnValueChanged += HandleDisplayNameChanged;
             _combatState.OnValueChanged += HandleCombatStateChanged;
+            _actionAvailable.OnValueChanged += HandleActionChanged;
             ApplyDisplayName(_displayName.Value);
             // The owner's sheet is the submission source. Do not overwrite its resources
             // with the empty spawn value before the server receives it.
@@ -86,6 +87,9 @@ namespace GameCore.Networking
 
         public override void OnNetworkDespawn()
         {
+            _saveUnconfirmed = _pendingSheet != null;
+            _interactionResult = null;
+            _castResult = null;
             _pendingSheet = null;
             FinishSheetEdit("The character disconnected.");
             _playerActor?.UnbindNetworkIdentity();
@@ -95,6 +99,7 @@ namespace GameCore.Networking
             _nextAttackRequestId = 0;
             _displayName.OnValueChanged -= HandleDisplayNameChanged;
             _combatState.OnValueChanged -= HandleCombatStateChanged;
+            _actionAvailable.OnValueChanged -= HandleActionChanged;
         }
 
         public void RequestDamageFromAttacker(int amount, int attackerOwnerId, bool critical = false)
@@ -146,6 +151,11 @@ namespace GameCore.Networking
             var state = CombatState;
             var next = FeatureUseRules.Record(state, GetSheetData(), feature, refund, dm, onTurn, amount);
             if (!next.Equals(state)) ApplyCombatStateAuthoritative(next);
+        }
+
+        private void HandleActionChanged(bool previous, bool current)
+        {
+            if (_playerActor != null) ActorRegistry.NotifyActorUpdated(_playerActor);
         }
 
         public void RequestRest(RestKind kind)

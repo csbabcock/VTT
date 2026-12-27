@@ -130,6 +130,20 @@ Do this incrementally. Splitting assemblies too early creates churn and serializ
 
 ## Reuse And Modularity
 
+### Targeting and interaction
+
+Trace one existing path before introducing a new service. Keep each responsibility independently changeable.
+
+| Responsibility | Existing entry point | Extension rule |
+| --- | --- | --- |
+| Pointer ownership, hover, cancellation and confirmation | `Interaction/TargetingSession` and the HUD presenter input gate | Begin one typed selection. A confirmed click is consumed once. Check the revision after asynchronous work. |
+| Actor candidates | `ActorTargeting.BeginActor` and `IActorTargetResolver` | Share the actor resolver across melee, ranged and spells. A ranged attack needs its own host range check and must skip melee approach. |
+| Scene candidates | `IWorldInteraction`, `WorldInteractions` and `ScreenTargetPicker` | Register on spawn and unregister on despawn. Use the same renderer query for hover and click. Objects do not need character sheets. |
+| Legality and cost | Server-side action handler and plain rules | Derive the acting player from ownership. Resolve target IDs again, validate reach and turn, then commit one result. UI previews cannot authorize a mutation. |
+| Inventory delivery | `LootTransfer`, `IInventoryRecipient`, sheet save acknowledgement | Reserve before requesting the save. Reopen only on confirmed failure. A timeout requires reconciliation because the owner might have written the item. |
+
+Keep dependencies pointed at the smallest useful role. A new door can implement the interaction contract without implementing loot. A spell can target an actor without becoming a weapon. Add a focused regression test when changing a shared boundary, then verify one playable flow. Leave additional content variants in the backlog.
+
 Make functionality generic only when there is a real second use, a clear extension point, or a volatile dependency to isolate.
 
 Reusable code should:

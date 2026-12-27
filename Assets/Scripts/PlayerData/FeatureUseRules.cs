@@ -9,6 +9,7 @@ namespace GameCore.PlayerData
     public struct FeatureUses : IEquatable<FeatureUses>
     {
         public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands;
+        public byte FirstLevelSlotsSpent;
 
         public int Spent(LimitedFeature feature) => feature switch
         {
@@ -36,10 +37,12 @@ namespace GameCore.PlayerData
 
         public bool Equals(FeatureUses other) => BardicInspiration == other.BardicInspiration &&
             DivineSense == other.DivineSense && ChannelDivinity == other.ChannelDivinity &&
-            SecondWind == other.SecondWind && ActionSurge == other.ActionSurge && LayOnHands == other.LayOnHands;
+            SecondWind == other.SecondWind && ActionSurge == other.ActionSurge && LayOnHands == other.LayOnHands &&
+            FirstLevelSlotsSpent == other.FirstLevelSlotsSpent;
         public override bool Equals(object obj) => obj is FeatureUses other && Equals(other);
         public override int GetHashCode() =>
-            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands);
+            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands,
+                FirstLevelSlotsSpent);
     }
 
     public readonly struct FeaturePool

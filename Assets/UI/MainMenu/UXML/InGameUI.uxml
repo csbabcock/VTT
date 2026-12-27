@@ -2,6 +2,11 @@
     <Style src="project://database/Assets/UI/InGame/USS/InGameUI.uss?fileID=7433441132597879392&amp;guid=b2216ac57e27e33409a34847ef62657b&amp;type=3#InGameUI"/>
     <!-- Root HUD layer over gameplay -->
     <ui:VisualElement name="root" class="hud-root">
+        <ui:VisualElement name="interaction-panel" class="diegetic-panel" style="display: none;">
+            <ui:Label name="interaction-message" class="diegetic-panel-title" />
+            <ui:Button name="interaction-use" class="action-button" />
+            <ui:Button name="interaction-cancel" class="action-button" text="Close" />
+        </ui:VisualElement>
         <!-- Controls cheat sheet - anchored top-left -->
         <ui:VisualElement name="controls-cheatsheet-panel" class="controls-cheatsheet-panel diegetic-panel">
             <ui:VisualElement name="controls-cheatsheet-header" class="diegetic-panel-header">
@@ -375,7 +380,7 @@
                     <!-- Spells -->
                     <ui:Label text="Spell Slots" class="section-title" />
                     <ui:VisualElement name="spell-slots-list" class="spell-slots-list">
-                        <ui:Label text="No spell slots (non-spellcaster)" class="charsheet-text-muted" />
+                        <ui:Label name="slot-summary" text="No tracked spells" class="feature-detail" />
                     </ui:VisualElement>
 
                     <!-- Inventory -->
@@ -538,7 +543,16 @@
                 <ui:VisualElement name="tab-spells-content" class="charsheet-tab-panel">
                     <ui:Label text="Spell Slots" class="section-title" />
                     <ui:VisualElement name="spell-slots-list" class="spell-slots-list">
-                        <ui:Label text="No spell slots (non-spellcaster)" class="charsheet-text-muted" />
+                        <ui:Label name="slot-summary" text="No tracked spells" class="feature-detail" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="cure-wounds" class="feature-pool" style="display: none;">
+                        <ui:VisualElement class="feature-info">
+                            <ui:Label text="Cure Wounds" />
+                            <ui:Label name="cure-detail" class="feature-detail" />
+                            <ui:Label name="cure-status" class="feature-detail" />
+                        </ui:VisualElement>
+                        <ui:Button name="cast-cure" text="Self" />
+                        <ui:Button name="cast-ally" text="Ally" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 

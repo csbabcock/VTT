@@ -1,4 +1,4 @@
-# Active task — one spell
+# Active task — one synchronized melee attack
 
 See the [next playable example](#next-playable-example). Prior checks follow.
 
@@ -213,7 +213,43 @@ No manual pointer selection test. Existing animation, no visible sword model.
 One known MPPM CloneEditorRunNode startup assertion. Default Idle restored,
 temporary player file and scenario removed.
 
+## C-05 Cure Wounds verified (2026-12-27)
+
+Checkpoint 07435e0 pushed to main before spell work. CureWoundsRules assumes
+a single-class Paladin with Cure Wounds prepared. Owner casts on self at level 1
+from Spells. NetworkCharacterIdentity validates on the host and shares the
+attack action budget. FeatureUses tracks level 1 slots in session state.
+Use matching builds for the appended network byte. Other targets, preparation,
+other classes and offline casting are deferred.
+
+483/483 EditMode passed (Logs/C05-tests.json). Local Playground DM and Gideon:
+full HP blocked, 56 to 65 HP on his turn, four slots to three and action spent.
+Direct second request unchanged. Long rest restored 76 HP and four slots.
+Logs/C05-live.txt and C05-cast.png. One known Unity CloneEditorRunNode
+assertion at launch. Scenario removed and default Idle restored.
+
+## Shared selection and one chest verified
+
+The HUD owns one TargetingSession. Actor and world resolvers share screen
+picking and highlighting. Actions own eligibility and host validation.
+Use the actor path for future ranged attacks. Only melee approaches.
+See ARCHITECTURE_STANDARDS.md before adding another interaction.
+
+Unity MPPM host and two players, via HUD callbacks and projected screen points:
+Actions > Use Object > Supply chest > Take Torch. Host rejected a distant
+request, accepted one nearby transfer and rejected a repeat. Reloaded
+inventory had one torch. A late joiner saw Empty. Chest resets per session.
+An uncertain save blocks a second grant pending DM reconciliation.
+
+Gideon spent one slot healing Sergio from 56 to 67. Overlapping actors
+can select the nearer one (Sergio took a melee hit intended for the guard).
+With a clear target the guard went from 40 to 35. Two CloneEditorRunNode
+assertions on host startup. Both clients clean. Restored Idle and MainMenu.
+After HUD cancellation and click blocking cleanup, 489/489 EditMode tests
+passed including replacement of an active selection (Logs/O01-tests.json).
+
 ## Next playable example
 
-C-05: cast one spell with a slot cost and one host-validated effect, then
-move on to a lootable chest. Defer variants and the wider action audit.
+V-01/V-02: show one melee attack and outcome on host and client from the
+existing combat result. Verify delayed or absent visuals cannot block turns.
+Keep further content variants paused.

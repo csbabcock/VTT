@@ -40,7 +40,7 @@ namespace GameCore.UI.InGame
                 return;
             }
             _savingPack = true;
-            _combatController?.CancelTargeting();
+            _targeting.Cancel();
             BindInventory(actor);
             SaveDraft(actor, original, draft, error =>
             {
@@ -112,7 +112,7 @@ namespace GameCore.UI.InGame
             if (_sheetEditor != null || panel == null || !CanEdit(actor)) return;
             var draft = SheetEditData.FromSheet((DnD5eCharacterData)actor.Sheet);
             string original = draft.Serialize();
-            _combatController?.CancelTargeting();
+            _targeting.Cancel();
             _sheetEditor = new SheetEditView(panel, draft, edit =>
             {
                 if (!ReferenceEquals(actor, GetCombatTargetActor()) || !CanEdit(actor))
