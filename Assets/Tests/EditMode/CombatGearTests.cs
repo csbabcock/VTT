@@ -1,4 +1,6 @@
 using GameCore.Combat.Feedback;
+using GameCore.Combat.Definitions;
+using GameCore.Combat;
 using GameCore.PlayerData;
 using NUnit.Framework;
 using UnityEngine;
@@ -68,6 +70,29 @@ namespace GameCore.Tests.EditMode
             Assert.False(draft.inventory[3].equipped);
             Assert.True(draft.TryEquip("Shortbow", false, out _));
             Assert.True(draft.TryEquip("Longsword", true, out _));
+        }
+
+        [Test]
+        public void EquippedAttack_UsesTheEquippedWeaponAndFallsBackToUnarmed()
+        {
+            var sheet = new DnD5eCharacterData();
+            Assert.AreEqual(UnarmedStrikeAttackDefinition.Instance.AttackId,
+                EquippedWeaponAttackDefinition.ForSheet(sheet).AttackId);
+
+            sheet.inventory.Add(new SheetItem { name = "Battleaxe", equipped = true });
+            var axe = EquippedWeaponAttackDefinition.ForSheet(sheet);
+            Assert.AreEqual("Battleaxe", axe.DisplayName);
+            Assert.AreEqual("Battleaxe", axe.WeaponName);
+            Assert.AreEqual(AttackRangeKind.Melee5Feet, axe.RangeKind);
+
+            sheet.inventory[0].equipped = false;
+            sheet.inventory.Add(new SheetItem { name = "Shortbow", equipped = true });
+            Assert.AreEqual(RangedAttack.Shortbow.AttackId,
+                EquippedWeaponAttackDefinition.ForSheet(sheet).AttackId);
+            sheet.inventory[1].equipped = false;
+            sheet.inventory.Add(new SheetItem { name = "Longbow", equipped = true });
+            Assert.AreEqual(RangedAttack.Longbow.AttackId,
+                EquippedWeaponAttackDefinition.ForSheet(sheet).AttackId);
         }
 
         [Test]

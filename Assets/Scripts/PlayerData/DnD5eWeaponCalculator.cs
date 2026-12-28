@@ -23,6 +23,20 @@ namespace GameCore.PlayerData
             data.inventory.Exists(item => item != null && item.equipped && item.CanEquip &&
                 string.Equals(item.name, "Shortbow", StringComparison.OrdinalIgnoreCase));
 
+        /// <summary>Returns the equipped physical weapon name used by combat rules.</summary>
+        public static string GetEquippedWeaponName(ICharacterSheet sheet)
+        {
+            if (sheet is not DnD5eCharacterData data || data.inventory == null) return null;
+            foreach (var item in data.inventory)
+            {
+                if (item == null || !item.equipped || item.quantity <= 0 || !item.CanEquip) continue;
+                var properties = GetWeaponProperties(item.name);
+                if (properties.HasValue && !string.Equals(item.name, "Unarmed Strike", StringComparison.OrdinalIgnoreCase))
+                    return properties.Value.name;
+            }
+            return null;
+        }
+
         private static readonly string[] KnownWeaponNames =
         {
             "Club",

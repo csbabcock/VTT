@@ -55,7 +55,7 @@ namespace GameCore.UI.InGame
         }
 
         /// <summary>
-        /// Gets the mapping of attack button names to weapon names.
+        /// Gets the mapping of legacy attack button names to weapon names.
         /// </summary>
         public static Dictionary<string, string> GetAttackMapping()
         {

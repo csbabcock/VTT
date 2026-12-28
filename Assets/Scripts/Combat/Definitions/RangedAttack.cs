@@ -6,6 +6,7 @@ namespace GameCore.Combat.Definitions
     public sealed class RangedAttack : IAttackDefinition
     {
         public static readonly RangedAttack Shortbow = new("shortbow", "Shortbow", 80);
+        public static readonly RangedAttack Longbow = new("longbow", "Longbow", 150);
         public static readonly RangedAttack FireBolt = new("fire_bolt", "Fire Bolt", 120);
 
         // Representative single-class Wizard with Fire Bolt known. Manual spellbook notes grant nothing.
@@ -36,6 +37,7 @@ namespace GameCore.Combat.Definitions
         }
 
         public static RangedAttack Find(string id) => id == Shortbow.AttackId ? Shortbow :
+            id == Longbow.AttackId ? Longbow :
             id == FireBolt.AttackId ? FireBolt : null;
     }
 }

@@ -1385,6 +1385,7 @@ namespace GameCore.UI.InGame
             // Exploration needs the open sheet to keep the pointer unlocked.
             if (IsEncounterModeActive() && !IsLocalPlayerDungeonMaster)
                 Model.SetCharacterSheetOpen(false);
+            _view.ShowInteraction(fireBolt ? "Pick a target within 120 ft for Fire Bolt" : "Pick a target", _targeting.Cancel);
             _view.SetAttackPromptVisible(true);
         }
 

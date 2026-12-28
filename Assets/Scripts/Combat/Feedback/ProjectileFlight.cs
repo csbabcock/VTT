@@ -55,6 +55,10 @@ namespace GameCore.Combat.Feedback
             flight._elapsed = elapsed;
             if (shooter && elapsed() < Release)
             {
+                // Fire Bolt gets a visible cast flare at the caster as well as its
+                // authoritative impact burst. This is presentation-only; damage and
+                // release timing remain server-owned.
+                if (fire) CombatEffect.Burst(shooter, false, fire: true);
                 CombatGesture.Play(shooter,fire ? focus : CombatProp.Bow,target:victim,casting:fire,clock:elapsed,fire:fire);
                 shooter.TryGetComponent(out flight._gesture);
             }

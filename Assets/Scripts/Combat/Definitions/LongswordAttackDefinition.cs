@@ -13,7 +13,6 @@ namespace GameCore.Combat.Definitions
         public ActionCostKind Cost => ActionCostKind.Action;
 
         public static IAttackDefinition ForSheet(ICharacterSheet sheet) =>
-            DnD5eWeaponCalculator.HasLongswordEquipped(sheet) ? Instance :
-            DnD5eWeaponCalculator.HasShortbowEquipped(sheet) ? RangedAttack.Shortbow : UnarmedStrikeAttackDefinition.Instance;
+            EquippedWeaponAttackDefinition.ForSheet(sheet);
     }
 }

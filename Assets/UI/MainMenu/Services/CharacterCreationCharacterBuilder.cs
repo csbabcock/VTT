@@ -158,8 +158,23 @@ namespace GameCore.UI.MainMenu.Services
                 else AddProficiency(result, skills, choice.type, selected);
             }
             result.SetProficientSkills(skills);
+            SeedStartingRecords(result, cls);
             character = result;
             return true;
+        }
+
+        // Give a newly-created sheet a small, visible starting loadout. These are
+        // records the player can edit; they do not bypass the normal attack/spell
+        // validation or grant effects on their own.
+        private static void SeedStartingRecords(DnD5eCharacterData sheet, ClassDefinition cls)
+        {
+            bool martial = (cls.weaponProficiencies ?? new List<string>())
+                .Any(p => p?.IndexOf("Martial", StringComparison.OrdinalIgnoreCase) >= 0);
+            sheet.inventory.Add(new SheetItem { name = martial ? "Longsword" : "Quarterstaff", quantity = 1, equipped = true });
+            if (string.Equals(cls.name, "Wizard", StringComparison.OrdinalIgnoreCase))
+                sheet.spellbook.Add(new SheetSpell { name = "Fire Bolt", source = cls.name, level = 0, status = SpellRecordStatus.Known });
+            if (string.Equals(cls.name, "Paladin", StringComparison.OrdinalIgnoreCase))
+                sheet.spellbook.Add(new SheetSpell { name = "Cure Wounds", source = cls.name, level = 1, status = SpellRecordStatus.Prepared });
         }
 
         public static IEnumerable<string> GetClassAbilityChoiceIds(ClassDefinition cls, int level)

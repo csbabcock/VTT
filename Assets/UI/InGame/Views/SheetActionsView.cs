@@ -104,7 +104,7 @@ namespace GameCore.UI.InGame
             }
 
             Choice(attacks, "action-attack", "Unarmed strike", "5 ft",
-                "Equip a shortbow for an 80 ft shot or a longsword for melee. Otherwise strike unarmed. Esc cancels.",
+                "Equip a weapon on the character sheet to use its attack and show its model. Otherwise strike unarmed. Esc cancels.",
                 "Choose target", () => act("Attack"));
             Choice(attacks, "attack-longsword", "Longsword", "5 ft",
                 "One-handed swing. The DM applies damage on a hit.",
