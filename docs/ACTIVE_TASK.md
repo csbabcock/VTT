@@ -3,6 +3,30 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## Standalone desktop targeting and party placement
+
+Playground had one spawn marker for five players. It now has five ordered
+markers on adjacent grid squares. NetworkPlayerSpawner checks live player
+positions before choosing a marker. When all are occupied the previous
+round-robin fallback still applies. Scene root sibling indices were all zero
+in the Windows build. PlayerSpawnPoint uses serialized order instead.
+
+Windows build_073528e78748, one rendered caster, four headless peers and
+a headless DM on loopback. No manual movement. Desktop clicks on Spells,
+Ally and Sergio in the 1280 by 800 player healed 66 to 71. All six agreed
+on HP, one slot and one action spent. Sergio rejoined on the vacant square
+at 71 HP. The desktop click test supersedes the earlier Editor input gap.
+The caster's left controls can overlap a nameplate. The brief popup was
+not captured in this standalone run. See Logs/PointerCheck.txt.
+Unity MPPM had unreliable input edges. Standalone clicks worked without
+carousel changes. Removed the test driver and temporary saves.
+497/497 EditMode passed (Logs/PointerCheck-tests.json). EditMode skipped
+normal callbacks and SendMessage asserted. The test invokes the marker
+callbacks directly. Restored and hash-checked 20 build-generated changes.
+
+Next, repeat the disconnect procedure on separate PCs with LAN transport.
+All six rendered views and actual party play remain open.
+
 ## Rendered ally targeting — 2026-12-27
 
 F-06 and synchronized feedback pushed at f293137. InGameUIPresenter.Interaction
@@ -14,8 +38,7 @@ the sheet open for cursor control. Tab reopens it after a cast or cancel.
 agreed on 66 to 74 HP, one slot and action spent. Inspected HudAim.png
 and HudHeal.png in Logs. Used UI Toolkit submit events then confirmed a
 projected torso point in TargetingSession after testing the UI input gate.
-Injected button edges were unreliable in the unfocused clone. Physical
-pointer input still needs checking. Reopened the sheet and cancelled on the
+Injected button edges were unreliable in the unfocused clone. Desktop input was verified later in the standalone build. Reopened the sheet and cancelled on the
 next turn without spending the action. Restarted a stalled clone scenario.
 Removed HudCheck and restored default Idle.
 
@@ -39,8 +62,7 @@ Idle. Temporary data removed and 20 pre-build asset hashes verified.
 
 **Next action.** Verify crash recovery on separate PCs with the configured
 LAN transport before release. Keep the host alive and use the same save.
-Also rehearse actual HUD targeting with separated actors and check visual
-readability on all screens. G-03 and the six release gates remain open.
+Check visual readability on all screens. G-03 and the six release gates remain open.
 
 ## Cure Wounds and three-peer rehearsal, 2026-12-27
 

@@ -123,6 +123,7 @@ namespace GameCore.Networking
                 return;
 
             _spawned.Clear();
+            _spawnIndex = 0;
 
             // Fires for the host and for any client that loads the scene via NGO scene management.
             _networkManager.SceneManager.OnLoadComplete += HandleLoadComplete;
@@ -196,13 +197,27 @@ namespace GameCore.Networking
             networkObject.SpawnAsPlayerObject(clientId);
         }
 
+        private bool HasPlayerAt(Vector3 position)
+        {
+            // The spawn marker is above the floor. Compare horizontal distance.
+            foreach (var client in _networkManager.ConnectedClientsList)
+            {
+                if (client.PlayerObject == null) continue;
+                var delta = client.PlayerObject.transform.position - position;
+                if (delta.x * delta.x + delta.z * delta.z < 1f) return true;
+            }
+            return false;
+        }
+
         private void GetSpawnPose(out Vector3 position, out Quaternion rotation)
         {
             var points = PlayerSpawnPoint.ActivePoints;
             if (points.Count > 0)
             {
-                Transform point = points[_spawnIndex % points.Count].transform;
-                _spawnIndex++;
+                int index = NetworkPlayerSpawnPolicy.NextMarker(_spawnIndex, points.Count,
+                    i => HasPlayerAt(points[i].transform.position));
+                Transform point = points[index].transform;
+                _spawnIndex = (index + 1) % points.Count;
                 position = point.position;
                 rotation = point.rotation;
                 return;

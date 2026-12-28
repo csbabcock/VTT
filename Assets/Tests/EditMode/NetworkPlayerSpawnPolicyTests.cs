@@ -6,6 +6,56 @@ namespace GameCore.Tests.EditMode
     public class NetworkPlayerSpawnPolicyTests
     {
         [Test]
+        public void SpawnPoints_RespectPriorityEvenWhenEnabledInReverse()
+        {
+            static void InvokeLifecycle(PlayerSpawnPoint marker, string callback) =>
+                typeof(PlayerSpawnPoint).GetMethod(callback,
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    .Invoke(marker, null);
+
+            var group = new UnityEngine.GameObject("Ordered spawn test");
+            try
+            {
+                PlayerSpawnPoint Add(int order)
+                {
+                    var child = new UnityEngine.GameObject();
+                    child.transform.SetParent(group.transform);
+                    child.SetActive(false);
+                    var marker = child.AddComponent<PlayerSpawnPoint>();
+                    using var settings = new UnityEditor.SerializedObject(marker);
+                    settings.FindProperty("_order").intValue = order;
+                    settings.ApplyModifiedPropertiesWithoutUndo();
+                    // EditMode does not run normal MonoBehaviour lifecycle callbacks.
+                    child.SetActive(true);
+                    InvokeLifecycle(marker, "OnEnable");
+                    return marker;
+                }
+
+                var second = Add(2);
+                var first = Add(1);
+                var points = new System.Collections.Generic.List<PlayerSpawnPoint>(PlayerSpawnPoint.ActivePoints);
+                Assert.Contains(first, points);
+                Assert.Contains(second, points);
+                Assert.Less(points.IndexOf(first), points.IndexOf(second));
+            }
+            finally
+            {
+                foreach (var marker in group.GetComponentsInChildren<PlayerSpawnPoint>())
+                    InvokeLifecycle(marker, "OnDisable");
+                UnityEngine.Object.DestroyImmediate(group);
+            }
+        }
+
+        [Test]
+        public void NextMarker_SkipsOccupiedStartsAndWrapsToVacatedSeat()
+        {
+            Assert.AreEqual(3, NetworkPlayerSpawnPolicy.NextMarker(0, 5, i => i != 3));
+            Assert.AreEqual(1, NetworkPlayerSpawnPolicy.NextMarker(4, 5, i => i != 1));
+            Assert.AreEqual(2, NetworkPlayerSpawnPolicy.NextMarker(2, 5, _ => true));
+            Assert.AreEqual(-1, NetworkPlayerSpawnPolicy.NextMarker(0, 0, _ => false));
+        }
+
+        [Test]
         public void Rejoin_RestoresOnlyTheDisconnectedSeat_Once()
         {
             var ledger = new ReconnectLedger();
