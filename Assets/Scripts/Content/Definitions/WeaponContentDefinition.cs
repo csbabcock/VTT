@@ -9,6 +9,10 @@ namespace GameCore.Content
         public string id = "weapon.example";
         public string displayName = "Example Weapon";
         [TextArea] public string description;
+        public string sourceRowId;
+        public string sourceReference;
+        public string disposition = "Tracked";
+        public string runtimeActionId;
         public string rulesWeaponName = "Longsword";
         public string damageType = "Slashing";
         public bool ranged;

@@ -6,6 +6,7 @@ Create assets from the Unity Project window:
 - `Create > VTT > Content > Weapon Definition`
 - `Create > VTT > Content > Spell Definition`
 - `Create > VTT > Content > Item Definition`
+- `Create > VTT > Content > Feature Definition`
 
 Definitions are immutable content templates. Character sheets should store only
 definition IDs plus mutable state such as quantity, equipped, prepared, charges,
@@ -24,6 +25,25 @@ intentional per-item overrides for carried/equipped props. Leave them empty when
 the presentation profile is the source of truth. A future content registry will
 resolve profile references by stable ID for network-safe presentation.
 
+## Party fixture import
+
+Use `VTT > Content > Import Authoritative Party Fixtures` to create the current
+five release sheets and `PartyContentCatalog.asset` from `docs/party-fixtures`.
+The importer keeps source-row IDs, source references and dispositions, including
+deferred/inert, duplicate and zero-quantity rows. It uses the release-target
+abilities when supplied and otherwise the authoritative source snapshot; it does
+not fall back to generic class defaults.
+
+The importer wires only the supported runtime action IDs (`spell.fire-bolt`,
+`spell.cure-wounds`, and existing equipped weapon families). Other authored rows
+remain visible records with their explicit disposition and do not become casts,
+attacks or feature effects automatically.
+
+The same command emits `Party-*.json` bridge templates under
+`Assets/StreamingAssets/Characters` for the existing character picker. The older
+bundled character JSON files remain unchanged and are retained as historical
+templates.
+
 ## Example authoring order
 
 1. Create `Presentation/FireBolt` and assign cast animation, projectile, cast
@@ -33,6 +53,6 @@ resolve profile references by stable ID for network-safe presentation.
    a sword presentation profile.
 4. Create `Items/Longsword`, mark it equippable, and reference the weapon definition.
 
-The next implementation slice is the registry that maps these IDs to the existing
-authoritative attack/cast services and presentation adapters. Until then these
-assets are safe authoring templates and do not silently change current gameplay.
+The next slice is verifying one selected party sheet through the connected
+encounter UI and exercising the supported action paths. Presentation profiles
+remain optional until a supported action needs a distinct effect.

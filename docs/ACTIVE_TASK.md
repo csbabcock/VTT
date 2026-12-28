@@ -3,6 +3,29 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01a authoritative party content slice, 2026-12-28
+
+Imported the five supplied level-9 fixtures into `Assets/Content/Authoring/`:
+`apateon.asset`, `gideon.asset`, `joan.asset`, `rowan.asset`, `sergio.asset`, and
+`PartyContentCatalog.asset`. The catalog contains all 664 source rows with stable
+IDs for spells, items, attacks/weapons, features and traits; deferred, tracked,
+unresolved, zero-quantity and duplicate rows retain their provenance and are not
+silently granted as supported effects. Runtime conversion preserves authored IDs,
+display records, exact release-target ability/HP/AC values, proficiencies and
+loadout state. Fire Bolt and Cure Wounds availability now use authored action IDs;
+equipped party weapon names resolve through the existing attack path. Feature and
+trait rows appear in the Features tab with their disposition/source. Unsupported
+spell and feature effects remain explicit records only.
+
+The importer also emits `Party-*.json` bridges in `Assets/StreamingAssets/Characters`
+so the existing character picker loads these authored sheets without touching the
+four stale historical templates.
+
+Validation: focused authored-content tests passed 5/5; full EditMode passed 666/666;
+connected Editor compile and console status are clean. No commit or push was made.
+Next concrete step is to verify one selected party sheet through the connected
+encounter UI and then exercise the supported action paths with the real loadouts.
+
 ## F-06 host address and crash recovery
 
 The normal MainMenu Host flow was bound to loopback. Added a Host IP

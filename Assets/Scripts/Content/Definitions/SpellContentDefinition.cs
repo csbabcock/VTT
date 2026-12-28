@@ -9,6 +9,12 @@ namespace GameCore.Content
         public string id = "spell.example";
         public string displayName = "Example Spell";
         [TextArea] public string description;
+        public string sourceRowId;
+        public string sourceReference;
+        public string disposition = "Tracked";
+        public bool sourceOnly;
+        public string castingSource;
+        public string runtimeActionId;
         [Range(0, 9)] public int level;
         public string school = "Evocation";
         public ContentTargetingMode targeting = ContentTargetingMode.Enemy;

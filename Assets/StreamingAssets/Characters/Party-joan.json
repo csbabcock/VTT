@@ -1,0 +1,1240 @@
+{
+    "characterName": "Joan Springheel",
+    "level": 9,
+    "characterClass": "Cleric/Wizard",
+    "subclass": "Twilight Domain / Chronurgy",
+    "race": "Harengon",
+    "subrace": "",
+    "background": "Sage",
+    "sheetNotes": "",
+    "inventory": [
+        {
+            "name": "Staff of Power",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Flame Tongue Shortsword",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Adventurer’s Map",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Scale Mail",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Shield",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Light Crossbow",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Warhammer",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Crossbow Bolts",
+            "quantity": 20,
+            "equipped": false
+        },
+        {
+            "name": "Backpack",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Potion of Healing",
+            "quantity": 2,
+            "equipped": false
+        },
+        {
+            "name": "Holy Symbol",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Blanket",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Candle",
+            "quantity": 10,
+            "equipped": false
+        },
+        {
+            "name": "Crowbar",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Holy Water (flask)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Manacles",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Mirror, Steel",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Oil (flask)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Rations (1 day)",
+            "quantity": 2,
+            "equipped": false
+        },
+        {
+            "name": "Tinderbox",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Flame Tongue Shortsword (attuned)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Torch",
+            "quantity": 3,
+            "equipped": false
+        },
+        {
+            "name": "Waterskin",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Stake (Wooden)",
+            "quantity": 9,
+            "equipped": false
+        }
+    ],
+    "spellbook": [
+        {
+            "name": "Guidance",
+            "source": "Cleric",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Word of Radiance",
+            "source": "Cleric",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Spare the Dying",
+            "source": "Cleric",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Shape Water",
+            "source": "Wizard",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Fire Bolt",
+            "source": "Wizard",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Message",
+            "source": "Wizard",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Chill Touch",
+            "source": "Wizard",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Mage Hand",
+            "source": "Telekinetic",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Guiding Bolt",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Cure Wounds",
+            "source": "Cleric",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Healing Word",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Sleep",
+            "source": "Cleric (Always Prepared)",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Faerie Fire",
+            "source": "Cleric (Always Prepared)",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Bane",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Bless",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Command",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Create or Destroy Water",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Detect Evil and Good",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Detect Magic [R]",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Detect Poison and Disease [R]",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Inflict Wounds",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Protection from Evil and Good",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Purify Food and Drink [R]",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Sanctuary",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Shield of Faith",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Ceremony [R]",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Bane",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Protection from Evil and Good",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Purify Food and Drink [R]",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Bless",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Command",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Sanctuary",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Shield of Faith",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Create or Destroy Water",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Cure Wounds",
+            "source": "Cleric",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Evil and Good",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Detect Poison and Disease [R]",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Detect Magic [R]",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Guiding Bolt",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Healing Word",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Inflict Wounds",
+            "source": "Cleric",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Magic Missile",
+            "source": "Wizard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Shield",
+            "source": "Wizard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Gift of Alacrity",
+            "source": "Wizard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Detect Magic [R]",
+            "source": "Wizard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Find Familiar [R]",
+            "source": "Wizard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Find Traps",
+            "source": "Cleric",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Prayer of Healing",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "See Invisibility",
+            "source": "Cleric (Always Prepared)",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Moonbeam",
+            "source": "Cleric (Always Prepared)",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Aid",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Augury [R]",
+            "source": "Cleric",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Blindness/Deafness",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Calm Emotions",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Continual Flame",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Enhance Ability",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Gentle Repose [R]",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Hold Person",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Lesser Restoration",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Locate Object",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Protection from Poison",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Silence [R]",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Spiritual Weapon",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Warding Bond",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Zone of Truth",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Borrowed Knowledge",
+            "source": "Cleric",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Aid",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Augury [R]",
+            "source": "Cleric",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Find Traps",
+            "source": "Cleric",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Prayer of Healing",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Protection from Poison",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Blindness/Deafness",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Gentle Repose [R]",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Calm Emotions",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Locate Object",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Lesser Restoration",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Silence [R]",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Continual Flame",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Spiritual Weapon",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Hold Person",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Enhance Ability",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Warding Bond",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Zone of Truth",
+            "source": "Cleric",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Searing Orb",
+            "source": "Cleric",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Web",
+            "source": "Wizard",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Misty Step",
+            "source": "Wizard",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Dragon's Breath",
+            "source": "Wizard",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Fireball",
+            "source": "Wizard",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Leomund's Tiny Hut [R]",
+            "source": "Wizard",
+            "level": 4,
+            "status": 0
+        },
+        {
+            "name": "Lightning Bolt",
+            "source": "Wizard",
+            "level": 3,
+            "status": 0
+        }
+    ],
+    "authoredItemIds": [
+        "item.j-i001",
+        "item.j-i002",
+        "item.j-i003",
+        "item.j-i004",
+        "item.j-i005",
+        "item.j-i006",
+        "item.j-i007",
+        "item.j-i008",
+        "item.j-i009",
+        "item.j-i010",
+        "item.j-i011",
+        "item.j-i012",
+        "item.j-i013",
+        "item.j-i014",
+        "item.j-i015",
+        "item.j-i016",
+        "item.j-i017",
+        "item.j-i018",
+        "item.j-i019",
+        "item.j-i020",
+        "item.j-i021",
+        "item.j-i022",
+        "item.j-i023",
+        "item.j-i024",
+        "item.j-i025",
+        "item.j-i026",
+        "item.j-i027",
+        "item.j-i028",
+        "item.j-i029",
+        "item.j-i030",
+        "item.j-i031",
+        "item.j-i032",
+        "item.j-i033",
+        "item.j-i034",
+        "item.j-i035",
+        "item.j-i036"
+    ],
+    "authoredSpellIds": [
+        "spell.j-s001",
+        "spell.j-s002",
+        "spell.j-s003",
+        "spell.j-s004",
+        "spell.j-s005",
+        "spell.fire-bolt",
+        "spell.j-s006",
+        "spell.j-s007",
+        "spell.j-s008",
+        "spell.j-s009",
+        "spell.j-s010",
+        "spell.cure-wounds",
+        "spell.j-s011",
+        "spell.j-s012",
+        "spell.j-s013",
+        "spell.j-s014",
+        "spell.j-s015",
+        "spell.j-s016",
+        "spell.j-s017",
+        "spell.j-s018",
+        "spell.j-s019",
+        "spell.j-s020",
+        "spell.j-s021",
+        "spell.j-s022",
+        "spell.j-s023",
+        "spell.j-s024",
+        "spell.j-s025",
+        "spell.j-s026",
+        "spell.j-s027",
+        "spell.j-s028",
+        "spell.j-s029",
+        "spell.j-s030",
+        "spell.j-s031",
+        "spell.j-s032",
+        "spell.j-s033",
+        "spell.j-s034",
+        "spell.j-s035",
+        "spell.j-s036",
+        "spell.j-s037",
+        "spell.j-s038",
+        "spell.j-s039",
+        "spell.j-s040",
+        "spell.j-s041",
+        "spell.j-s042",
+        "spell.j-s043",
+        "spell.j-s044",
+        "spell.j-s045",
+        "spell.j-s046",
+        "spell.j-s047",
+        "spell.j-s048",
+        "spell.j-s049",
+        "spell.j-s050",
+        "spell.j-s051",
+        "spell.j-s052",
+        "spell.j-s053",
+        "spell.j-s054",
+        "spell.j-s055",
+        "spell.j-s056",
+        "spell.j-s057",
+        "spell.j-s058",
+        "spell.j-s059",
+        "spell.j-s060",
+        "spell.j-s061",
+        "spell.j-s062",
+        "spell.j-s063",
+        "spell.j-s064",
+        "spell.j-s065",
+        "spell.j-s066",
+        "spell.j-s067",
+        "spell.j-s068",
+        "spell.j-s069",
+        "spell.j-s070",
+        "spell.j-s071",
+        "spell.j-s072",
+        "spell.j-s073",
+        "spell.j-s074",
+        "spell.j-s075",
+        "spell.j-s076",
+        "spell.j-s077",
+        "spell.j-s078",
+        "spell.j-s079",
+        "spell.j-s080",
+        "spell.j-s081",
+        "spell.j-s082",
+        "spell.j-s083",
+        "spell.j-s084",
+        "spell.j-s085",
+        "spell.j-s086",
+        "spell.j-s087",
+        "spell.j-s088",
+        "spell.j-s089",
+        "spell.j-s090"
+    ],
+    "authoredWeaponIds": [
+        "weapon.j-a001",
+        "weapon.light-crossbow",
+        "weapon.j-a002",
+        "weapon.flame-tongue-shortsword",
+        "weapon.j-a003",
+        "weapon.staff-of-power",
+        "weapon.j-a004",
+        "weapon.warhammer",
+        "weapon.j-a005",
+        "weapon.chill-touch",
+        "weapon.j-a006",
+        "weapon.fire-bolt"
+    ],
+    "authoredFeatures": [
+        {
+            "id": "feature.j-f001",
+            "name": "Additional Wizard Spells",
+            "source": "TCoE 75",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f002",
+            "name": "Hit Points",
+            "source": "PHB (2014) 113",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f003",
+            "name": "Proficiencies",
+            "source": "PHB (2014) 113",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f004",
+            "name": "Spellcasting",
+            "source": "PHB (2014) 114",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f005",
+            "name": "Arcane Recovery",
+            "source": "PHB (2014) 115",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f006",
+            "name": "1 / Long Rest",
+            "source": "PHB (2014) 115",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f007",
+            "name": "Arcane Tradition",
+            "source": "PHB (2014) 115",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f008",
+            "name": "Chronurgy Magic",
+            "source": "EGtW 184",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f009",
+            "name": "Chronal Shift",
+            "source": "EGtW 184",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f010",
+            "name": "2 / Long Rest",
+            "source": "EGtW 184",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f011",
+            "name": "Temporal Awareness",
+            "source": "EGtW 184",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f012",
+            "name": "Cantrip Formulas",
+            "source": "TCoE 76",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f013",
+            "name": "Special [detail of Cantrip Formulas]",
+            "source": "TCoE 76",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f014",
+            "name": "Ability Score Improvement",
+            "source": "PHB (2014) 115",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f015",
+            "name": "Momentary Stasis",
+            "source": "EGtW 184",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f016",
+            "name": "3 / Long Rest",
+            "source": "EGtW 184",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f017",
+            "name": "Additional Cleric Spells",
+            "source": "TCoE 30",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f018",
+            "name": "Hit Points",
+            "source": "PHB (2014) 57",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f019",
+            "name": "Proficiencies",
+            "source": "PHB (2014) 57",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f020",
+            "name": "Spellcasting",
+            "source": "PHB (2014) 58",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f021",
+            "name": "Divine Domain",
+            "source": "PHB (2014) 58",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f022",
+            "name": "Twilight Domain",
+            "source": "TCoE 34–35",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f023",
+            "name": "Domain Spells",
+            "source": "TCoE 34",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f024",
+            "name": "Bonus Proficiencies",
+            "source": "TCoE 34",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f025",
+            "name": "Eyes of Night",
+            "source": "TCoE 34",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f026",
+            "name": "1 / Long Rest",
+            "source": "TCoE 34",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f027",
+            "name": "Vigilant Blessing",
+            "source": "TCoE 35",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f028",
+            "name": "1 Action [detail of Vigilant Blessing]",
+            "source": "TCoE 35",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f029",
+            "name": "Harness Divine Power",
+            "source": "TCoE 30",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f030",
+            "name": "1 / Long Rest",
+            "source": "TCoE 30",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f031",
+            "name": "Channel Divinity",
+            "source": "PHB (2014) 58",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f032",
+            "name": "1 / Short Rest",
+            "source": "PHB (2014) 58",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f033",
+            "name": "Channel Divinity: Turn Undead: 1 Action [detail of Channel Divinity]",
+            "source": "PHB (2014) 58",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f034",
+            "name": "Channel Divinity: Twilight Sanctuary",
+            "source": "TCoE 35",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f035",
+            "name": "1 Action [detail of Channel Divinity: Twilight Sanctuary]",
+            "source": "TCoE 35",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f036",
+            "name": "Ability Score Increases",
+            "source": "MotM 12",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f037",
+            "name": "Increase two scores (+2 / +1)",
+            "source": "MotM 12",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f038",
+            "name": "Languages",
+            "source": "MotM 12",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f040",
+            "name": "Size",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f041",
+            "name": "Speed",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f042",
+            "name": "Hare-Trigger",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f043",
+            "name": "Leporine Senses",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f044",
+            "name": "Lucky Footwork",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f045",
+            "name": "1 Reaction [detail of Lucky Footwork]",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f046",
+            "name": "Rabbit Hop",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f047",
+            "name": "4 / Long Rest",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f048",
+            "name": "Telekinetic",
+            "source": "TCoE 81",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f049",
+            "name": "Intelligence",
+            "source": "TCoE 81",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.j-f050",
+            "name": "Telekinetic: Shove: 1 Bonus Action",
+            "source": "TCoE 81",
+            "disposition": "Automated",
+            "trait": false
+        }
+    ],
+    "authoredTraits": [
+        {
+            "id": "feature.j-f039",
+            "name": "Creature Type",
+            "source": "MotM 13",
+            "disposition": "Automated",
+            "trait": true
+        }
+    ],
+    "firstLevelSpellSlots": 4,
+    "cureWoundsAbility": "WIS",
+    "alignment": "",
+    "playerName": "",
+    "experiencePoints": 0,
+    "classId": "",
+    "raceId": "",
+    "backgroundId": "",
+    "abilityScoreMethod": "",
+    "baseAbilityScores": [],
+    "raceAbilityChoices": [],
+    "raceChoices": [],
+    "classAbilityChoices": [],
+    "backgroundChoices": [],
+    "strength": 8,
+    "dexterity": 14,
+    "constitution": 14,
+    "intelligence": 17,
+    "wisdom": 14,
+    "charisma": 8,
+    "maxHitPoints": 60,
+    "useAuthoredMaxHitPoints": true,
+    "currentHitPoints": 60,
+    "temporaryHitPoints": 0,
+    "armorClass": 18,
+    "initiative": 9,
+    "walkingSpeed": 30,
+    "flyingSpeed": 0,
+    "swimmingSpeed": 0,
+    "climbingSpeed": 0,
+    "hitDice": "3d8 + 6d6",
+    "hitDiceUsed": 0,
+    "proficientSavingThrows": [
+        "WIS",
+        "CHA"
+    ],
+    "_proficientSkillsStrings": [
+        "Arcana",
+        "History",
+        "Insight",
+        "Perception",
+        "Religion"
+    ],
+    "_expertiseSkillsStrings": [],
+    "proficientArmor": [
+        "Heavy Armor",
+        "Light Armor",
+        "Medium Armor",
+        "Shields"
+    ],
+    "proficientWeapons": [
+        "Martial Weapons",
+        "Simple Weapons"
+    ],
+    "proficientTools": [
+        "Tinker's Tools"
+    ],
+    "languages": [
+        "Common",
+        "Celestial"
+    ],
+    "hasInspiration": false,
+    "exhaustionLevel": 0,
+    "conditions": [],
+    "deathSaveSuccesses": 0,
+    "deathSaveFailures": 0
+}

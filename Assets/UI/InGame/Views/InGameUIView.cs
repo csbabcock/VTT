@@ -1155,7 +1155,7 @@ namespace GameCore.UI.InGame
             card.Q<Button>("cast-ally").SetEnabled(blocked == null);
         }
 
-        public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm)
+        public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm, DnD5eCharacterData sheet = null)
         {
             if (_root == null) return;
             void Request(LimitedFeature id, bool refund, int count) => FeatureClicked?.Invoke(id, refund, count);
@@ -1193,7 +1193,20 @@ namespace GameCore.UI.InGame
                     "Track uses here. Resolve effects at the table.");
                 note.AddToClassList("feature-detail");
                 list.Add(note);
+                foreach (var feature in sheet?.authoredFeatures ?? new List<SheetFeature>()) AddAuthoredFeature(list, feature);
+                foreach (var trait in sheet?.authoredTraits ?? new List<SheetFeature>()) AddAuthoredFeature(list, trait);
             }
+        }
+
+        private static void AddAuthoredFeature(VisualElement list, SheetFeature feature)
+        {
+            if (feature == null || string.IsNullOrWhiteSpace(feature.name)) return;
+            var row = new VisualElement();
+            row.AddToClassList("feature-detail");
+            row.Add(new Label($"{feature.name} · {feature.disposition}") { pickingMode = PickingMode.Ignore });
+            if (!string.IsNullOrWhiteSpace(feature.source))
+                row.Add(new Label(feature.source) { pickingMode = PickingMode.Ignore });
+            list.Add(row);
         }
 
         public void SetRestProvisions(bool provided)

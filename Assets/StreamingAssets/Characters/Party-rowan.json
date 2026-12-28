@@ -1,0 +1,1132 @@
+{
+    "characterName": "Rowan Tidewell",
+    "level": 9,
+    "characterClass": "Artificer",
+    "subclass": "Cartographer",
+    "race": "Firbolg",
+    "subrace": "",
+    "background": "Sailor - Baldur's Gate",
+    "sheetNotes": "",
+    "inventory": [
+        {
+            "name": "Boots of Elvenkind",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Ring of Spell Storing",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "All-Purpose Tool, +1",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Cloak of the Manta Ray",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Trident",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Adventurer’s Map",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Shield",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Leather",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Breastplate",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Dagger",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Backpack",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Thieves' Tools",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Rope",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Navigator's Tools",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Crowbar",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Rations (1 day)",
+            "quantity": 10,
+            "equipped": false
+        },
+        {
+            "name": "Rope, Hempen (50 feet)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Tinderbox",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Waterskin",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Ring of Spell Storing (attuned)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "All-Purpose Tool, +1 (attuned)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Cloak of the Manta Ray (attuned)",
+            "quantity": 1,
+            "equipped": false
+        }
+    ],
+    "spellbook": [
+        {
+            "name": "Ray of Frost",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "True Strike",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Light",
+            "source": "All Purpose Tool Cantrip",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Mending",
+            "source": "Tinker’s Magic (Always Prepared)",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Feather Fall",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Sanctuary",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Absorb Elements",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Catapult",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Snare",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Tasha's Caustic Brew",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Faerie Fire",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "False Life",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Purify Food and Drink [R]",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Grease",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Jump",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Longstrider",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Cure Wounds",
+            "source": "Artificer",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Magic [R]",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Disguise Self",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Identify [R]",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Expeditious Retreat",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Alarm [R]",
+            "source": "Artificer",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Quick Clothier",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Detect Magic",
+            "source": "Firbolg Magic",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Detect Magic",
+            "source": "Firbolg Magic (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Disguise Self",
+            "source": "Firbolg Magic",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Disguise Self",
+            "source": "Firbolg Magic (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Faerie Fire",
+            "source": "Cartographer Spells (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Guiding Bolt",
+            "source": "Cartographer Spells (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Healing Word",
+            "source": "Cartographer Spells (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Faerie Fire",
+            "source": "Mapping Magic (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Blur",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Invisibility",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Tortoise Shell",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Pyrotechnics",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Skywrite [R]",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Kinetic Jaunt",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Vortex Warp",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Air Bubble",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Arcane Vigor",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Aid",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Alter Self",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Arcane Lock",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Protection from Poison",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Rope Trick",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Levitate",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "See Invisibility",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Lesser Restoration",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Magic Mouth [R]",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Magic Weapon",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Continual Flame",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Spider Climb",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Darkvision",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Heat Metal",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Dragon's Breath",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Enhance Ability",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Enlarge/Reduce",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Web",
+            "source": "Artificer",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Homunculus Servant [R]",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Conjure Tools",
+            "source": "Artificer",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Locate Object",
+            "source": "Cartographer Spells (Always Prepared)",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Mind Spike",
+            "source": "Cartographer Spells (Always Prepared)",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Water Breathing [R]",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Dispel Magic",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Blink",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Tiny Servant",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Flame Arrows",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Catnap",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Intellect Fortress",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Ashardalon's Stride",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Protection from Energy",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Fly",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Glyph of Warding",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Revivify",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Create Food and Water",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Haste",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Elemental Weapon",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Water Walk [R]",
+            "source": "Artificer",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Call Lightning",
+            "source": "Cartographer Spells (Always Prepared)",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Clairvoyance",
+            "source": "Cartographer Spells (Always Prepared)",
+            "level": 3,
+            "status": 2
+        }
+    ],
+    "authoredItemIds": [
+        "item.r-i001",
+        "item.r-i002",
+        "item.r-i003",
+        "item.r-i004",
+        "item.r-i005",
+        "item.r-i006",
+        "item.r-i007",
+        "item.r-i008",
+        "item.r-i009",
+        "item.r-i010",
+        "item.r-i011",
+        "item.r-i012",
+        "item.r-i013",
+        "item.r-i014",
+        "item.r-i015",
+        "item.r-i016",
+        "item.r-i017",
+        "item.r-i018",
+        "item.r-i019",
+        "item.r-i020",
+        "item.r-i021",
+        "item.r-i022",
+        "item.r-i023",
+        "item.r-i024",
+        "item.r-i025"
+    ],
+    "authoredSpellIds": [
+        "spell.r-s001",
+        "spell.r-s002",
+        "spell.r-s003",
+        "spell.r-s004",
+        "spell.r-s005",
+        "spell.r-s006",
+        "spell.r-s007",
+        "spell.r-s008",
+        "spell.r-s009",
+        "spell.r-s010",
+        "spell.r-s011",
+        "spell.r-s012",
+        "spell.r-s013",
+        "spell.r-s014",
+        "spell.r-s015",
+        "spell.r-s016",
+        "spell.r-s017",
+        "spell.cure-wounds",
+        "spell.r-s018",
+        "spell.r-s019",
+        "spell.r-s020",
+        "spell.r-s021",
+        "spell.r-s022",
+        "spell.r-s023",
+        "spell.r-s024",
+        "spell.r-s025",
+        "spell.r-s026",
+        "spell.r-s027",
+        "spell.r-s028",
+        "spell.r-s029",
+        "spell.r-s030",
+        "spell.r-s031",
+        "spell.r-s032",
+        "spell.r-s033",
+        "spell.r-s034",
+        "spell.r-s035",
+        "spell.r-s036",
+        "spell.r-s037",
+        "spell.r-s038",
+        "spell.r-s039",
+        "spell.r-s040",
+        "spell.r-s041",
+        "spell.r-s042",
+        "spell.r-s043",
+        "spell.r-s044",
+        "spell.r-s045",
+        "spell.r-s046",
+        "spell.r-s047",
+        "spell.r-s048",
+        "spell.r-s049",
+        "spell.r-s050",
+        "spell.r-s051",
+        "spell.r-s052",
+        "spell.r-s053",
+        "spell.r-s054",
+        "spell.r-s055",
+        "spell.r-s056",
+        "spell.r-s057",
+        "spell.r-s058",
+        "spell.r-s059",
+        "spell.r-s060",
+        "spell.r-s061",
+        "spell.r-s062",
+        "spell.r-s063",
+        "spell.r-s064",
+        "spell.r-s065",
+        "spell.r-s066",
+        "spell.r-s067",
+        "spell.r-s068",
+        "spell.r-s069",
+        "spell.r-s070",
+        "spell.r-s071",
+        "spell.r-s072",
+        "spell.r-s073",
+        "spell.r-s074",
+        "spell.r-s075",
+        "spell.r-s076",
+        "spell.r-s077",
+        "spell.r-s078",
+        "spell.r-s079",
+        "spell.r-s080"
+    ],
+    "authoredWeaponIds": [
+        "weapon.r-a001",
+        "weapon.trident",
+        "weapon.r-a002",
+        "weapon.ray-of-frost",
+        "weapon.r-a003",
+        "weapon.unarmed-strike"
+    ],
+    "authoredFeatures": [
+        {
+            "id": "feature.r-f001",
+            "name": "Core Artificer Traits",
+            "source": "EFotA Artificer, Core Traits",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f002",
+            "name": "Spellcasting",
+            "source": "EFotA Artificer, Spellcasting; selected spell effects below",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f003",
+            "name": "Tinker’s Magic",
+            "source": "EFotA Artificer, Tinker’s Magic",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f004",
+            "name": "4 / Long Rest",
+            "source": "EFotA Tinker’s Magic (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f005",
+            "name": "Replicate Magic Item",
+            "source": "EFotA Artificer, Replicate Magic Item",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f006",
+            "name": "Magic Item Plans",
+            "source": "EFotA Replicate Magic Item, plan selection",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f007",
+            "name": "Boots of Elvenkind",
+            "source": "DMG, Boots of Elvenkind; EFotA plan creation",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f008",
+            "name": "Cloak of the Manta Ray",
+            "source": "DMG, Cloak of the Manta Ray; EFotA plan creation",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f009",
+            "name": "Goggles of Night",
+            "source": "DMG, Goggles of Night; EFotA plan creation",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f010",
+            "name": "Returning Trident",
+            "source": "EFotA creation, PHB 2014 trident with TCoE Returning Weapon",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f011",
+            "name": "Spell-Refueling Ring",
+            "source": "EFotA creation, TCoE Spell-Refueling Ring",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f012",
+            "name": "Artificer Subclass",
+            "source": "EFotA Artificer subclass selection",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f013",
+            "name": "Cartographer",
+            "source": "EFotA Cartographer",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f014",
+            "name": "Tools of the Trade",
+            "source": "EFotA Cartographer, Tools of the Trade",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f015",
+            "name": "Cartographer Spells",
+            "source": "EFotA Cartographer spell grants; selected spell effects below",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f016",
+            "name": "Adventurer's Atlas",
+            "source": "EFotA Cartographer, Adventurer’s Atlas",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f017",
+            "name": "Awareness: Special",
+            "source": "EFotA Adventurer’s Atlas, Awareness",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f018",
+            "name": "Create Magical Maps: 5 / Long Rest",
+            "source": "EFotA Adventurer’s Atlas, Create Magical Maps",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f019",
+            "name": "Mapping Magic",
+            "source": "EFotA Cartographer, Mapping Magic with PHB Faerie Fire",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f020",
+            "name": "Portal Jump: Special",
+            "source": "EFotA Cartographer, Portal Jump",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f021",
+            "name": "Ability Score Improvement",
+            "source": "EFotA level-4 advancement grant; 2014 feat/ASI effects",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f022",
+            "name": "Guided Precision",
+            "source": "EFotA Cartographer, Guided Precision",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f023",
+            "name": "Magic Item Tinker",
+            "source": "EFotA Artificer, Magic Item Tinker",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f024",
+            "name": "Charge Magic Item: 1 Bonus Action",
+            "source": "EFotA Magic Item Tinker, Charge Magic Item",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f025",
+            "name": "Drain Magic Item: 1 / Long Rest",
+            "source": "EFotA Magic Item Tinker, Drain Magic Item",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f026",
+            "name": "Transmute Magic Item: 1 / Long Rest",
+            "source": "EFotA Magic Item Tinker, Transmute Magic Item",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f027",
+            "name": "Flash of Genius",
+            "source": "EFotA Artificer, Flash of Genius",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f028",
+            "name": "4 / Long Rest",
+            "source": "EFotA Flash of Genius (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f029",
+            "name": "8: Ability Score Improvement",
+            "source": "EFotA level-8 advancement grant; 2014 feat/ASI effects",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f030",
+            "name": "Ingenious Movement",
+            "source": "EFotA Cartographer, Ingenious Movement",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f031",
+            "name": "Special",
+            "source": "EFotA Ingenious Movement (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f032",
+            "name": "Ability Score Increases",
+            "source": "MotM character creation, ability increases",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f033",
+            "name": "Increase three scores (+1 / +1 / +1)",
+            "source": "MotM character creation, three-score option",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f034",
+            "name": "Languages",
+            "source": "MotM character creation, Languages",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f041",
+            "name": "4 / Long Rest",
+            "source": "MotM Hidden Step (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f045",
+            "name": "War Caster",
+            "source": "PHB, War Caster (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f046",
+            "name": "Reactive Spell: 1 Reaction",
+            "source": "PHB War Caster opportunity-spell benefit; export label retained",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f047",
+            "name": "Martial Weapon Training",
+            "source": "Unresolved by user decision on 2026-12-15",
+            "disposition": "Unresolved",
+            "trait": false
+        },
+        {
+            "id": "feature.r-f048",
+            "name": "All Purpose Tool Cantrip",
+            "source": "TCoE, All-Purpose Tool cantrip property",
+            "disposition": "Automated",
+            "trait": false
+        }
+    ],
+    "authoredTraits": [
+        {
+            "id": "feature.r-f035",
+            "name": "Creature Type",
+            "source": "MotM Firbolg, Creature Type",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f036",
+            "name": "Size",
+            "source": "MotM Firbolg, Size",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f037",
+            "name": "Speed",
+            "source": "MotM Firbolg, Speed",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f038",
+            "name": "Firbolg Magic",
+            "source": "MotM Firbolg, Firbolg Magic",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f039",
+            "name": "Intelligence",
+            "source": "MotM Firbolg Magic ability choice: Intelligence",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f040",
+            "name": "Hidden Step",
+            "source": "MotM Firbolg, Hidden Step",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f042",
+            "name": "Powerful Build",
+            "source": "MotM Firbolg, Powerful Build",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f043",
+            "name": "Speech of Beast and Leaf",
+            "source": "MotM Firbolg, Speech of Beast and Leaf",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.r-f044",
+            "name": "Special",
+            "source": "MotM Speech of Beast and Leaf (continuation)",
+            "disposition": "Automated",
+            "trait": true
+        }
+    ],
+    "firstLevelSpellSlots": 4,
+    "cureWoundsAbility": "INT",
+    "alignment": "",
+    "playerName": "",
+    "experiencePoints": 0,
+    "classId": "",
+    "raceId": "",
+    "backgroundId": "",
+    "abilityScoreMethod": "",
+    "baseAbilityScores": [],
+    "raceAbilityChoices": [],
+    "raceChoices": [],
+    "classAbilityChoices": [],
+    "backgroundChoices": [],
+    "strength": 15,
+    "dexterity": 18,
+    "constitution": 16,
+    "intelligence": 19,
+    "wisdom": 12,
+    "charisma": 12,
+    "maxHitPoints": 75,
+    "useAuthoredMaxHitPoints": true,
+    "currentHitPoints": 75,
+    "temporaryHitPoints": 0,
+    "armorClass": 18,
+    "initiative": 4,
+    "walkingSpeed": 30,
+    "flyingSpeed": 0,
+    "swimmingSpeed": 60,
+    "climbingSpeed": 0,
+    "hitDice": "9d8",
+    "hitDiceUsed": 0,
+    "proficientSavingThrows": [
+        "CON",
+        "INT"
+    ],
+    "_proficientSkillsStrings": [
+        "Athletics",
+        "Investigation",
+        "Perception",
+        "Sleight of Hand"
+    ],
+    "_expertiseSkillsStrings": [],
+    "proficientArmor": [
+        "Light Armor",
+        "Medium Armor",
+        "Shields"
+    ],
+    "proficientWeapons": [
+        "Martial Weapons",
+        "Simple Weapons"
+    ],
+    "proficientTools": [
+        "Calligrapher's Supplies",
+        "Cartographer's Tools",
+        "Mason's Tools",
+        "Navigator's Tools",
+        "Thieves' Tools",
+        "Tinker's Tools",
+        "Vehicles (Water)"
+    ],
+    "languages": [
+        "Common",
+        "Goblin"
+    ],
+    "hasInspiration": false,
+    "exhaustionLevel": 0,
+    "conditions": [],
+    "deathSaveSuccesses": 0,
+    "deathSaveFailures": 0
+}

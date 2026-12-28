@@ -8,9 +8,9 @@ namespace GameCore.Combat.Feedback
     {
         public static CombatProp Weapon(string name) => name?.Trim().ToLowerInvariant() switch
         {
-            "longsword" or "shortsword" or "greatsword" => CombatProp.Sword,
+            "longsword" or "shortsword" or "greatsword" or "rapier" or "scimitar" or "dagger" => CombatProp.Sword,
             "battleaxe" or "handaxe" or "greataxe" or "axe" => CombatProp.Axe,
-            "longbow" or "shortbow" => CombatProp.Bow,
+            "longbow" or "shortbow" or "light crossbow" or "hand crossbow" or "heavy crossbow" => CombatProp.Bow,
             "wand" => CombatProp.Wand,
             "staff" or "quarterstaff" => CombatProp.Staff,
             "shield" => CombatProp.Shield,

@@ -1,0 +1,691 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d28cc19b4b3f8d4f9c761013134b8a5, type: 3}
+  m_Name: rowan
+  m_EditorClassIdentifier: GameCore::GameCore.Content.CharacterSheetAsset
+  characterName: Rowan Tidewell
+  characterClass: Artificer
+  subclass: Cartographer
+  race: Firbolg
+  background: Sailor - Baldur's Gate
+  level: 9
+  strength: 15
+  dexterity: 18
+  constitution: 16
+  intelligence: 19
+  wisdom: 12
+  charisma: 12
+  maxHitPoints: 75
+  currentHitPoints: 75
+  armorClass: 18
+  initiative: 4
+  walkingSpeed: 30
+  swimmingSpeed: 60
+  hitDice: 9d8
+  firstLevelSpellSlots: 4
+  cureWoundsAbility: INT
+  savingThrows:
+  - CON
+  - INT
+  skills:
+  - Athletics
+  - Investigation
+  - Perception
+  - Sleight of Hand
+  expertise: []
+  armor:
+  - Light Armor
+  - Medium Armor
+  - Shields
+  weaponProficiencies:
+  - Martial Weapons
+  - Simple Weapons
+  tools:
+  - Calligrapher's Supplies
+  - Cartographer's Tools
+  - Mason's Tools
+  - Navigator's Tools
+  - Thieves' Tools
+  - Tinker's Tools
+  - Vehicles (Water)
+  languages:
+  - Common
+  - Goblin
+  items:
+  - definitionId: item.r-i001
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i002
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i003
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i004
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i005
+    quantity: 1
+    equipped: 1
+    prepared: 0
+  - definitionId: item.r-i006
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i007
+    quantity: 1
+    equipped: 1
+    prepared: 0
+  - definitionId: item.r-i008
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i009
+    quantity: 1
+    equipped: 1
+    prepared: 0
+  - definitionId: item.r-i010
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i011
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i012
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i013
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i014
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i015
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i016
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i017
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i018
+    quantity: 10
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i019
+    quantity: 10
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i020
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i021
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i022
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i023
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i024
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.r-i025
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  weapons:
+  - definitionId: weapon.r-a001
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: weapon.r-a002
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: weapon.r-a003
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  spells:
+  - definitionId: spell.r-s001
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s002
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s003
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s004
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s005
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s006
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s007
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s008
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s009
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s010
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s011
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s012
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s013
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s014
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s015
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s016
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s017
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s018
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s019
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s020
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s021
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s022
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s023
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s024
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s025
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s026
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s027
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s028
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s029
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s030
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s031
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s032
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s033
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s034
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s035
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s036
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s037
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s038
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s039
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s040
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s041
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s042
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s043
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s044
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s045
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s046
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s047
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s048
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s049
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s050
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s051
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s052
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s053
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s054
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s055
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s056
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s057
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s058
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s059
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s060
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s061
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s062
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s063
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s064
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s065
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s066
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s067
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s068
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s069
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s070
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s071
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s072
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s073
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s074
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s075
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s076
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s077
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s078
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: spell.r-s079
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  - definitionId: spell.r-s080
+    quantity: 1
+    equipped: 0
+    prepared: 1
+  features:
+  - definitionId: feature.r-f001
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f002
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f003
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f004
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f005
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f006
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f007
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f008
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f009
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f010
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f011
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f012
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f013
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f014
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f015
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f016
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f017
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f018
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f019
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f020
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f021
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f022
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f023
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f024
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f025
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f026
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f027
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f028
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f029
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f030
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f031
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f032
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f033
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f034
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f041
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f045
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f046
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f047
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f048
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  traits:
+  - definitionId: feature.r-f035
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f036
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f037
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f038
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f039
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f040
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f042
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f043
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.r-f044
+    quantity: 1
+    equipped: 0
+    prepared: 0

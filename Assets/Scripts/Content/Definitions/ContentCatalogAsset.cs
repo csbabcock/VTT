@@ -11,6 +11,7 @@ namespace GameCore.Content
         public List<SpellContentDefinition> spells = new();
         public List<WeaponContentDefinition> weapons = new();
         public List<ItemContentDefinition> items = new();
+        public List<FeatureContentDefinition> features = new();
         public List<ContentPresentationProfile> presentations = new();
 
         public bool TryGetSpell(string id, out SpellContentDefinition value)
@@ -28,6 +29,12 @@ namespace GameCore.Content
         public bool TryGetItem(string id, out ItemContentDefinition value)
         {
             value = items?.FirstOrDefault(x => x && x.id == id);
+            return value;
+        }
+
+        public bool TryGetFeature(string id, out FeatureContentDefinition value)
+        {
+            value = features?.FirstOrDefault(x => x && x.id == id);
             return value;
         }
     }

@@ -1,0 +1,106 @@
+using System.Linq;
+using GameCore.Combat.Definitions;
+using GameCore.Content;
+using GameCore.PlayerData;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace GameCore.Tests.EditMode
+{
+    public sealed class PartyContentAuthoringTests
+    {
+        private const string Root = "Assets/Content/Authoring/";
+
+        [Test]
+        public void ImportedPartySheets_PreserveExactLevelNineCombatSnapshots()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            Assert.IsNotNull(catalog);
+
+            AssertSheet(catalog, "apateon", "Apateon", "Bard", 8, 16, 14, 8, 13, 18, 66, 15);
+            AssertSheet(catalog, "gideon", "Gideon Alexandros", "Paladin", 16, 8, 16, 8, 8, 18, 85, 20);
+            AssertSheet(catalog, "joan", "Joan Springheel", "Cleric/Wizard", 8, 14, 14, 17, 14, 8, 60, 18);
+            AssertSheet(catalog, "rowan", "Rowan Tidewell", "Artificer", 15, 18, 16, 19, 12, 12, 75, 18);
+            AssertSheet(catalog, "sergio", "Sergio", "Fighter", 20, 16, 16, 11, 15, 12, 85, 17);
+        }
+
+        [Test]
+        public void ImportedPartySheets_ResolveStableRowsAndDeferredSourceRecords()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var apateon = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "apateon.asset");
+
+            Assert.IsTrue(apateon.items.Any(item => item.definitionId == "item.a-i012" && item.quantity == 0));
+            Assert.IsTrue(catalog.TryGetItem("item.a-i004", out var deferredItem));
+            Assert.AreEqual("Deferred", deferredItem.disposition);
+            Assert.IsTrue(catalog.TryGetFeature("feature.a-f001", out var feature));
+            Assert.AreEqual("A-F001", feature.sourceRowId);
+            Assert.IsTrue(catalog.TryGetSpell("spell.j-s005", out var fireBolt));
+            Assert.AreEqual("spell.fire-bolt", fireBolt.runtimeActionId);
+
+            var runtime = apateon.ToRuntime(catalog);
+            Assert.AreEqual(1, runtime.inventory.Count(item => item.name == "Rations"));
+            Assert.IsTrue(runtime.authoredItemIds.Contains("item.a-i015"));
+        }
+
+        [Test]
+        public void PartyCatalog_HasUniqueStableIdsForAllSourceRows()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var ids = catalog.spells.Select(x => x.id).Concat(catalog.weapons.Select(x => x.id))
+                .Concat(catalog.items.Select(x => x.id)).Concat(catalog.features.Select(x => x.id)).ToList();
+            Assert.AreEqual(ids.Count, ids.Distinct().Count());
+            Assert.AreEqual(664, catalog.spells.Count(x => !string.IsNullOrWhiteSpace(x.sourceRowId)) +
+                catalog.weapons.Count(x => !string.IsNullOrWhiteSpace(x.sourceRowId)) +
+                catalog.items.Count(x => !string.IsNullOrWhiteSpace(x.sourceRowId)) +
+                catalog.features.Count(x => !string.IsNullOrWhiteSpace(x.sourceRowId)));
+        }
+
+        [Test]
+        public void AuthoredPartyActions_UseContentIdsWithoutClassDefaults()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var joan = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "joan.asset").ToRuntime(catalog);
+
+            Assert.IsTrue(joan.authoredSpellIds.Contains("spell.fire-bolt"));
+            Assert.IsTrue(joan.authoredSpellIds.Contains("spell.cure-wounds"));
+            Assert.IsTrue(RangedAttack.CanUseFireBolt(joan));
+            Assert.AreEqual(4, CureWoundsRules.FirstLevelSlots(joan));
+            Assert.AreEqual("WIS", joan.cureWoundsAbility);
+            Assert.IsTrue(joan.authoredFeatures.Count > 0);
+            Assert.IsTrue(joan.authoredTraits.Count > 0);
+        }
+
+        [Test]
+        public void ImportedPartySheets_AppearThroughExistingCharacterPickerPath()
+        {
+            var file = CharacterFileService.GetCharacterFile("Party-joan.json");
+            Assert.IsNotNull(file);
+            Assert.AreEqual("Joan Springheel", file.CharacterData.characterName);
+            Assert.IsTrue(file.CharacterData.authoredSpellIds.Contains("spell.fire-bolt"));
+            Assert.IsTrue(file.CharacterData.authoredFeatures.Count > 0);
+        }
+
+        private static void AssertSheet(ContentCatalogAsset catalog, string id, string name, string characterClass,
+            int strength, int dexterity, int constitution, int intelligence, int wisdom, int charisma, int hp, int ac)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + id + ".asset");
+            Assert.IsNotNull(asset, id);
+            var data = asset.ToRuntime(catalog);
+            Assert.AreEqual(name, data.characterName);
+            Assert.AreEqual(characterClass, data.characterClass);
+            Assert.AreEqual(9, data.level);
+            Assert.AreEqual(strength, data.strength);
+            Assert.AreEqual(dexterity, data.dexterity);
+            Assert.AreEqual(constitution, data.constitution);
+            Assert.AreEqual(intelligence, data.intelligence);
+            Assert.AreEqual(wisdom, data.wisdom);
+            Assert.AreEqual(charisma, data.charisma);
+            Assert.AreEqual(hp, data.maxHitPoints);
+            Assert.AreEqual(hp, data.currentHitPoints);
+            Assert.AreEqual(ac, data.armorClass);
+            Assert.IsTrue(data.authoredItemIds.Count > 0);
+            Assert.IsTrue(asset.features.Count + asset.traits.Count > 0);
+        }
+    }
+}

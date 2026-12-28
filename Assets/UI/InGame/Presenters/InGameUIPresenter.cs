@@ -1427,7 +1427,7 @@ namespace GameCore.UI.InGame
             bool onTurn = _encounterAuthority == null || EncounterTurnPolicy.CanAct(
                 _encounterAuthority.IsEncounterActive, _encounterAuthority.CurrentTurnActorId, actor.ActorId);
             _view.BindFeatureUses(FeatureUseRules.Pools(sheet), state.Features,
-                dm || (onTurn && CharacterCombatStateRules.CanMoveAndAct(state)), dm);
+                dm || (onTurn && CharacterCombatStateRules.CanMoveAndAct(state)), dm, sheet);
             var caster = CharacterSheetAuthorityHelper.GetAuthority(actor) as ICureWoundsCaster;
             string blocked = caster?.CanRequestCast != true ? "Only the owning player can cast" :
                 CureWoundsRules.BlockReason(sheet, state, onTurn,

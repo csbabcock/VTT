@@ -1,0 +1,391 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d28cc19b4b3f8d4f9c761013134b8a5, type: 3}
+  m_Name: sergio
+  m_EditorClassIdentifier: GameCore::GameCore.Content.CharacterSheetAsset
+  characterName: Sergio
+  characterClass: Fighter
+  subclass: Battle Master
+  race: Orc
+  background: Soldier
+  level: 9
+  strength: 20
+  dexterity: 16
+  constitution: 16
+  intelligence: 11
+  wisdom: 15
+  charisma: 12
+  maxHitPoints: 85
+  currentHitPoints: 85
+  armorClass: 17
+  initiative: 3
+  walkingSpeed: 30
+  swimmingSpeed: 0
+  hitDice: 9d10
+  firstLevelSpellSlots: 0
+  cureWoundsAbility: CHA
+  savingThrows:
+  - STR
+  - CON
+  skills:
+  - Acrobatics
+  - Athletics
+  - Intimidation
+  - Perception
+  expertise: []
+  armor:
+  - Heavy Armor
+  - Light Armor
+  - Medium Armor
+  - Shields
+  weaponProficiencies:
+  - Martial Weapons
+  - Simple Weapons
+  tools:
+  - Smith's Tools
+  - Vehicles (Land)
+  languages:
+  - Common
+  - Orc
+  items:
+  - definitionId: item.s-i001
+    quantity: 2
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i002
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i003
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i004
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i005
+    quantity: 1
+    equipped: 1
+    prepared: 0
+  - definitionId: item.s-i006
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i007
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i008
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i009
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i010
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i011
+    quantity: 1
+    equipped: 1
+    prepared: 0
+  - definitionId: item.s-i012
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i013
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i014
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i015
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i016
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i017
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i018
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i019
+    quantity: 12
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i020
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i021
+    quantity: 10
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i022
+    quantity: 8
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i023
+    quantity: 8
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i024
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i025
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i026
+    quantity: 10
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i027
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: item.s-i028
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  weapons:
+  - definitionId: weapon.s-a001
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: weapon.s-a002
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: weapon.s-a003
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  spells: []
+  features:
+  - definitionId: feature.s-f001
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f002
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f003
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f004
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f005
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f006
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f007
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f008
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f009
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f010
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f011
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f012
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f013
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f014
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f015
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f016
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f017
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f018
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f019
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f020
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f021
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f022
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f023
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f024
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f025
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f026
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f027
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f028
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f029
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f030
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f031
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f032
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f033
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f034
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f035
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f036
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f038
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f039
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f046
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f047
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f048
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f049
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f050
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f051
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  traits:
+  - definitionId: feature.s-f037
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f040
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f041
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f042
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f043
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f044
+    quantity: 1
+    equipped: 0
+    prepared: 0
+  - definitionId: feature.s-f045
+    quantity: 1
+    equipped: 0
+    prepared: 0

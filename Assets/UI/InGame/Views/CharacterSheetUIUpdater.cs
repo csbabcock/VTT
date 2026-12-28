@@ -111,10 +111,8 @@ namespace GameCore.UI.InGame
                 var name = entry.Value;
                 if (entry.Key == "action-attack")
                 {
-                    if (DnD5eWeaponCalculator.HasLongswordEquipped(rulesetData as ICharacterSheet))
-                        name = DnD5eWeaponCalculator.Longsword;
-                    else if (DnD5eWeaponCalculator.HasShortbowEquipped(rulesetData as ICharacterSheet))
-                        name = "Shortbow";
+                    string equipped = DnD5eWeaponCalculator.GetEquippedWeaponName(rulesetData as ICharacterSheet);
+                    if (!string.IsNullOrWhiteSpace(equipped)) name = equipped;
                     row.Q<Label>("range").text = name == "Shortbow" ? "80 ft" : "5 ft";
                     row.Q<Label>("title").text = name;
                     row.tooltip = $"{name} details";

@@ -1,0 +1,1063 @@
+{
+    "characterName": "Gideon Alexandros",
+    "level": 9,
+    "characterClass": "Paladin",
+    "subclass": "Oath of Redemption",
+    "race": "Variant Human",
+    "subrace": "",
+    "background": "Custom Background",
+    "sheetNotes": "",
+    "inventory": [
+        {
+            "name": "Boots of Elvenkind",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Spellguard Shield",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Adamantine Plate",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Longsword",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Adventurer’s Map",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Shield",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Longsword",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Javelin",
+            "quantity": 5,
+            "equipped": false
+        },
+        {
+            "name": "Shortsword",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Backpack",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Holy Symbol",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Hooded Lantern",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Potion of Healing",
+            "quantity": 3,
+            "equipped": false
+        },
+        {
+            "name": "Rations (1 day)",
+            "quantity": 10,
+            "equipped": false
+        },
+        {
+            "name": "Rope, Hempen (50 feet)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Tinderbox",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Torch",
+            "quantity": 10,
+            "equipped": false
+        },
+        {
+            "name": "Waterskin",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Smith's Tools",
+            "quantity": 1,
+            "equipped": false
+        }
+    ],
+    "spellbook": [
+        {
+            "name": "Thunderous Smite",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Divine Favor",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Shield of Faith",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Protection from Evil and Good",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Searing Smite",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Cure Wounds",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Wrathful Smite",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Sanctuary",
+            "source": "Paladin (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Sleep",
+            "source": "Paladin (Always Prepared)",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Bless",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Command",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Evil and Good",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Magic",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Poison and Disease",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Heroism",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Purify Food and Drink",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Compelled Duel",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Ceremony",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Divine Smite",
+            "source": "Paladin",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Protection from Evil and Good",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Purify Food and Drink",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Bless",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Command",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Compelled Duel",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Searing Smite",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Shield of Faith",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Cure Wounds",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Evil and Good",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Poison and Disease",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Detect Magic",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Divine Favor",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Heroism",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Thunderous Smite",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Wrathful Smite",
+            "source": "Paladin",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Cure Wounds",
+            "source": "Flamebearer’s Amulet",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Lesser Restoration",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Calm Emotions",
+            "source": "Paladin (Always Prepared)",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Hold Person",
+            "source": "Paladin (Always Prepared)",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Aid",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Find Steed",
+            "source": "Paladin",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Locate Object",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Magic Weapon",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Protection from Poison",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Zone of Truth",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Branding Smite",
+            "source": "Paladin",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Shining Smite",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Aid",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Find Steed",
+            "source": "Paladin",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Prayer of Healing",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Protection from Poison",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Gentle Repose",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Locate Object",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Lesser Restoration",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Magic Weapon",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Warding Bond",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Zone of Truth",
+            "source": "Paladin",
+            "level": 2,
+            "status": 2
+        },
+        {
+            "name": "Searing Orb",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Pinky Swear",
+            "source": "Paladin",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Counterspell",
+            "source": "Paladin (Always Prepared)",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Hypnotic Pattern",
+            "source": "Paladin (Always Prepared)",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Create Food and Water",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Daylight",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Dispel Magic",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Magic Circle",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Remove Curse",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Revivify",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Aura of Vitality",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Blinding Smite",
+            "source": "Paladin",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Crusader's Mantle",
+            "source": "Paladin",
+            "level": 4,
+            "status": 2
+        },
+        {
+            "name": "Elemental Weapon",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Spirit Shroud",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Aura of Vitality",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Blinding Smite",
+            "source": "Paladin",
+            "level": 0,
+            "status": 2
+        },
+        {
+            "name": "Remove Curse",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Revivify",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Magic Circle",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Crusader's Mantle",
+            "source": "Paladin",
+            "level": 4,
+            "status": 2
+        },
+        {
+            "name": "Create Food and Water",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Daylight",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Dispel Magic",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        },
+        {
+            "name": "Elemental Weapon",
+            "source": "Paladin",
+            "level": 3,
+            "status": 2
+        }
+    ],
+    "authoredItemIds": [
+        "item.g-i001",
+        "item.g-i002",
+        "item.g-i003",
+        "item.g-i004",
+        "item.g-i005",
+        "item.g-i006",
+        "item.g-i007",
+        "item.g-i008",
+        "item.g-i009",
+        "item.g-i010",
+        "item.g-i011",
+        "item.g-i012",
+        "item.g-i013",
+        "item.g-i014",
+        "item.g-i015",
+        "item.g-i016",
+        "item.g-i017",
+        "item.g-i018",
+        "item.g-i019",
+        "item.g-i020",
+        "item.g-i021",
+        "item.g-i022",
+        "item.g-i023",
+        "item.g-i024",
+        "item.g-i025",
+        "item.g-i026",
+        "item.g-i027",
+        "item.g-i028",
+        "item.g-i029",
+        "item.g-i030",
+        "item.g-i031",
+        "item.g-i032",
+        "item.g-i033",
+        "item.g-i034",
+        "item.g-i035",
+        "item.g-i036",
+        "item.g-i037",
+        "item.g-i038",
+        "item.g-i039",
+        "item.g-i040",
+        "item.g-i041",
+        "item.g-i042",
+        "item.g-i043"
+    ],
+    "authoredSpellIds": [
+        "spell.g-s001",
+        "spell.g-s002",
+        "spell.g-s003",
+        "spell.g-s004",
+        "spell.g-s005",
+        "spell.g-s006",
+        "spell.cure-wounds",
+        "spell.g-s007",
+        "spell.g-s008",
+        "spell.g-s009",
+        "spell.g-s010",
+        "spell.g-s011",
+        "spell.g-s012",
+        "spell.g-s013",
+        "spell.g-s014",
+        "spell.g-s015",
+        "spell.g-s016",
+        "spell.g-s017",
+        "spell.g-s018",
+        "spell.g-s019",
+        "spell.g-s020",
+        "spell.g-s021",
+        "spell.g-s022",
+        "spell.g-s023",
+        "spell.g-s024",
+        "spell.g-s025",
+        "spell.g-s026",
+        "spell.g-s027",
+        "spell.g-s028",
+        "spell.g-s029",
+        "spell.g-s030",
+        "spell.g-s031",
+        "spell.g-s032",
+        "spell.g-s033",
+        "spell.g-s034",
+        "spell.g-s035",
+        "spell.g-s036",
+        "spell.g-s037",
+        "spell.g-s038",
+        "spell.g-s039",
+        "spell.g-s040",
+        "spell.g-s041",
+        "spell.g-s042",
+        "spell.g-s043",
+        "spell.g-s044",
+        "spell.g-s045",
+        "spell.g-s046",
+        "spell.g-s047",
+        "spell.g-s048",
+        "spell.g-s049",
+        "spell.g-s050",
+        "spell.g-s051",
+        "spell.g-s052",
+        "spell.g-s053",
+        "spell.g-s054",
+        "spell.g-s055",
+        "spell.g-s056",
+        "spell.g-s057",
+        "spell.g-s058",
+        "spell.g-s059",
+        "spell.g-s060",
+        "spell.g-s061",
+        "spell.g-s062",
+        "spell.g-s063",
+        "spell.g-s064",
+        "spell.g-s065",
+        "spell.g-s066",
+        "spell.g-s067",
+        "spell.g-s068",
+        "spell.g-s069",
+        "spell.g-s070",
+        "spell.g-s071",
+        "spell.g-s072",
+        "spell.g-s073",
+        "spell.g-s074",
+        "spell.g-s075",
+        "spell.g-s076",
+        "spell.g-s077",
+        "spell.g-s078",
+        "spell.g-s079",
+        "spell.g-s080",
+        "spell.g-s081"
+    ],
+    "authoredWeaponIds": [
+        "weapon.g-a001",
+        "weapon.shortsword",
+        "weapon.g-a002",
+        "weapon.javelin",
+        "weapon.g-a003",
+        "weapon.longsword",
+        "weapon.g-a004",
+        "weapon.unarmed-strike"
+    ],
+    "authoredFeatures": [
+        {
+            "id": "feature.g-f001",
+            "name": "Hit Points",
+            "source": "PHB 2014 Paladin",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f002",
+            "name": "Proficiencies",
+            "source": "PHB 2014 Paladin",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f003",
+            "name": "Divine Sense",
+            "source": "PHB 2014 Divine Sense",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f004",
+            "name": "5 / Long Rest",
+            "source": "PHB 2014 Divine Sense (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f005",
+            "name": "Lay on Hands",
+            "source": "PHB 2014 Lay on Hands",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f006",
+            "name": "Lay on Hands Pool: 45 / Long Rest",
+            "source": "PHB 2014 Lay on Hands (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f007",
+            "name": "Additional Paladin Spells",
+            "source": "TCoE 52; Additional Paladin Spells",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f008",
+            "name": "Fighting Style",
+            "source": "PHB 2014 Fighting Style",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f009",
+            "name": "Dueling",
+            "source": "PHB 2014 Dueling",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f010",
+            "name": "Spellcasting",
+            "source": "PHB 2014 Paladin Spellcasting",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f011",
+            "name": "Divine Smite",
+            "source": "PHB 2014 Divine Smite class feature",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f012",
+            "name": "Special",
+            "source": "PHB 2014 Divine Smite (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f013",
+            "name": "Harness Divine Power",
+            "source": "TCoE 53; Harness Divine Power",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f014",
+            "name": "2 / Long Rest",
+            "source": "TCoE 53; Harness Divine Power (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f015",
+            "name": "Divine Health",
+            "source": "PHB 2014 Divine Health",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f016",
+            "name": "Sacred Oath",
+            "source": "PHB 2014 Sacred Oath",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f017",
+            "name": "Oath of Redemption",
+            "source": "XGtE 39; Oath of Redemption",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f018",
+            "name": "Channel Divinity: 1 / Short Rest",
+            "source": "PHB 2014 Channel Divinity; XGtE Redemption options",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f019",
+            "name": "Oath Spells",
+            "source": "XGtE 39; Oath Spells",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f020",
+            "name": "Channel Divinity",
+            "source": "XGtE 39; Redemption Channel Divinity",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f021",
+            "name": "Channel Divinity: Emissary of Peace: 1 Bonus Action",
+            "source": "XGtE 39; Emissary of Peace",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f022",
+            "name": "Channel Divinity: Rebuke the Violent: 1 Reaction",
+            "source": "XGtE 39; Rebuke the Violent",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f023",
+            "name": "Martial Versatility",
+            "source": "TCoE 53; Martial Versatility",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f024",
+            "name": "Ability Score Improvement",
+            "source": "PHB 2014 Ability Score Improvement",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f025",
+            "name": "Extra Attack",
+            "source": "PHB 2014 Extra Attack",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f026",
+            "name": "1 Action",
+            "source": "PHB 2014 Extra Attack (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f027",
+            "name": "Aura of Protection",
+            "source": "PHB 2014 Aura of Protection",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f028",
+            "name": "Aura of the Guardian",
+            "source": "XGtE 39; Aura of the Guardian",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f029",
+            "name": "1 Reaction",
+            "source": "XGtE 39; Aura of the Guardian (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f034",
+            "name": "Shield Master",
+            "source": "PHB 2014 Shield Master",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f035",
+            "name": "Shield Master Shove: 1 Bonus Action",
+            "source": "PHB 2014 Shield Master shove",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f036",
+            "name": "Shield Master Evasion: 1 Reaction",
+            "source": "PHB 2014 Shield Master evasion",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.g-f037",
+            "name": "Heavy Armor Master",
+            "source": "PHB 2014 Heavy Armor Master",
+            "disposition": "Automated",
+            "trait": false
+        }
+    ],
+    "authoredTraits": [
+        {
+            "id": "feature.g-f030",
+            "name": "Languages",
+            "source": "PHB 2014 / Basic Rules Variant Human",
+            "disposition": "Tracked",
+            "trait": true
+        },
+        {
+            "id": "feature.g-f031",
+            "name": "Ability Score Increase",
+            "source": "PHB 2014 / Basic Rules Variant Human",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.g-f032",
+            "name": "Skills",
+            "source": "PHB 2014 / Basic Rules Variant Human",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.g-f033",
+            "name": "Feat",
+            "source": "PHB 2014 / Basic Rules Variant Human feat choice",
+            "disposition": "Automated",
+            "trait": true
+        }
+    ],
+    "firstLevelSpellSlots": 4,
+    "cureWoundsAbility": "CHA",
+    "alignment": "",
+    "playerName": "",
+    "experiencePoints": 0,
+    "classId": "",
+    "raceId": "",
+    "backgroundId": "",
+    "abilityScoreMethod": "",
+    "baseAbilityScores": [],
+    "raceAbilityChoices": [],
+    "raceChoices": [],
+    "classAbilityChoices": [],
+    "backgroundChoices": [],
+    "strength": 16,
+    "dexterity": 8,
+    "constitution": 16,
+    "intelligence": 8,
+    "wisdom": 8,
+    "charisma": 18,
+    "maxHitPoints": 85,
+    "useAuthoredMaxHitPoints": true,
+    "currentHitPoints": 85,
+    "temporaryHitPoints": 0,
+    "armorClass": 20,
+    "initiative": -1,
+    "walkingSpeed": 30,
+    "flyingSpeed": 0,
+    "swimmingSpeed": 0,
+    "climbingSpeed": 0,
+    "hitDice": "9d10",
+    "hitDiceUsed": 0,
+    "proficientSavingThrows": [
+        "WIS",
+        "CHA"
+    ],
+    "_proficientSkillsStrings": [
+        "Athletics",
+        "Insight",
+        "Intimidation",
+        "Perception",
+        "Persuasion"
+    ],
+    "_expertiseSkillsStrings": [],
+    "proficientArmor": [
+        "Heavy Armor",
+        "Light Armor",
+        "Medium Armor",
+        "Shields"
+    ],
+    "proficientWeapons": [
+        "Martial Weapons",
+        "Simple Weapons"
+    ],
+    "proficientTools": [
+        "Smith's Tools",
+        "Vehicles (Land)"
+    ],
+    "languages": [
+        "Common"
+    ],
+    "hasInspiration": false,
+    "exhaustionLevel": 0,
+    "conditions": [],
+    "deathSaveSuccesses": 0,
+    "deathSaveFailures": 0
+}

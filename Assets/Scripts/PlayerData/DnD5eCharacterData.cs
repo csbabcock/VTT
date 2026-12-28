@@ -44,6 +44,14 @@ namespace GameCore.PlayerData
         // Manual sheet records only. Equipment effects are adjudicated at the table.
         public List<SheetItem> inventory = new List<SheetItem>();
         public List<SheetSpell> spellbook = new List<SheetSpell>();
+        // Authored content provenance. These IDs do not grant unsupported rules effects.
+        public List<string> authoredItemIds = new List<string>();
+        public List<string> authoredSpellIds = new List<string>();
+        public List<string> authoredWeaponIds = new List<string>();
+        public List<SheetFeature> authoredFeatures = new List<SheetFeature>();
+        public List<SheetFeature> authoredTraits = new List<SheetFeature>();
+        public int firstLevelSpellSlots;
+        public string cureWoundsAbility = "CHA";
         public string alignment = "";
         public string playerName = "";
         public int experiencePoints = 0;

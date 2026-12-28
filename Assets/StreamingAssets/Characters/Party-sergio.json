@@ -1,0 +1,574 @@
+{
+    "characterName": "Sergio",
+    "level": 9,
+    "characterClass": "Fighter",
+    "subclass": "Battle Master",
+    "race": "Orc",
+    "subrace": "",
+    "background": "Soldier",
+    "sheetNotes": "",
+    "inventory": [
+        {
+            "name": "Potion of Healing",
+            "quantity": 2,
+            "equipped": false
+        },
+        {
+            "name": "Adventurer’s Map",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Shield",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Half Plate",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Chain Mail",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Gold",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Handaxe",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Shortbow",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Greatsword",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Backpack",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Dagger",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Greataxe",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Arrows",
+            "quantity": 12,
+            "equipped": false
+        },
+        {
+            "name": "Rations (1 day)",
+            "quantity": 8,
+            "equipped": false
+        },
+        {
+            "name": "Rope, Hempen (50 feet)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Tinderbox",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Torch",
+            "quantity": 10,
+            "equipped": false
+        },
+        {
+            "name": "Waterskin",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Gold",
+            "quantity": 1,
+            "equipped": false
+        }
+    ],
+    "spellbook": [],
+    "authoredItemIds": [
+        "item.s-i001",
+        "item.s-i002",
+        "item.s-i003",
+        "item.s-i004",
+        "item.s-i005",
+        "item.s-i006",
+        "item.s-i007",
+        "item.s-i008",
+        "item.s-i009",
+        "item.s-i010",
+        "item.s-i011",
+        "item.s-i012",
+        "item.s-i013",
+        "item.s-i014",
+        "item.s-i015",
+        "item.s-i016",
+        "item.s-i017",
+        "item.s-i018",
+        "item.s-i019",
+        "item.s-i020",
+        "item.s-i021",
+        "item.s-i022",
+        "item.s-i023",
+        "item.s-i024",
+        "item.s-i025",
+        "item.s-i026",
+        "item.s-i027",
+        "item.s-i028"
+    ],
+    "authoredSpellIds": [],
+    "authoredWeaponIds": [
+        "weapon.s-a001",
+        "weapon.greatsword",
+        "weapon.s-a002",
+        "weapon.shortbow",
+        "weapon.s-a003",
+        "weapon.unarmed-strike"
+    ],
+    "authoredFeatures": [
+        {
+            "id": "feature.s-f001",
+            "name": "Fighting Style Options",
+            "source": "TCoE 41",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f002",
+            "name": "Hit Points",
+            "source": "PHB (2014) 71",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f003",
+            "name": "Proficiencies",
+            "source": "PHB (2014) 71",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f004",
+            "name": "Fighting Style",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f005",
+            "name": "Great Weapon Fighting",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f006",
+            "name": "Second Wind",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f007",
+            "name": "1 / Short Rest",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f008",
+            "name": "Action Surge",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f009",
+            "name": "1 / Short Rest",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f010",
+            "name": "Martial Archetype",
+            "source": "PHB (2014) 72",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f011",
+            "name": "Battle Master",
+            "source": "PHB (2014) 73",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f012",
+            "name": "Combat Superiority",
+            "source": "PHB (2014) 73",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f013",
+            "name": "Superiority Dice: 5 / Short Rest",
+            "source": "PHB (2014) 73",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f014",
+            "name": "Student of War",
+            "source": "PHB (2014) 73",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f015",
+            "name": "Maneuvers",
+            "source": "PHB (2014) 74",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f016",
+            "name": "Disarming Attack",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f017",
+            "name": "Maneuvers: Disarming Attack: Special [detail of Disarming Attack]",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f018",
+            "name": "Parry",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f019",
+            "name": "Maneuvers: Parry: 1 Reaction [detail of Parry]",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f020",
+            "name": "Precision Attack",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f021",
+            "name": "Maneuvers: Precision Attack: Special [detail of Precision Attack]",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f022",
+            "name": "Riposte",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f023",
+            "name": "Maneuvers: Riposte: 1 Reaction [detail of Riposte]",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f024",
+            "name": "Trip Attack",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f025",
+            "name": "Maneuvers: Trip Attack: Special [detail of Trip Attack]",
+            "source": "PHB (2014)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f026",
+            "name": "Martial Versatility",
+            "source": "TCoE 42",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f027",
+            "name": "Ability Score Improvement",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f028",
+            "name": "Extra Attack",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f029",
+            "name": "Special [detail of Extra Attack]",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f030",
+            "name": "Know Your Enemy",
+            "source": "PHB (2014) 73",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f031",
+            "name": "1 Minute [detail of Know Your Enemy]",
+            "source": "PHB (2014) 73",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f032",
+            "name": "Indomitable",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f033",
+            "name": "1 / Long Rest",
+            "source": "PHB (2014) 72",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f034",
+            "name": "Ability Score Increases",
+            "source": "MotM",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f035",
+            "name": "Increase two scores (+2 / +1)",
+            "source": "MotM",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f036",
+            "name": "Languages",
+            "source": "MotM 5",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f038",
+            "name": "Size",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f039",
+            "name": "Speed",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f046",
+            "name": "Great Weapon Master",
+            "source": "PHB (2014) 167",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f047",
+            "name": "Great Weapon Master Attack: 1 Bonus Action [detail of Great Weapon Master]",
+            "source": "PHB (2014) 167",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f048",
+            "name": "Slasher",
+            "source": "TCoE 81",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f049",
+            "name": "Slasher: Reduce Speed: Special [detail of Slasher]",
+            "source": "TCoE 81",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f050",
+            "name": "Slasher: Critical Hit: Special [detail of Slasher]",
+            "source": "TCoE 81",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.s-f051",
+            "name": "Savage Attacker",
+            "source": "PHB (2014) 169",
+            "disposition": "Automated",
+            "trait": false
+        }
+    ],
+    "authoredTraits": [
+        {
+            "id": "feature.s-f037",
+            "name": "Creature Type",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.s-f040",
+            "name": "Adrenaline Rush",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.s-f041",
+            "name": "4 / Long Rest",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.s-f042",
+            "name": "Darkvision",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.s-f043",
+            "name": "Powerful Build",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.s-f044",
+            "name": "Relentless Endurance",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.s-f045",
+            "name": "1 / Long Rest",
+            "source": "MotM 28",
+            "disposition": "Automated",
+            "trait": true
+        }
+    ],
+    "firstLevelSpellSlots": 0,
+    "cureWoundsAbility": "CHA",
+    "alignment": "",
+    "playerName": "",
+    "experiencePoints": 0,
+    "classId": "",
+    "raceId": "",
+    "backgroundId": "",
+    "abilityScoreMethod": "",
+    "baseAbilityScores": [],
+    "raceAbilityChoices": [],
+    "raceChoices": [],
+    "classAbilityChoices": [],
+    "backgroundChoices": [],
+    "strength": 20,
+    "dexterity": 16,
+    "constitution": 16,
+    "intelligence": 11,
+    "wisdom": 15,
+    "charisma": 12,
+    "maxHitPoints": 85,
+    "useAuthoredMaxHitPoints": true,
+    "currentHitPoints": 85,
+    "temporaryHitPoints": 0,
+    "armorClass": 17,
+    "initiative": 3,
+    "walkingSpeed": 30,
+    "flyingSpeed": 0,
+    "swimmingSpeed": 0,
+    "climbingSpeed": 0,
+    "hitDice": "9d10",
+    "hitDiceUsed": 0,
+    "proficientSavingThrows": [
+        "STR",
+        "CON"
+    ],
+    "_proficientSkillsStrings": [
+        "Acrobatics",
+        "Athletics",
+        "Intimidation",
+        "Perception"
+    ],
+    "_expertiseSkillsStrings": [],
+    "proficientArmor": [
+        "Heavy Armor",
+        "Light Armor",
+        "Medium Armor",
+        "Shields"
+    ],
+    "proficientWeapons": [
+        "Martial Weapons",
+        "Simple Weapons"
+    ],
+    "proficientTools": [
+        "Smith's Tools",
+        "Vehicles (Land)"
+    ],
+    "languages": [
+        "Common",
+        "Orc"
+    ],
+    "hasInspiration": false,
+    "exhaustionLevel": 0,
+    "conditions": [],
+    "deathSaveSuccesses": 0,
+    "deathSaveFailures": 0
+}

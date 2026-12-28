@@ -1,0 +1,558 @@
+{
+    "characterName": "Apateon",
+    "level": 9,
+    "characterClass": "Bard",
+    "subclass": "College of Lore",
+    "race": "Half-Elf",
+    "subrace": "",
+    "background": "Entertainer",
+    "sheetNotes": "",
+    "inventory": [
+        {
+            "name": "Mac-Fuirmidh Cittern",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Mystery Key",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Potion of Healing",
+            "quantity": 2,
+            "equipped": false
+        },
+        {
+            "name": "Adventurer’s Map",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Rapier",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Backpack",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Studded Leather",
+            "quantity": 1,
+            "equipped": true
+        },
+        {
+            "name": "Rations",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "name": "Mac-Fuirmidh Cittern (attuned)",
+            "quantity": 1,
+            "equipped": false
+        }
+    ],
+    "spellbook": [
+        {
+            "name": "Message",
+            "source": "Bard",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Vicious Mockery",
+            "source": "Bard",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Minor Illusion",
+            "source": "Bard",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Eldritch Blast",
+            "source": "Magic Initiate (Warlock)",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Mind Sliver",
+            "source": "Magic Initiate (Warlock)",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Healing Word",
+            "source": "Bard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Command",
+            "source": "Bard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Dissonant Whispers",
+            "source": "Bard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Silvery Barbs",
+            "source": "Bard",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Cure Wounds",
+            "source": "Mac-Fuirmidh Cittern",
+            "level": 1,
+            "status": 2
+        },
+        {
+            "name": "Fog Cloud",
+            "source": "Mac-Fuirmidh Cittern",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Protection from Evil and Good",
+            "source": "Mac-Fuirmidh Cittern",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Hex",
+            "source": "Magic Initiate (Warlock)",
+            "level": 1,
+            "status": 0
+        },
+        {
+            "name": "Suggestion",
+            "source": "Bard",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Hold Person",
+            "source": "Bard",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Mirror Image",
+            "source": "Bard",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Barkskin",
+            "source": "Mac-Fuirmidh Cittern",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Invisibility",
+            "source": "Mac-Fuirmidh Cittern",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Levitate",
+            "source": "Mac-Fuirmidh Cittern",
+            "level": 2,
+            "status": 0
+        },
+        {
+            "name": "Ray of Enfeeblement",
+            "source": "Additional Magical Secrets",
+            "level": 0,
+            "status": 0
+        },
+        {
+            "name": "Slow",
+            "source": "Bard",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Hypnotic Pattern",
+            "source": "Bard",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Fly",
+            "source": "Mac-Fuirmidh Cittern",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Lightning Bolt",
+            "source": "Additional Magical Secrets",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Polymorph",
+            "source": "Bard",
+            "level": 3,
+            "status": 0
+        },
+        {
+            "name": "Greater Invisibility",
+            "source": "Bard",
+            "level": 4,
+            "status": 0
+        },
+        {
+            "name": "Hold Monster",
+            "source": "Bard",
+            "level": 4,
+            "status": 0
+        }
+    ],
+    "authoredItemIds": [
+        "item.a-i001",
+        "item.a-i002",
+        "item.a-i003",
+        "item.a-i004",
+        "item.a-i005",
+        "item.a-i006",
+        "item.a-i007",
+        "item.a-i008",
+        "item.a-i009",
+        "item.a-i010",
+        "item.a-i011",
+        "item.a-i012",
+        "item.a-i013",
+        "item.a-i014",
+        "item.a-i015",
+        "item.a-i016",
+        "item.a-i017",
+        "item.a-i018",
+        "item.a-i019",
+        "item.a-i020",
+        "item.a-i021"
+    ],
+    "authoredSpellIds": [
+        "spell.a-s001",
+        "spell.a-s002",
+        "spell.a-s003",
+        "spell.a-s004",
+        "spell.a-s005",
+        "spell.a-s006",
+        "spell.a-s007",
+        "spell.a-s008",
+        "spell.a-s009",
+        "spell.a-s010",
+        "spell.cure-wounds",
+        "spell.a-s011",
+        "spell.a-s012",
+        "spell.a-s013",
+        "spell.a-s014",
+        "spell.a-s015",
+        "spell.a-s016",
+        "spell.a-s017",
+        "spell.a-s018",
+        "spell.a-s019",
+        "spell.a-s020",
+        "spell.a-s021",
+        "spell.a-s022",
+        "spell.a-s023",
+        "spell.a-s024",
+        "spell.a-s025",
+        "spell.a-s026",
+        "spell.a-s027"
+    ],
+    "authoredWeaponIds": [
+        "weapon.a-a001",
+        "weapon.rapier",
+        "weapon.a-a002",
+        "weapon.eldritch-blast",
+        "weapon.a-a003",
+        "weapon.unarmed-strike"
+    ],
+    "authoredFeatures": [
+        {
+            "id": "feature.a-f001",
+            "name": "Additional Bard Spells",
+            "source": "TCoE 27; Additional Bard Spells",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f002",
+            "name": "Hit Points",
+            "source": "PHB 2014 Bard",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f003",
+            "name": "Proficiencies",
+            "source": "PHB 2014 Bard",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f004",
+            "name": "Spellcasting",
+            "source": "PHB 2014 Bard Spellcasting",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f005",
+            "name": "Bardic Inspiration",
+            "source": "PHB 2014 Bardic Inspiration",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f006",
+            "name": "4 / Short Rest",
+            "source": "PHB 2014 Bardic Inspiration + Font of Inspiration",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f007",
+            "name": "Magical Inspiration",
+            "source": "TCoE 27; Magical Inspiration",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f008",
+            "name": "Special",
+            "source": "TCoE 27; Magical Inspiration (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f009",
+            "name": "Jack of All Trades",
+            "source": "PHB 2014 Jack of All Trades",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f010",
+            "name": "Song of Rest",
+            "source": "PHB 2014 Song of Rest",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f011",
+            "name": "Bard College",
+            "source": "PHB 2014 Bard College",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f012",
+            "name": "College of Lore",
+            "source": "PHB 2014 College of Lore",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f013",
+            "name": "Expertise",
+            "source": "PHB 2014 Expertise",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f014",
+            "name": "Bonus Proficiencies",
+            "source": "PHB 2014 College of Lore Bonus Proficiencies",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f015",
+            "name": "Cutting Words",
+            "source": "PHB 2014 Cutting Words",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f016",
+            "name": "1 Reaction",
+            "source": "PHB 2014 Cutting Words (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f017",
+            "name": "Bardic Versatility",
+            "source": "TCoE Bardic Versatility",
+            "disposition": "Tracked",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f018",
+            "name": "Ability Score Improvement",
+            "source": "PHB 2014 Ability Score Improvement",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f019",
+            "name": "Font of Inspiration",
+            "source": "PHB 2014 Font of Inspiration",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f020",
+            "name": "Countercharm",
+            "source": "PHB 2014 Countercharm",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f021",
+            "name": "1 Action",
+            "source": "PHB 2014 Countercharm (continuation)",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f022",
+            "name": "Additional Magical Secrets",
+            "source": "PHB 2014 Lore Additional Magical Secrets",
+            "disposition": "Automated",
+            "trait": false
+        },
+        {
+            "id": "feature.a-f028",
+            "name": "Magic Initiate (Warlock)",
+            "source": "PHB 2014 Magic Initiate (Warlock)",
+            "disposition": "Automated",
+            "trait": false
+        }
+    ],
+    "authoredTraits": [
+        {
+            "id": "feature.a-f023",
+            "name": "Ability Score Increase",
+            "source": "PHB 2014 / Basic Rules Half-Elf",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.a-f024",
+            "name": "Darkvision",
+            "source": "PHB 2014 / Basic Rules Half-Elf Darkvision",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.a-f025",
+            "name": "Fey Ancestry",
+            "source": "PHB 2014 / Basic Rules Half-Elf Fey Ancestry",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.a-f026",
+            "name": "Skill Versatility",
+            "source": "PHB 2014 / Basic Rules Half-Elf Skill Versatility",
+            "disposition": "Automated",
+            "trait": true
+        },
+        {
+            "id": "feature.a-f027",
+            "name": "Languages",
+            "source": "PHB 2014 / Basic Rules Half-Elf Languages",
+            "disposition": "Tracked",
+            "trait": true
+        }
+    ],
+    "firstLevelSpellSlots": 4,
+    "cureWoundsAbility": "CHA",
+    "alignment": "",
+    "playerName": "",
+    "experiencePoints": 0,
+    "classId": "",
+    "raceId": "",
+    "backgroundId": "",
+    "abilityScoreMethod": "",
+    "baseAbilityScores": [],
+    "raceAbilityChoices": [],
+    "raceChoices": [],
+    "classAbilityChoices": [],
+    "backgroundChoices": [],
+    "strength": 8,
+    "dexterity": 16,
+    "constitution": 14,
+    "intelligence": 8,
+    "wisdom": 13,
+    "charisma": 18,
+    "maxHitPoints": 66,
+    "useAuthoredMaxHitPoints": true,
+    "currentHitPoints": 66,
+    "temporaryHitPoints": 0,
+    "armorClass": 15,
+    "initiative": 5,
+    "walkingSpeed": 30,
+    "flyingSpeed": 0,
+    "swimmingSpeed": 0,
+    "climbingSpeed": 0,
+    "hitDice": "9d8",
+    "hitDiceUsed": 0,
+    "proficientSavingThrows": [
+        "DEX",
+        "CHA"
+    ],
+    "_proficientSkillsStrings": [
+        "Acrobatics",
+        "Arcana",
+        "Insight",
+        "Intimidation",
+        "Medicine",
+        "Performance",
+        "Sleight of Hand",
+        "Stealth"
+    ],
+    "_expertiseSkillsStrings": [
+        "Deception",
+        "Persuasion"
+    ],
+    "proficientArmor": [
+        "Light Armor"
+    ],
+    "proficientWeapons": [
+        "Hand Crossbow",
+        "Longsword",
+        "Rapier",
+        "Shortsword",
+        "Simple Weapons"
+    ],
+    "proficientTools": [
+        "Disguise Kit",
+        "Flute",
+        "Lute",
+        "Lyre",
+        "Viol"
+    ],
+    "languages": [
+        "Common",
+        "Elvish"
+    ],
+    "hasInspiration": false,
+    "exhaustionLevel": 0,
+    "conditions": [],
+    "deathSaveSuccesses": 0,
+    "deathSaveFailures": 0
+}

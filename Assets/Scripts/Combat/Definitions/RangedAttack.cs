@@ -9,10 +9,11 @@ namespace GameCore.Combat.Definitions
         public static readonly RangedAttack Longbow = new("longbow", "Longbow", 150);
         public static readonly RangedAttack FireBolt = new("fire_bolt", "Fire Bolt", 120);
 
-        // Representative single-class Wizard with Fire Bolt known. Manual spellbook notes grant nothing.
+        // Authored party sheets opt in by stable action ID. Legacy single-class Wizard data keeps its prior behavior.
         public static bool CanUseFireBolt(ICharacterSheet sheet) =>
             sheet is DnD5eCharacterData data && data.level is >= 1 and <= 20 &&
-            string.Equals(data.characterClass?.Trim(), "Wizard", System.StringComparison.OrdinalIgnoreCase);
+            (data.authoredSpellIds?.Contains("spell.fire-bolt") == true ||
+             string.Equals(data.characterClass?.Trim(), "Wizard", System.StringComparison.OrdinalIgnoreCase));
 
         public static int FireDice(int level) => level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
 
