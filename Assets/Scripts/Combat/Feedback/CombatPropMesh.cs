@@ -88,6 +88,8 @@ namespace GameCore.Combat.Feedback
                         Rod(tip,tip+Y*.04f,.02f,0,Gold);
                     }
                     Rod(Y*.15f,Y*.86f,.056f,.034f,Steel,4);
+                    foreach (int side in new[]{-1,1})
+                        Rod(Y*.23f+Z*(side*.054f),Y*.81f+Z*(side*.036f),.008f,.002f,Dark,4);
                     Rod(Y*.86f,Y*1.04f,.034f,0,Steel,4);
                     Rod(-Z*.058f+Y*.16f,Z*.058f+Y*.16f,.032f,.032f,Jade,6);
                     break;
@@ -128,6 +130,14 @@ namespace GameCore.Combat.Feedback
                     break;
                 case CombatProp.Shield:
                     Rod(-Z*.035f,Z*.025f,.33f,.33f,Gold,16);
+                    Rod(-Z*.043f,-Z*.034f,.30f,.30f,Wood,16);
+                    Rod(-Z*.115f-Y*.105f,-Z*.115f+Y*.105f,.019f,.019f,Dark);
+                    foreach (int side in new[]{-1,1})
+                    {
+                        var end = Y*(side*.105f);
+                        Rod(end-Z*.12f,end-Z*.04f,.023f,.031f,Steel);
+                        Rod(end-Z*.048f,end-Z*.039f,.049f,.049f,Gold);
+                    }
                     Rod(Z*.026f,Z*.076f,.303f,.16f,Dark,16);
                     Rod(Z*.076f,Z*.11f,.16f,.108f,Gold,12);
                     Rod(Z*.11f,Z*.159f,.1f,0,Steel);
@@ -147,6 +157,8 @@ namespace GameCore.Combat.Feedback
                             float t=i/8f;
                             Vector3 q=new(0,s*(.11f+.56f*t),-.24f*t*t);
                             Rod(p,q,.023f-.012f*t,.022f-.012f*t,i==8 ? Gold : Wood);
+                            if (i==3 || i==7)
+                                Rod(Vector3.Lerp(p,q,.75f),q,.021f,.021f,Gold);
                             p=q;
                         }
                     }

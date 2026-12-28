@@ -32,12 +32,10 @@ namespace GameCore.Combat.Feedback
             }
         }
 
-        public void Draw(float time, Transform prop, Vector3 grip, Quaternion facing)
+        public void Draw(float time, Transform prop, Vector3 tip, Quaternion facing)
         {
             if (_casting)
             {
-                var tip = prop ? prop.TransformPoint(Vector3.up * (_kind == CombatProp.Staff ? .98f : .42f))
-                    : grip + facing * Vector3.forward * .1f;
                 float phase = Mathf.Clamp01(time / ProjectileFlight.Release);
                 float intensity = Mathf.SmoothStep(0,1,phase*4) * Mathf.Clamp01((1-phase)*10);
                 for (int i = 0; i < _lights.Length; i++)

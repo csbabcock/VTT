@@ -25,16 +25,41 @@ namespace GameCore.Combat.Feedback
             private bool _posed;
             public readonly Transform Hand;
 
-            private readonly Transform _knuckle;
+            private readonly Transform _knuckle, _index, _little, _middle;
+            private Quaternion _wrist;
+            private bool _aligned;
             public Vector3 Shoulder => _upper.position;
             public Vector3 Grip => _knuckle ? Vector3.Lerp(Hand.position,_knuckle.position,.78f) : Hand.position;
 
-            public Arm(Transform hand, Transform knuckle)
+            public Arm(Animator animator, bool right)
             {
-                Hand = hand;
-                _knuckle = knuckle;
-                _lower = hand.parent;
+                Hand = animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                _knuckle = animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleProximal : HumanBodyBones.LeftMiddleProximal);
+                _middle = animator.GetBoneTransform(right ? HumanBodyBones.RightMiddleIntermediate : HumanBodyBones.LeftMiddleIntermediate);
+                _index = animator.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
+                _little = animator.GetBoneTransform(right ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+                _lower = Hand.parent;
                 _upper = _lower.parent;
+            }
+
+            // Approximate the shaft through the curled fingers, limiting wrist deviation.
+            public Vector3 Hold(Vector3 shaft)
+            {
+                if (!_index || !_little || !_middle) return Grip;
+                var across = _index.position - _little.position;
+                if (across.sqrMagnitude < .00001f) return Grip;
+                if (Vector3.Dot(across,shaft) < 0) shaft = -shaft;
+                _wrist = Hand.localRotation;
+                _aligned = true;
+                var correction = Quaternion.FromToRotation(across,shaft);
+                Hand.rotation = Quaternion.RotateTowards(Quaternion.identity, correction, 32) * Hand.rotation;
+                return Vector3.Lerp(Grip, _middle.position, .48f);
+            }
+
+            public void PlaceShield(Transform shield, Quaternion rotation)
+            {
+                var grip = Hold(rotation * Vector3.up);
+                shield.SetPositionAndRotation(grip + rotation * Vector3.forward * .115f, rotation);
             }
 
             // Two-bone reach, preserving the rig's segment lengths and favouring a low elbow.
@@ -62,6 +87,8 @@ namespace GameCore.Combat.Feedback
 
             public void Restore()
             {
+                if (_aligned && Hand) Hand.localRotation = _wrist;
+                _aligned = false;
                 if (!_posed) return;
                 if (_upper) _upper.localRotation = _shoulder;
                 if (_lower) _lower.localRotation = _elbow;
@@ -82,8 +109,8 @@ namespace GameCore.Combat.Feedback
             if (manual && g._root) return;
             g.Clear();
             g._root = new GameObject("Combat gesture").transform;
-            g._left = new Arm(left,animator.GetBoneTransform(HumanBodyBones.LeftMiddleProximal));
-            g._right = new Arm(right,animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal));
+            g._left = new Arm(animator, false);
+            g._right = new Arm(animator, true);
             g._time = 0;
             g._clock = clock;
             g._kind = kind;
@@ -104,6 +131,12 @@ namespace GameCore.Combat.Feedback
             else if (shield) g._shield = CombatEffect.Make(CombatProp.Shield,g._root);
             g._effects = GestureEffects.Create(g._root, kind, casting, fire);
             g.enabled = true;
+        }
+
+        internal bool TryLaunch(System.Func<double> clock, out Vector3 origin)
+        {
+            origin = _launch;
+            return _root && _released && ReferenceEquals(clock, _clock);
         }
 
         private void Update()
@@ -133,7 +166,7 @@ namespace GameCore.Combat.Feedback
                 float recover = Mathf.SmoothStep(0,1,(t-.72f)*4);
                 _left.Reach(origin+forward*.53f-right*.06f-Vector3.up*(recover*.17f),weight);
                 _right.Reach(origin+forward*(.32f-.39f*draw-.11f*release)+right*(.053f+.15f*release)+Vector3.up*.04f,weight);
-                _prop.SetPositionAndRotation(_left.Grip,facing);
+                _prop.SetPositionAndRotation(_left.Hold(facing * Vector3.up),facing);
                 Vector3 nock = Vector3.Lerp(_right.Grip,_prop.position-forward*.24f,
                     Mathf.SmoothStep(0,1,(t-.58f)*18));
                 SetString(_upperString, _prop.position+(Vector3.up*.67f-forward*.24f)*size,nock,size);
@@ -142,7 +175,7 @@ namespace GameCore.Combat.Feedback
                 {
                     _direction = (_prop.position+Vector3.up*.05f-_right.Grip).normalized;
                     _launch = _right.Grip+_direction*.61f;
-                    _released = t >= .58f;
+                    _released = _time >= ProjectileFlight.Release;
                 }
                 if (_clock != null && _released) _arrow.gameObject.SetActive(false);
                 _arrow.SetPositionAndRotation(_launch+_direction*(Mathf.Max(0,t-.58f)*13),
@@ -173,11 +206,20 @@ namespace GameCore.Combat.Feedback
             {
                 // The attack clip offsets the visual skeleton independently of the network root.
                 _left.Reach(_left.Shoulder-right*.12f+forward*.32f-Vector3.up*.22f,weight);
-                _shield.SetPositionAndRotation(Vector3.Lerp(_left.Grip,_left.Hand.parent.position,.33f)+forward*.08f,facing*Quaternion.Euler(0,-24,0));
+                _left.PlaceShield(_shield, facing * Quaternion.Euler(0,-24,0));
             }
+            if (_prop && !_arrow) _prop.position = _right.Hold(_prop.up);
             if (_kind == CombatProp.Axe && _prop) _prop.Rotate(0,-90,0);
             if (_prop) _prop.localScale = Vector3.one*size;
-            _effects?.Draw(_time, _prop, _right.Grip, facing);
+            var tip = _casting && _prop
+                ? _prop.TransformPoint(Vector3.up * (_kind == CombatProp.Staff ? .98f : .42f))
+                : _right.Grip + facing * Vector3.forward * .1f;
+            if (_casting && !_released && _time >= ProjectileFlight.Release)
+            {
+                _launch = tip;
+                _released = true;
+            }
+            _effects?.Draw(_time, _prop, tip, facing);
             if (_shield) _shield.localScale = Vector3.one*(_shieldCarried ? 1 : weight);
         }
 

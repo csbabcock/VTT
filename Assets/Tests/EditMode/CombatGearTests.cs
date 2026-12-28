@@ -84,6 +84,18 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void ScorchCoolsBeforeFadingAway()
+        {
+            var shader = Resources.Load<Shader>("ScorchedGround");
+            Assert.IsNotNull(shader);
+            Assert.False(UnityEditor.ShaderUtil.ShaderHasError(shader));
+            Assert.AreEqual(1, ProjectileResidue.Fade(2));
+            Assert.AreEqual(.5f, ProjectileResidue.Fade(5), .001f);
+            Assert.Zero(ProjectileResidue.Fade(8));
+            Assert.Zero(ProjectileResidue.Fade(12));
+        }
+
+        [Test]
         public void Props_HaveRenderableGeometryAndShader()
         {
             Assert.IsNotNull(Resources.Load<Shader>("CombatFacet"));

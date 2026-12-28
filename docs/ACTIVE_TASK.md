@@ -3,7 +3,28 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
-## Equipped gear and gesture effects (local after de25a01)
+## Projectile release and impacts (local after 7f04f0c)
+
+644 EditMode tests passed. Windows Release x64 built with the same two
+warnings. Shortbow and Wizard Fire Bolt reuse the existing authoritative
+attack rules. HP resolves on server acceptance, with visual impact on arrival.
+The gesture supplies a release point on the bow arrow, wand, staff or hand.
+A late observer without a gesture uses the original fallback. Misses seek
+ground beyond the target. Landed arrows and cooling ground marks expire
+after eight seconds. Hand bone alignment, shield handle, bow and blade
+details share the existing procedural equipment and inventory toggles.
+
+Rendered hit and miss previews and verified cleanup. Final Windows rehearsal
+on one PC with DM and two temporary clients used an AC 10 guard. Wizard
+Fire Bolt hit for 13 and shortbow for 7 (68 to 55 to 48 HP). DM saw scorch,
+fade and embedded arrow. No exceptions or errors in three logs. Test saves,
+seat keys and preview script removed. Seven unrelated edits preserved.
+
+Next verify cross-PC timing and moving targets, especially staff casts.
+Residue uses floor colliders and attached arrows follow the actor root.
+Scenery is not a damageable participant. Party variants remain paused.
+
+## Equipped gear and gesture effects (pushed 7f04f0c)
 
 643 EditMode tests passed. Windows x64 Release succeeded with two existing
 warnings (mesh pre-baking and TMP pragma). All peers need the updated build

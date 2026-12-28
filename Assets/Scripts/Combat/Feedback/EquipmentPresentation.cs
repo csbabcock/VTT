@@ -34,8 +34,8 @@ namespace GameCore.Combat.Feedback
             var left = _animator.GetBoneTransform(HumanBodyBones.LeftHand);
             var right = _animator.GetBoneTransform(HumanBodyBones.RightHand);
             if (!left || !right) return;
-            _left = new CombatGesture.Arm(left, _animator.GetBoneTransform(HumanBodyBones.LeftMiddleProximal));
-            _right = new CombatGesture.Arm(right, _animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal));
+            _left = new CombatGesture.Arm(_animator, false);
+            _right = new CombatGesture.Arm(_animator, true);
             _rack = new GameObject("Equipped gear").transform;
             _kind = CombatGear.Primary(_gear);
             if (_kind != CombatProp.None) _weapon = CombatEffect.Make(_kind, _rack);
@@ -84,10 +84,10 @@ namespace GameCore.Combat.Feedback
                 arm.Reach(goal, .82f - .19f*stride);
                 var rotation = facing * Quaternion.Euler(pitch - 12*stride, side*13, -side*16);
                 if (_kind == CombatProp.Axe) rotation *= Quaternion.Euler(0,-90,0);
-                _weapon.SetPositionAndRotation(arm.Grip, rotation);
+                _weapon.SetPositionAndRotation(arm.Hold(rotation * Vector3.up), rotation);
                 if (bow)
                 {
-                    var centre = arm.Grip - rotation * Vector3.forward * .24f;
+                    var centre = _weapon.position - rotation * Vector3.forward * .24f;
                     var half = rotation * Vector3.up * .67f;
                     CombatGesture.SetString(_string, centre + half, centre - half, 1);
                 }
@@ -99,7 +99,8 @@ namespace GameCore.Combat.Feedback
                 var offset = wand ? new Vector3(.21f,0,-.12f) : new Vector3(0,0,-.19f);
                 _focus.SetPositionAndRotation(bone.position + facing*offset, facing*Quaternion.Euler(0,0,wand ? -12 : -34));
             }
-            if (_shield)            {
+            if (_shield)
+            {
                 if (_kind == CombatProp.Bow)
                 {
                     var spine = _animator.GetBoneTransform(HumanBodyBones.Chest)
@@ -108,8 +109,7 @@ namespace GameCore.Combat.Feedback
                     return;
                 }
                 _left.Reach(_left.Shoulder + facing * new Vector3(-.19f,-.29f,.34f), .86f);
-                var grip = Vector3.Lerp(_left.Grip, _left.Hand.parent.position, .33f);
-                _shield.SetPositionAndRotation(grip + facing * new Vector3(-.08f,0,.09f), facing*Quaternion.Euler(0,-43,0));
+                _left.PlaceShield(_shield, facing * Quaternion.Euler(0,-43,0));
             }
         }
 
