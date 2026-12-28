@@ -109,6 +109,9 @@ namespace GameCore.PlayerData.Rulesets
             return new WeaponData
             {
                 WeaponName = props.Name,
+                AbilityName = props.IsRanged || (props.IsFinesse && dexMod > strMod) ? "Dexterity" : "Strength",
+                AbilityModifier = abilityMod,
+                ProficiencyBonus = isProficient ? calculator.CalculateProficiencyBonus(data.level) : 0,
                 AttackBonus = attackBonus,
                 DamageDice = props.DamageDice,
                 DamageDieType = props.DamageDieType,

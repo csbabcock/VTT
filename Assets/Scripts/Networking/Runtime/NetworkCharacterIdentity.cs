@@ -145,7 +145,8 @@ namespace GameCore.Networking
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void SpendFeatureServerRpc(LimitedFeature feature, int amount) => ApplyFeatureUseServer(feature, false, false, amount);
+        private void SpendFeatureServerRpc(LimitedFeature feature, int amount) =>
+            ApplyFeatureUseServer(feature, false, false, amount);
 
         private void ApplyFeatureUseServer(LimitedFeature feature, bool refund, bool dm, int amount)
         {
@@ -217,7 +218,7 @@ namespace GameCore.Networking
             {
                 if (edit == CombatSheetEdit.RollDeathSave)
                     value = new GameCore.Combat.UnityRandomSource().RollDie(20);
-                ApplyCombatStateLocal(CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary));
+                ApplyCombatStateLocal(CharacterCombatStateRules.Apply(CombatState, MaxHitPoints, edit, value, secondary, GetSheetData()));
             }
             else if (IsServer)
                 ApplyCombatEdit(edit, value, secondary);
@@ -235,7 +236,7 @@ namespace GameCore.Networking
                     return;
                 value = new GameCore.Combat.UnityRandomSource().RollDie(20);
             }
-            var next = CharacterCombatStateRules.Apply(state, MaxHitPoints, edit, value, secondary);
+            var next = CharacterCombatStateRules.Apply(state, MaxHitPoints, edit, value, secondary, GetSheetData());
             if (!next.Equals(state))
                 ApplyCombatStateAuthoritative(next);
         }

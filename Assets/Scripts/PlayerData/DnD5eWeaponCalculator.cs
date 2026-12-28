@@ -14,7 +14,7 @@ namespace GameCore.PlayerData
 
         public static bool HasLongswordEquipped(ICharacterSheet sheet) =>
             sheet is DnD5eCharacterData data && data.inventory != null &&
-            System.Array.Exists(data.inventory, item => item.equipped && item.CanEquip);
+            data.inventory.Exists(item => item != null && item.equipped && item.CanEquip);
 
         private static readonly string[] KnownWeaponNames =
         {

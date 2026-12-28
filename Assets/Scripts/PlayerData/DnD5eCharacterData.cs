@@ -40,7 +40,9 @@ namespace GameCore.PlayerData
         public string background = "";
         // Player/DM reference only. Never used to grant automatic bonuses.
         public string sheetNotes = "";
-        public ItemStack[] inventory = Array.Empty<ItemStack>();
+        // Manual sheet records only. Equipment effects are adjudicated at the table.
+        public List<SheetItem> inventory = new List<SheetItem>();
+        public List<SheetSpell> spellbook = new List<SheetSpell>();
         public string alignment = "";
         public string playerName = "";
         public int experiencePoints = 0;
@@ -55,6 +57,24 @@ namespace GameCore.PlayerData
         public List<CharacterCreationChoice> raceChoices = new List<CharacterCreationChoice>();
         public List<CharacterCreationChoice> classAbilityChoices = new List<CharacterCreationChoice>();
         public List<CharacterCreationChoice> backgroundChoices = new List<CharacterCreationChoice>();
+
+        public const string DraconicAncestryChoiceId = "choice.draconic_ancestry";
+        public string DraconicAncestry => raceId == "race.dragonborn"
+            ? raceChoices?.Find(c => c?.id == DraconicAncestryChoiceId)?.value
+            : null;
+
+        public string RaceDisplayName
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(race)) return race;
+                string ancestry = DraconicAncestry;
+                if (string.IsNullOrEmpty(ancestry) || ancestry.Length > 16) return race;
+                foreach (char letter in ancestry)
+                    if (!char.IsLetter(letter)) return race;
+                return $"{ancestry} {race}";
+            }
+        }
 
         [Header("Ability Scores")]
         public int strength = 10;

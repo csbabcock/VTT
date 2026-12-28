@@ -10,7 +10,7 @@ namespace GameCore.UI.MainMenu.Services
     /// </summary>
     public static class AbilityModifierTextInterpolator
     {
-        /// <summary>Matches MainMenuView.uss theme tokens for modifier emphasis.</summary>
+        /// <summary>Rich text uses explicit colors for modifier emphasis.</summary>
         private const string ColorModifierPositive = "#4CF490";
         private const string ColorModifierNegative = "#FF4C4C";
         private const string ColorModifierNeutral = "#CED3E0";

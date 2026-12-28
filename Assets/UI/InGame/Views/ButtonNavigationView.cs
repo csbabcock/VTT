@@ -16,9 +16,7 @@ namespace GameCore.UI.InGame
     {
         #region Private Fields
         private VisualElement _root;
-        private VisualElement[] _characterSheetTabs;
-        private ScrollView _characterSheetScrollView;
-        private Button[] _tabButtons;
+        private CharacterSheetTabsView _tabs;
         #endregion
 
         #region Public Methods
@@ -26,15 +24,11 @@ namespace GameCore.UI.InGame
         /// <summary>
         /// Initializes the button navigation view.
         /// </summary>
-        public void Initialize(VisualElement root, VisualElement[] characterSheetTabs,
-            ScrollView characterSheetScrollView, Button[] tabButtons)
+        public void Initialize(VisualElement root, CharacterSheetTabsView tabs)
         {
             _root = root;
-            _characterSheetTabs = characterSheetTabs;
-            _characterSheetScrollView = characterSheetScrollView;
-            _tabButtons = tabButtons;
+            _tabs = tabs;
         }
-
         /// <summary>
         /// Gets all focusable buttons in the specified tab content.
         /// </summary>
@@ -42,13 +36,7 @@ namespace GameCore.UI.InGame
         {
             var buttons = new List<Button>();
             
-            if (_characterSheetTabs == null)
-                return buttons;
-
-            if (tabIndex < 0 || tabIndex >= _characterSheetTabs.Length)
-                return buttons;
-
-            var currentTab = _characterSheetTabs[tabIndex];
+            var currentTab = _tabs?.PageAt(tabIndex)?.contentContainer;
             if (currentTab == null)
                 return buttons;
 
@@ -162,16 +150,17 @@ namespace GameCore.UI.InGame
         /// </summary>
         public void ScrollTabContent(float scrollAmount)
         {
-            if (_characterSheetScrollView == null)
+            var scrollView = _tabs?.ActivePage;
+            if (scrollView == null)
                 return;
 
-            Vector2 currentOffset = _characterSheetScrollView.scrollOffset;
+            Vector2 currentOffset = scrollView.scrollOffset;
             float newY = currentOffset.y + scrollAmount;
             
-            float maxScroll = _characterSheetScrollView.contentContainer.layout.height - _characterSheetScrollView.contentViewport.layout.height;
+            float maxScroll = scrollView.contentContainer.layout.height - scrollView.contentViewport.layout.height;
             newY = Mathf.Clamp(newY, 0f, Mathf.Max(0f, maxScroll));
             
-            _characterSheetScrollView.scrollOffset = new Vector2(currentOffset.x, newY);
+            scrollView.scrollOffset = new Vector2(currentOffset.x, newY);
         }
 
         #endregion
@@ -184,11 +173,7 @@ namespace GameCore.UI.InGame
             if (!screenPosition.HasValue)
                 return null;
 
-            float screenHeight = Screen.height;
-            return new Vector2(
-                screenPosition.Value.x,
-                screenHeight - screenPosition.Value.y
-            );
+            return _root?.panel == null ? null : HudInput.PanelPosition(_root.panel, screenPosition.Value);
         }
 
         private Vector2? GetMouseScreenPosition()
@@ -251,42 +236,21 @@ namespace GameCore.UI.InGame
             }
 
             if (element is Button button)
-            {
-                if (button != null && 
-                    !IsTabButton(button) &&
-                    button.enabledInHierarchy &&
-                    element.resolvedStyle.display == DisplayStyle.Flex)
-                {
-                    buttons.Add(button);
-                }
-            }
-
+                buttons.Add(button);
             foreach (var child in element.Children())
             {
                 FindButtonsRecursive(child, buttons);
             }
         }
 
-        private bool IsTabButton(Button button)
-        {
-            if (_tabButtons == null)
-                return false;
-
-            foreach (var tabButton in _tabButtons)
-            {
-                if (tabButton == button)
-                    return true;
-            }
-            return false;
-        }
-
         private void ScrollButtonIntoView(Button button)
         {
-            if (_characterSheetScrollView == null || button == null)
+            var scrollView = _tabs?.ActivePage;
+            if (scrollView == null || button == null)
                 return;
 
             Rect buttonRect = button.worldBound;
-            Rect scrollViewRect = _characterSheetScrollView.worldBound;
+            Rect scrollViewRect = scrollView.worldBound;
 
             if (buttonRect.yMin < scrollViewRect.yMin)
             {

@@ -6,6 +6,8 @@ using UnityEngine.UIElements;
 
 namespace GameCore.UI.InGame
 {
+    public enum SheetEditSection { Character, Inventory, Spells }
+
     // Temporary form. Inputs belong to a detached draft until the owner confirms the save.
     public sealed class SheetEditView
     {
@@ -21,7 +23,7 @@ namespace GameCore.UI.InGame
         private bool _busy;
 
         public SheetEditView(VisualElement panel, SheetEditData draft, Action<SheetEditData> save, Action close,
-            int proficiencyBonus = 2)
+            int proficiencyBonus = 2, SheetEditSection section = SheetEditSection.Character)
         {
             _draft = draft;
             _close = close;
@@ -37,24 +39,37 @@ namespace GameCore.UI.InGame
                 if (!_busy) close();
                 evt.StopPropagation();
             });
-            _overlay.Add(Text("Edit character", "sheet-edit-title"));
-            _overlay.Add(Text(draft.characterName, "sheet-edit-caption"));
-            var tabs = Row();
-            _body.Add(tabs);
-            var names = new[] { "Character", "Skills", "Training" };
-            for (int i = 0; i < names.Length; i++)
+            _overlay.Add(Text(section switch
             {
-                int index = i;
-                _tabs[i] = MakeButton(names[i], () => SelectPage(index));
-                tabs.Add(_tabs[i]);
-                _pages[i] = new ScrollView(ScrollViewMode.Vertical);
-                _body.Add(_pages[i]);
-            }
+                SheetEditSection.Inventory => "Manage items",
+                SheetEditSection.Spells => "Manage spells",
+                _ => "Edit character"
+            }, "sheet-edit-title"));
+            _overlay.Add(Text(draft.characterName, "sheet-edit-caption"));
             _body.AddToClassList("sheet-edit-body");
             _overlay.Add(_body);
-            BuildCharacter(_pages[0], proficiencyBonus);
-            BuildSkills(_pages[1]);
-            BuildTraining(_pages[2]);
+            if (section == SheetEditSection.Spells)
+                SheetSpellbookView.BuildEditor(_body, draft.spellbook);
+            else if (section == SheetEditSection.Inventory)
+                SheetInventoryView.BuildEditor(_body, draft.inventory);
+            else
+            {
+                var tabs = Row();
+                _body.Add(tabs);
+                var names = new[] { "Character", "Skills", "Training" };
+                for (int i = 0; i < names.Length; i++)
+                {
+                    int index = i;
+                    _tabs[i] = MakeButton(names[i], () => SelectPage(index));
+                    tabs.Add(_tabs[i]);
+                    _pages[i] = new ScrollView(ScrollViewMode.Vertical);
+                    _body.Add(_pages[i]);
+                }
+                BuildCharacter(_pages[0], proficiencyBonus);
+                BuildSkills(_pages[1]);
+                BuildTraining(_pages[2]);
+                SelectPage(0);
+            }
             _status.AddToClassList("sheet-edit-message");
             _overlay.Add(_status);
             var actions = Row();
@@ -71,10 +86,23 @@ namespace GameCore.UI.InGame
             actions.Add(_cancel);
             actions.Add(_save);
             _overlay.Add(actions);
-            SelectPage(0);
             panel.AddToClassList("editing-sheet");
             panel.Add(_overlay);
             _overlay.Focus();
+        }
+
+        internal static void AddListHeader(VisualElement body, Button add, string instructions)
+        {
+            var row = Row();
+            var help = new Button { text = "Help" };
+            help.AddToClassList("sheet-edit-button");
+            help.name = "sheet-edit-help";
+            var detail = Text(instructions, "sheet-edit-caption");
+            new SheetHelpView().Bind(help, "sheet-edit-help", detail);
+            row.Add(add);
+            row.Add(help);
+            body.Add(row);
+            body.Add(detail);
         }
 
         private void SelectPage(int index)

@@ -169,7 +169,7 @@ namespace GameCore.UI.InGame
             _view.FeatureClicked += OnFeatureClicked;
             _view.CureRequested += OnCureRequested;
             _view.AllyCureRequested += BeginAllyCure;
-            _targeting.Cancelled += _view.HideInteraction;
+            _targeting.Cancelled += OnTargetingCancelled;
             _view.RestClicked += OnRestClicked;
             _view.ClearLogClicked += OnClearLogClicked;
             _view.LogEntryDeleteClicked += OnLogEntryDeleteClicked;
@@ -262,7 +262,7 @@ namespace GameCore.UI.InGame
                 _view.FeatureClicked -= OnFeatureClicked;
                 _view.CureRequested -= OnCureRequested;
                 _view.AllyCureRequested -= BeginAllyCure;
-                _targeting.Cancelled -= _view.HideInteraction;
+                _targeting.Cancelled -= OnTargetingCancelled;
                 _view.RestClicked -= OnRestClicked;
                 _view.ClearLogClicked -= OnClearLogClicked;
                 _view.LogEntryDeleteClicked -= OnLogEntryDeleteClicked;
@@ -679,6 +679,8 @@ namespace GameCore.UI.InGame
             if (actor == null && DmPlayerSpectateLocator.IsSpectating)
                 ExitPlayerSpectate();
 
+            if (_inspectedActor != actor)
+                _view.ResetInspectionDetails();
             _view.SetRestProvisions(false);
             _inspectedActor = actor;
             _selectedActorId = actor?.ActorId ?? 0;
@@ -777,6 +779,8 @@ namespace GameCore.UI.InGame
                     DisplayName = CharacterSheetAuthorityHelper.GetDisplayName(actor),
                     CurrentHp = combat.CurrentHitPoints,
                     MaxHp = maxHp,
+                    TemporaryHp = combat.TemporaryHitPoints,
+                    IsEnemy = IsDmEnemy(actor),
                     StatusSummary = CharacterCombatStatusFormatter.FormatSummary(combat, maxHp),
                     IsSelected = actor.ActorId == _selectedActorId,
                     IsCurrentTurn = actor.ActorId == currentTurnActorId,
@@ -890,6 +894,28 @@ namespace GameCore.UI.InGame
 
             BindEncounterAuthorityIfNeeded();
 
+            if (_view != null && _view.IsFieldEditing)
+            {
+                if (!IsLocalPlayerDungeonMaster) UpdateLookInputState();
+                if (_keyboardNavigationService.HasSelection)
+                {
+                    _keyboardNavigationService.Reset();
+                    _view.ClearButtonSelection(Model.State.CharacterSheetTabIndex);
+                }
+                return;
+            }
+
+#if ENABLE_INPUT_SYSTEM
+            if (Model.IsCharacterSheetOpen && Keyboard.current is Keyboard keyboard)
+            {
+                for (int index = 0; index <= InGameUIModel.MAX_TAB_INDEX; index++)
+                {
+                    if (!keyboard[Key.Digit1 + index].wasPressedThisFrame) continue;
+                    OnTabClicked(index);
+                    return;
+                }
+            }
+#endif
             if (IsLocalPlayerDungeonMaster)
             {
 #if ENABLE_INPUT_SYSTEM
@@ -1266,7 +1292,7 @@ namespace GameCore.UI.InGame
             if (targetActor != null)
             {
                 var combat = CharacterSheetAuthorityHelper.GetCombatState(targetActor);
-                _view.BindCombatSection(combat, CharacterSheetAuthorityHelper.GetMaxHitPoints(targetActor));
+                _view.BindCombatSection(combat, CharacterSheetAuthorityHelper.GetMaxHitPoints(targetActor), targetActor.ActorId);
                 RefreshDeathSaveButton();
                 RefreshFeatureUses();
                 RefreshRestOptions();
@@ -1287,8 +1313,9 @@ namespace GameCore.UI.InGame
         #region View Event Handlers
         private void OnTabClicked(int tabIndex)
         {
+            if (Model.State.CharacterSheetTabIndex == tabIndex) return;
+            _keyboardNavigationService.Reset();
             Model.SetTab(tabIndex);
-            UpdateCharacterSheetUI(GetActiveSheet());
         }
 
         private void OnAbilityScoreClicked(string abilityName) => _actionLog.RollAbilityCheck(abilityName);
@@ -1329,6 +1356,12 @@ namespace GameCore.UI.InGame
             }
         }
 
+        private void OnTargetingCancelled()
+        {
+            _view.HideInteraction();
+            _view.SetAttackPromptVisible(false);
+        }
+
         private void BeginAttackTargeting()
         {
             if (_combatController == null)
@@ -1340,7 +1373,8 @@ namespace GameCore.UI.InGame
             {
                 var sheet = GetActiveSheet();
                 string name = sheet?.CharacterName ?? "You";
-                _view.AddLogEntry(_gameLogService.FormatAction(name, "Attack (not your turn)"));
+                _view.AddLogEntry(_gameLogService.FormatCombatActionResult(
+                    CombatActionResult.Failed(CombatFailureReason.NotYourTurn, name, string.Empty, GameCore.Combat.Definitions.LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
                 return;
             }
 
@@ -1361,10 +1395,7 @@ namespace GameCore.UI.InGame
                 _encounterModeManager.DisableMovementMode();
 
             _combatController.BeginEquippedAttackTargeting();
-
-            var attackerSheet = GetActiveSheet();
-            string attackerName = attackerSheet?.CharacterName ?? "You";
-            _view.AddLogEntry(_gameLogService.FormatAction(attackerName, "Choose an attack target"));
+            _view.SetAttackPromptVisible(true);
         }
 
         private void OnAttackClicked(string weaponName) => _actionLog.RollAttack(weaponName);
@@ -1375,7 +1406,8 @@ namespace GameCore.UI.InGame
             if (authority == null || GetActiveSheet() is not DnD5eCharacterData sheet) return;
             authority.RequestFeatureUse(feature, refund, amount);
             foreach (var pool in FeatureUseRules.Pools(sheet))
-                if (pool.Id == feature) _actionLog.LogFeature(feature == LimitedFeature.LayOnHands ? $"{pool.Name} ({amount} HP)" : pool.Name, refund);
+                if (pool.Id == feature)
+                    _actionLog.LogFeature(feature == LimitedFeature.LayOnHands ? $"{pool.Name} · {amount} HP" : pool.Name, refund);
             RefreshCharacterSheetAfterCombatEdit();
         }
 
@@ -1518,7 +1550,8 @@ namespace GameCore.UI.InGame
             if (UIInputGateLocator.ShouldBlockInput())
                 return;
 
-            _targeting.Confirm(GetGameplayCamera(), mouse.position.ReadValue());
+            if (_targeting.Confirm(GetGameplayCamera(), mouse.position.ReadValue()))
+                _view.SetAttackPromptVisible(false);
         }
 
         private IEnumerator CoCompleteAttackWithApproach(IActor targetActor)

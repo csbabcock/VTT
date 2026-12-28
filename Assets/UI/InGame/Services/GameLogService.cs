@@ -5,11 +5,47 @@ using System.Text;
 
 namespace GameCore.UI.InGame.Services
 {
+    public enum DiceResultKind { Check, Attack, Damage }
+
+    public readonly struct DiceResultPart
+    {
+        public readonly DiceResultKind Kind;
+        public readonly string Label, Formula, Breakdown;
+        public readonly int DieType, Total;
+        public readonly IReadOnlyList<ModifierBreakdown> Terms;
+
+        public DiceResultPart(DiceResultKind kind, string label, RollResult result, FormattedLogEntry roll)
+        {
+            Kind = kind;
+            Label = label;
+            DieType = result.DieType;
+            Total = result.Total;
+            Formula = roll.DiceFormula;
+            Breakdown = roll.DiceBreakdown;
+
+            // Copy the operands so later sheet edits or actor changes cannot alter an old roll.
+            var terms = new List<ModifierBreakdown>();
+            for (int i = 0; i < result.DieResults.Count; i++)
+            {
+                string die = result.DieResults.Count == 1 ? $"d{DieType} roll" : $"d{DieType} roll {i + 1}";
+                terms.Add(new ModifierBreakdown { Source = die, Value = result.DieResults[i] });
+            }
+            if (result.ModifierBreakdowns?.Count > 0)
+                terms.AddRange(result.ModifierBreakdowns);
+            else if (result.Modifier != 0)
+                terms.Add(new ModifierBreakdown { Source = "Modifier", Value = result.Modifier });
+            Terms = terms.AsReadOnly();
+        }
+    }
+
     /// <summary>
     /// Result of formatting a log entry, containing structured data for display.
     /// </summary>
     public struct FormattedLogEntry
     {
+        public string CombatSummary;
+        public string CombatDetail;
+        public DiceResultPart[] DiceResults;
         public string CharacterName;
         public string ActionType; // e.g., "ARCANA", "INVESTIGATION", "ATTACK"
         public string SubActionType; // e.g., "CHECK", "ROLL", "HEAL"
@@ -26,6 +62,13 @@ namespace GameCore.UI.InGame.Services
     /// </summary>
     public class GameLogService
     {
+        public FormattedLogEntry FormatCheck(RollResult roll)
+        {
+            var entry = FormatRollResult(roll);
+            entry.DiceResults = new[] { new DiceResultPart(DiceResultKind.Check, "CHECK", roll, entry) };
+            return entry;
+        }
+
         /// <summary>
         /// Formats a roll result into a structured log entry.
         /// </summary>
@@ -151,21 +194,28 @@ namespace GameCore.UI.InGame.Services
                 cssClass = "log-attack-miss";
             }
 
-            // Build full message with damage if applicable
+            // This roll has no target AC. Display the dice without declaring a hit or applying HP.
+            var hit = new DiceResultPart(DiceResultKind.Attack, attackRoll.IsCriticalMiss ? "MISS" : "TO HIT", attackRoll, attackFormatted);
+            DiceResultPart[] rolls;
             var sb = new StringBuilder(attackFormatted.FullMessage);
-            if (damageRoll.HasValue)
+            if (damageRoll.HasValue && !attackRoll.IsCriticalMiss)
             {
                 var damage = damageRoll.Value;
+                var damagePart = new DiceResultPart(DiceResultKind.Damage, attackRoll.IsCritical ? "CRIT DAMAGE" : "DAMAGE",
+                    damage, FormatRollResult(damage));
+                rolls = new[] { hit, damagePart };
                 sb.Append($" → Damage: {damage.Total}");
             }
-            else if (attackRoll.IsCriticalMiss)
+            else
             {
-                sb.Append(" → Miss");
+                rolls = new[] { hit };
+                if (attackRoll.IsCriticalMiss) sb.Append(" → Miss");
             }
 
             return new FormattedLogEntry
             {
                 CharacterName = attackFormatted.CharacterName,
+                DiceResults = rolls,
                 ActionType = attackFormatted.ActionType,
                 SubActionType = "ATTACK",
                 DiceFormula = attackFormatted.DiceFormula,
@@ -216,7 +266,7 @@ namespace GameCore.UI.InGame.Services
         public FormattedLogEntry FormatCombatActionResult(CombatActionResult result)
             => FormatCombatAttackRoll(result);
 
-        public FormattedLogEntry FormatCombatAttackRoll(CombatActionResult result)
+        public FormattedLogEntry FormatCombatAttackRoll(CombatActionResult result, string damageType = null)
         {
             if (!result.Succeeded)
                 return FormatCombatFailure(result);
@@ -226,25 +276,16 @@ namespace GameCore.UI.InGame.Services
             sb.Append($"[{result.AttackerName}] {result.AttackDisplayName} vs [{result.TargetName}] — ");
             sb.Append($"To Hit: d20 ({outcome.AttackRollNatural}) → {outcome.AttackRollTotal} vs AC {outcome.TargetArmorClass}");
 
-            string cssClass = "log-attack";
-            if (outcome.IsCritical)
+            string verdict = !outcome.DidHit ? "Miss" : outcome.IsCritical ? "Critical hit" : "Hit";
+            string cssClass = !outcome.DidHit ? "log-attack-miss" : outcome.IsCritical ? "log-attack-critical" : "log-attack";
+            string summary = $"{verdict}  ·  {result.TargetName}";
+            sb.Append($" → {verdict.ToUpperInvariant()}");
+            if (outcome.DidHit && outcome.DamageAmount > 0)
             {
-                cssClass = "log-attack-critical";
-                sb.Append(" → CRITICAL HIT");
-            }
-            else if (outcome.AttackRollNatural == 1)
-            {
-                cssClass = "log-attack-miss";
-                sb.Append(" → MISS");
-            }
-            else if (outcome.DidHit)
-            {
-                sb.Append(" → HIT");
-            }
-            else
-            {
-                cssClass = "log-attack-miss";
-                sb.Append(" → MISS");
+                string type = string.IsNullOrWhiteSpace(damageType) ? "" : damageType.ToLowerInvariant() + " ";
+                string damage = $"{outcome.DamageAmount} {type}damage";
+                summary += $"  ·  {damage}";
+                sb.Append($"  ·  {damage}");
             }
 
             return new FormattedLogEntry
@@ -254,26 +295,12 @@ namespace GameCore.UI.InGame.Services
                 SubActionType = !outcome.DidHit ? "TO HIT - MISS"
                     : outcome.IsCritical ? "TO HIT - CRITICAL HIT" : "TO HIT - HIT",
                 DiceFormula = "1d20",
+                CombatSummary = summary,
+                CombatDetail = $"d20 rolled {outcome.AttackRollNatural}   ·   Attack total {outcome.AttackRollTotal}",
                 DiceBreakdown = outcome.AttackRollNatural.ToString(),
                 Result = outcome.AttackRollTotal,
                 CssClass = cssClass,
                 FullMessage = sb.ToString()
-            };
-        }
-
-        public FormattedLogEntry FormatCombatFlatDamage(string targetName, int damageAmount, string damageType)
-        {
-            string type = string.IsNullOrEmpty(damageType) ? "damage" : damageType.ToLower();
-            return new FormattedLogEntry
-            {
-                CharacterName = targetName,
-                ActionType = "DAMAGE",
-                SubActionType = "DAMAGE",
-                DiceFormula = string.Empty,
-                DiceBreakdown = string.Empty,
-                Result = damageAmount,
-                CssClass = "log-damage",
-                FullMessage = $"[{targetName}] takes {damageAmount} {type} damage (flat; no damage roll)"
             };
         }
 
@@ -301,8 +328,10 @@ namespace GameCore.UI.InGame.Services
             {
                 CharacterName = result.AttackerName,
                 ActionType = result.AttackDisplayName.ToUpper(),
-                SubActionType = "ACTION",
-                CssClass = "log-combat-action",
+                SubActionType = "BLOCKED",
+                CombatSummary = $"Blocked  ·  {reason}",
+                CombatDetail = string.IsNullOrEmpty(result.TargetName) ? string.Empty : $"Target  ·  {result.TargetName}",
+                CssClass = "log-combat-blocked",
                 FullMessage = message
             };
         }

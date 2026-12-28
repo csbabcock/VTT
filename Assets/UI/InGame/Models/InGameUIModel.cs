@@ -104,7 +104,7 @@ namespace GameCore.UI.InGame
         /// </summary>
         public void SetTab(int tabIndex)
         {
-            if (State.CharacterSheetTabIndex == tabIndex)
+            if (tabIndex < 0 || tabIndex > MAX_TAB_INDEX || State.CharacterSheetTabIndex == tabIndex)
                 return;
 
             State = new InGameUIState

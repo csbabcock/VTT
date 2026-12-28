@@ -33,6 +33,8 @@ namespace GameCore.UI.MainMenu
 
         private bool _initialized;
         private bool _isCreating;
+        private enum DetailPage { Class, Race, Background }
+        private DetailPage? _detailPage;
         public event Action<CharacterFileService.CharacterFileInfo> CharacterCreated;
         private IRulesetContentQuery _contentQuery;
         private IRulesetCalculator _calculator;
@@ -228,11 +230,14 @@ namespace GameCore.UI.MainMenu
 
         private void HandleClassSelected(string classId)
         {
-            bool sameClass = string.Equals(Model.State.SelectedClassId, classId, StringComparison.OrdinalIgnoreCase);
+            _detailPage = DetailPage.Class;
+            if (Model.State.SelectedClassId == classId)
+            {
+                UpdateDetailPanel(Model.State);
+                return;
+            }
             _selectedClassAbilityChoices.Clear();
             Model.SetSelectedClassId(classId);
-            if (sameClass)
-                HandleModelStateChanged(Model.State);
         }
 
         private void HandleClassAbilityScoreChoiceSelected(string choiceId, string abilityCode)
@@ -256,7 +261,14 @@ namespace GameCore.UI.MainMenu
                 ShowRaceFamilyDetails(race);
                 return;
             }
-            Model.SetSelectedRaceId(raceId);
+            _detailPage = DetailPage.Race;
+            if (Model.State.SelectedRaceId == raceId)
+                UpdateDetailPanel(Model.State);
+            else
+            {
+                _view.SetCreationStatus(string.Empty);
+                Model.SetSelectedRaceId(raceId);
+            }
         }
 
         private void HandleRaceAbilityScoreChoiceSelected(string choiceId, string abilityCode)
@@ -270,12 +282,17 @@ namespace GameCore.UI.MainMenu
         {
             if (!IsValidRaceChoice(Model.State, choiceId, selectedOption))
                 return;
+            _view.SetCreationStatus(string.Empty);
             Model.SetRaceChoice(choiceId, selectedOption);
         }
 
         private void HandleBackgroundSelected(string backgroundId)
         {
-            Model.SetSelectedBackgroundId(backgroundId);
+            _detailPage = DetailPage.Background;
+            if (Model.State.SelectedBackgroundId == backgroundId)
+                UpdateDetailPanel(Model.State);
+            else
+                Model.SetSelectedBackgroundId(backgroundId);
         }
 
         private void HandleBackgroundChoiceSelected(string choiceId, string selectedOption)
@@ -356,24 +373,7 @@ namespace GameCore.UI.MainMenu
 
         private void HandleConfirmScoresClicked()
         {
-            if (Model.State.AbilityScoresLocked)
-                return;
-            var scores = Model.State.AbilityScores;
-            if (scores == null || scores.Length != 6)
-            {
-                Debug.LogWarning("CharacterCreationPresenter: Cannot confirm - ability scores not ready.");
-                return;
-            }
-            for (int i = 0; i < 6; i++)
-            {
-                if (scores[i] < CharacterCreationModel.MinManualAbilityEntryScore ||
-                    scores[i] > CharacterCreationModel.MaxManualAbilityEntryScore)
-                {
-                    Debug.LogWarning($"CharacterCreationPresenter: Cannot confirm - ability score at index {i} is {scores[i]}. All scores must be {CharacterCreationModel.MinManualAbilityEntryScore}–{CharacterCreationModel.MaxManualAbilityEntryScore}.");
-                    return;
-                }
-            }
-            Model.SetAbilityScoresLocked(true);
+            Model.SetAbilityScoresLocked(!Model.State.AbilityScoresLocked);
         }
 
         private static int GetPointBuyScoreForAbility(CharacterCreationState state, int abilityIndex)
@@ -432,6 +432,7 @@ namespace GameCore.UI.MainMenu
 
         private void HandleDragStartedFromRolledScore(int rolledScoreIndex, int scoreValue)
         {
+            if (Model.State.AbilityScoresLocked) return;
             if (Model.State.SelectedScoreMethod == "Manual" && Model.State.IsManualMode)
                 return;
             if (Model.State.RolledScores == null || rolledScoreIndex < 0 || rolledScoreIndex >= 6)
@@ -465,6 +466,7 @@ namespace GameCore.UI.MainMenu
 
         private void HandleDragStartedFromAbility(int abilityIndex)
         {
+            if (Model.State.AbilityScoresLocked) return;
             if (Model.State.SelectedScoreMethod == "Manual" && Model.State.IsManualMode)
                 return;
             if (abilityIndex < 0 || abilityIndex >= 6 || Model.State.AssignedRolledScoreIndices == null)
@@ -732,12 +734,15 @@ namespace GameCore.UI.MainMenu
 
         private void UpdateDetailPanel(CharacterCreationState state)
         {
+            // A score or level refresh should keep the last option the player inspected.
+            var page = _detailPage ?? (!string.IsNullOrEmpty(state.SelectedRaceId) ? DetailPage.Race :
+                !string.IsNullOrEmpty(state.SelectedClassId) ? DetailPage.Class : DetailPage.Background);
             string name = string.Empty;
             string type = string.Empty;
             string description = string.Empty;
             List<FeatureData> features = null;
 
-            if (!string.IsNullOrEmpty(state.SelectedRaceId) &&
+            if (page == DetailPage.Race && !string.IsNullOrEmpty(state.SelectedRaceId) &&
                 _contentQuery.TryGetRace(state.SelectedRaceId, out RaceDefinition race))
             {
                 name = race.name ?? state.SelectedRaceId;
@@ -751,7 +756,7 @@ namespace GameCore.UI.MainMenu
                 _view.BindRaceSubraceOptions(BuildSiblingSubraceOptions(race, state));
                 return;
             }
-            else if (!string.IsNullOrEmpty(state.SelectedClassId) &&
+            else if (page == DetailPage.Class && !string.IsNullOrEmpty(state.SelectedClassId) &&
                      _contentQuery.TryGetClass(state.SelectedClassId, out ClassDefinition cls))
             {
                 name = cls.name ?? state.SelectedClassId;
@@ -772,7 +777,7 @@ namespace GameCore.UI.MainMenu
                 _view.BindRaceSubraceOptions(null);
                 return;
             }
-            else if (!string.IsNullOrEmpty(state.SelectedBackgroundId) &&
+            else if (page == DetailPage.Background && !string.IsNullOrEmpty(state.SelectedBackgroundId) &&
                      _contentQuery.TryGetBackground(state.SelectedBackgroundId, out BackgroundDefinition bg))
             {
                 name = bg.name ?? state.SelectedBackgroundId;
@@ -1047,7 +1052,8 @@ namespace GameCore.UI.MainMenu
                         choice.id,
                         string.IsNullOrEmpty(choice.name) ? choice.type : choice.name,
                         choice.options,
-                        selected));
+                        selected,
+                        choice.DetailFor(selected)));
                 }
             }
 

@@ -58,7 +58,7 @@ namespace GameCore.Tests.EditMode
                 Assert.True(draft.TryChangeStack("Torch", -3, out _));
                 Assert.IsEmpty(draft.inventory);
                 Assert.AreEqual(3, sheet.inventory.Single().quantity);
-                draft.inventory = new[] { new ItemStack { name = "Torch", quantity = -1 } };
+                draft.inventory = new System.Collections.Generic.List<SheetItem> { new SheetItem { name = "Torch", quantity = -1 } };
                 Assert.False(draft.TryApply(sheet, out _));
             });
         }
@@ -90,6 +90,147 @@ namespace GameCore.Tests.EditMode
             draft.scores[2] = score;
             Assert.False(draft.TryApply(data, out _));
             Assert.AreEqual(14, data.constitution);
+        }
+
+        [TestCase(0)]
+        [TestCase(-1)]
+        [TestCase(SheetItem.MaxQuantity + 1)]
+        public void InvalidInventoryCannotPartiallyChangeSheet(int quantity)
+        {
+            var data = Character();
+            data.inventory.Add(new SheetItem { name = "Rope", quantity = 2 });
+            var draft = SheetEditData.FromSheet(data);
+            draft.inventory[0].quantity = quantity;
+            draft.armorClass = 20;
+            Assert.False(draft.TryApply(data, out _));
+            Assert.AreEqual(2, data.inventory[0].quantity);
+            Assert.AreEqual(17, data.armorClass);
+        }
+
+        [Test]
+        public void InventoryRejectsUnnamedItemsAndOversizedLists()
+        {
+            var draft = SheetEditData.FromSheet(Character());
+            draft.inventory.Add(new SheetItem());
+            Assert.False(draft.Validate(out _));
+            draft.inventory[0].name = "Rope";
+            Assert.True(draft.Validate(out _));
+            for (int i = 0; i < SheetItem.MaxEntries; i++)
+                draft.inventory.Add(new SheetItem { name = "Torch" });
+            Assert.False(draft.Validate(out _));
+        }
+
+        [Test]
+        public void InventoryRoundTripsAndConflictsDoNotOverwriteNewerItems()
+        {
+            WithPlayerFile((service, file) =>
+            {
+                var data = service.GetDnD5eCharacterData();
+                var draft = SheetEditData.FromSheet(data);
+                string original = draft.Serialize();
+                draft.inventory.Add(new SheetItem { name = "Shield", equipped = true });
+                draft.inventory.Add(new SheetItem { name = "Arrow", quantity = 20 });
+                Assert.True(service.TrySaveEdit(original, draft, out var error), error);
+                draft.inventory[1].quantity = 7;
+                Assert.AreEqual(20, data.inventory[1].quantity);
+                Assert.False(service.TrySaveEdit(original, draft, out _));
+                var loaded = new JsonPlayerDataService(file).GetDnD5eCharacterData();
+                Assert.True(loaded.inventory[0].equipped);
+                Assert.AreEqual("Shield", loaded.inventory[0].name);
+                Assert.AreEqual(20, loaded.inventory[1].quantity);
+                Assert.AreEqual(17, loaded.armorClass);
+                Assert.AreEqual(27, loaded.currentHitPoints);
+            });
+        }
+
+        [Test]
+        public void OldCharacterFilesStartEmptyAndRebindingClearsPreviousGear()
+        {
+            var old = PlayerDataJsonLoader.LoadFromJson("{\"characterName\":\"Legacy\"}");
+            Assert.IsEmpty(SheetItem.Copy(old.inventory));
+            var root = new VisualElement();
+            root.Add(new VisualElement { name = "inventory-grid" });
+            root.Add(new VisualElement { name = "equipped-items" });
+            var data = Character();
+            data.inventory.Add(new SheetItem { name = "Rope", quantity = 2 });
+            data.inventory.Add(new SheetItem { name = "Shield", equipped = true });
+            SheetInventoryView.Bind(root, data.inventory);
+            Assert.AreEqual("Shield", root.Q("equipped-items").Q<Label>().text);
+            Assert.AreEqual("Rope", root.Q("inventory-grid").Q<Label>().text);
+            SheetInventoryView.Bind(root, old.inventory);
+            Assert.IsNull(root.Q(className: "inventory-name"));
+        }
+
+        [TestCase(-1)]
+        [TestCase(10)]
+        public void InvalidSpellLevelCannotPartiallyApply(int level)
+        {
+            var data = Character();
+            data.spellbook.Add(new SheetSpell { name = "Light", source = "Wizard" });
+            var draft = SheetEditData.FromSheet(data);
+            draft.spellbook[0].level = level;
+            draft.armorClass = 20;
+            Assert.False(draft.TryApply(data, out _));
+            Assert.AreEqual(0, data.spellbook[0].level);
+            Assert.AreEqual(17, data.armorClass);
+        }
+
+        [Test]
+        public void SpellbookRequiresSourceAndDistinctNameWithinSource()
+        {
+            var draft = SheetEditData.FromSheet(Character());
+            draft.spellbook.Add(new SheetSpell { name = "Light" });
+            Assert.False(draft.Validate(out _));
+            draft.spellbook[0].source = "Wizard";
+            draft.spellbook.Add(new SheetSpell { name = "LIGHT", source = "wizard" });
+            Assert.False(draft.Validate(out _));
+            draft.spellbook[1].source = "Cleric";
+            Assert.True(draft.Validate(out _));
+            draft.spellbook[1].status = (SpellRecordStatus)77;
+            Assert.False(draft.Validate(out _));
+        }
+
+        [Test]
+        public void SpellbookSavesStatusesAndPreservesEquipment()
+        {
+            WithPlayerFile((service, file) =>
+            {
+                var data = service.GetDnD5eCharacterData();
+                var draft = SheetEditData.FromSheet(data);
+                string original = draft.Serialize();
+                draft.inventory.Add(new SheetItem { name = "Focus" });
+                draft.spellbook.Add(new SheetSpell { name = "Bless", source = "Cleric", level = 1,
+                    status = SpellRecordStatus.AlwaysPrepared });
+                Assert.True(service.TrySaveEdit(original, draft, out var error), error);
+                draft.spellbook[0].status = SpellRecordStatus.InBook;
+                Assert.True(data.spellbook[0].IsPrepared);
+                Assert.False(service.TrySaveEdit(original, draft, out _));
+                var loaded = new JsonPlayerDataService(file).GetDnD5eCharacterData();
+                Assert.AreEqual(SpellRecordStatus.AlwaysPrepared, loaded.spellbook.Single().status);
+                Assert.AreEqual("Focus", loaded.inventory.Single().name);
+                Assert.AreEqual(27, loaded.currentHitPoints);
+            });
+        }
+
+        [Test]
+        public void SpellbookGroupsCantripsAndClearsSearchOnActorSwitch()
+        {
+            var root = new VisualElement();
+            root.Add(new VisualElement { name = "spellbook" });
+            root.Add(new Label { name = "spell-summary" });
+            var data = Character();
+            data.spellbook.Add(new SheetSpell { name = "Bless", source = "Cleric", level = 1,
+                status = SpellRecordStatus.Prepared });
+            data.spellbook.Add(new SheetSpell { name = "Light", source = "Wizard" });
+            SheetSpellbookView.Bind(root, data);
+            Assert.AreEqual("Light", root.Q<Label>(className: "spell-name").text);
+            StringAssert.Contains("1 prepared", root.Q<Label>("spell-summary").text);
+            root.Q<TextField>("spell-search").value = "CLERIC";
+            SheetSpellbookView.Bind(root, data);
+            Assert.AreEqual("Bless", root.Q<Label>(className: "spell-name").text);
+            SheetSpellbookView.Bind(root, Character());
+            Assert.IsEmpty(root.Q<TextField>("spell-search").value);
+            Assert.IsNull(root.Q(className: "spell-name"));
         }
 
         [Test]
@@ -174,6 +315,81 @@ namespace GameCore.Tests.EditMode
                 Assert.IsFalse(data.IsProficientInSavingThrow("DEX"));
             }
             finally { window.Close(); }
+        }
+
+        [TestCase(SheetEditSection.Spells, "spell-add", "spell")]
+        [TestCase(SheetEditSection.Inventory, "inventory-add", "item")]
+        public void ManageEntriesCancelAndSave(SheetEditSection section, string add, string prefix)
+        {
+            WithPlayerFile((service, file) =>
+            {
+                var window = UnityEngine.ScriptableObject.CreateInstance<UnityEditor.EditorWindow>();
+                try
+                {
+                    window.ShowUtility();
+                    var root = window.rootVisualElement;
+                    void Click(string name)
+                    {
+                        using var submit = NavigationSubmitEvent.GetPooled();
+                        var button = root.Q<Button>(name);
+                        submit.target = button;
+                        button.SendEvent(submit);
+                    }
+
+                    var data = service.GetDnD5eCharacterData();
+                    var before = File.ReadAllText(file);
+                    foreach (bool cancel in new[] { true, false })
+                    {
+                        var draft = SheetEditData.FromSheet(data);
+                        var original = draft.Serialize();
+                        SheetEditView editor = null;
+                        editor = new SheetEditView(root, draft, updated =>
+                        {
+                            Assert.True(service.TrySaveEdit(original, updated, out var error), error);
+                            editor.Close();
+                        }, () => editor.Close(), section: section);
+                        var help = root.Q("detail-sheet-edit-help");
+                        Assert.AreEqual(DisplayStyle.None, help.style.display.value);
+                        Click("sheet-edit-help");
+                        Assert.AreEqual(DisplayStyle.Flex, help.style.display.value);
+                        Click("sheet-edit-help");
+                        Click(add);
+                        Click(prefix + "-remove");
+                        Assert.IsNull(root.Q(prefix + "-name"));
+                        Click(add);
+                        root.Q<TextField>(prefix + "-name").value = "Light";
+                        if (section == SheetEditSection.Spells)
+                        {
+                            root.Q<TextField>("spell-source").value = "Wizard";
+                            root.Q<IntegerField>("spell-level").value = 1;
+                            root.Q<DropdownField>("spell-status").index = 2;
+                        }
+                        else
+                        {
+                            root.Q<IntegerField>("item-quantity").value = 3;
+                            root.Q<Toggle>("item-equipped").value = true;
+                        }
+                        Assert.IsEmpty(data.inventory);
+                        Assert.IsEmpty(data.spellbook);
+                        Click(cancel ? "sheet-edit-cancel" : "sheet-edit-save");
+                        Assert.IsNull(root.Q("sheet-editor"));
+                        if (cancel) Assert.AreEqual(before, File.ReadAllText(file));
+                    }
+                    var loaded = new JsonPlayerDataService(file).GetDnD5eCharacterData();
+                    if (section == SheetEditSection.Spells)
+                    {
+                        var spell = loaded.spellbook.Single();
+                        Assert.AreEqual(("Light", "Wizard", 1, SpellRecordStatus.Prepared),
+                            (spell.name, spell.source, spell.level, spell.status));
+                    }
+                    else
+                    {
+                        var item = loaded.inventory.Single();
+                        Assert.AreEqual(("Light", 3, true), (item.name, item.quantity, item.equipped));
+                    }
+                }
+                finally { window.Close(); }
+            });
         }
 
         private static void WithPlayerFile(Action<JsonPlayerDataService, string> check)

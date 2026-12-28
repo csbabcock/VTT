@@ -190,19 +190,12 @@ namespace GameCore.UI.InGame
         {
             if (_view == null)
                 return;
-            _view.AddLogEntry(_gameLogService.FormatCombatAttackRoll(result));
+            bool dealtDamage = result.Succeeded && result.AttackOutcome.DidHit && result.AttackOutcome.DamageAmount > 0;
+            string damageType = dealtDamage ? GetDamageType(attack.WeaponName) : null;
+            _view.AddLogEntry(_gameLogService.FormatCombatAttackRoll(result, damageType));
 
-            if (result.Succeeded && result.AttackOutcome.DidHit && result.AttackOutcome.DamageAmount > 0)
-            {
-                string damageType = GetDamageType(attack.WeaponName);
-                _view.AddLogEntry(_gameLogService.FormatCombatFlatDamage(
-                    result.TargetName,
-                    result.AttackOutcome.DamageAmount,
-                    damageType));
-
-                if (targetActor.Transform != null && !HasCombatDamageReceiver(targetActor))
-                    DamageFlashIndicator.Flash(targetActor.Transform);
-            }
+            if (dealtDamage && targetActor.Transform != null && !HasCombatDamageReceiver(targetActor))
+                DamageFlashIndicator.Flash(targetActor.Transform);
         }
 
         private static ICombatAttackClient GetAttackClient(IActor actor) =>

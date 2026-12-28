@@ -410,7 +410,8 @@ namespace GameCore
             }
 
             // Process jump and gravity (only allow jump input in normal mode)
-            bool jumpInput = DirectInputEnabled && CurrentMovementMode == MovementMode.Normal ? _input.jump : false;
+            bool jumpInput = DirectInputEnabled && CurrentMovementMode == MovementMode.Normal &&
+                !UIInputGateLocator.IsKeyboardCaptured() && _input.jump;
             _jumpHandler.ProcessJump(jumpInput, Grounded);
 
             // Process movement based on mode
@@ -560,6 +561,7 @@ namespace GameCore
 
         private void HandlePerspectiveToggle()
         {
+            if (UIInputGateLocator.IsKeyboardCaptured()) return;
             ResolveMainCamera();
 
             _perspectiveManager.TogglePerspective();
@@ -636,6 +638,7 @@ namespace GameCore
 
         private void HandleToggleEncounterMode()
         {
+            if (UIInputGateLocator.IsKeyboardCaptured()) return;
             if (_encounterModeManager != null)
             {
                 _encounterModeManager.ToggleEncounterMode();

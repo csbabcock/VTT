@@ -5,6 +5,51 @@ using UnityEngine;
 
 namespace GameCore.PlayerData
 {
+    [Serializable]
+    public sealed class SheetItem
+    {
+        public const int MaxEntries = 32;
+        public const int MaxNameLength = 48;
+        public const int MaxQuantity = 999;
+
+        public string name = "";
+        public int quantity = 1;
+        public bool equipped;
+        public bool CanEquip => quantity > 0 && string.Equals(name, DnD5eWeaponCalculator.Longsword, StringComparison.OrdinalIgnoreCase);
+
+        public static List<SheetItem> Copy(List<SheetItem> items) =>
+            items?.Select(item => item == null ? new SheetItem() : new SheetItem
+            {
+                name = item.name, quantity = item.quantity, equipped = item.equipped
+            }).ToList() ?? new List<SheetItem>();
+
+        public static bool Validate(List<SheetItem> items, out string error)
+        {
+            if (items == null || items.Count > MaxEntries)
+            {
+                error = $"Use up to {MaxEntries} inventory entries.";
+                return false;
+            }
+            for (int i = 0; i < items.Count; i++)
+            {
+                var item = items[i];
+                if (item == null || string.IsNullOrWhiteSpace(item.name) || item.name.Length > MaxNameLength ||
+                    item.name.Any(char.IsControl) || item.name != item.name.Trim())
+                {
+                    error = $"Item {i + 1} needs a name of up to {MaxNameLength} characters.";
+                    return false;
+                }
+                if (item.quantity < 1 || item.quantity > MaxQuantity)
+                {
+                    error = $"Enter a quantity from 1 to {MaxQuantity} for item {i + 1}.";
+                    return false;
+                }
+            }
+            error = null;
+            return true;
+        }
+    }
+
     // Only editable values cross the wire. Neither a filename nor combat state is accepted.
     [Serializable]
     public sealed class SheetEditData
@@ -12,13 +57,15 @@ namespace GameCore.PlayerData
         public static readonly string[] Abilities = { "STR", "DEX", "CON", "INT", "WIS", "CHA" };
         public static readonly DnD5eSkill[] Skills = (DnD5eSkill[])Enum.GetValues(typeof(DnD5eSkill));
         public string characterName, background, alignment, playerName, sheetNotes;
+        public List<SheetItem> inventory = new List<SheetItem>();
+        public List<SheetSpell> spellbook = new List<SheetSpell>();
         public int[] scores;
         public bool[] saves;
         public int armorClass;
         // Indexed by DnD5eSkill. 0 = untrained, 1 = proficient, 2 = expertise.
         public int[] training;
         public string[] tools, languages, armor, weapons;
-        public ItemStack[] inventory;
+
 
         public static SheetEditData FromSheet(DnD5eCharacterData data)
         {
@@ -29,7 +76,8 @@ namespace GameCore.PlayerData
                 characterName = data.characterName ?? "", background = data.background ?? "",
                 alignment = data.alignment ?? "", playerName = data.playerName ?? "",
                 sheetNotes = data.sheetNotes ?? "",
-                inventory = data.inventory?.ToArray() ?? Array.Empty<ItemStack>(),
+                inventory = SheetItem.Copy(data.inventory),
+                spellbook = SheetSpell.Copy(data.spellbook),
                 scores = new[] { data.strength, data.dexterity, data.constitution,
                     data.intelligence, data.wisdom, data.charisma },
                 armorClass = data.armorClass,
@@ -52,7 +100,7 @@ namespace GameCore.PlayerData
         public bool TryChangeStack(string name, int delta, out string error)
         {
             name = name?.Trim();
-            var items = new List<ItemStack>(inventory ?? Array.Empty<ItemStack>());
+            var items = SheetItem.Copy(inventory);
             int index = items.FindIndex(s => string.Equals(s.name, name, StringComparison.OrdinalIgnoreCase));
             long count = (index < 0 ? 0L : items[index].quantity) + delta;
             if (delta == 0 || count < 0 || count > 999)
@@ -60,7 +108,7 @@ namespace GameCore.PlayerData
                 error = "Choose a quantity from 1 to 999 within the stack limit.";
                 return false;
             }
-            if (index < 0) items.Add(new ItemStack { name = name, quantity = delta });
+            if (index < 0) items.Add(new SheetItem { name = name, quantity = delta });
             else if (count == 0) items.RemoveAt(index);
             else
             {
@@ -69,13 +117,13 @@ namespace GameCore.PlayerData
                 items[index] = stack;
             }
             if (!ValidInventory(items, out error)) return false;
-            inventory = items.ToArray();
+            inventory = items;
             return true;
         }
 
         public bool TryEquip(string name, bool equipped, out string error)
         {
-            int index = Array.FindIndex(inventory, s => s.CanEquip &&
+            int index = inventory.FindIndex(s => s.CanEquip &&
                 string.Equals(s.name, name, StringComparison.OrdinalIgnoreCase));
             if (index < 0)
             {
@@ -87,7 +135,7 @@ namespace GameCore.PlayerData
             return true;
         }
 
-        private static bool ValidInventory(IReadOnlyList<ItemStack> items, out string error)
+        private static bool ValidInventory(IReadOnlyList<SheetItem> items, out string error)
         {
             error = null;
             if (items == null || items.Count > 32) error = "Carry up to 32 different items.";
@@ -96,7 +144,7 @@ namespace GameCore.PlayerData
                 error = "Enter an item name of up to 48 characters.";
             else if (items.Any(s => s.quantity < 1 || s.quantity > 999))
                 error = "Each stack must contain 1 to 999 items.";
-            else if (items.Any(s => s.equipped && !s.CanEquip) || items.Count(s => s.equipped) > 1)
+            else if (items.Count(s => s.equipped && s.CanEquip) > 1)
                 error = "Equip one supported weapon from your inventory.";
             else if (items.Select(s => s.name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != items.Count)
                 error = "Combine items with the same name.";
@@ -119,7 +167,11 @@ namespace GameCore.PlayerData
                 error = "Check your saving throws and skill training.";
             else if (!ListValid(tools) || !ListValid(languages) || !ListValid(armor) || !ListValid(weapons))
                 error = "Use up to 32 distinct entries per list, each at most 80 characters.";
-            else return ValidInventory(inventory, out error);
+            else if (!SheetItem.Validate(inventory, out error) || !ValidInventory(inventory, out error) || !SheetSpell.Validate(spellbook, out error))
+                return false;
+            else if (Serialize().Length > MaxSerializedLength)
+                error = "Sheet too large to save. Shorten notes or remove entries.";
+            else { error = null; return true; }
             return false;
         }
 
@@ -133,7 +185,8 @@ namespace GameCore.PlayerData
             data.alignment = alignment;
             data.playerName = playerName;
             data.sheetNotes = sheetNotes;
-            data.inventory = inventory.ToArray();
+            data.inventory = SheetItem.Copy(inventory);
+            data.spellbook = SheetSpell.Copy(spellbook);
             data.strength = scores[0]; data.dexterity = scores[1]; data.constitution = scores[2];
             data.intelligence = scores[3]; data.wisdom = scores[4]; data.charisma = scores[5];
             data.armorClass = armorClass;
@@ -153,6 +206,7 @@ namespace GameCore.PlayerData
             return true;
         }
 
+        public const int MaxSerializedLength = 24576;
         public string Serialize() => JsonUtility.ToJson(this);
     }
 

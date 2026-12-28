@@ -11,6 +11,9 @@ namespace GameCore.UI.InGame.Models
         public int DamageDice { get; set; }
         public int DamageDieType { get; set; }
         public int DamageModifier { get; set; }
+        public string AbilityName { get; set; }
+        public int AbilityModifier { get; set; }
+        public int ProficiencyBonus { get; set; }
 
         /// <summary>
         /// Gets weapon data using D&D 5e character data (preferred method).

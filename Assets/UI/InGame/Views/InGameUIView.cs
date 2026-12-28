@@ -21,7 +21,6 @@ namespace GameCore.UI.InGame
     public class InGameUIView : MonoBehaviour, IUIView<InGameUIState>
     {
         #region Constants
-        private const int TOTAL_TABS = 7;
         private const float PANEL_OFFSCREEN_RIGHT = -568f;
         private const float PANEL_ONSCREEN_RIGHT = 48f;
         private const float VISIBILITY_DISTANCE_THRESHOLD = 100f; // Distance from on-screen position to consider visible
@@ -44,15 +43,10 @@ namespace GameCore.UI.InGame
         private bool _visualTreeBound;
         private VisualElement _root;
         private VisualElement _characterSheetPanel;
-        private ScrollView _characterSheetScrollView;
-        private VisualElement[] _characterSheetTabs;
-        private Button[] _tabButtons;
-        private System.Action[] _tabButtonHandlers;
-        
         // Component references (SOLID - Single Responsibility)
         private UIAnimationController _animationController;
         private GameLogView _gameLogView;
-        private TabCarouselView _tabCarouselView;
+        private CharacterSheetTabsView _sheetTabs;
         private ButtonNavigationView _buttonNavigationView;
         
         // Animation state
@@ -75,6 +69,11 @@ namespace GameCore.UI.InGame
         #region Public Properties
 
         public VisualElement Root => _root;
+        private readonly SheetHelpView _sheetHelp = new SheetHelpView();
+        public void ResetInspectionDetails() => _sheetHelp.ResetForActor(_root);
+        private HudInput _hudInput;
+        private ControlTooltip _tooltip;
+        public bool IsFieldEditing => _hudInput?.CapturesKeyboard(Time.frameCount) == true;
 
         private System.Action _confirmInteraction, _cancelInteraction;
         public bool InteractionVisible => _root?.Q("interaction-panel")?.style.display.value == DisplayStyle.Flex;
@@ -147,20 +146,16 @@ namespace GameCore.UI.InGame
         /// Checks if the mouse is currently over any visible HUD panel (character sheet, game log,
         /// controls cheatsheet, turn banner, DM panels, etc.).
         /// </summary>
-        public bool IsMouseOverUI()
+        public bool IsMouseOverUI() =>
+            GetMouseScreenPosition() is Vector2 position && BlocksWorldAt(position);
+
+        public bool BlocksWorldAt(Vector2 screenPosition)
         {
-            if (_root == null)
-                return false;
-
-            Vector2? screenPosition = GetMouseScreenPosition();
-            if (!screenPosition.HasValue)
-                return false;
-
-            var panel = _root.panel;
+            var panel = _root?.panel;
             if (panel == null)
                 return false;
 
-            var pickedElement = panel.Pick(screenPosition.Value);
+            var pickedElement = panel.Pick(HudInput.PanelPosition(panel, screenPosition));
             if (pickedElement == null)
                 return false;
 
@@ -186,38 +181,12 @@ namespace GameCore.UI.InGame
             if (_root == null || _characterSheetPanel == null)
                 return false;
 
-            // Get mouse position in screen coordinates (needed for Panel.Pick)
-            Vector2? screenPosition = GetMouseScreenPosition();
-            if (!screenPosition.HasValue)
-                return false;
-
-            // Get the panel
+            var screenPosition = GetMouseScreenPosition();
             var panel = _root.panel;
-            if (panel == null)
-                return false;
+            if (!screenPosition.HasValue || panel == null) return false;
 
-            // Method 1: Use Panel.Pick to check if mouse is over the character sheet
-            // Panel.Pick uses screen coordinates directly
-            if (IsMouseOverPanelUsingPick(panel, screenPosition.Value))
-                return true;
-
-            // Method 2: Check if mouse position is within the character sheet panel's world bounds
-            // UI Toolkit worldBound is in panel space (top-left origin)
-            return IsMouseOverPanelUsingBounds(panelSpacePos: GetMousePositionInPanelSpace(screenPosition.Value));
-        }
-
-        /// <summary>
-        /// Gets the mouse position in panel space coordinates.
-        /// </summary>
-        private Vector2? GetMousePositionInPanelSpace(Vector2 screenPosition)
-        {
-            // Convert screen coordinates to panel space
-            // Panel space uses top-left origin, screen uses bottom-left
-            float screenHeight = Screen.height;
-            return new Vector2(
-                screenPosition.x,
-                screenHeight - screenPosition.y
-            );
+            var position = HudInput.PanelPosition(panel, screenPosition.Value);
+            return IsMouseOverPanelUsingPick(panel, position) || IsMouseOverPanelUsingBounds(position);
         }
 
         /// <summary>
@@ -238,9 +207,9 @@ namespace GameCore.UI.InGame
         /// <summary>
         /// Checks if mouse is over the character sheet panel using Panel.Pick method.
         /// </summary>
-        private bool IsMouseOverPanelUsingPick(IPanel panel, Vector2 screenPosition)
+        private bool IsMouseOverPanelUsingPick(IPanel panel, Vector2 panelPosition)
         {
-            var pickedElement = panel.Pick(screenPosition);
+            var pickedElement = panel.Pick(panelPosition);
             if (pickedElement == null)
                 return false;
 
@@ -428,6 +397,7 @@ namespace GameCore.UI.InGame
             ReleasePanelReloadSubscription();
 
             TeardownBoundVisualTree();
+            _sheetHelp.Close();
             _root = null;
             Hide();
         }
@@ -474,6 +444,10 @@ namespace GameCore.UI.InGame
         /// </summary>
         private void TeardownBoundVisualTree()
         {
+            _hudInput?.Dispose();
+            _hudInput = null;
+            _tooltip?.Dispose();
+            _tooltip = null;
             if (_animationController == null)
                 _animationController = GetComponent<UIAnimationController>();
             _animationController?.StopAllAnimations();
@@ -481,43 +455,15 @@ namespace GameCore.UI.InGame
 
             DetachMoveButton();
 
-            if (_tabButtons != null && _tabButtonHandlers != null)
-            {
-                for (int i = 0; i < _tabButtons.Length; i++)
-                {
-                    if (_tabButtons[i] != null && _tabButtonHandlers[i] != null)
-                    {
-                        try
-                        {
-                            _tabButtons[i].clicked -= _tabButtonHandlers[i];
-                        }
-                        catch
-                        {
-                            // Disposed or invalid after PanelRenderer tree swap.
-                        }
-                    }
-                }
-            }
-
-            try
-            {
-                _tabCarouselView?.Cleanup();
-            }
-            catch
-            {
-            }
-
-            _tabCarouselView = null;
+            _sheetTabs?.Dispose();
+            _sheetTabs = null;
             _buttonNavigationView = null;
             _characterSheetPanel = null;
-            _characterSheetScrollView = null;
-            _characterSheetTabs = null;
-            _tabButtons = null;
-            _tabButtonHandlers = null;
             _controlsCheatsheetPanel = null;
             _dmHudColumn = null;
             _dmControlsCheatsheetPanel = null;
             _gameLogPanel = null;
+            HideAttackResult();
             _encounterTurnLabel = null;
             _targetVisibilityState = null;
             _combatSectionView.Reset();
@@ -661,6 +607,8 @@ namespace GameCore.UI.InGame
             }
 
             _visualTreeBound = true;
+            _hudInput = new HudInput(_root);
+            _tooltip = new ControlTooltip(_root);
 
             // Configure root element for input
             _root.pickingMode = PickingMode.Position;
@@ -715,98 +663,20 @@ namespace GameCore.UI.InGame
                 }
             }
 
-            // Get the ScrollView for tab content
-            _characterSheetScrollView = _root.Q<ScrollView>("charsheet-tab-content");
+            _sheetTabs = new CharacterSheetTabsView(_root, index => TabClicked?.Invoke(index));
+            SheetAbilitiesView.Build(_root, code => AbilityScoreClicked?.Invoke(code), _sheetHelp);
 
-            // Find all character sheet tabs
-            _characterSheetTabs = new VisualElement[TOTAL_TABS]
-            {
-                _root.Q<VisualElement>("tab-overview-content"),
-                _root.Q<VisualElement>("tab-skills-content"),
-                _root.Q<VisualElement>("tab-actions-content"),
-                _root.Q<VisualElement>("tab-spells-content"),
-                _root.Q<VisualElement>("tab-inventory-content"),
-                _root.Q<VisualElement>("tab-features-content"),
-                _root.Q<VisualElement>("tab-rest-content")
-            };
+            _sheetHelp.BindSectionHints(_root);
+            SheetSkillsView.Build(_root, skill => SkillClicked?.Invoke(skill), _sheetHelp);
+            WireButtons("overview-skills", () => TabClicked?.Invoke(1));
 
-            // Wire up tab buttons
-            _tabButtons = new Button[TOTAL_TABS]
-            {
-                _root.Q<Button>("tab-overview"),
-                _root.Q<Button>("tab-skills"),
-                _root.Q<Button>("tab-actions"),
-                _root.Q<Button>("tab-spells"),
-                _root.Q<Button>("tab-inventory"),
-                _root.Q<Button>("tab-features"),
-                _root.Q<Button>("tab-rest")
-            };
-
-            _tabButtonHandlers = new System.Action[_tabButtons.Length];
-            for (int i = 0; i < _tabButtons.Length; i++)
-            {
-                int tabIndex = i; // Capture for closure
-                if (_tabButtons[i] != null)
-                {
-                    _tabButtons[i].pickingMode = PickingMode.Position; // Ensure tab buttons receive pointer events
-                    _tabButtonHandlers[i] = () => 
-                    {
-                        // Only trigger tab click if we're not dragging
-                        if (_tabCarouselView == null || !_tabCarouselView.IsDragging)
-                        {
-                            TabClicked?.Invoke(tabIndex);
-                        }
-                    };
-                    _tabButtons[i].clicked += _tabButtonHandlers[i];
-                }
-            }
-
-            // Wire up ability score buttons
-            WireAbilityButton("ability-str", "STR");
-            WireAbilityButton("ability-dex", "DEX");
-            WireAbilityButton("ability-con", "CON");
-            WireAbilityButton("ability-int", "INT");
-            WireAbilityButton("ability-wis", "WIS");
-            WireAbilityButton("ability-cha", "CHA");
-
-            // Wire up skill buttons
-            WireSkillButton("skill-acrobatics", "Acrobatics");
-            WireSkillButton("skill-animal-handling", "Animal Handling");
-            WireSkillButton("skill-arcana", "Arcana");
-            WireSkillButton("skill-athletics", "Athletics");
-            WireSkillButton("skill-deception", "Deception");
-            WireSkillButton("skill-history", "History");
-            WireSkillButton("skill-insight", "Insight");
-            WireSkillButton("skill-intimidation", "Intimidation");
-            WireSkillButton("skill-investigation", "Investigation");
-            WireSkillButton("skill-medicine", "Medicine");
-            WireSkillButton("skill-nature", "Nature");
-            WireSkillButton("skill-perception", "Perception");
-            WireSkillButton("skill-performance", "Performance");
-            WireSkillButton("skill-persuasion", "Persuasion");
-            WireSkillButton("skill-religion", "Religion");
-            WireSkillButton("skill-sleight-of-hand", "Sleight of Hand");
-            WireSkillButton("skill-stealth", "Stealth");
-            WireSkillButton("skill-survival", "Survival");
-
-            // Wire up action buttons
-            WireActionButton("action-attack", "Attack");
             WireButtons("cast-cure", () => CureRequested?.Invoke());
             WireButtons("cast-ally", () => AllyCureRequested?.Invoke());
             WireButtons("interaction-use", () => _confirmInteraction?.Invoke());
             WireButtons("interaction-cancel", () => _cancelInteraction?.Invoke());
-            WireActionButton("action-dash", "Dash");
-            WireActionButton("action-disengage", "Disengage");
-            WireActionButton("action-dodge", "Dodge");
-            WireActionButton("action-help", "Help");
-            WireActionButton("action-hide", "Hide");
-            WireActionButton("action-ready", "Ready");
-            WireActionButton("action-search", "Search");
-            WireActionButton("action-use-object", "Use Object");
-
-            // Wire up attack buttons
-            WireAttackButton("attack-longsword", "Longsword");
-            WireAttackButton("attack-shortbow", "Shortbow");
+            WireButtons("overview-actions", () => TabClicked?.Invoke(2));
+            WireButtons("ac-container", () => CharacterSheetHeaderView.ToggleArmor(_root));
+            SheetActionsView.Build(_root, action => ActionClicked?.Invoke(action), weapon => AttackClicked?.Invoke(weapon), _sheetHelp);
 
             // Wire up rest buttons
             WireButtons("short-rest-recharge", () => RestClicked?.Invoke(RestKind.ShortRest));
@@ -838,18 +708,6 @@ namespace GameCore.UI.InGame
             // Initialize component references (SOLID - Single Responsibility)
             // Must be called after tabs and buttons are initialized
             InitializeComponents();
-
-            // Initialize tab carousel view
-            _tabCarouselView = new TabCarouselView();
-            _tabCarouselView.Initialize(_root, _tabButtons);
-            _tabCarouselView.TabClicked += (tabIndex) => 
-            {
-                // Only trigger tab click if we're not dragging
-                if (!_tabCarouselView.IsDragging)
-                {
-                    TabClicked?.Invoke(tabIndex);
-                }
-            };
 
             // Ensure all buttons in the character sheet can receive pointer events
             EnablePickingOnAllButtons(_root);
@@ -891,7 +749,7 @@ namespace GameCore.UI.InGame
 
             // Initialize button navigation view
             _buttonNavigationView = new ButtonNavigationView();
-            _buttonNavigationView.Initialize(_root, _characterSheetTabs, _characterSheetScrollView, _tabButtons);
+            _buttonNavigationView.Initialize(_root, _sheetTabs);
         }
         #endregion
 
@@ -945,7 +803,8 @@ namespace GameCore.UI.InGame
         {
             return element is Button 
                 || element is Toggle 
-                || element is TextField 
+                || element is TextField
+                || element is IntegerField
                 || element is Slider
                 || element is ScrollView;
         }
@@ -1060,6 +919,7 @@ namespace GameCore.UI.InGame
 
         public void SetCharacterSheetVisible(bool isVisible)
         {
+            if (!isVisible) _tooltip?.Hide();
             if (_characterSheetPanel == null)
             {
                 Debug.LogWarning("InGameUIView: Character sheet panel is null!");
@@ -1110,15 +970,7 @@ namespace GameCore.UI.InGame
             {
                 _targetVisibilityState = false;
                 
-                // Clear keyboard selection when closing
-                if (_characterSheetTabs != null)
-                {
-                    for (int i = 0; i < _characterSheetTabs.Length; i++)
-                    {
-                        ClearButtonSelection(i);
-                    }
-                }
-                
+                if (_sheetTabs != null) ClearButtonSelection(_sheetTabs.ActiveIndex);
                 // Hide game log panel
                 _gameLogView?.SetVisible(false, PANEL_OFFSCREEN_RIGHT, PANEL_ONSCREEN_RIGHT);
                 
@@ -1181,56 +1033,10 @@ namespace GameCore.UI.InGame
 
         public void SetCharacterSheetTab(int tabIndex)
         {
-            if (_characterSheetTabs == null || _tabButtons == null)
-                return;
-
-            // Clear keyboard selection when changing tabs
-            for (int i = 0; i < _characterSheetTabs.Length; i++)
-            {
-                if (i != tabIndex && _characterSheetTabs[i] != null)
-                {
-                    ClearButtonSelection(i);
-                }
-            }
-
-            // Show/hide tab content
-            for (int i = 0; i < _characterSheetTabs.Length; i++)
-            {
-                if (_characterSheetTabs[i] != null)
-                {
-                    bool isActive = (i == tabIndex);
-                    
-                    // Use class-based approach for better editor preview support
-                    if (isActive)
-                    {
-                        _characterSheetTabs[i].AddToClassList("active");
-                        _characterSheetTabs[i].style.display = DisplayStyle.Flex;
-                        _characterSheetTabs[i].pickingMode = PickingMode.Position;
-                    }
-                    else
-                    {
-                        _characterSheetTabs[i].RemoveFromClassList("active");
-                        _characterSheetTabs[i].style.display = DisplayStyle.None;
-                        _characterSheetTabs[i].pickingMode = PickingMode.Ignore;
-                    }
-                    
-                    // Update tab button active state
-                    if (_tabButtons[i] != null)
-                    {
-                        if (isActive)
-                        {
-                            _tabButtons[i].AddToClassList("active");
-                        }
-                        else
-                        {
-                            _tabButtons[i].RemoveFromClassList("active");
-                        }
-                    }
-                }
-            }
-
-            // Ensure active tab is visible in carousel
-            _tabCarouselView?.EnsureTabVisible(tabIndex);
+            if (_sheetTabs == null || _sheetTabs.ActiveIndex == tabIndex) return;
+            _tooltip?.Hide();
+            ClearButtonSelection(_sheetTabs.ActiveIndex);
+            _sheetTabs.Show(tabIndex);
         }
         #endregion
 
@@ -1256,42 +1062,6 @@ namespace GameCore.UI.InGame
             }
         }
 
-        /// <summary>
-        /// Wires up an ability score button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireAbilityButton(string buttonName, string abilityName)
-        {
-            WireButtons(buttonName, () => AbilityScoreClicked?.Invoke(abilityName));
-        }
-
-        /// <summary>
-        /// Wires up a skill button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireSkillButton(string buttonName, string skillName)
-        {
-            WireButtons(buttonName, () => SkillClicked?.Invoke(skillName));
-        }
-
-        /// <summary>
-        /// Wires up an action button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireActionButton(string buttonName, string actionName)
-        {
-            WireButtons(buttonName, () => ActionClicked?.Invoke(actionName));
-        }
-
-        /// <summary>
-        /// Wires up an attack button click event.
-        /// Wires ALL buttons with this name across all tabs (not just the first one found).
-        /// </summary>
-        private void WireAttackButton(string buttonName, string attackName)
-        {
-            WireButtons(buttonName, () => AttackClicked?.Invoke(attackName));
-        }
-
         private Button _packAdd;
         private System.Action<string, int> _changeStack;
 
@@ -1307,7 +1077,7 @@ namespace GameCore.UI.InGame
             _changeStack?.Invoke(_root.Q<TextField>("pack-name").value, System.Math.Max(0, amount));
         }
 
-        public void BindInventory(ItemStack[] items, bool editable, bool saving, string message,
+        public void BindInventory(System.Collections.Generic.List<SheetItem> items, bool editable, bool saving, string message,
             System.Action<string, int> change, System.Action<string, bool> equip)
         {
             var add = _root?.Q<Button>("pack-add");
@@ -1321,37 +1091,13 @@ namespace GameCore.UI.InGame
             }
             _changeStack = change;
             bool armed = items != null && items.Any(item => item.CanEquip && item.equipped);
-            foreach (var attack in _root.Query<Button>("action-attack").ToList())
-                attack.text = armed ? "Attack · Longsword" : "Attack · Unarmed";
             _root.Q("pack-entry").SetEnabled(editable && !saving);
             _root.Q<Label>("pack-status").text = saving ? "Saving…" :
                 !string.IsNullOrEmpty(message) ? message : !editable ? "Read only" :
                 armed ? "Longsword equipped · 1d8 slashing + STR" :
                 "Add a Longsword to equip it for melee attacks.";
-            var list = _root.Q("pack-list");
-            var summary = _root.Q("pack-summary");
-            list.Clear();
-            summary.Clear();
-            if (items == null || items.Length == 0)
+            SheetInventoryView.Bind(_root, items, (row, item) =>
             {
-                foreach (var parent in new[] { list, summary })
-                {
-                    var empty = new Label("No carried items.");
-                    empty.AddToClassList("feature-detail");
-                    parent.Add(empty);
-                }
-                return;
-            }
-            foreach (var item in items)
-            {
-                var line = new Label($"{item.name}  × {item.quantity}" + (item.equipped ? " · Equipped" : "")) { enableRichText = false };
-                line.AddToClassList("pack-item");
-                summary.Add(line);
-                var row = new VisualElement();
-                row.AddToClassList("feature-pool");
-                var label = new Label(item.name) { enableRichText = false };
-                label.AddToClassList("pack-item");
-                row.Add(label);
                 if (item.CanEquip)
                 {
                     var toggle = new Button(() => equip(item.name, !item.equipped))
@@ -1359,17 +1105,13 @@ namespace GameCore.UI.InGame
                     toggle.SetEnabled(editable && !saving);
                     row.Add(toggle);
                 }
-                var count = new Label(item.quantity.ToString());
-                count.AddToClassList("pack-count");
-                row.Add(count);
                 var minus = new Button(() => change(item.name, -1)) { text = "−", name = "pack-minus" };
                 var plus = new Button(() => change(item.name, 1)) { text = "+", name = "pack-plus" };
                 minus.SetEnabled(editable && !saving);
                 plus.SetEnabled(editable && !saving && item.quantity < 999);
                 row.Add(minus);
                 row.Add(plus);
-                list.Add(row);
-            }
+            });
         }
 
         public void BindCureWounds(int maximum, int spent, int modifier, string blocked, bool wounded)
@@ -1392,50 +1134,38 @@ namespace GameCore.UI.InGame
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm)
         {
             if (_root == null) return;
+            void Request(LimitedFeature id, bool refund, int count) => FeatureClicked?.Invoke(id, refund, count);
+            bool offered = uses.Endurance == EnduranceState.Offered;
+            var death = _root.Q("charsheet-death-card");
+            death?.Q("use-endurance")?.RemoveFromHierarchy();
+            if (offered && death != null)
+            {
+                var use = new Button(() => Request(LimitedFeature.RelentlessEndurance, false, 1))
+                {
+                    name = "use-endurance", text = "Use Relentless Endurance · Stay at 1 HP"
+                };
+                use.AddToClassList("enc-button");
+                use.AddToClassList("enc-primary");
+                death.Insert(0, use);
+            }
+
+            var bonus = _root.Q("bonus-features");
+            if (bonus != null)
+            {
+                bonus.Clear();
+                foreach (var pool in pools)
+                    if (pool.Id is LimitedFeature.SecondWind or LimitedFeature.BardicInspiration or LimitedFeature.AdrenalineRush)
+                        bonus.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), canSpend, dm, Request));
+            }
             foreach (var list in _root.Query<VisualElement>("features-list").ToList())
             {
                 list.Clear();
                 foreach (var pool in pools)
                 {
-                    int spent = uses.Spent(pool.Id);
-                    int remaining = System.Math.Max(0, pool.Maximum - spent);
-                    var row = new VisualElement { name = $"pool-{pool.Id}" };
-                    row.AddToClassList("feature-pool");
-                    var info = new VisualElement();
-                    info.AddToClassList("feature-info");
-                    info.Add(new Label(pool.Name));
-                    var reset = pool.ShortRest ? "Short or long rest" : "Long rest";
-                    var detail = new Label($"{remaining} / {pool.Maximum}   ·   {reset}");
-                    detail.AddToClassList("feature-detail");
-                    info.Add(detail);
-                    row.Add(info);
-                    bool points = pool.Id == LimitedFeature.LayOnHands;
-                    int amount = 1;
-                    var spend = new Button(() => FeatureClicked?.Invoke(pool.Id, false, amount))
-                        { name = "spend", text = points ? "Spend" : dm ? "−1" : "Spend 1" };
-                    Button refund = dm ? new Button(() => FeatureClicked?.Invoke(pool.Id, true, amount))
-                        { name = "refund", text = points ? "Refund" : "+1" } : null;
-
-                    void UpdateButtons(int value)
-                    {
-                        amount = value;
-                        spend.SetEnabled(canSpend && value > 0 && value <= remaining);
-                        refund?.SetEnabled(value > 0 && value <= spent);
-                    }
-
-                    if (points)
-                    {
-                        var input = new IntegerField { name = "points", value = amount, tooltip = "Points to record" };
-                        input.style.width = 52;
-                        input.RegisterValueChangedCallback(evt => UpdateButtons(evt.newValue));
-                        row.Add(input);
-                    }
-                    UpdateButtons(amount);
-                    row.Add(spend);
-                    if (refund != null) row.Add(refund);
-                    list.Add(row);
+                    bool enabled = pool.Id == LimitedFeature.RelentlessEndurance ? offered : canSpend;
+                    list.Add(new FeaturePoolView(pool, uses.Spent(pool.Id), enabled, dm, Request));
                 }
-                var note = new Label(list.childCount == 0 ? "No tracked uses for this class." :
+                var note = new Label(list.childCount == 0 ? "No tracked uses for this character." :
                     "Track uses here. Resolve effects at the table.");
                 note.AddToClassList("feature-detail");
                 list.Add(note);
@@ -1481,6 +1211,7 @@ namespace GameCore.UI.InGame
         /// </summary>
         public void AddLogEntry(FormattedLogEntry entry)
         {
+            if (!string.IsNullOrEmpty(entry.CombatSummary)) ShowAttackResult(entry);
             _gameLogView?.AddLogEntry(entry);
         }
 
@@ -1573,21 +1304,7 @@ namespace GameCore.UI.InGame
         /// <param name="maxFeet">Maximum movement in feet</param>
         public void UpdateSpeedDisplay(int remainingFeet, int maxFeet)
         {
-            var speedLabel = _root?.Q<Label>("speed-value");
-            if (speedLabel != null)
-            {
-                speedLabel.text = $"{remainingFeet} / {maxFeet} ft";
-                
-                // Change color if movement is exhausted
-                if (remainingFeet <= 0)
-                {
-                    speedLabel.style.color = new StyleColor(new Color(0.8f, 0.2f, 0.2f)); // Red when exhausted
-                }
-                else
-                {
-                    speedLabel.style.color = StyleKeyword.Null; // Reset to default
-                }
-            }
+            CharacterSheetHeaderView.BindMovement(_root, remainingFeet, maxFeet);
         }
 
         /// <summary>
@@ -1640,6 +1357,35 @@ namespace GameCore.UI.InGame
         }
         #endregion
 
+        private IVisualElementScheduledItem _hideAttackResult;
+
+        public void SetAttackPromptVisible(bool visible)
+        {
+            var prompt = _root?.Q<Label>("attack-prompt");
+            if (prompt != null)
+                prompt.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (visible) HideAttackResult();
+        }
+
+        private void HideAttackResult()
+        {
+            _hideAttackResult?.Pause();
+            _hideAttackResult = null;
+            var notice = _root?.Q<Label>("attack-result");
+            if (notice != null) notice.style.display = DisplayStyle.None;
+        }
+
+        private void ShowAttackResult(FormattedLogEntry entry)
+        {
+            var notice = _root?.Q<Label>("attack-result");
+            if (notice == null) return;
+            HideAttackResult();
+            notice.text = entry.CombatSummary;
+            notice.EnableInClassList("combat-warning", entry.CssClass == "log-combat-blocked");
+            notice.style.display = DisplayStyle.Flex;
+            _hideAttackResult = notice.schedule.Execute(HideAttackResult).StartingIn(5000);
+        }
+
         #region Screen Bounds Helpers
 
         public void SetMoveButtonVisible(bool visible)
@@ -1654,12 +1400,12 @@ namespace GameCore.UI.InGame
         /// </summary>
         public bool EnsureReadyForSheetUpdate() => EnsureVisualTreeReadyForUpdate();
 
-        public void BindCombatSection(CharacterCombatState combat, int maxHp)
+        public void BindCombatSection(CharacterCombatState combat, int maxHp, ulong actorId)
         {
             if (!EnsureVisualTreeReadyForUpdate())
                 return;
 
-            _combatSectionView.Bind(combat, maxHp);
+            _combatSectionView.Bind(combat, maxHp, actorId);
         }
 
         private void WireCombatSectionEvents()

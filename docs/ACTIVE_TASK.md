@@ -3,6 +3,19 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## Character sheet integration
+
+Merged UI 25960ec with main 9ce1881 on codex/integrate-character-sheet-ui.
+The shared sheet inventory now drives loot, quick controls, Manage and equipped
+attack stats. Keep the main limits of 32 distinct stacks, 48 characters per name
+and 999 per stack. Other equipped gear is for manual adjudication.
+
+Unity 6000.7.0a6 compiled and passed 613/613 EditMode tests. Play Mode checks
+covered Main Menu and temporary Actions, Inventory and Spells previews. A style
+refresh recreated the temporary preview, which was rebound and checked again.
+Next, repeat the DM and five-client rehearsal on this merge, including loot,
+equipped attack, ally healing and reconnect. Earlier results below predate this merge.
+
 ## Standalone desktop targeting and party placement
 
 Playground had one spawn marker for five players. It now has five ordered

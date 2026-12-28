@@ -3,12 +3,15 @@ using System.Collections.Generic;
 
 namespace GameCore.PlayerData
 {
-    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands }
+    public enum LimitedFeature : byte { BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush, RelentlessEndurance }
+
+    public enum EnduranceState : byte { Ready, Offered, Spent }
 
     // Session counters store expenditure, so a change in maximum does not refill a pool.
     public struct FeatureUses : IEquatable<FeatureUses>
     {
-        public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands;
+        public byte BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands, Indomitable, AdrenalineRush;
+        public EnduranceState Endurance;
         public byte FirstLevelSlotsSpent;
 
         public int Spent(LimitedFeature feature) => feature switch
@@ -19,6 +22,9 @@ namespace GameCore.PlayerData
             LimitedFeature.SecondWind => SecondWind,
             LimitedFeature.ActionSurge => ActionSurge,
             LimitedFeature.LayOnHands => LayOnHands,
+            LimitedFeature.Indomitable => Indomitable,
+            LimitedFeature.AdrenalineRush => AdrenalineRush,
+            LimitedFeature.RelentlessEndurance => Endurance == EnduranceState.Spent ? 1 : 0,
             _ => 0
         };
 
@@ -30,19 +36,22 @@ namespace GameCore.PlayerData
                 case LimitedFeature.DivineSense: DivineSense = spent; break;
                 case LimitedFeature.ChannelDivinity: ChannelDivinity = spent; break;
                 case LimitedFeature.SecondWind: SecondWind = spent; break;
-                case LimitedFeature.LayOnHands: LayOnHands = spent; break;
                 case LimitedFeature.ActionSurge: ActionSurge = spent; break;
+                case LimitedFeature.LayOnHands: LayOnHands = spent; break;
+                case LimitedFeature.Indomitable: Indomitable = spent; break;
+                case LimitedFeature.AdrenalineRush: AdrenalineRush = spent; break;
             }
         }
 
         public bool Equals(FeatureUses other) => BardicInspiration == other.BardicInspiration &&
             DivineSense == other.DivineSense && ChannelDivinity == other.ChannelDivinity &&
             SecondWind == other.SecondWind && ActionSurge == other.ActionSurge && LayOnHands == other.LayOnHands &&
-            FirstLevelSlotsSpent == other.FirstLevelSlotsSpent;
+            FirstLevelSlotsSpent == other.FirstLevelSlotsSpent && Indomitable == other.Indomitable && AdrenalineRush == other.AdrenalineRush &&
+            Endurance == other.Endurance;
         public override bool Equals(object obj) => obj is FeatureUses other && Equals(other);
         public override int GetHashCode() =>
-            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind, ActionSurge, LayOnHands,
-                FirstLevelSlotsSpent);
+            HashCode.Combine(BardicInspiration, DivineSense, ChannelDivinity, SecondWind,
+                ActionSurge, LayOnHands, Indomitable, HashCode.Combine(AdrenalineRush, Endurance, FirstLevelSlotsSpent));
     }
 
     public readonly struct FeaturePool
@@ -63,11 +72,16 @@ namespace GameCore.PlayerData
 
     public static class FeatureUseRules
     {
-        // Only use total level for single-class sheets. Multiclass sheets do not
-        // yet provide a reliable class-level breakdown.
         public static IEnumerable<FeaturePool> Pools(DnD5eCharacterData sheet)
         {
             if (sheet == null || sheet.level < 1 || sheet.level > 20) yield break;
+            if (HasOrcTraits(sheet))
+            {
+                yield return new FeaturePool(LimitedFeature.AdrenalineRush, "Adrenaline Rush", sheet.proficiencyBonus, false);
+                yield return new FeaturePool(LimitedFeature.RelentlessEndurance, "Relentless Endurance", 1, false);
+            }
+
+            // Only single-class sheets provide a reliable class level.
             switch (sheet.characterClass?.Trim().ToLowerInvariant())
             {
                 case "bard":
@@ -85,22 +99,48 @@ namespace GameCore.PlayerData
                     yield return new FeaturePool(LimitedFeature.SecondWind, "Second Wind", 1, true);
                     if (sheet.level >= 2)
                         yield return new FeaturePool(LimitedFeature.ActionSurge, "Action Surge", sheet.level >= 17 ? 2 : 1, true);
+                    if (sheet.level >= 9)
+                        yield return new FeaturePool(LimitedFeature.Indomitable, "Indomitable",
+                            sheet.level >= 17 ? 3 : sheet.level >= 13 ? 2 : 1, false);
                     break;
             }
+        }
+
+        internal static bool HasOrcTraits(DnD5eCharacterData sheet) =>
+            sheet?.raceId == "race.orc" && sheet.level >= 1 && sheet.level <= 20;
+
+        // This choice belongs to the hit, including hits outside the owner's turn.
+        private static CharacterCombatState ResolveEndurance(CharacterCombatState state,
+            DnD5eCharacterData sheet, bool refund, bool isDm)
+        {
+            if (!HasOrcTraits(sheet)) return state;
+            if (refund)
+            {
+                if (isDm && state.Features.Endurance == EnduranceState.Spent)
+                    state.Features.Endurance = EnduranceState.Ready;
+                return state;
+            }
+            if (state.Features.Endurance != EnduranceState.Offered || state.CurrentHitPoints != 0 ||
+                state.DeathSaveFailures != 0 || state.DeathSaveSuccesses != 0) return state;
+            state.Features.Endurance = EnduranceState.Spent;
+            state.CurrentHitPoints = 1;
+            return state;
         }
 
         public static CharacterCombatState Record(CharacterCombatState state, DnD5eCharacterData sheet,
             LimitedFeature feature, bool refund, bool isDm, bool onTurn, int amount = 1)
         {
-            if (amount <= 0 || (amount != 1 && feature != LimitedFeature.LayOnHands)) return state;
+            if (amount < 1 || (feature != LimitedFeature.LayOnHands && amount != 1)) return state;
+            if (feature == LimitedFeature.RelentlessEndurance)
+                return ResolveEndurance(state, sheet, refund, isDm);
             // A DM can reconcile the ledger even after an off-turn reaction or knockout.
             if (!isDm && (refund || !onTurn || !CharacterCombatStateRules.CanMoveAndAct(state))) return state;
             foreach (var pool in Pools(sheet))
             {
                 if (pool.Id != feature) continue;
                 int spent = state.Features.Spent(feature);
-                if (refund ? amount <= spent : amount <= pool.Maximum - spent)
-                    state.Features.Set(feature, (byte)(spent + (refund ? -amount : amount)));
+                if (amount <= (refund ? spent : pool.Maximum - spent))
+                    state.Features.Set(feature, (byte)(refund ? spent - amount : spent + amount));
                 break;
             }
             return state;

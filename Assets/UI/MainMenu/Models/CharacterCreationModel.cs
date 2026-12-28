@@ -78,6 +78,19 @@ namespace GameCore.UI.MainMenu
         public bool IsManualMode; // When true, pool slots are editable and can be -1 (empty)
         public string SelectedScoreMethod; // "Roll", "StandardArray", "Manual", "PointBuy", or ""
         public bool AbilityScoresLocked; // When true, pool and method buttons are hidden; only final ability scores shown
+        public int AssignedScoreCount
+        {
+            get
+            {
+                if (AbilityScores == null || AbilityScores.Length != 6) return 0;
+                int count = 0;
+                foreach (int score in AbilityScores)
+                    if (score >= CharacterCreationModel.MinManualAbilityEntryScore &&
+                        score <= CharacterCreationModel.MaxManualAbilityEntryScore)
+                        count++;
+                return count;
+            }
+        }
         public Dictionary<string, string> SelectedRaceAbilityChoices; // choice id -> ability code
         public Dictionary<string, string> SelectedRaceChoices; // non-ASI race choice id -> selected option
         public Dictionary<string, string> SelectedBackgroundChoices;
@@ -258,7 +271,7 @@ namespace GameCore.UI.MainMenu
         /// </summary>
         public void SetAbilityScoresLocked(bool locked)
         {
-            if (State.AbilityScoresLocked == locked)
+            if (State.AbilityScoresLocked == locked || (locked && State.AssignedScoreCount != 6))
                 return;
 
             State = new CharacterCreationState
@@ -286,6 +299,7 @@ namespace GameCore.UI.MainMenu
 
         public void SetSelectedScoreMethod(string method)
         {
+            if (State.AbilityScoresLocked) return;
             string value = method ?? string.Empty;
             if (State.SelectedScoreMethod == value)
                 return;
@@ -653,6 +667,7 @@ namespace GameCore.UI.MainMenu
 
         public void SetAbilityScore(int index, int value)
         {
+            if (State.AbilityScoresLocked) return;
             if (index < 0 || index >= State.AbilityScores.Length)
                 return;
 
@@ -690,6 +705,7 @@ namespace GameCore.UI.MainMenu
 
         public void SetAbilityScores(int[] scores)
         {
+            if (State.AbilityScoresLocked) return;
             if (scores == null || scores.Length != 6)
                 return;
 
@@ -738,6 +754,7 @@ namespace GameCore.UI.MainMenu
         /// <param name="droppedIndices">For Roll option: which die index (0-3) was dropped per slot. Null when no breakdown.</param>
         public void SetRolledScores(int[] rolledScores, bool isManualMode = false, int[][] diceBreakdown = null, int[] droppedIndices = null)
         {
+            if (State.AbilityScoresLocked) return;
             if (rolledScores == null || rolledScores.Length != 6)
                 return;
 
@@ -779,6 +796,7 @@ namespace GameCore.UI.MainMenu
         /// </summary>
         public void SetManualAbilityEntry(int abilityIndex, int value)
         {
+            if (State.AbilityScoresLocked) return;
             if (State.SelectedScoreMethod != "Manual" || !State.IsManualMode ||
                 abilityIndex < 0 || abilityIndex >= 6 || State.AbilityScores == null)
                 return;
@@ -820,6 +838,7 @@ namespace GameCore.UI.MainMenu
         /// </summary>
         public void SetRolledScoreAt(int index, int value)
         {
+            if (State.AbilityScoresLocked) return;
             if (!State.IsManualMode || State.RolledScores == null || index < 0 || index >= 6)
                 return;
             int clamped = value < 0 ? -1 : Mathf.Clamp(value, MinManualAbilityEntryScore, MaxManualAbilityEntryScore);
@@ -870,6 +889,7 @@ namespace GameCore.UI.MainMenu
         /// </summary>
         public void AssignRolledScoreToAbility(int rolledScoreIndex, int abilityIndex)
         {
+            if (State.AbilityScoresLocked) return;
             if (State.RolledScores == null || rolledScoreIndex < 0 || rolledScoreIndex >= 6 || 
                 abilityIndex < 0 || abilityIndex >= 6)
                 return;
@@ -941,6 +961,7 @@ namespace GameCore.UI.MainMenu
         /// </summary>
         public void SetPointBuyAbilityScore(int abilityIndex, int newScore)
         {
+            if (State.AbilityScoresLocked) return;
             if (State.SelectedScoreMethod != "PointBuy" || abilityIndex < 0 || abilityIndex >= 6)
                 return;
             int clamped = Mathf.Clamp(newScore, PointBuyCostTable.MinScore, PointBuyCostTable.MaxScore);
@@ -993,6 +1014,7 @@ namespace GameCore.UI.MainMenu
         /// </summary>
         public void UnassignAbilityScore(int abilityIndex)
         {
+            if (State.AbilityScoresLocked) return;
             if (abilityIndex < 0 || abilityIndex >= 6)
                 return;
 

@@ -8,384 +8,294 @@
             <ui:Button name="interaction-cancel" class="action-button" text="Close" />
         </ui:VisualElement>
         <!-- Controls cheat sheet - anchored top-left -->
-        <ui:VisualElement name="controls-cheatsheet-panel" class="controls-cheatsheet-panel diegetic-panel">
-            <ui:VisualElement name="controls-cheatsheet-header" class="diegetic-panel-header">
-                <ui:Label text="Controls" class="diegetic-panel-title" />
+        <ui:VisualElement name="controls-cheatsheet-panel" class="controls-cheatsheet-panel enc-panel">
+            <ui:VisualElement class="hud-vitals">
+                <ui:Label name="hud-name" class="hud-title enc-help" text="Character" />
+                <ui:VisualElement class="hud-line">
+                    <ui:Label name="hud-hp" text="HP —" />
+                    <ui:Label name="hud-temp" class="hud-temp" />
+                </ui:VisualElement>
+                <ui:VisualElement class="health-track">
+                    <ui:VisualElement name="hud-hp-fill" class="health-fill" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-line">
+                    <ui:Label name="hud-ac" text="AC —" />
+                    <ui:Label name="hud-movement" />
+                </ui:VisualElement>
+                <ui:Label text="Tab   Character sheet" class="hud-shortcut" />
             </ui:VisualElement>
-            <ui:VisualElement name="controls-cheatsheet-content" class="controls-cheatsheet-content">
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Move" class="controls-cheatsheet-action" />
-                    <ui:Label text="WASD / Arrows" class="controls-cheatsheet-binding" />
+            <ui:Foldout name="controls-cheatsheet-header" class="hud-foldout" text="Controls" value="false">
+                <ui:VisualElement name="controls-cheatsheet-content" class="controls-cheatsheet-content">
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Move" class="controls-cheatsheet-action" />
+                        <ui:Label text="WASD / Arrows" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Look" class="controls-cheatsheet-action" />
+                        <ui:Label text="Mouse" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Jump" class="controls-cheatsheet-action" />
+                        <ui:Label text="Space" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Sprint" class="controls-cheatsheet-action" />
+                        <ui:Label text="Shift" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Perspective" class="controls-cheatsheet-action" />
+                        <ui:Label text="V" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Encounter Mode" class="controls-cheatsheet-action" />
+                        <ui:Label text="E" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Character Sheet" class="controls-cheatsheet-action" />
+                        <ui:Label text="Tab" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Select Cell" class="controls-cheatsheet-action" />
+                        <ui:Label text="Left Click" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Elevation" class="controls-cheatsheet-action" />
+                        <ui:Label text="Scroll" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Look" class="controls-cheatsheet-action" />
-                    <ui:Label text="Mouse" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Jump" class="controls-cheatsheet-action" />
-                    <ui:Label text="Space" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Sprint" class="controls-cheatsheet-action" />
-                    <ui:Label text="Shift" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Perspective" class="controls-cheatsheet-action" />
-                    <ui:Label text="V" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Encounter Mode" class="controls-cheatsheet-action" />
-                    <ui:Label text="E" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Character Sheet" class="controls-cheatsheet-action" />
-                    <ui:Label text="Tab" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Select Cell" class="controls-cheatsheet-action" />
-                    <ui:Label text="Left Click" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Elevation" class="controls-cheatsheet-action" />
-                    <ui:Label text="Scroll" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-            </ui:VisualElement>
+            </ui:Foldout>
         </ui:VisualElement>
 
         <!-- DM HUD column: players/encounter panel stacked above DM controls cheatsheet -->
         <ui:VisualElement name="dm-hud-column" class="dm-hud-column">
-        <ui:VisualElement name="dm-panel" class="dm-panel diegetic-panel">
-            <ui:VisualElement name="dm-panel-header" class="diegetic-panel-header">
-                <ui:Label text="Players" class="diegetic-panel-title" />
+        <ui:VisualElement name="dm-panel" class="dm-panel enc-panel">
+            <ui:VisualElement name="dm-panel-header" class="hud-line">
+                <ui:Label text="Encounter roster" class="hud-title" />
+                <ui:Label text="DM" class="hud-role" />
+            </ui:VisualElement>
+            <ui:VisualElement class="dm-filters">
+                <ui:Button name="dm-all" text="All" class="enc-button" />
+                <ui:Button name="dm-players" text="Players" class="enc-button" />
+                <ui:Button name="dm-enemies" text="Enemies" class="enc-button" />
             </ui:VisualElement>
             <ui:ScrollView name="dm-player-list-scroll" class="dm-player-list-scroll">
                 <ui:VisualElement name="dm-player-list" class="dm-player-list" />
             </ui:ScrollView>
+            <ui:Button name="dm-spectate-button" text="Player View" class="dm-spectate-button enc-button" />
+            <ui:VisualElement class="dm-filters">
+                <ui:Button name="dm-combat-menu" text="Turn controls" class="enc-button" />
+                <ui:Button name="dm-tools-menu" text="Enemy tools" class="enc-button" />
+            </ui:VisualElement>
             <ui:VisualElement name="dm-encounter-controls" class="dm-encounter-controls">
-                <ui:Label text="Encounter" class="dm-encounter-title" />
+                <ui:Label name="dm-phase" text="Exploration" class="dm-encounter-title" />
+                <ui:Button name="dm-inspect-turn" class="enc-button enc-help" />
                 <ui:VisualElement class="dm-encounter-buttons">
-                    <ui:Button name="dm-start-encounter-button" text="Start" class="dm-encounter-button diegetic-button" />
-                    <ui:Button name="dm-end-encounter-button" text="End" class="dm-encounter-button diegetic-button" />
-                    <ui:Button name="dm-next-turn-button" text="Next Turn" class="dm-encounter-button diegetic-button" />
+                    <ui:Button name="dm-start-encounter-button" text="Start" class="dm-encounter-button enc-button" />
+                    <ui:Button name="dm-end-encounter-button" text="End" class="dm-encounter-button enc-button" />
+                    <ui:Button name="dm-next-turn-button" text="Next Turn" class="dm-encounter-button enc-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Button name="dm-spectate-button" text="Player View" class="dm-spectate-button diegetic-button" />
+            <ui:ScrollView name="dm-enemy-scroll" class="dm-enemy-scroll" style="display: none;" />
         </ui:VisualElement>
 
         <!-- DM controls cheat sheet - host/DM only at runtime -->
-        <ui:VisualElement name="dm-controls-cheatsheet-panel" class="dm-controls-cheatsheet-panel diegetic-panel">
-            <ui:VisualElement name="dm-controls-cheatsheet-header" class="diegetic-panel-header">
-                <ui:Label text="DM Controls" class="diegetic-panel-title" />
-            </ui:VisualElement>
-            <ui:VisualElement name="dm-controls-cheatsheet-content" class="controls-cheatsheet-content">
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Pan" class="controls-cheatsheet-action" />
-                    <ui:Label text="Middle Mouse" class="controls-cheatsheet-binding" />
+        <ui:VisualElement name="dm-controls-cheatsheet-panel" class="dm-controls-cheatsheet-panel enc-panel">
+            <ui:Foldout name="dm-controls-cheatsheet-header" class="hud-foldout" text="DM controls" value="false">
+                <ui:VisualElement name="dm-controls-cheatsheet-content" class="controls-cheatsheet-content">
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Pan" class="controls-cheatsheet-action" />
+                        <ui:Label text="Middle Mouse" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Orbit" class="controls-cheatsheet-action" />
+                        <ui:Label text="Alt + LMB" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Zoom" class="controls-cheatsheet-action" />
+                        <ui:Label text="Scroll / Alt+RMB" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Fly" class="controls-cheatsheet-action" />
+                        <ui:Label text="RMB + WASD" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Up / Down" class="controls-cheatsheet-action" />
+                        <ui:Label text="Q / E" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Walk" class="controls-cheatsheet-action" />
+                        <ui:Label text="Arrow Keys" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Fast" class="controls-cheatsheet-action" />
+                        <ui:Label text="Shift" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Player Sheet" class="controls-cheatsheet-action" />
+                        <ui:Label text="Select Player / Tab" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Player View" class="controls-cheatsheet-action" />
+                        <ui:Label text="V / DM Panel Button" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="controls-cheatsheet-row">
+                        <ui:Label text="Encounter" class="controls-cheatsheet-action" />
+                        <ui:Label text="DM Panel Buttons" class="controls-cheatsheet-binding" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Orbit" class="controls-cheatsheet-action" />
-                    <ui:Label text="Alt + LMB" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Zoom" class="controls-cheatsheet-action" />
-                    <ui:Label text="Scroll / Alt+RMB" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Fly" class="controls-cheatsheet-action" />
-                    <ui:Label text="RMB + WASD" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Up / Down" class="controls-cheatsheet-action" />
-                    <ui:Label text="Q / E" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Walk" class="controls-cheatsheet-action" />
-                    <ui:Label text="Arrow Keys" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Fast" class="controls-cheatsheet-action" />
-                    <ui:Label text="Shift" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Player Sheet" class="controls-cheatsheet-action" />
-                    <ui:Label text="Select Player / Tab" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Player View" class="controls-cheatsheet-action" />
-                    <ui:Label text="V / DM Panel Button" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-                <ui:VisualElement class="controls-cheatsheet-row">
-                    <ui:Label text="Encounter" class="controls-cheatsheet-action" />
-                    <ui:Label text="DM Panel Buttons" class="controls-cheatsheet-binding" />
-                </ui:VisualElement>
-            </ui:VisualElement>
+            </ui:Foldout>
         </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- Turn indicator - visible during networked encounters -->
+        <ui:VisualElement class="combat-feedback" picking-mode="Ignore">
+            <ui:Label name="attack-prompt" text="Choose a target   ·   Esc to cancel" class="combat-notice" picking-mode="Ignore" />
+            <ui:Label name="attack-result" class="combat-notice" picking-mode="Ignore" enable-rich-text="false" />
+        </ui:VisualElement>
         <ui:Label name="encounter-turn-label" text="" class="encounter-turn-label" />
 
         <!-- Character sheet panel; initially hidden by InGameUIView -->
-        <ui:VisualElement name="character-sheet-panel" class="charsheet-panel diegetic-panel">
-            <!-- Persistent Header Bar -->
-            <ui:VisualElement name="charsheet-header" class="charsheet-header diegetic-panel-header">
-                <!-- Left: Portrait and Basic Info -->
-                <ui:VisualElement name="header-left" class="header-left">
-                    <ui:Button name="portrait-button" class="portrait-button">
-                        <ui:VisualElement name="portrait-image" class="portrait-image" />
-                    </ui:Button>
+        <ui:VisualElement name="character-sheet-panel" class="charsheet-panel diegetic-panel enc-panel">
+            <!-- Persistent character summary -->
+            <ui:VisualElement name="charsheet-header" class="charsheet-header">
+                <ui:VisualElement name="header-left" class="header-row">
+                    <ui:Label name="portrait-initials" class="portrait-initials" text="—" />
                     <ui:VisualElement name="header-info" class="header-info">
-                        <ui:Label name="character-name" text="" class="header-name" />
-                        <ui:Label name="character-details" text="—" class="header-details" />
+                        <ui:Label name="character-name" class="header-name enc-help" text="—" />
+                        <ui:Label name="character-details" class="header-details enc-help" text="—" />
+                    </ui:VisualElement>
+                    <ui:Button name="portrait-button" class="enc-button enc-help" text="Edit" />
+                </ui:VisualElement>
+                <ui:Label name="breath-reference" class="breath-reference" style="display: none;" />
+                <ui:VisualElement name="header-center" class="header-row header-health">
+                    <ui:VisualElement name="hp-container" class="health-group">
+                        <ui:VisualElement class="header-row health-heading">
+                            <ui:Label text="Hit points" class="stat-label" />
+                            <ui:Label name="hp-value" text="— / —" class="stat-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="health-track">
+                            <ui:VisualElement name="hp-fill" class="health-fill" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="temp-hp-container" class="health-group temporary-health">
+                        <ui:VisualElement class="header-row health-heading">
+                            <ui:Label text="Temp HP" class="stat-label" />
+                            <ui:Label name="temp-hp-value" text="0" class="stat-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="health-track enc-help" tooltip="Temporary HP shown relative to maximum HP.">
+                            <ui:VisualElement name="temp-hp-fill" class="health-fill" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
-
-                <!-- Center: Combat Stats -->
-                <ui:VisualElement name="header-center" class="header-center">
-                    <ui:VisualElement name="hp-container" class="stat-container charsheet-hp-container">
-                        <ui:Label text="HP" class="stat-label" />
-                        <ui:Label name="hp-value" text="— / —" class="stat-value hp-value" />
-                        <ui:VisualElement class="charsheet-combat-controls">
-                            <ui:Button name="hp-minus-five" text="-5" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                            <ui:Button name="hp-minus-one" text="-1" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                            <ui:Button name="hp-plus-one" text="+1" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                            <ui:Button name="hp-plus-five" text="+5" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="temp-hp-container" class="stat-container charsheet-temp-hp-container">
-                        <ui:Label text="Temp HP" class="stat-label" />
-                        <ui:Label name="temp-hp-value" text="0" class="stat-value" />
-                        <ui:VisualElement class="charsheet-combat-controls">
-                            <ui:Button name="temp-hp-minus-one" text="-1" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                            <ui:Button name="temp-hp-plus-one" text="+1" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="ac-container" class="stat-container">
-                        <ui:Label text="AC" class="stat-label" />
-                        <ui:Label name="ac-value" text="—" class="stat-value" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="initiative-container" class="stat-container">
-                        <ui:Label text="Init" class="stat-label" />
+                <ui:VisualElement class="header-row health-actions">
+                    <ui:TextField name="hp-amount" class="enc-number enc-help" tooltip="Enter a positive whole number of hit points." />
+                    <ui:Button name="hp-damage" text="Damage" class="enc-button" tooltip="Damage uses temporary hit points first." />
+                    <ui:Button name="hp-heal" text="Heal" class="enc-button" />
+                    <ui:Button name="temp-hp-add" text="Add temp" class="enc-button" tooltip="Add temporary hit points." />
+                    <ui:Button name="temp-hp-remove" text="Remove temp" class="enc-button" tooltip="Remove temporary hit points only." />
+                </ui:VisualElement>
+                <ui:VisualElement class="header-row header-stats">
+                    <ui:Button name="ac-container" class="header-row enc-button" tooltip="Armor Class details">
+                        <ui:Label text="AC" class="stat-label" picking-mode="Ignore" />
+                        <ui:Label name="ac-value" text="—" class="stat-value" picking-mode="Ignore" />
+                        <ui:Label name="ac-indicator" text="+" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:VisualElement name="initiative-container" class="header-row stat-container">
+                        <ui:Label text="Initiative" class="stat-label" />
                         <ui:Label name="initiative-value" text="—" class="stat-value" />
                     </ui:VisualElement>
-                    <ui:VisualElement name="speed-container" class="stat-container">
+                    <ui:VisualElement name="speed-container" class="header-row stat-container">
                         <ui:Label text="Speed" class="stat-label" />
                         <ui:Label name="speed-value" text="— / — ft" class="stat-value" />
-                        <ui:Button name="move-button" class="move-button" text="Move" />
                     </ui:VisualElement>
+                    <ui:Button name="move-button" class="enc-button" text="Move" />
+                </ui:VisualElement>
+                <ui:VisualElement name="ac-detail" class="enc-card" style="display: none;">
+                    <ui:VisualElement class="header-row ac-line">
+                        <ui:Label text="Armor Class" class="overview-title" />
+                        <ui:Label name="ac-total" class="overview-title" />
+                    </ui:VisualElement>
+                    <ui:Label text="An attack usually hits if its total reaches your AC." class="action-hint" />
+                    <ui:VisualElement class="header-row ac-line">
+                        <ui:Label text="Unarmored reference" />
+                        <ui:Label name="ac-reference" />
+                    </ui:VisualElement>
+                    <ui:Label name="ac-note" class="action-description" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- Tab Navigation Carousel -->
-            <ui:VisualElement name="charsheet-tabs-container" class="charsheet-tabs-container">
-                <ui:Button name="tab-nav-left" class="tab-nav-button" text="‹" />
-                <ui:VisualElement name="charsheet-tabs-wrapper" class="charsheet-tabs-wrapper">
-                    <ui:VisualElement name="charsheet-tabs" class="charsheet-tabs">
-                        <ui:Button name="tab-overview" class="charsheet-tab active" text="Overview" />
-                        <ui:Button name="tab-skills" class="charsheet-tab" text="Skills" />
-                        <ui:Button name="tab-actions" class="charsheet-tab" text="Actions" />
-                        <ui:Button name="tab-spells" class="charsheet-tab" text="Spells" />
-                        <ui:Button name="tab-inventory" class="charsheet-tab" text="Inventory" />
-                        <ui:Button name="tab-features" class="charsheet-tab" text="Features" />
-                        <ui:Button name="tab-rest" class="charsheet-tab" text="Rest" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:Button name="tab-nav-right" class="tab-nav-button" text="›" />
+            <!-- Keep DOM order aligned with InGameUIState.CharacterSheetTabIndex. -->
+            <ui:VisualElement name="charsheet-tabs" class="charsheet-tabs">
+                <ui:Button name="tab-overview" class="charsheet-tab enc-help active" text="Overview" />
+                <ui:Button name="tab-skills" class="charsheet-tab enc-help" text="Skills" />
+                <ui:Button name="tab-actions" class="charsheet-tab enc-help" text="Actions" />
+                <ui:Button name="tab-spells" class="charsheet-tab enc-help" text="Spells" />
+                <ui:Button name="tab-inventory" class="charsheet-tab enc-help" text="Inventory" />
+                <ui:Button name="tab-features" class="charsheet-tab enc-help" text="Features" />
+                <ui:Button name="tab-rest" class="charsheet-tab enc-help" text="Rest" />
             </ui:VisualElement>
 
-            <!-- Tab Content Container - Single ScrollView for all content -->
-            <ui:ScrollView name="charsheet-tab-content" class="charsheet-tab-content">
+            <ui:VisualElement name="charsheet-tab-content" class="charsheet-tab-content">
                 <!-- TAB 0: Overview - All Content Combined -->
-                <ui:VisualElement name="tab-overview-content" class="charsheet-tab-panel active">
-                    <!-- Combat Status -->
-                    <ui:Label text="Combat Status" class="section-title" />
+                <ui:ScrollView name="tab-overview-content" class="charsheet-tab-panel active">
                     <ui:VisualElement name="charsheet-combat-status" class="charsheet-combat-status">
-                        <ui:VisualElement class="charsheet-combat-section">
-                            <ui:Label text="Death Saves" class="charsheet-combat-section-title" />
-                            <ui:Label name="charsheet-life-status" text="Conscious" class="charsheet-combat-section-title" />
-                            <ui:Button name="charsheet-death-roll" text="Roll Death Save" tooltip="Roll when due at the start of your turn. The host rolls the d20; pips remain editable for corrections." class="diegetic-button diegetic-button-compact" />
-                            <ui:Button name="charsheet-stabilize" text="Mark Stable" tooltip="Apply after successful stabilization has been adjudicated." class="diegetic-button diegetic-button-compact" />
-                            <ui:Button name="charsheet-revive" text="DM: Revive at 1 HP" tooltip="Apply an adjudicated revival. Does not cast a spell or spend resources." class="diegetic-button diegetic-button-compact" />
-                            <ui:VisualElement class="charsheet-death-save-row">
-                                <ui:Label text="S" class="charsheet-death-save-label" />
-                                <ui:VisualElement name="charsheet-death-successes" class="charsheet-death-save-pips" />
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Combat status" class="overview-title" />
+                            <ui:Label name="charsheet-life-status" text="Conscious" class="overview-life" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="charsheet-death-card" class="enc-card" style="display: none;">
+                            <ui:VisualElement class="overview-row">
+                                <ui:Label text="Death saves" class="overview-title" />
+                                <ui:Button name="charsheet-death-reset" text="Reset saves" tooltip="Clear both death save tracks." class="enc-button enc-help" />
                             </ui:VisualElement>
-                            <ui:VisualElement class="charsheet-death-save-row">
-                                <ui:Label text="F" class="charsheet-death-save-label" />
+                            <ui:VisualElement class="overview-row save-tracks">
+                                <ui:Label text="Successes" />
+                                <ui:VisualElement name="charsheet-death-successes" class="charsheet-death-save-pips" />
+                                <ui:Label text="Failures" />
                                 <ui:VisualElement name="charsheet-death-failures" class="charsheet-death-save-pips" />
                             </ui:VisualElement>
-                            <ui:Button name="charsheet-death-reset" text="Reset Death Saves" class="charsheet-combat-reset-button diegetic-button diegetic-button-compact" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="charsheet-combat-section">
-                            <ui:Label text="Conditions" class="charsheet-combat-section-title" />
-                            <ui:VisualElement name="charsheet-condition-grid" class="charsheet-condition-grid" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="charsheet-combat-section charsheet-combat-status-row">
-                            <ui:Toggle name="charsheet-inspiration-toggle" label="Inspiration" class="charsheet-inspiration-toggle" />
-                            <ui:VisualElement class="charsheet-exhaustion">
-                                <ui:Label text="Exhaustion" class="charsheet-combat-section-title" />
-                                <ui:VisualElement class="charsheet-combat-controls">
-                                    <ui:Button name="charsheet-exhaustion-minus" text="-" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                                    <ui:Label name="charsheet-exhaustion-value" text="0" class="charsheet-exhaustion-value" />
-                                    <ui:Button name="charsheet-exhaustion-plus" text="+" class="charsheet-combat-button diegetic-button diegetic-button-compact" />
-                                </ui:VisualElement>
+                            <ui:VisualElement class="overview-row save-actions">
+                                <ui:Button name="charsheet-death-roll" text="Roll death save" tooltip="The host rolls the d20 when a save is due. Select pips to correct the result." class="enc-button enc-help" />
+                                <ui:Button name="charsheet-stabilize" text="Mark stable" tooltip="Apply after successful stabilization has been adjudicated." class="enc-button enc-help" />
+                                <ui:Button name="charsheet-revive" text="Revive at 1 HP" tooltip="DM only. Apply an adjudicated revival without spending resources." class="enc-button enc-help" />
                             </ui:VisualElement>
                         </ui:VisualElement>
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Conditions" class="overview-title" />
+                            <ui:Label name="charsheet-condition-summary" text="None active" class="overview-caption condition-summary" />
+                            <ui:Button name="charsheet-condition-manage" text="Manage" class="enc-button condition-manage" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="charsheet-condition-grid" class="charsheet-condition-grid" style="display: none;" />
+                        <ui:VisualElement class="enc-card overview-row overview-resources">
+                            <ui:Toggle name="charsheet-inspiration-toggle" text="Inspiration" tooltip="Track whether you have inspiration." class="charsheet-inspiration-toggle enc-help" />
+                            <ui:Label text="Exhaustion" />
+                            <ui:Button name="charsheet-exhaustion-minus" text="−" tooltip="Remove one level of exhaustion." class="enc-button enc-help" />
+                            <ui:Label name="charsheet-exhaustion-value" text="0" class="charsheet-exhaustion-value" />
+                            <ui:Button name="charsheet-exhaustion-plus" text="+" tooltip="Add one level of exhaustion." class="enc-button enc-help" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <!-- Ability Scores -->
-                    <ui:Label text="Ability Scores" class="section-title" />
-                    <ui:VisualElement name="ability-grid" class="ability-grid">
-                        <ui:Button name="ability-str" class="ability-score-button" text="STR —" />
-                        <ui:Button name="ability-dex" class="ability-score-button" text="DEX —" />
-                        <ui:Button name="ability-con" class="ability-score-button" text="CON —" />
-                        <ui:Button name="ability-int" class="ability-score-button" text="INT —" />
-                        <ui:Button name="ability-wis" class="ability-score-button" text="WIS —" />
-                        <ui:Button name="ability-cha" class="ability-score-button" text="CHA —" />
+                    <ui:VisualElement name="abilities-heading" class="overview-row">
+                        <ui:Label text="Ability scores" class="overview-title" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="ability-grid" class="ability-grid" />
 
-                    <!-- Skills -->
-                    <ui:Label text="Skills" class="section-title" />
-                    <ui:VisualElement name="skills-list" class="skills-list">
-                        <ui:Button name="skill-acrobatics" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="DEX" class="skill-ability" />
-                            <ui:Label text="Acrobatics" class="skill-name" />
-                            <ui:Label text="+6" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-animal-handling" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Animal Handling" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-arcana" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Arcana" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-athletics" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="STR" class="skill-ability" />
-                            <ui:Label text="Athletics" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-deception" class="charsheet-skill-button proficient">
-                            <ui:VisualElement class="skill-icon" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Deception" class="skill-name" />
-                            <ui:Label text="+10" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-history" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="History" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-insight" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Insight" class="skill-name" />
-                            <ui:Label text="+4" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-intimidation" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Intimidation" class="skill-name" />
-                            <ui:Label text="+7" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-investigation" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Investigation" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-medicine" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Medicine" class="skill-name" />
-                            <ui:Label text="+4" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-nature" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Nature" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-perception" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Perception" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-performance" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Performance" class="skill-name" />
-                            <ui:Label text="+7" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-persuasion" class="charsheet-skill-button proficient">
-                            <ui:VisualElement class="skill-icon" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Persuasion" class="skill-name" />
-                            <ui:Label text="+10" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-religion" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Religion" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-sleight-of-hand" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="DEX" class="skill-ability" />
-                            <ui:Label text="Sleight of Hand" class="skill-name" />
-                            <ui:Label text="+6" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-stealth" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="DEX" class="skill-ability" />
-                            <ui:Label text="Stealth" class="skill-name" />
-                            <ui:Label text="+6" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-survival" class="charsheet-skill-button skill-last">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Survival" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                    </ui:VisualElement>
-
-                    <!-- Actions & Attacks -->
-                    <ui:Label text="Actions" class="section-title" />
-                    <ui:VisualElement name="actions-list" class="actions-list">
-                        <ui:Button name="action-attack" class="action-button" text="Attack" />
-                        <ui:Button name="action-dash" class="action-button" text="Dash" />
-                        <ui:Button name="action-disengage" class="action-button" text="Disengage" />
-                        <ui:Button name="action-dodge" class="action-button" text="Dodge" />
-                        <ui:Button name="action-help" class="action-button" text="Help" />
-                        <ui:Button name="action-hide" class="action-button" text="Hide" />
-                        <ui:Button name="action-ready" class="action-button" text="Ready" />
-                        <ui:Button name="action-search" class="action-button" text="Search" />
-                        <ui:Button name="action-use-object" class="action-button" text="Use Object" />
-                    </ui:VisualElement>
-
-                    <ui:Label text="Manual Rolls" class="section-title" />
-                    <ui:VisualElement name="attacks-list" class="actions-list">
-                        <ui:Button name="attack-longsword" class="attack-button" text="Attack" />
-                        <ui:Button name="attack-shortbow" class="attack-button" text="Attack" />
+                    <ui:VisualElement class="action-groups">
+                        <ui:Button name="overview-skills" class="enc-button action-group" text="Skills" />
+                        <ui:Button name="overview-actions" class="enc-button action-group" text="Actions" />
                     </ui:VisualElement>
 
                     <!-- Spells -->
-                    <ui:Label text="Spell Slots" class="section-title" />
-                    <ui:VisualElement name="spell-slots-list" class="spell-slots-list">
-                        <ui:Label name="slot-summary" text="No tracked spells" class="feature-detail" />
+                    <ui:VisualElement name="overview-spells" class="overview-row" style="display: none;">
+                        <ui:Label text="Spellbook" class="overview-title" />
+                        <ui:Label name="spell-summary" class="overview-caption" />
                     </ui:VisualElement>
 
-                    <!-- Inventory -->
-                    <ui:Label text="Carried Items" class="section-title" />
-                    <ui:VisualElement name="pack-summary" class="features-list" />
+                    <ui:VisualElement name="overview-inventory" class="overview-row" style="display: none;">
+                        <ui:Label text="Inventory" class="overview-title" />
+                        <ui:Label name="inventory-summary" class="overview-caption" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="inventory-preview" class="inventory-list enc-card" style="display: none;" />
 
                     <!-- Features -->
                     <ui:Label text="Class Features" class="section-title" />
@@ -396,155 +306,29 @@
                     <ui:VisualElement name="rest-buttons-container" class="rest-buttons-container">
                         <ui:Label name="rest-dice" class="charsheet-combat-section-title" text="Hit Dice" />
                         <ui:Button name="short-rest-recharge" class="rest-button-large" text="Short Rest · No Hit Die" />
-                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest · Spend 1 Die" />
+                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest · Use Hit Die" />
                         <ui:Toggle name="rest-provisions" label="Food and water" tooltip="Reduce exhaustion by one on a long rest" />
                         <ui:Button name="long-rest-button" class="rest-button-large" text="Long Rest" />
                     </ui:VisualElement>
-                </ui:VisualElement>
+                </ui:ScrollView>
 
                 <!-- TAB 1: Skills -->
-                <ui:VisualElement name="tab-skills-content" class="charsheet-tab-panel">
-                    <ui:Label text="Skills" class="section-title" />
-                    <ui:VisualElement name="skills-list" class="skills-list">
-                        <ui:Button name="skill-acrobatics" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="DEX" class="skill-ability" />
-                            <ui:Label text="Acrobatics" class="skill-name" />
-                            <ui:Label text="+6" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-animal-handling" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Animal Handling" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-arcana" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Arcana" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-athletics" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="STR" class="skill-ability" />
-                            <ui:Label text="Athletics" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-deception" class="charsheet-skill-button proficient">
-                            <ui:VisualElement class="skill-icon" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Deception" class="skill-name" />
-                            <ui:Label text="+10" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-history" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="History" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-insight" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Insight" class="skill-name" />
-                            <ui:Label text="+4" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-intimidation" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Intimidation" class="skill-name" />
-                            <ui:Label text="+7" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-investigation" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Investigation" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-medicine" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Medicine" class="skill-name" />
-                            <ui:Label text="+4" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-nature" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Nature" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-perception" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Perception" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-performance" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Performance" class="skill-name" />
-                            <ui:Label text="+7" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-persuasion" class="charsheet-skill-button proficient">
-                            <ui:VisualElement class="skill-icon" />
-                            <ui:Label text="CHA" class="skill-ability" />
-                            <ui:Label text="Persuasion" class="skill-name" />
-                            <ui:Label text="+10" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-religion" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="INT" class="skill-ability" />
-                            <ui:Label text="Religion" class="skill-name" />
-                            <ui:Label text="+0" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-sleight-of-hand" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="DEX" class="skill-ability" />
-                            <ui:Label text="Sleight of Hand" class="skill-name" />
-                            <ui:Label text="+6" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-stealth" class="charsheet-skill-button">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="DEX" class="skill-ability" />
-                            <ui:Label text="Stealth" class="skill-name" />
-                            <ui:Label text="+6" class="skill-modifier" />
-                        </ui:Button>
-                        <ui:Button name="skill-survival" class="charsheet-skill-button skill-last">
-                            <ui:VisualElement class="skill-icon-spacer" />
-                            <ui:Label text="WIS" class="skill-ability" />
-                            <ui:Label text="Survival" class="skill-name" />
-                            <ui:Label text="+2" class="skill-modifier" />
-                        </ui:Button>
-                    </ui:VisualElement>
-                </ui:VisualElement>
+                <ui:ScrollView name="tab-skills-content" class="charsheet-tab-panel">
+                    <ui:VisualElement name="skills-list" />
+                </ui:ScrollView>
 
-                <!-- TAB 2: Actions & Attacks -->
-                <ui:VisualElement name="tab-actions-content" class="charsheet-tab-panel">
-                    <ui:Label text="Actions" class="section-title" />
-                    <ui:VisualElement name="actions-list" class="actions-list">
-                        <ui:Button name="action-attack" class="action-button" text="Attack" />
-                        <ui:Button name="action-dash" class="action-button" text="Dash" />
-                        <ui:Button name="action-disengage" class="action-button" text="Disengage" />
-                        <ui:Button name="action-dodge" class="action-button" text="Dodge" />
-                        <ui:Button name="action-help" class="action-button" text="Help" />
-                        <ui:Button name="action-hide" class="action-button" text="Hide" />
-                        <ui:Button name="action-ready" class="action-button" text="Ready" />
-                        <ui:Button name="action-search" class="action-button" text="Search" />
-                        <ui:Button name="action-use-object" class="action-button" text="Use Object" />
-                    </ui:VisualElement>
-
-                    <ui:Label text="Manual Rolls" class="section-title" />
-                    <ui:VisualElement name="attacks-list" class="actions-list">
-                        <ui:Button name="attack-longsword" class="attack-button" text="Attack" />
-                        <ui:Button name="attack-shortbow" class="attack-button" text="Attack" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
+                <!-- TAB 2: Actions -->
+                <ui:ScrollView name="tab-actions-content" class="charsheet-tab-panel">
+                    <ui:VisualElement name="action-guide" />
+                </ui:ScrollView>
 
                 <!-- TAB 3: Spells -->
-                <ui:VisualElement name="tab-spells-content" class="charsheet-tab-panel">
-                    <ui:Label text="Spell Slots" class="section-title" />
-                    <ui:VisualElement name="spell-slots-list" class="spell-slots-list">
-                        <ui:Label name="slot-summary" text="No tracked spells" class="feature-detail" />
+                <ui:ScrollView name="tab-spells-content" class="charsheet-tab-panel">
+                    <ui:VisualElement name="spells-heading" class="overview-row">
+                        <ui:Label text="Spellbook" class="overview-title" />
+                        <ui:Button name="spell-edit" text="Manage" class="enc-button enc-primary" />
                     </ui:VisualElement>
+                    <ui:Label name="slot-summary" class="feature-detail" />
                     <ui:VisualElement name="cure-wounds" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
                             <ui:Label text="Cure Wounds" />
@@ -554,53 +338,77 @@
                         <ui:Button name="cast-cure" text="Self" />
                         <ui:Button name="cast-ally" text="Ally" />
                     </ui:VisualElement>
-                </ui:VisualElement>
+                    <ui:Label name="spells" class="section-hint" text="Resolve other spells at the table." />
+                    <ui:VisualElement name="spellbook" />
+                </ui:ScrollView>
 
                 <!-- TAB 4: Inventory -->
-                <ui:VisualElement name="tab-inventory-content" class="charsheet-tab-panel">
-                    <ui:Label text="Carried Items" class="section-title" />
+                <ui:ScrollView name="tab-inventory-content" class="charsheet-tab-panel">
+                    <ui:VisualElement name="inventory-heading" class="overview-row">
+                        <ui:Label text="Inventory" class="overview-title" />
+                        <ui:Button name="inventory-edit" text="Manage" class="enc-button enc-primary" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="pack-entry" class="feature-pool">
                         <ui:TextField name="pack-name" max-length="48" tooltip="Item name" />
                         <ui:IntegerField name="pack-quantity" value="1" tooltip="Quantity to add" />
                         <ui:Button name="pack-add" text="Add" />
                     </ui:VisualElement>
                     <ui:Label name="pack-status" class="feature-detail" />
-                    <ui:VisualElement name="pack-list" class="features-list" />
-                </ui:VisualElement>
+                    <ui:Label name="inventory" class="section-hint" text="Adjust AC manually for armor and shields." />
+                    <ui:Label name="inventory-empty" text="No items recorded." class="inventory-hint" />
+                    <ui:VisualElement name="equipped-section" style="display: none;">
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Equipped" class="overview-title" />
+                            <ui:Label name="equipped-count" class="overview-caption" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="equipped-items" class="inventory-list enc-card" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="carried-section" style="display: none;">
+                        <ui:VisualElement class="overview-row">
+                            <ui:Label text="Carried" class="overview-title" />
+                            <ui:Label name="carried-count" class="overview-caption" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="inventory-grid" class="inventory-list enc-card" />
+                    </ui:VisualElement>
+                </ui:ScrollView>
 
                 <!-- TAB 5: Features -->
-                <ui:VisualElement name="tab-features-content" class="charsheet-tab-panel">
-                    <ui:Label text="Class Features" class="section-title" />
+                <ui:ScrollView name="tab-features-content" class="charsheet-tab-panel">
+                    <ui:VisualElement name="features-heading" class="overview-row">
+                        <ui:Label text="Class features" class="overview-title" />
+                    </ui:VisualElement>
+                    <ui:Label name="features" class="section-hint" text="Use updates the counter. Resolve the effect with the DM." />
                     <ui:VisualElement name="features-list" class="features-list" />
-                </ui:VisualElement>
+                </ui:ScrollView>
 
                 <!-- TAB 6: Rest -->
-                <ui:VisualElement name="tab-rest-content" class="charsheet-tab-panel">
-                    <ui:Label text="Rest Options" class="section-title" />
+                <ui:ScrollView name="tab-rest-content" class="charsheet-tab-panel">
+                    <ui:VisualElement name="rest-heading" class="overview-row">
+                        <ui:Label text="Rest" class="overview-title" />
+                    </ui:VisualElement>
+                    <ui:Label name="rest" class="section-hint" text="Choose a short rest to recharge features. Spend a Hit Die to also regain health." />
                     <ui:VisualElement name="rest-buttons-container" class="rest-buttons-container">
                         <ui:Label name="rest-dice" class="charsheet-combat-section-title" text="Hit Dice" />
                         <ui:Button name="short-rest-recharge" class="rest-button-large" text="Short Rest · No Hit Die" />
-                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest · Spend 1 Die" />
+                        <ui:Button name="short-rest-button" class="rest-button-large" text="Short Rest · Use Hit Die" />
                         <ui:Toggle name="rest-provisions" label="Food and water" tooltip="Reduce exhaustion by one on a long rest" />
                         <ui:Button name="long-rest-button" class="rest-button-large" text="Long Rest" />
                     </ui:VisualElement>
-                </ui:VisualElement>
-            </ui:ScrollView>
+                </ui:ScrollView>
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- Game log panel; positioned underneath character sheet -->
-        <ui:VisualElement name="game-log-panel" class="game-log-panel diegetic-panel">
+        <ui:VisualElement name="game-log-panel" class="game-log-panel enc-panel">
             <!-- Header -->
-            <ui:VisualElement name="game-log-header" class="diegetic-panel-header game-log-header">
-                <ui:Label text="Game Log" class="diegetic-panel-title" />
-                <ui:Button name="game-log-clear-button" class="game-log-clear-button" text="Clear" />
+            <ui:VisualElement name="game-log-header" class="hud-line game-log-header">
+                <ui:Label text="Game log" class="hud-title" />
+                <ui:Button name="game-log-clear-button" class="enc-button game-log-clear-button" text="Clear" />
             </ui:VisualElement>
 
             <!-- Scrollable log content -->
             <ui:ScrollView name="game-log-content" class="game-log-content">
                 <ui:VisualElement name="game-log-entries" class="game-log-entries">
-                    <!-- Log entries will be added dynamically -->
-                    <ui:Label text="[System] Game log initialized" class="game-log-entry log-system" />
                 </ui:VisualElement>
             </ui:ScrollView>
         </ui:VisualElement>

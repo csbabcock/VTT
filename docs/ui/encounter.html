@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VTT · The Sunken Court · UI-01</title>
+<style>
+:root {
+    --enc-bg: #10141c;
+    --enc-panel: #191f2b;
+    --enc-raised: #252e3d;
+    --enc-line: #414b5b;
+    --enc-gold: #d9b875;
+    --enc-text: #f2efe7;
+    --enc-muted: #adb6c5;
+    --enc-health: #cf5961;
+    --enc-success: #62bd91;
+    --enc-magic: #719fe8;
+    --enc-warning: #e5ab55;
+    --enc-gap: 8px;
+    --enc-radius: 10px;
+    --enc-body: 15px;
+    --enc-caption: 13px;
+    --enc-title: 22px;
+    color-scheme: dark;
+    font: var(--enc-body) "Segoe UI", sans-serif;
+    background: var(--enc-bg);
+    color: var(--enc-text);
+}
+* { box-sizing:border-box }
+body { margin:0; min-width:1120px; min-height:680px; height:100vh; position:relative }
+canvas { position:absolute; width:100%; height:100% }
+header, footer, .row, nav, button, .token, .track { display:flex; align-items:center; gap:var(--enc-gap) }
+header, footer { position:absolute; left:0; right:0; padding:12px 20px; justify-content:space-between }
+header { background:var(--enc-bg); border-bottom:1px solid var(--enc-line) }
+footer { bottom:0; background:linear-gradient(transparent,#090d16cc); align-items:end }
+small, label, p { color:var(--enc-muted); font-size:var(--enc-caption) }
+p { line-height:1.5; margin:6px 0 }
+h1,h2 { font:normal var(--enc-title) Georgia,serif; margin:0 }
+h2 { font-size:18px }
+strong, .gold, svg { color:var(--enc-gold) }
+.eyebrow { font-size:12px; letter-spacing:1.8px; font-weight:700; text-transform:uppercase; color:var(--enc-gold) }
+.between { justify-content:space-between }
+button,input { background:var(--enc-raised); font:inherit; color:inherit; border:1px solid var(--enc-line); border-radius:6px; min-height:36px; padding:6px 12px; justify-content:center }
+input { width:76px; background:var(--enc-bg) }
+button { cursor:pointer }
+button:hover,button[aria-pressed=true] { border-color:var(--enc-gold); background:#403828; color:var(--enc-gold) }
+:focus-visible { outline:2px solid white; outline-offset:2px }
+.primary { background:var(--enc-gold); color:var(--enc-bg); font-weight:650 }
+.panel { background:var(--enc-panel); border:1px solid var(--enc-line); border-radius:var(--enc-radius); padding:16px; box-shadow:0 6px 20px #0005 }
+aside { position:absolute; top:90px; left:20px; width:223px }
+.person { padding:12px 0; border-bottom:1px solid var(--enc-line) }
+.person:last-child { border:0; padding-bottom:0 }
+.fill { flex:1 }
+.bar { height:6px; background:#090e16; border-radius:5px; overflow:hidden; margin-top:7px }
+.bar div { height:100%; background:var(--enc-health) }
+.token { width:38px; height:38px; border-radius:50%; justify-content:center; background:radial-gradient(circle at 35% 20%,var(--hue),#141924); border:1px solid var(--hue); box-shadow:inset 0 0 0 3px #10141c70 }
+.token svg { color:white; width:22px }
+svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+.track { position:absolute; left:50%; transform:translateX(-50%); gap:12px }
+.track .token:first-child { outline:2px solid var(--enc-gold); outline-offset:3px }
+.pawn { position:absolute; transform:translate(-50%,-50%); text-align:center; pointer-events:none }
+.pawn .token { width:55px; height:55px; margin:auto; box-shadow:0 6px 10px #0009,inset 0 0 0 4px #0006; border-width:2px }
+.pawn svg { width:32px; height:32px }
+.pawn span { position:absolute; top:62px; left:50%; transform:translateX(-50%); padding:4px 9px; white-space:nowrap; background:#10141cf2; border-radius:4px; font-size:13px }
+.active .token { outline:2px solid var(--enc-gold); outline-offset:4px }
+.active span { color:var(--enc-gold) }
+.sheet,.log { position:absolute; right:20px; width:clamp(360px,29vw,440px) }
+.sheet { top:90px; bottom:20px; padding:20px; overflow:auto; border-top:2px solid var(--enc-gold) }
+.log { bottom:108px; width:270px }
+.log p:last-child { color:var(--enc-text); margin-bottom:0 }
+.stats { display:grid; grid-template-columns:2fr 1fr 1fr; gap:20px; margin:18px 0 }
+.stats small { display:block; margin-bottom:4px }
+.tabs { border-block:1px solid var(--enc-line); padding:8px 0; margin-bottom:18px }
+.tabs button { flex:1; border:0; padding-inline:5px }
+.card { margin-top:12px; background:var(--enc-bg); padding:14px; border-radius:8px }
+.card .bar div { background:var(--enc-gold) }
+form { margin-top:12px }
+.pips { color:var(--enc-gold); letter-spacing:3px }
+.action { flex-direction:column; min-width:76px; font-size:13px; gap:4px }
+#notice { position:absolute; left:50%; bottom:124px; transform:translateX(-50%); background:var(--enc-bg); border-radius:6px; padding:10px 16px; border:1px solid var(--enc-gold); max-width:340px }
+#notice:empty { display:none }
+@media(max-width:1400px) { .sheet {padding:14px} .card {padding:11px} .track {gap:9px} .action {min-width:66px} }
+</style>
+<canvas aria-hidden="true"></canvas>
+<main></main>
+<div role="status" id="notice"></div>
+<script>
+// Static encounter illustration. Keep the center clear for the turn and flanking actors.
+function drawCourt() {
+  const canvas=document.querySelector('canvas')
+  const w=canvas.width=document.body.offsetWidth, h=canvas.height=document.body.offsetHeight
+  const c=canvas.getContext('2d')
+  let seed=74
+  const random=()=> (seed=seed*16807%2147483647)/2147483647
+  function disk(x,y,r,color) {
+    c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fillStyle=color; c.fill()
+  }
+  c.fillStyle='#344339'; c.fillRect(0,0,w,h)
+  c.translate(w*.46,h*.49)
+  const unit=Math.min(w/18,h/10)
+  c.scale(unit,unit)
+  for(let i=0;i<18000;i++) disk(random()*32-16,random()*18-9,random()*.07,random()<.5?'#94a67222':'#101e192e')
+  for(let x=-10;x<11;x++) for(let y=-7;y<8;y++){
+    if(Math.hypot(x,y)>4+random() && Math.abs(x)>1 && Math.abs(y)>1) continue
+    c.fillStyle='#30352f'; c.fillRect(x-.5,y-.5,1,1)
+    for(let j=0;j<4;j++) {
+      c.fillStyle='hsl(44 10% '+(32+random()*12)+'%)'
+      c.fillRect(x-.49+j%2*.5,y-.49+Math.floor(j/2)*.5,.48,.48)
+    }
+  }
+  for(const radius of [2.85,2.95,3.4,3.5]){
+    c.beginPath(); c.arc(0,0,radius,0,Math.PI*2); c.strokeStyle='#ded09b88'; c.lineWidth=.035; c.stroke()
+  }
+  for(let i=0;i<32;i++){
+    c.rotate(Math.PI/16); c.fillStyle='#e3c78399'; c.fillRect(-.02,3,.04,i%4?.14:.34)
+  }
+  for(let i=0;i<700;i++){
+    const x=random()*28-14,y=random()*16-8
+    if(Math.hypot(x,y)<4.7 || Math.abs(x)<1.8 || Math.abs(y)<1.8) continue
+    disk(x+.1,y+.25,.65,'#0f1918aa')
+    for(let j=0;j<24;j++) disk(x+random()-.5,y+random()-.5,.1+random()*.25,'hsl('+(80+random()*65)+' 24% '+(14+j*.7)+'%)')
+  }
+  for(const x of [-3,3]) for(const y of [-2,2]){
+    disk(x+.2,y+.3,.47,'#121a1b88')
+    for(const [r,color] of [[.44,'#393c38'],[.39,'#aea585'],[.32,'#655e50'],[.26,'#272420'],[.15,'#ffb255'],[.08,'#fff1bb']]) disk(x,y,r,color)
+    const light=c.createRadialGradient(x,y,0,x,y,1.65)
+    light.addColorStop(0,'#ffb5479a'); light.addColorStop(1,'#ff921000'); disk(x,y,1.65,light)
+  }
+  for(let i=-14;i<14;i++){
+    c.fillStyle='#e8f4cf30'; c.fillRect(i-.5,-9,.012,18); c.fillRect(-15,i-.5,30,.012)
+  }
+  const shade=c.createRadialGradient(0,0,1,0,0,9)
+  shade.addColorStop(0,'#07131e10'); shade.addColorStop(1,'#040b18da')
+  c.fillStyle=shade; c.fillRect(-30,-20,60,40)
+}
+const paths={
+  shield:'M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M12 6v11 M8 10h8',
+  blade:'M4 20 18 6 M7 13l5 5 M10 10l8-8h4v4l-8 8 M3 18l3 3',
+  star:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z M5 2v5 M2.5 4.5h5',
+  bow:'M3 3q17 1 18 18L3 3 M4 20 21 3 M16 3h5v5',
+  book:'M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15',
+  move:'M3 6l6 6-6 6 M13 6l6 6-6 6'
+}
+const actors=[
+  ['Watch Captain','shield','#ba8a42',48,60,0,1],
+  ['Goblin archer','bow','#b3494e',12,18,1,-1,'enemy'],
+  ['Rowan','star','#497dbb',52,58,-2,0],
+  ['Apateon','book','#9761b8',37,50,-1,2],
+  ['Goblin scout','blade','#b3494e',16,16,2,0,'enemy']
+]
+const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`
+const token=a=>`<div class="token" title="${a[0]}" style="--hue:${a[2]}">${icon(a[1])}</div>`
+const bar=(n,max)=>`<div class="bar"><div style="width:${100*n/max}%"></div></div>`
+let mode='Player', points=45, tab='Features', turn=0, amount=17
+const log=['Rowan hit the archer for 6 damage.','Watch Captain’s turn began.']
+const btn=(text,action,attrs='')=>`<button data-action="${action}" ${attrs}>${text}</button>`
+const tabs=(names,current)=>names.map(n=>btn(n,n,`aria-pressed="${n===current}"`)).join('')
+function resources(dm){
+  return `<h2>Class resources</h2>
+    <div class="card">
+      <div class="row between">Lay on Hands <strong>${points} / 45</strong></div>
+      ${bar(points,45)}
+      <p>Long rest · Tracks points only. Apply healing separately.</p>
+      <form class="row" novalidate>
+        <label for="amount">Points</label>
+        <input id="amount" type="number" required min="1" step="1" value="${amount}">
+        <button class="primary fill">Spend</button>
+        ${dm?'<button value="refund">Refund</button>':''}
+      </form>
+      <p role="status" id="result"></p>
+    </div>
+    ${[['Divine Sense','●●●○','Long rest'],['Channel Divinity','●','Short or long rest']].map(([name,pips,rest])=>
+      `<div class="card row between"><div>${name}<br><small>${rest}</small></div><span class="pips">${pips}</span></div>`).join('')}`
+}
+function inspector(dm){
+  return `<section class="panel sheet">
+    <div class="row">${token(actors[0])}<div class="fill"><h1>Watch Captain</h1><small>Level 9 Paladin · ${dm?'DM inspection':'Your character'}</small></div>${btn('×','Player','aria-label="Close sheet"')}</div>
+    <div class="stats"><div><small>Health</small>48 / 60${bar(48,60)}</div><div><small>Armor</small>18 AC</div><div><small>Speed</small>30 ft</div></div>
+    <nav class="tabs">${tabs(['Overview','Features','History'],tab)}</nav>
+    ${tab==='Features'?resources(dm):tab==='History'?'<h2>Encounter history</h2>'+log.map(line=>`<p>${line}</p>`).join(''):
+      `<h2>Combat overview</h2><div class="card">Initiative +2<p>No active conditions</p></div>
+       <div class="card">Lay on Hands · ${points} / 45<p>Recover all points on a long rest.</p>${btn('Manage resources','Features')}</div>`}
+  </section>`
+}
+function render(){
+  const dm=mode==='DM', hud=mode==='Player', active=turn%actors.length
+  const order=actors.slice(active).concat(actors.slice(0,active))
+  const unit=Math.min(document.body.offsetWidth/18,document.body.offsetHeight/10)
+  document.querySelector('main').innerHTML=`
+    <header>
+      <div><div class="eyebrow">Encounter preview</div><h1>The Sunken Court</h1></div>
+      <div class="track"><div class="row">${order.map(token).join('')}</div><div><small>Round ${1+Math.floor(turn/5)}</small><br><strong>${!dm&&!active?'Your turn':order[0][0]}</strong></div></div>
+      <nav aria-label="Preview layout">${tabs(['Player','Sheet','DM'],mode)}${btn('Reset','Reset','title="Reset preview"')}</nav>
+    </header>
+    ${actors.map((a,i)=>`<div class="pawn ${i===active?'active':''}" style="left:calc(46% + ${unit*a[5]}px);top:calc(49% + ${unit*a[6]}px)">${token(a)}<span>${a[0]}</span></div>`).join('')}
+    <aside class="panel">
+      <div class="eyebrow">${dm?'Encounter roster':'Party'}</div>
+      ${actors.filter(a=>dm||a[7]!=='enemy').map(a=>`<div class="row person">${token(a)}<div class="fill">${a[0]}<br><small>${a[3]} / ${a[4]} HP</small>${bar(a[3],a[4])}</div></div>`).join('')}
+      ${dm?'<p>Inspecting Watch Captain</p>'+btn('Next turn →','Next','class="primary"'):''}
+    </aside>
+    ${hud?`<section class="panel log"><div class="eyebrow">Combat log</div>${log.slice(-2).map(line=>`<p>${line}</p>`).join('')}</section>
+      <footer>
+        ${btn(token(actors[0])+'<div>Watch Captain<br><small>48 / 60 HP · AC 18</small>'+bar(48,60)+'</div>','Sheet','class="panel"')}
+        <div class="panel row">${[['blade','Attack'],['move','Move'],['star','Features'],['book','Sheet']].map(([i,n])=>btn(icon(i)+n,n,'class="action"')).join('')}</div>
+        <div class="panel row"><small>30 / 30 ft</small>${active?btn('Waiting…','Wait','disabled'):btn('End turn →','Next','class="primary"')}</div>
+      </footer>`:inspector(dm)}`
+}
+const notice=document.querySelector('#notice')
+document.addEventListener('click',event=>{
+  const action=event.target.closest('[data-action]')?.dataset.action
+  if(!action) return
+  notice.textContent=''
+  if(action==='Reset'){points=45;turn=0;amount=17;mode='Player';tab='Features';log.length=2}
+  else if(action==='Next'){turn++;log.push(actors[turn%5][0]+'’s turn began.')}
+  else if(['Player','Sheet','DM'].includes(action)) mode=action
+  else if(['Overview','Features','History'].includes(action)){tab=action;if(mode==='Player')mode='Sheet'}
+  else {
+    notice.textContent=turn%5?'Wait for your turn.':action==='Attack'?'Preview · Select a creature within reach.':'Preview · Select a cell within 30 ft.'
+    return
+  }
+  render()
+  document.querySelector('[aria-pressed=true][data-action="'+action+'"]')?.focus()
+})
+document.addEventListener('submit',event=>{
+  event.preventDefault()
+  const refund=event.submitter?.value==='refund' && mode==='DM'
+  const field=document.querySelector('#amount')
+  const n=field.valueAsNumber
+  let error=''
+  if(!Number.isInteger(n)||n<1) error='Enter a positive whole number.'
+  else if(!refund && turn%5) error='Wait for Watch Captain’s turn.'
+  else if(refund && n>45-points) error='Only '+(45-points)+' points spent.'
+  else if(!refund && n>points) error='Only '+points+' points available.'
+  if(error){document.querySelector('#result').textContent=error;field.select();return}
+  amount=n
+  points+=refund?n:-n
+  const message=(refund?'Refunded ':'Spent ')+n+' points. '+points+' remaining.'
+  log.push(message)
+  render()
+  document.querySelector('#result').textContent=message
+  document.querySelector('#amount').select()
+})
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){notice.textContent='';mode='Player';render()}
+})
+function layout(){drawCourt();render()}
+window.addEventListener('resize',layout)
+layout()
+</script>
+</html>

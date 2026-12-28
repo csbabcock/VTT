@@ -1,11 +1,8 @@
-using GameCore.UI.InGame.Models;
 using GameCore.PlayerData;
 using GameCore.PlayerData.Rulesets;
 using GameCore.PlayerData.Rulesets.Definitions;
 using UnityEngine;
 using UnityEngine.UIElements;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace GameCore.UI.InGame
 {
@@ -45,71 +42,37 @@ namespace GameCore.UI.InGame
             // The sheet IS the ruleset domain object the adapter consumes.
             object rulesetData = sheet;
 
-            UpdateCharacterName(root, sheet);
+            CharacterSheetHeaderView.BindIdentity(root, sheet.CharacterName);
             if (rulesetId == "DnD5e" && sheet is DnD5eCharacterData dnd)
             {
-                UpdateCombatHeader(root, dnd, calculator);
+                string role = string.IsNullOrWhiteSpace(dnd.characterClass) ? "Adventurer" : dnd.characterClass;
+                string details = $"Level {Mathf.Max(1, dnd.level)} {role}";
+                if (!string.IsNullOrWhiteSpace(dnd.race) && dnd.race != "Unknown") details += $" · {dnd.RaceDisplayName}";
+                CharacterSheetHeaderView.BindStats(root, details, dnd.armorClass, dnd.dexterityModifier,
+                    dnd.walkingSpeed > 0 ? dnd.walkingSpeed : 30);
+                CharacterSheetHeaderView.BindArmor(root, dnd);
+                CharacterSheetHeaderView.BindHealth(root, dnd.currentHitPoints,
+                    CharacterHitPoints.GetDisplayMaxHp(dnd), dnd.temporaryHitPoints);
             }
-
+            var reference = root.Q<Label>("breath-reference");
+            if (reference != null)
+            {
+                string detail = null;
+                if (rulesetId == "DnD5e" && sheet is DnD5eCharacterData dragonborn &&
+                    !string.IsNullOrEmpty(dragonborn.DraconicAncestry) &&
+                    RulesetContentQueryProvider.GetOrCreate(rulesetId).TryGetRace(dragonborn.raceId, out var race))
+                {
+                    detail = race.selectableChoices?.Find(c => c.id == DnD5eCharacterData.DraconicAncestryChoiceId)
+                        ?.DetailFor(dragonborn.DraconicAncestry);
+                }
+                reference.text = detail ?? string.Empty;
+                reference.style.display = string.IsNullOrEmpty(detail) ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+            SheetSpellbookView.Bind(root, sheet as DnD5eCharacterData);
+            SheetInventoryView.Bind(root, (sheet as DnD5eCharacterData)?.inventory);
             UpdateAbilityScores(root, adapter, calculator, rulesetData);
-            UpdateSkills(root, adapter, calculator, rulesetData);
+            SheetSkillsView.Bind(root, sheet);
             UpdateAttacks(root, adapter, calculator, rulesetData);
-        }
-
-        /// <summary>
-        /// Updates character name in the header.
-        /// </summary>
-        private static void UpdateCharacterName(VisualElement root, ICharacterSheet sheet)
-        {
-            var nameLabel = root.Q<Label>(CharacterSheetUIMapper.GetCharacterNameElementName());
-            if (nameLabel != null)
-            {
-                nameLabel.text = string.IsNullOrEmpty(sheet.CharacterName) ? "—" : sheet.CharacterName;
-            }
-        }
-
-        /// <summary>
-        /// Updates header combat stats (HP, AC, initiative, speed) and subtitle from class, level, and abilities.
-        /// </summary>
-        private static void UpdateCombatHeader(VisualElement root, DnD5eCharacterData data, IRulesetCalculator calculator)
-        {
-            if (root == null || data == null || calculator == null)
-                return;
-
-            int level = Mathf.Max(1, data.level);
-            int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
-            int ac = data.armorClass;
-
-            int displayCurrent = Mathf.Clamp(data.currentHitPoints, 0, maxHp);
-
-            SetLabelText(root, CharacterSheetUIMapper.GetHitPointsValueElementName(), $"{displayCurrent} / {maxHp}");
-            SetLabelText(root, CharacterSheetUIMapper.GetTempHitPointsValueElementName(),
-                data.temporaryHitPoints > 0 ? $"+{data.temporaryHitPoints}" : "0");
-            SetLabelText(root, CharacterSheetUIMapper.GetArmorClassValueElementName(), ac.ToString());
-            SetLabelText(root, CharacterSheetUIMapper.GetInitiativeValueElementName(),
-                FormatSignedModifier(data.dexterityModifier));
-            int speed = data.walkingSpeed > 0 ? data.walkingSpeed : 30;
-            SetLabelText(root, CharacterSheetUIMapper.GetSpeedValueElementName(), $"{speed} / {speed} ft");
-
-            var details = root.Q<Label>(CharacterSheetUIMapper.GetCharacterDetailsElementName());
-            if (details != null)
-            {
-                string race = string.IsNullOrEmpty(data.race) ? "Unknown" : data.race;
-                string cls = string.IsNullOrEmpty(data.characterClass) ? "Adventurer" : data.characterClass;
-                details.text = $"{race} {cls} {level}";
-            }
-        }
-
-        private static void SetLabelText(VisualElement root, string elementName, string text)
-        {
-            Label label = root.Q<Label>(elementName);
-            if (label != null)
-                label.text = text;
-        }
-
-        private static string FormatSignedModifier(int modifier)
-        {
-            return modifier >= 0 ? $"+{modifier}" : modifier.ToString();
         }
 
         /// <summary>
@@ -130,171 +93,48 @@ namespace GameCore.UI.InGame
                 int score = abilityScores.TryGetValue(abilityName, out var s) ? s : 10;
                 int modifier = abilityModifiers.TryGetValue(abilityName, out var m) ? m : 0;
 
-                UpdateAbilityScore(root, buttonName, abilityName, score, modifier);
+                SheetAbilitiesView.Bind(root, buttonName, abilityName, score, modifier);
             }
         }
 
-        /// <summary>
-        /// Updates a single ability score button.
-        /// </summary>
-        private static void UpdateAbilityScore(VisualElement root, string buttonName, string abilityName, int score, int modifier)
-        {
-            var buttons = root.Query<Button>(name: buttonName).ToList();
-            foreach (var button in buttons)
-            {
-                string modifierText = modifier >= 0 ? $"+{modifier}" : modifier.ToString();
-                button.text = $"{abilityName} {score} ({modifierText})";
-            }
-        }
-
-        /// <summary>
-        /// Updates all skill buttons using the ruleset adapter.
-        /// </summary>
-        private static void UpdateSkills(VisualElement root, ICharacterDataAdapter adapter,
-            IRulesetCalculator calculator, object rulesetData)
-        {
-            var skillMapping = CharacterSheetUIMapper.GetSkillMapping();
-            var proficientSkills = new HashSet<string>(adapter.GetProficientSkills(rulesetData));
-            var skillModifiers = adapter.GetSkillModifiers(rulesetData, calculator);
-
-            foreach (var kvp in skillMapping)
-            {
-                string buttonName = kvp.Key;
-                string skillName = kvp.Value;
-
-                var buttons = root.Query<Button>(name: buttonName).ToList();
-
-                foreach (var button in buttons)
-                {
-                    bool isProficient = proficientSkills.Contains(skillName);
-                    int modifier = skillModifiers.TryGetValue(skillName, out var m) ? m : 0;
-
-                    UpdateSkill(button, skillName, modifier, isProficient);
-                }
-            }
-        }
-
-        /// <summary>
-        /// Updates a single skill button.
-        /// </summary>
-        private static bool UpdateSkill(Button button, string skillName, int modifier, bool isProficient)
-        {
-            if (button == null)
-                return false;
-
-            // Update modifier label
-            var modifierLabel = button.Q<Label>(className: CharacterSheetUIMapper.GetSkillModifierClassName());
-            if (modifierLabel == null)
-            {
-                modifierLabel = button.Q<Label>(CharacterSheetUIMapper.GetSkillModifierClassName());
-            }
-
-            if (modifierLabel != null)
-            {
-                string modifierText = modifier >= 0 ? $"+{modifier}" : modifier.ToString();
-                modifierLabel.text = modifierText;
-            }
-
-            // Update proficiency indicator
-            var icon = button.Q<VisualElement>(className: CharacterSheetUIMapper.GetSkillIconClassName());
-            var spacer = button.Q<VisualElement>(className: CharacterSheetUIMapper.GetSkillIconSpacerClassName());
-
-            if (isProficient)
-            {
-                button.AddToClassList(CharacterSheetUIMapper.GetProficientClassName());
-                if (icon != null) icon.style.display = DisplayStyle.Flex;
-                if (spacer != null) spacer.style.display = DisplayStyle.None;
-            }
-            else
-            {
-                button.RemoveFromClassList(CharacterSheetUIMapper.GetProficientClassName());
-                if (icon != null) icon.style.display = DisplayStyle.None;
-                if (spacer != null) spacer.style.display = DisplayStyle.Flex;
-            }
-
-            return true;
-        }
-
-        /// <summary>
-        /// Updates all attack buttons using the ruleset adapter.
-        /// </summary>
         private static void UpdateAttacks(VisualElement root, ICharacterDataAdapter adapter,
             IRulesetCalculator calculator, object rulesetData)
         {
-            var attackMapping = CharacterSheetUIMapper.GetAttackMapping();
-
-            foreach (var kvp in attackMapping)
+            var guide = root.Q("action-guide");
+            if (guide == null) return;
+            foreach (var entry in CharacterSheetUIMapper.GetAttackMapping())
             {
-                string buttonName = kvp.Key;
-                string weaponName = kvp.Value;
+                var row = guide.Q<Button>("info-" + entry.Key);
+                var detail = guide.Q("detail-" + entry.Key);
+                if (row == null || detail == null) continue;
 
-                var buttons = root.Query<Button>(name: buttonName).ToList();
-
-                foreach (var button in buttons)
+                var name = entry.Value;
+                if (entry.Key == "action-attack")
                 {
-                    WeaponData weaponData = adapter.GetWeaponData(weaponName, rulesetData, calculator);
-                    UpdateAttackButton(button, weaponData, calculator);
+                    if (DnD5eWeaponCalculator.HasLongswordEquipped(rulesetData as ICharacterSheet))
+                        name = DnD5eWeaponCalculator.Longsword;
+                    row.Q<Label>("title").text = name;
+                    row.tooltip = $"{name} details";
                 }
+                var weapon = adapter.GetWeaponData(name, rulesetData, calculator);
+                var properties = calculator.GetWeaponProperties(name);
+                if (!properties.HasValue || weapon == null) continue;
+                var props = properties.Value;
+                string ability = weapon.AbilityName;
+                int modifier = weapon.DamageModifier;
+                int proficiency = weapon.ProficiencyBonus;
+                string training = proficiency == 0 ? "" : $"   {proficiency:+0;-0} proficiency";
+                string basis = weapon.DamageDice == 0 ? props.FlatBaseDamage.ToString()
+                    : $"{weapon.DamageDice}d{weapon.DamageDieType}";
+                string damage = weapon.DamageDice == 0
+                    ? Mathf.Max(0, props.FlatBaseDamage + modifier).ToString()
+                    : basis + (modifier == 0 ? "" : modifier.ToString("+0;-0"));
+                row.Q<Label>("hit").text = weapon.AttackBonus.ToString("+0;-0;+0");
+                row.Q<Label>("damage").text = damage;
+                detail.Q<Label>("hit-source").text = $"1d20   {weapon.AbilityModifier:+0;-0;+0} {ability}{training}";
+                detail.Q<Label>("damage-source").text =
+                    $"{basis}   {modifier:+0;-0;+0} {ability}   ·   {props.DamageType}";
             }
-        }
-
-        /// <summary>
-        /// Updates a single attack button.
-        /// </summary>
-        private static void UpdateAttackButton(Button button, WeaponData weaponData, IRulesetCalculator calculator)
-        {
-            if (button == null || weaponData == null)
-                return;
-
-            string attackBonusText = weaponData.AttackBonus >= 0
-                ? $"+{weaponData.AttackBonus}"
-                : weaponData.AttackBonus.ToString();
-
-            string damageText = FormatDamage(weaponData, calculator);
-            string newText = $"{weaponData.WeaponName} {attackBonusText} ({damageText})";
-
-            button.text = newText;
-        }
-
-        /// <summary>
-        /// Formats damage string.
-        /// </summary>
-        private static string FormatDamage(WeaponData weaponData, IRulesetCalculator calculator)
-        {
-            var properties = calculator.GetWeaponProperties(weaponData.WeaponName);
-
-            if (weaponData.DamageDice == 0
-                && properties.HasValue
-                && properties.Value.FlatBaseDamage > 0)
-            {
-                string baseText = properties.Value.FlatBaseDamage.ToString();
-                string modifierText = weaponData.DamageModifier != 0
-                    ? weaponData.DamageModifier >= 0
-                        ? $"+{weaponData.DamageModifier}"
-                        : weaponData.DamageModifier.ToString()
-                    : string.Empty;
-
-                string damageType = properties.Value.DamageType?.ToLower() ?? "damage";
-                return $"{baseText}{modifierText} {damageType}";
-            }
-
-            if (weaponData.DamageDice == 0)
-            {
-                return "0 damage";
-            }
-
-            string diceText = $"{weaponData.DamageDice}d{weaponData.DamageDieType}";
-            string diceModifierText = weaponData.DamageModifier != 0
-                ? weaponData.DamageModifier >= 0
-                    ? $"+{weaponData.DamageModifier}"
-                    : weaponData.DamageModifier.ToString()
-                : string.Empty;
-
-            string diceDamageType = properties.HasValue
-                ? properties.Value.DamageType?.ToLower() ?? "damage"
-                : "damage";
-
-            return $"{diceText}{diceModifierText} {diceDamageType}";
         }
     }
 }

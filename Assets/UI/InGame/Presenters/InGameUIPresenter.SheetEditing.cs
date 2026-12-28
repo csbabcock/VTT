@@ -7,7 +7,7 @@ namespace GameCore.UI.InGame
     public partial class InGameUIPresenter
     {
         private SheetEditView _sheetEditor;
-        private Button _editButton;
+        private Button _editButton, _inventoryButton, _spellButton;
         private IActor _packActor;
         private bool _savingPack;
         private string _packMessage;
@@ -70,9 +70,15 @@ namespace GameCore.UI.InGame
         private void BindEditButton(VisualElement root)
         {
             var button = root.Q<Button>("portrait-button");
-            if (_editButton != button)
+            var inventory = root.Q<Button>("inventory-edit");
+            var spells = root.Q<Button>("spell-edit");
+            if (_editButton != button || _inventoryButton != inventory || _spellButton != spells)
             {
                 UnbindEditButton();
+                _spellButton = spells;
+                if (spells != null) spells.clicked += OpenSpells;
+                _inventoryButton = inventory;
+                if (inventory != null) inventory.clicked += OpenInventory;
                 _editButton = button;
                 if (button != null)
                 {
@@ -81,7 +87,10 @@ namespace GameCore.UI.InGame
                     button.clicked += OpenSheetEditor;
                 }
             }
-            if (button != null) button.SetEnabled(CanEdit(GetCombatTargetActor()));
+            bool canEdit = CanEdit(GetCombatTargetActor());
+            button?.SetEnabled(canEdit);
+            if (spells != null) spells.style.display = canEdit ? DisplayStyle.Flex : DisplayStyle.None;
+            if (inventory != null) inventory.style.display = canEdit ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void UnbindEditButton()
@@ -89,6 +98,10 @@ namespace GameCore.UI.InGame
             CloseSheetEditor();
             if (_editButton != null) _editButton.clicked -= OpenSheetEditor;
             _editButton = null;
+            if (_inventoryButton != null) _inventoryButton.clicked -= OpenInventory;
+            _inventoryButton = null;
+            if (_spellButton != null) _spellButton.clicked -= OpenSpells;
+            _spellButton = null;
         }
 
         private static ISheetEditAuthority NetworkEditor(IActor actor) =>
@@ -105,7 +118,11 @@ namespace GameCore.UI.InGame
                 ReferenceEquals(actor.DataService, PlayerDataServiceLocator.Service);
         }
 
-        private void OpenSheetEditor()
+        private void OpenSheetEditor() => OpenEditor(SheetEditSection.Character);
+        private void OpenInventory() => OpenEditor(SheetEditSection.Inventory);
+        private void OpenSpells() => OpenEditor(SheetEditSection.Spells);
+
+        private void OpenEditor(SheetEditSection section)
         {
             var actor = GetCombatTargetActor();
             var panel = _view.Root.Q("character-sheet-panel");
@@ -129,7 +146,7 @@ namespace GameCore.UI.InGame
                     UpdateCharacterSheetUI(GetActiveSheet());
                 }
                 SaveDraft(actor, original, edit, Complete);
-            }, CloseSheetEditor, ((DnD5eCharacterData)actor.Sheet).proficiencyBonus);
+            }, CloseSheetEditor, ((DnD5eCharacterData)actor.Sheet).proficiencyBonus, section);
         }
 
         private void CloseSheetEditor()

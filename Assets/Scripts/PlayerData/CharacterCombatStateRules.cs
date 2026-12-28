@@ -33,8 +33,11 @@ namespace GameCore.PlayerData
 
         // Apply one intent to the latest state. Absolute edits are manual corrections.
         public static CharacterCombatState Apply(CharacterCombatState state, int maxHp,
-            CombatSheetEdit edit, int value, int secondary = 0)
+            CombatSheetEdit edit, int value, int secondary = 0, DnD5eCharacterData sheet = null)
         {
+            if (edit is CombatSheetEdit.SetHp or CombatSheetEdit.SetDeathSaves or CombatSheetEdit.Stabilize ||
+                (edit is CombatSheetEdit.AdjustHp or CombatSheetEdit.Revive && value > 0))
+                CloseEnduranceOffer(ref state);
             switch (edit)
             {
                 case CombatSheetEdit.SetHp:
@@ -42,7 +45,7 @@ namespace GameCore.PlayerData
                     break;
                 case CombatSheetEdit.AdjustHp:
                     if (value < 0)
-                        return ApplyDamage(state, maxHp, -(long)value, secondary != 0);
+                        return ApplyDamage(state, maxHp, -(long)value, secondary != 0, sheet);
                     if (value > 0 && GetLifeStatus(state) != CharacterLifeStatus.Dead)
                     {
                         if (state.CurrentHitPoints == 0)
@@ -95,9 +98,10 @@ namespace GameCore.PlayerData
         }
 
         public static CharacterCombatState ApplyDamage(CharacterCombatState state, int maxHp,
-            long amount, bool critical = false)
+            long amount, bool critical = false, DnD5eCharacterData sheet = null)
         {
             if (amount <= 0 || GetLifeStatus(state) == CharacterLifeStatus.Dead) return state;
+            CloseEnduranceOffer(ref state);
             long absorbed = System.Math.Min(state.TemporaryHitPoints, amount);
             state.TemporaryHitPoints -= (int)absorbed;
             amount -= absorbed;
@@ -114,6 +118,8 @@ namespace GameCore.PlayerData
                 state.DeathSaveFailures = 3;
             else if (previousHp == 0)
                 state.DeathSaveFailures = ClampDeathSaveCount(state.DeathSaveFailures + (critical ? 2 : 1));
+            else if (state.Features.Endurance == EnduranceState.Ready && FeatureUseRules.HasOrcTraits(sheet))
+                state.Features.Endurance = EnduranceState.Offered;
             return state;
         }
 
@@ -121,6 +127,7 @@ namespace GameCore.PlayerData
         {
             if (GetLifeStatus(state) != CharacterLifeStatus.Dying || natural < 1 || natural > 20)
                 return state;
+            CloseEnduranceOffer(ref state);
             if (natural == 20)
                 return Apply(state, maxHp, CombatSheetEdit.AdjustHp, 1);
             if (natural < 10)
@@ -130,6 +137,12 @@ namespace GameCore.PlayerData
             if (state.DeathSaveSuccesses == 3 && state.DeathSaveFailures < 3)
                 state.DeathSaveFailures = 0;
             return state;
+        }
+
+        private static void CloseEnduranceOffer(ref CharacterCombatState state)
+        {
+            if (state.Features.Endurance == EnduranceState.Offered)
+                state.Features.Endurance = EnduranceState.Ready;
         }
 
         private static int Adjust(int current, int delta, int limit) =>
