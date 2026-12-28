@@ -1,11 +1,16 @@
 # Feature roadmap
 
-## You are here — 2026-12-27
+## You are here — 2026-12-28
 
 **Milestone 5 in progress. Melee, healing and the local six-instance rehearsal verified.**
 
 Build one playable example per pillar. Test the connected flow, defer variants
 and move on. See the [delivery sequence](IMPLEMENTATION_PLAN.md#current-delivery-direction-2026-12-27).
+
+For the separate-PC rehearsal, use matching builds and choose the
+shared-network address under Host IP. Direct sessions now use WebSockets
+on TCP 7777. One Windows PC passed the six-process bind and reconnect
+check using its Wi-Fi address. Cross-machine testing remains open.
 
 - **Verified** — Character resources, inventory, equipped longsword, self and ally Cure Wounds, and one chest transferring a torch into saved inventory. Host and client also showed the same melee damage and advanced turns with the attacker animator disabled.
 - **Verified locally** — DM and two clients observed matching Cure Wounds amounts, a melee miss and turn advancement after interrupted healing feedback.

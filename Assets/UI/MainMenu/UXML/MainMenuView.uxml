@@ -19,13 +19,14 @@
                     <ui:VisualElement name="host-header" class="menu-content-header">
                         <ui:Label text="DUNGEON MASTER" class="menu-role"/>
                         <ui:Label text="Choose a map" class="menu-content-header-title"/>
-                        <ui:Label text="Start hosting, then share your IP address with your players." class="menu-content-header-subtitle"/>
+                        <ui:Label name="host-hint" text="For other PCs, choose an IP on your shared network and give it to your players." class="menu-content-header-subtitle"/>
                     </ui:VisualElement>
                     <ui:ScrollView name="scene-grid-scroll" mode="Vertical" show-horizontal-scroller="false" vertical-scroller-visibility="Auto" class="menu-scene-grid-scroll">
                         <ui:VisualElement name="scene-grid-container" class="menu-scene-grid-container"/>
                     </ui:ScrollView>
                     <ui:VisualElement name="host-actions" class="menu-actions-container">
                         <ui:Label name="selected-scene-name" text="No map selected" class="menu-selected-scene-name"/>
+                        <ui:DropdownField name="host-ip-field" label="Host IP" class="menu-ip-field"/>
                         <ui:Button name="load-scene-button" text="Start Hosting" class="menu-button-primary"/>
                     </ui:VisualElement>
                 </ui:VisualElement>

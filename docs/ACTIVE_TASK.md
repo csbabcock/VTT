@@ -1,7 +1,30 @@
-# Active task - Milestone 5 Windows combat rehearsal
+# Active task - Milestone 5 Windows network rehearsal
 
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
+
+## F-06 host address and crash recovery
+
+The normal MainMenu Host flow was bound to loopback. Added a Host IP
+choice with same-PC hosting as the default. The first Windows rehearsal
+used the Wi-Fi IPv4 address on one PC. Five clients joined and all six
+agreed on 69 HP after a DM adjustment. After terminating one client,
+the replacement could not rejoin over UDP within 42 seconds.
+
+Unity Transport WebSockets now serve both same-PC and network sessions.
+The host binds the selected address only. With matching Windows builds
+the disconnected actor 4 returned as 9 with 69 HP. All six processes
+then saw the owner change to 68 HP and four other players still at 76.
+660/660 EditMode passed. Play Mode menu reviewed. Two Windows build
+warnings as before. Logs/Lan28 contains results, menu and player logs.
+The disposable Windows driver invoked the Host menu callback and client
+launcher. Removed drivers, private builds and seats. All 13 original
+save files and seven unrelated edits matched initial hashes.
+
+Next run the F-06 encounter on separate PCs with matching builds.
+Choose the DM's shared-network IPv4 address in Host IP and enter that
+address on each Join screen. Default port is TCP 7777. Test turn
+advancement, resources and occupied-square recovery across machines.
 
 ## Animation polish paused by user
 

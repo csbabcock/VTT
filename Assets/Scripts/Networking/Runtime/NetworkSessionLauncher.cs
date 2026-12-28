@@ -111,12 +111,6 @@ namespace GameCore.Networking
             }
         }
 
-        private bool? _configuredWebSockets;
-
-        private static bool IsLoopback(string address) =>
-            string.Equals(address, "localhost", System.StringComparison.OrdinalIgnoreCase) ||
-            (System.Net.IPAddress.TryParse(address, out var ip) && System.Net.IPAddress.IsLoopback(ip));
-
         private void ConfigureTransport(string address, ushort port)
         {
             var transport = _networkManager.GetComponent<UnityTransport>();
@@ -135,11 +129,10 @@ namespace GameCore.Networking
                 Debug.Log("NetworkSessionLauncher: Transport was not assigned in NetworkConfig; auto-assigned UnityTransport at runtime.");
             }
 
-            // A lost local UDP process can stall the shared Windows host socket.
-            // Use Unity Transport's connection-oriented mode only for local sessions.
+            // A crashed client can stall the shared Windows UDP socket even on a
+            // non-loopback adapter. Use the same per-connection transport on both ends.
             transport.SetConnectionData(address, port);
-            _configuredWebSockets ??= transport.UseWebSockets;
-            transport.UseWebSockets = _configuredWebSockets.Value || IsLoopback(transport.ConnectionData.Address);
+            transport.UseWebSockets = true;
             Debug.Log($"NetworkSessionLauncher: Transport configured for {address}:{port} (transport set = {_networkManager.NetworkConfig?.NetworkTransport != null}).");
         }
     }

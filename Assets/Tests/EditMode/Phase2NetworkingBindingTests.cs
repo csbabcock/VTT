@@ -6,6 +6,27 @@ using UnityEngine;
 
 namespace GameCore.Tests.EditMode
 {
+    public class HostAddressTests
+    {
+        [Test]
+        public void NoAdapters_StillAllowsSamePcPlay()
+        {
+            CollectionAssert.AreEqual(new[] { "127.0.0.1" },
+                HostAddresses.OptionsFor(System.Array.Empty<System.Net.IPAddress>()));
+        }
+
+        [Test]
+        public void HostChoices_DefaultToLoopbackAndOfferDistinctUsableIpv4Addresses()
+        {
+            var addresses = System.Array.ConvertAll(new[] {
+                "192.168.1.8", "127.0.0.1", "127.0.0.2", "::1", "fe80::1", "0.0.0.0",
+                "169.254.1.2", "192.168.1.8", "100.64.0.7", "224.0.0.1", "255.255.255.255"
+            }, System.Net.IPAddress.Parse);
+            CollectionAssert.AreEqual(new[] { "127.0.0.1", "192.168.1.8", "100.64.0.7" },
+                HostAddresses.OptionsFor(addresses));
+        }
+    }
+
     /// <summary>
     /// Covers the netcode-agnostic seams added in Phase 2: ownership re-evaluation in
     /// the actor registry, the in-memory data service used for network-received

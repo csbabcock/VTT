@@ -1,5 +1,15 @@
 # Project Health
 
+## F-06 network hosting, 2026-12-28
+
+660/660 EditMode passed. Release x64 built with existing mesh and TMP
+warnings. The Host menu defaults to same-PC play and supports a specific
+network address. In a six-process test on one Windows PC the replacement
+client failed to join over UDP after an abrupt exit. With WebSockets on
+the same Wi-Fi IPv4 address the DM and five clients agreed on HP before
+and after reconnect and a subsequent owner edit. See `Logs/Lan28`.
+Separate PCs and the actual party remain unverified.
+
 ## Shield and sword presentation, 2026-12-28
 
 658/658 EditMode passed with four new forearm alignment checks.

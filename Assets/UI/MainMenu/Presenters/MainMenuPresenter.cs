@@ -80,6 +80,7 @@ namespace GameCore.UI.MainMenu
             }
 
             _view.Initialize();
+            _view.SetHostAddresses(HostAddresses.LocalOptions());
 
             _view.CharacterDisplayProvider = BuildCharacterCardDisplay;
 
@@ -182,9 +183,12 @@ namespace GameCore.UI.MainMenu
             var launcher = SessionLauncherLocator.Current;
             if (launcher != null)
             {
-                // Host the session; NGO replicates the gameplay scene load to clients.
+                // Use the DM's chosen interface, independently of any previous Join attempt.
+                launcher.Address = _view.HostIpAddress;
                 if (!launcher.StartHost(selectedScene))
                 {
+                    _view.ShowHostFailure();
+                    _view.SetHostAddresses(HostAddresses.LocalOptions());
                     Debug.LogError("MainMenuPresenter: Failed to start host.");
                     Model.SetInteractable(true);
                 }

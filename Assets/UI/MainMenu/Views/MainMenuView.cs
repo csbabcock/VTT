@@ -62,6 +62,8 @@ namespace GameCore.UI.MainMenu
         private VisualElement _sceneGridContainer;
         private Label _selectedSceneNameLabel;
         private Button _loadSceneButton;
+        private DropdownField _hostIpField;
+        private System.Collections.Generic.List<string> _hostAddresses;
         
         // Character Selection Elements (in Join Content)
         private ScrollView _characterGridScroll;
@@ -262,6 +264,27 @@ namespace GameCore.UI.MainMenu
             }
         }
 
+        public string HostIpAddress => _hostIpField?.value ?? "127.0.0.1";
+
+        public void SetHostAddresses(System.Collections.Generic.List<string> addresses)
+        {
+            _hostAddresses = addresses;
+            if (_hostIpField == null || addresses == null || addresses.Count == 0) return;
+
+            static string Display(string ip) => ip == "127.0.0.1" ? "This PC only" : ip;
+            _hostIpField.formatSelectedValueCallback = Display;
+            _hostIpField.formatListItemCallback = Display;
+            _hostIpField.choices = addresses;
+            _hostIpField.SetValueWithoutNotify(addresses[0]);
+        }
+
+        public void ShowHostFailure()
+        {
+            var hint = _root?.Q<Label>("host-hint");
+            if (hint != null)
+                hint.text = "Couldn’t start hosting. Check your network or try another Host IP.";
+        }
+
         /// <summary>
         /// The host IP address typed into the Join panel. Defaults to loopback when empty.
         /// </summary>
@@ -284,6 +307,7 @@ namespace GameCore.UI.MainMenu
             _sceneGridContainer = null;
             _selectedSceneNameLabel = null;
             _loadSceneButton = null;
+            _hostIpField = null;
             _characterGridScroll = null;
             _characterGridContainer = null;
             _selectedCharacterNameLabel = null;
@@ -387,6 +411,8 @@ namespace GameCore.UI.MainMenu
             _sceneGridContainer = _root.Q<VisualElement>("scene-grid-container");
             _selectedSceneNameLabel = _root.Q<Label>("selected-scene-name");
             _loadSceneButton = _root.Q<Button>("load-scene-button");
+            _hostIpField = _root.Q<DropdownField>("host-ip-field");
+            SetHostAddresses(_hostAddresses);
             
             // Character Selection (in Join Content)
             _characterGridScroll = _root.Q<ScrollView>("character-grid-scroll");
