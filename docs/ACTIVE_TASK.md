@@ -13,8 +13,27 @@ and 999 per stack. Other equipped gear is for manual adjudication.
 Unity 6000.7.0a6 compiled and passed 613/613 EditMode tests. Play Mode checks
 covered Main Menu and temporary Actions, Inventory and Spells previews. A style
 refresh recreated the temporary preview, which was rebound and checked again.
-Next, repeat the DM and five-client rehearsal on this merge, including loot,
-equipped attack, ally healing and reconnect. Earlier results below predate this merge.
+### Merged rehearsal at ff08a32
+
+Ran a headless Windows DM and five standalone clients on one machine using
+temporary character copies. All six agreed on encounter state, HP and slots.
+Player attempts to change another character's HP, toggle or start combat and
+end another player's turn had no effect. The DM advanced turns and adjusted HP.
+Sergio's equipped Longsword dealt 7 damage to Gideon. Gideon's Cure Wounds
+restored 5 HP to Sergio and spent one slot. Off-turn and repeat casts failed.
+After separate client restarts both returned at 69 HP with new actor IDs.
+Gideon retained the spent slot and Sergio retained the equipped sword and torch.
+
+The first loot attempt had one player outside range. In a fresh session two
+in-range requests were issued 13 ms apart. Gideon received one
+torch and Sergio saw Transfer pending. Both retries reported Already empty.
+Reloading both saves confirmed exactly one torch. The temporary driver retried
+one command after a file sharing error. Removed the driver and test saves.
+The clean project then passed 613/613 EditMode tests.
+
+Next, check the merged sheet and HUD overlap in a rendered desktop session.
+Headless checks exercise network requests and persistence only. Earlier
+rehearsals below predate this merge.
 
 ## Standalone desktop targeting and party placement
 
