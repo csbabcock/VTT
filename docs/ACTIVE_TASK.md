@@ -3,7 +3,29 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
-## Standalone Windows follow-up (local after 82a88c7)
+## Equipped gear and gesture effects (local after de25a01)
+
+643 EditMode tests passed. Windows x64 Release succeeded with two existing
+warnings (mesh pre-baking and TMP pragma). All peers need the updated build
+because NetworkCharacterIdentity now replicates a visible gear mask.
+One equipped weapon plus shield and focus. CombatGear resolves supported
+families. EquipmentPresentation overlays the humanoid after locomotion and
+yields to CombatGesture. GestureEffects adds blade trails and casting sparks.
+Manual weapon rolls are still local. Only existing targeted rules apply.
+
+Rendered five PlayerArmature instances with sword/shield, axe, bow, wand
+and staff at idle, walk, run, gesture and recovery. Windows DM plus two
+clients on one PC saw separate guard and mage gear, including late join.
+DM unequip and re-equip replicated. Longsword hit for 7 and shortbow hit
+for 6, both returned to carry poses. No runtime errors in three logs.
+Temporary characters, seat keys and preview script removed.
+
+Next check Fire Bolt and Cure Wounds with stowed focus on separate PCs,
+then refine transitions between carried and attack poses. Family models
+share geometry. Non-equipped inventory is not rendered. Verify mixed gear
+from other angles, including a shield with a bow. Keep party variants paused.
+
+## Standalone Windows follow-up (pushed de25a01)
 
 637 EditMode tests passed. Release x64 on one PC, 1600x900 DM and
 1024x768 player through the normal menus. DM encounter start no longer

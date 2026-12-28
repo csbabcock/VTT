@@ -17,6 +17,33 @@ namespace GameCore.Combat.Feedback
             _ => CombatProp.None
         };
 
+        public static bool IsWeapon(CombatProp prop) =>
+            prop is CombatProp.Sword or CombatProp.Axe or CombatProp.Bow;
+
+        // One bit per visible family. Never replicate the inventory to observers.
+        public static byte VisibleGear(DnD5eCharacterData sheet)
+        {
+            byte mask = 0;
+            if (sheet?.inventory == null) return mask;
+            foreach (var item in sheet.inventory)
+            {
+                if (item == null || !item.equipped || item.quantity <= 0) continue;
+                var prop = Weapon(item.name);
+                if (prop != CombatProp.None) mask |= (byte)(1 << (int)prop);
+            }
+            return mask;
+        }
+
+        public static bool Includes(byte mask, CombatProp prop) =>
+            prop != CombatProp.None && (mask & (1 << (int)prop)) != 0;
+
+        public static CombatProp Primary(byte mask)
+        {
+            for (var prop = CombatProp.Sword; prop <= CombatProp.Staff; prop++)
+                if (Includes(mask, prop)) return prop;
+            return CombatProp.None;
+        }
+
         public static bool Wears(DnD5eCharacterData sheet, CombatProp prop) =>
             prop != CombatProp.None && sheet?.inventory?.Exists(item =>
                 item != null && item.equipped && item.quantity > 0 && Weapon(item.name) == prop) == true;

@@ -1105,12 +1105,12 @@ namespace GameCore.UI.InGame
                 _root.Q<TextField>("pack-name").textEdition.placeholder = "Item name";
             }
             _changeStack = change;
-            bool armed = items != null && items.Any(item => item.CanEquip && item.equipped);
+            var worn = items?.Where(item => item.CanEquip && item.equipped).Select(item => item.name).ToArray();
             _root.Q("pack-entry").SetEnabled(editable && !saving);
             _root.Q<Label>("pack-status").text = saving ? "Saving…" :
                 !string.IsNullOrEmpty(message) ? message : !editable ? "Read only" :
-                armed ? "Longsword equipped · 1d8 slashing + STR" :
-                "Add a Longsword to equip it for melee attacks.";
+                worn != null && worn.Length > 0 ? "Equipped " + string.Join(", ", worn) :
+                "Equip a weapon, shield or casting focus.";
             SheetInventoryView.Bind(_root, items, (row, item) =>
             {
                 if (item.CanEquip)

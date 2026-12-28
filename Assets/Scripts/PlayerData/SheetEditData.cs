@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using GameCore.Combat.Feedback;
 using UnityEngine;
 
 namespace GameCore.PlayerData
@@ -15,8 +16,7 @@ namespace GameCore.PlayerData
         public string name = "";
         public int quantity = 1;
         public bool equipped;
-        public bool CanEquip => quantity > 0 && (string.Equals(name, "Shortbow", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(name, DnD5eWeaponCalculator.Longsword, StringComparison.OrdinalIgnoreCase));
+        public bool CanEquip => quantity > 0 && CombatGear.Weapon(name) != CombatProp.None;
 
         public static List<SheetItem> Copy(List<SheetItem> items) =>
             items?.Select(item => item == null ? new SheetItem() : new SheetItem
@@ -128,11 +128,13 @@ namespace GameCore.PlayerData
                 string.Equals(s.name, name, StringComparison.OrdinalIgnoreCase));
             if (index < 0)
             {
-                error = "Choose a carried weapon.";
+                error = "Choose a carried weapon, focus or shield.";
                 return false;
             }
-            inventory[index].equipped = equipped;
-            error = null;
+            var items = SheetItem.Copy(inventory);
+            items[index].equipped = equipped;
+            if (!ValidInventory(items, out error)) return false;
+            inventory = items;
             return true;
         }
 
@@ -145,8 +147,10 @@ namespace GameCore.PlayerData
                 error = "Enter an item name of up to 48 characters.";
             else if (items.Any(s => s.quantity < 1 || s.quantity > 999))
                 error = "Each stack must contain 1 to 999 items.";
-            else if (items.Count(s => s.equipped && s.CanEquip) > 1)
+            else if (items.Count(s => s.equipped && CombatGear.IsWeapon(CombatGear.Weapon(s.name))) > 1)
                 error = "Equip one supported weapon from your inventory.";
+            else if (items.Count(s => s.equipped && CombatGear.Weapon(s.name) is CombatProp.Wand or CombatProp.Staff) > 1)
+                error = "Equip one casting focus.";
             else if (items.Select(s => s.name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != items.Count)
                 error = "Combine items with the same name.";
             return error == null;

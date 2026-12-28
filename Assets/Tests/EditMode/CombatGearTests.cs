@@ -33,6 +33,43 @@ namespace GameCore.Tests.EditMode
             Assert.IsFalse(DnD5eWeaponCalculator.HasLongswordEquipped(sheet));
         }
 
+        [TestCase("Longsword", CombatProp.Sword)]
+        [TestCase("Handaxe", CombatProp.Axe)]
+        [TestCase("Shortbow", CombatProp.Bow)]
+        [TestCase("Wand", CombatProp.Wand)]
+        [TestCase("Quarterstaff", CombatProp.Staff)]
+        public void GearIsPerCharacterAndOnlyIncludesEquippedStacks(string name, CombatProp expected)
+        {
+            var sheet = new DnD5eCharacterData();
+            var item = new SheetItem { name = name, equipped = true };
+            Assert.True(item.CanEquip);
+            sheet.inventory.Add(item);
+            sheet.inventory.Add(new SheetItem { name = "Shield", equipped = true });
+            sheet.inventory.Add(new SheetItem { name = "Greatsword" });
+            byte mask = CombatGear.VisibleGear(sheet);
+            Assert.AreEqual(expected, CombatGear.Primary(mask));
+            Assert.True(CombatGear.Includes(mask, CombatProp.Shield));
+            Assert.Zero(CombatGear.VisibleGear(new DnD5eCharacterData()));
+            item.quantity = 0;
+            Assert.AreEqual(CombatProp.None, CombatGear.Primary(CombatGear.VisibleGear(sheet)));
+        }
+
+        [Test]
+        public void WeaponCanCoexistWithFocusAndShieldButNotSecondWeapon()
+        {
+            var draft = new SheetEditData();
+            foreach (string name in new[] { "Shortbow", "Shield", "Wand" })
+            {
+                Assert.True(draft.TryChangeStack(name, 1, out _));
+                Assert.True(draft.TryEquip(name, true, out _));
+            }
+            Assert.True(draft.TryChangeStack("Longsword", 1, out _));
+            Assert.False(draft.TryEquip("Longsword", true, out _));
+            Assert.False(draft.inventory[3].equipped);
+            Assert.True(draft.TryEquip("Shortbow", false, out _));
+            Assert.True(draft.TryEquip("Longsword", true, out _));
+        }
+
         [Test]
         public void ArrowUsesWorldRangeAndClampedFlight()
         {

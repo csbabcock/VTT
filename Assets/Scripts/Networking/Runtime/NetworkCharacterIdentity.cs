@@ -32,6 +32,11 @@ namespace GameCore.Networking
                 NetworkVariableReadPermission.Everyone,
                 NetworkVariableWritePermission.Server);
 
+        private readonly NetworkVariable<byte> _visibleGear = new();
+
+        private void RefreshGear(byte previous, byte current) =>
+            EquipmentPresentation.Apply(transform, current);
+
         private bool _hasCombatStateBaseline;
         private System.Guid _reconnectKey;
         private ReconnectLedger _ledger;
@@ -75,6 +80,8 @@ namespace GameCore.Networking
                 ApplyCombatStateAuthoritative(CharacterCombatState.FromSheet(GetSheetData()));
             }
 
+            _visibleGear.OnValueChanged += RefreshGear;
+            RefreshGear(0, _visibleGear.Value);
             _displayName.OnValueChanged += HandleDisplayNameChanged;
             _combatState.OnValueChanged += HandleCombatStateChanged;
             _actionAvailable.OnValueChanged += HandleActionChanged;
@@ -105,6 +112,8 @@ namespace GameCore.Networking
                 GameCore.Combat.Models.CombatFailureReason.InvalidTarget, _playerActor?.DisplayName, null, "Unarmed Strike"));
             _attacks = null;
             _nextAttackRequestId = 0;
+            _visibleGear.OnValueChanged -= RefreshGear;
+            RefreshGear(_visibleGear.Value, 0);
             _displayName.OnValueChanged -= HandleDisplayNameChanged;
             _combatState.OnValueChanged -= HandleCombatStateChanged;
             _actionAvailable.OnValueChanged -= HandleActionChanged;
@@ -398,6 +407,7 @@ namespace GameCore.Networking
             int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
             state.CurrentHitPoints = CharacterHitPoints.ClampCurrent(state.CurrentHitPoints, maxHp);
             state.ApplyToSheet(data);
+            _visibleGear.Value = CombatGear.VisibleGear(data);
             _combatState.Value = CharacterCombatStateNetwork.FromCore(CharacterCombatState.FromSheet(data));
             NotifyActorServiceChanged();
         }

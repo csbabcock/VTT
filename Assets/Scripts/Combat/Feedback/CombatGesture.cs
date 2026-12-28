@@ -9,15 +9,16 @@ namespace GameCore.Combat.Feedback
     {
         private Transform _root, _prop, _shield, _arrow, _target;
         private Transform _upperString, _lowerString;
+        private GestureEffects _effects;
         private Arm _right, _left;
         private CombatProp _kind;
         private float _time;
         private bool _casting, _manual;
         private Vector3 _launch, _direction;
-        private bool _released;
+        private bool _released, _carried, _shieldCarried;
         private System.Func<double> _clock;
 
-        private sealed class Arm
+        internal sealed class Arm
         {
             private readonly Transform _upper, _lower;
             private Quaternion _shoulder, _elbow;
@@ -69,7 +70,7 @@ namespace GameCore.Combat.Feedback
         }
 
         public static void Play(Transform actor, CombatProp kind, bool shield = false,
-            Transform target = null, bool manual = false, bool casting = false, System.Func<double> clock = null)
+            Transform target = null, bool manual = false, bool casting = false, System.Func<double> clock = null, bool fire = false)
         {
             if (!actor || !actor.gameObject.activeInHierarchy || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var animator = actor.GetComponent<Animator>();
@@ -86,6 +87,9 @@ namespace GameCore.Combat.Feedback
             g._time = 0;
             g._clock = clock;
             g._kind = kind;
+            actor.TryGetComponent<EquipmentPresentation>(out var equipment);
+            g._carried = equipment && equipment.Carries(kind);
+            g._shieldCarried = equipment && equipment.Carries(CombatProp.Shield);
             g._manual = manual;
             g._target = target;
             g._casting = casting;
@@ -98,6 +102,7 @@ namespace GameCore.Combat.Feedback
                 g._lowerString = CombatEffect.Make(CombatProp.Bowstring,g._root);
             }
             else if (shield) g._shield = CombatEffect.Make(CombatProp.Shield,g._root);
+            g._effects = GestureEffects.Create(g._root, kind, casting, fire);
             g.enabled = true;
         }
 
@@ -120,6 +125,7 @@ namespace GameCore.Combat.Feedback
             if (forward.sqrMagnitude < .01f) forward=transform.forward;
             var right = Vector3.Cross(Vector3.up,forward).normalized;
             var facing = Quaternion.LookRotation(forward);
+            float size = _carried ? 1 : weight;
             if (_arrow)
             {
                 float draw = Mathf.SmoothStep(0,1,t*1.9f);
@@ -130,8 +136,8 @@ namespace GameCore.Combat.Feedback
                 _prop.SetPositionAndRotation(_left.Grip,facing);
                 Vector3 nock = Vector3.Lerp(_right.Grip,_prop.position-forward*.24f,
                     Mathf.SmoothStep(0,1,(t-.58f)*18));
-                SetString(_upperString, _prop.position+(Vector3.up*.67f-forward*.24f)*weight,nock,weight);
-                SetString(_lowerString, _prop.position-(Vector3.up*.67f+forward*.24f)*weight,nock,weight);
+                SetString(_upperString, _prop.position+(Vector3.up*.67f-forward*.24f)*size,nock,size);
+                SetString(_lowerString, _prop.position-(Vector3.up*.67f+forward*.24f)*size,nock,size);
                 if (!_released)
                 {
                     _direction = (_prop.position+Vector3.up*.05f-_right.Grip).normalized;
@@ -169,11 +175,13 @@ namespace GameCore.Combat.Feedback
                 _left.Reach(_left.Shoulder-right*.12f+forward*.32f-Vector3.up*.22f,weight);
                 _shield.SetPositionAndRotation(Vector3.Lerp(_left.Grip,_left.Hand.parent.position,.33f)+forward*.08f,facing*Quaternion.Euler(0,-24,0));
             }
-            if (_prop) _prop.localScale = Vector3.one*weight;
-            if (_shield) _shield.localScale = Vector3.one*weight;
+            if (_kind == CombatProp.Axe && _prop) _prop.Rotate(0,-90,0);
+            if (_prop) _prop.localScale = Vector3.one*size;
+            _effects?.Draw(_time, _prop, _right.Grip, facing);
+            if (_shield) _shield.localScale = Vector3.one*(_shieldCarried ? 1 : weight);
         }
 
-        private static void SetString(Transform segment, Vector3 tip, Vector3 nock, float weight)
+        internal static void SetString(Transform segment, Vector3 tip, Vector3 nock, float weight)
         {
             var offset = nock-tip;
             segment.SetPositionAndRotation(tip,Quaternion.FromToRotation(Vector3.up,offset));
@@ -189,6 +197,7 @@ namespace GameCore.Combat.Feedback
                 _root.gameObject.SetActive(false);
                 Destroy(_root.gameObject);
             }
+            _effects = null;
             _clock = null;
             _root = _prop = _shield = _arrow = null;
         }

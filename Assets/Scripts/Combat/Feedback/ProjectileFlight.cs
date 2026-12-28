@@ -42,7 +42,7 @@ namespace GameCore.Combat.Feedback
             flight._duration = Duration(flight._origin,flight._destination);
             flight._elapsed = elapsed;
             if (elapsed() < Release)
-                CombatGesture.Play(shooter,fire ? focus : CombatProp.Bow,target:victim,casting:fire,clock:elapsed);
+                CombatGesture.Play(shooter,fire ? focus : CombatProp.Bow,target:victim,casting:fire,clock:elapsed,fire:fire);
         }
 
         private void LateUpdate()
