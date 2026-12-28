@@ -32,6 +32,10 @@ namespace GameCore.EncounterMode.Services
 
         public IReadOnlyList<ulong> Order => _order;
         public bool HasTurns => _order.Count > 0;
+        public bool AdvancePending { get; private set; }
+
+        public void QueueAdvance() => AdvancePending = HasTurns;
+
         public int CurrentIndex => _index;
         public ulong CurrentActorId => HasTurns ? _order[_index] : NoTurnActor;
 
@@ -43,8 +47,7 @@ namespace GameCore.EncounterMode.Services
             IEnumerable<(ulong actorId, int initiativeModifier)> participants,
             IInitiativeRoller roller)
         {
-            _order.Clear();
-            _index = 0;
+            Clear();
 
             if (participants == null || roller == null)
                 return;
@@ -65,6 +68,7 @@ namespace GameCore.EncounterMode.Services
         /// <summary>Advances to the next actor (wrapping).</summary>
         public ulong Advance()
         {
+            AdvancePending = false;
             if (_order.Count == 0)
                 return NoTurnActor;
 
@@ -87,6 +91,7 @@ namespace GameCore.EncounterMode.Services
         {
             int removedIndex = _order.IndexOf(actorId);
             if (removedIndex < 0) return false;
+            if (removedIndex == _index) AdvancePending = false;
             _order.RemoveAt(removedIndex);
             if (removedIndex < _index) _index--;
             if (_index >= _order.Count) _index = 0;
@@ -96,6 +101,7 @@ namespace GameCore.EncounterMode.Services
         /// <summary>Clears the turn order.</summary>
         public void Clear()
         {
+            AdvancePending = false;
             _order.Clear();
             _index = 0;
         }

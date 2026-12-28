@@ -3,7 +3,23 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
-## Moving targets and timed damage (local after 319a4ca)
+## Next Turn during flight (local after 0c71fa5)
+
+649 EditMode tests passed. Host queues a single Next Turn while projectiles
+are pending, then advances after server damage resolution. Clear, reroll or
+removal of the active actor cancels that request. Windows Release x64 built
+with two existing warnings. On one PC the DM clicked Next Turn during a
+wizard's Fire Bolt. Guard had 1 HP in flight, took 14 damage, began its turn
+at 0 HP and could roll a death save once. Both DM and guard saw two failures
+after the roll. No exceptions or errors in three logs. Test saves and keys
+removed. Seven unrelated settings/package edits verified unchanged.
+
+Next animation gap observed in that rehearsal: unconscious guard still
+standing with gear drawn. Test visual collapse, stable/downed state and
+revival without moving the network root or breaking picking. Separate-PC
+timing and disconnect during long flights remain open. Keep variants paused.
+
+## Moving targets and timed damage (pushed 0c71fa5)
 
 647 EditMode tests passed. Server rolls and spends the action at acceptance.
 The target queues ranged hits in arrival order. Damage uses current defenses

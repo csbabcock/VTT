@@ -26,6 +26,8 @@ namespace GameCore.Networking
         private readonly PendingProjectileDamage _incoming = new();
         private (double time, ulong request, CombatActionResultNetwork result)? _outgoing;
 
+        internal bool HasUnresolvedProjectile => _outgoing.HasValue || _incoming.HasPending;
+
         private void Update()
         {
             if (!IsSpawned || !IsServer) return;

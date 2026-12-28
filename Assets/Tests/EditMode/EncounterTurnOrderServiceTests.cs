@@ -20,6 +20,39 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void QueuedAdvanceCoalescesAndSurvivesRemovalOfDefeatedTarget()
+        {
+            var turns = new EncounterTurnOrderService();
+            turns.RollInitiative(Participants((1,0),(2,0),(3,0)), new QueueRoller(15,10,5));
+            turns.QueueAdvance();
+            turns.QueueAdvance();
+            turns.RemoveActor(2);
+            Assert.True(turns.AdvancePending);
+            Assert.AreEqual(1, turns.CurrentActorId);
+            Assert.AreEqual(3, turns.Advance());
+            Assert.False(turns.AdvancePending);
+        }
+
+        [Test]
+        public void QueuedAdvanceCannotSkipReplacementActorOrNewInitiative()
+        {
+            var turns = new EncounterTurnOrderService();
+            turns.QueueAdvance();
+            Assert.False(turns.AdvancePending);
+            turns.TryAddActor(1);
+            turns.TryAddActor(2);
+            turns.QueueAdvance();
+            turns.RemoveActor(1);
+            Assert.False(turns.AdvancePending);
+            turns.QueueAdvance();
+            turns.RollInitiative(Participants((2,0)), new QueueRoller(10));
+            Assert.False(turns.AdvancePending);
+            turns.QueueAdvance();
+            turns.Clear();
+            Assert.False(turns.AdvancePending);
+        }
+
+        [Test]
         public void RollInitiative_OrdersByTotalDescending()
         {
             var service = new EncounterTurnOrderService();

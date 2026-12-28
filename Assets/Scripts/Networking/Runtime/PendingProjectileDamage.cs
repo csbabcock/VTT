@@ -7,7 +7,8 @@ namespace GameCore.Networking
     public sealed class PendingProjectileDamage
     {
         private readonly List<(double time, int amount, bool critical)> _hits = new();
-        public bool Due(double now) => _hits.Count > 0 && _hits[0].time <= now;
+        public bool HasPending => _hits.Count > 0;
+        public bool Due(double now) => HasPending && _hits[0].time <= now;
 
         public void Schedule(double time, int amount, bool critical)
         {

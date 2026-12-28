@@ -174,7 +174,28 @@ namespace GameCore.Networking
             if (!IsServerHostSender(rpcParams))
                 return;
 
-            AdvanceTurnServer();
+            if (_turnOrderService.AdvancePending) return;
+            if (HasUnresolvedProjectiles())
+                _turnOrderService.QueueAdvance();
+            else
+                AdvanceTurnServer();
+        }
+
+        private static bool HasUnresolvedProjectiles()
+        {
+            foreach (var actor in ActorRegistry.Actors)
+                if (actor?.Transform != null &&
+                    actor.Transform.TryGetComponent<NetworkCharacterIdentity>(out var identity) &&
+                    identity.IsSpawned && identity.HasUnresolvedProjectile)
+                    return true;
+            return false;
+        }
+
+        // Damage resolves in each identity's Update. Evaluate death saves and budgets afterwards.
+        private void LateUpdate()
+        {
+            if (IsSpawned && IsServer && _turnOrderService.AdvancePending && !HasUnresolvedProjectiles())
+                AdvanceTurnServer();
         }
 
         private void HandleEncounterActiveChanged(bool previous, bool current)
