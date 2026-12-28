@@ -1,6 +1,8 @@
 using System.Collections;
 using GameCore.Actors;
 using GameCore.EncounterMode;
+using GameCore.EncounterMode.Services;
+using Unity.Netcode.Components;
 using GameCore.Combat.Feedback;
 using GameCore.PlayerData;
 using Unity.Collections;
@@ -89,7 +91,8 @@ namespace GameCore.Networking
 
         public override void OnNetworkDespawn()
         {
-            _ledger?.Leave(_reconnectKey, _combatState.Value.ToCore());
+            _ledger?.Leave(_reconnectKey, _combatState.Value.ToCore(),
+                EncounterSessionLocator.Authority?.IsEncounterActive == true ? transform.position : null);
             _ledger = null;
             _reconnectKey = default;
             _saveUnconfirmed = _pendingSheet != null;
@@ -279,7 +282,7 @@ namespace GameCore.Networking
                 return;
 
             if (!System.Guid.TryParseExact(key, "N", out var id) ||
-                !session.Reconnects.TryJoin(id, out var previous))
+                !session.Reconnects.TryJoin(id, out var previous, out var position))
             {
                 NetworkManager.DisconnectClient(OwnerClientId, "Character already connected or invalid reconnect key.");
                 return;
@@ -309,10 +312,40 @@ namespace GameCore.Networking
             {
                 if (!previous.HasValue) CharacterHitPoints.EnsureFullHealth(data);
                 ApplyCombatStateAuthoritative(previous ?? CharacterCombatState.FromSheet(data));
+                if (session.IsEncounterActive && position.HasValue)
+                    RestoreEncounterPosition(position.Value);
             }
 
             if (_playerActor != null)
                 ActorRegistry.NotifyActorUpdated(_playerActor);
+        }
+
+        private void RestoreEncounterPosition(Vector3 previous)
+        {
+            var manager = EncounterSessionLocator.Manager;
+            if (manager == null) return;
+            manager.EnsureGridGenerated();
+            var occupied = new System.Collections.Generic.List<Vector3>();
+            foreach (var actor in ActorRegistry.Actors)
+                if (actor.Transform != null && actor.Transform != transform)
+                    occupied.Add(actor.Transform.position);
+
+            // Never displace an actor that moved onto the old square during the disconnect.
+            if (EncounterSpawnPlacement.TryFind(manager.GridGenerator, previous, occupied, out var cell))
+                RestoreEncounterPositionRpc(cell);
+        }
+
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+        private void RestoreEncounterPositionRpc(Vector3 cell)
+        {
+            // This prefab replicates movement from the owner. Only the host chooses the recovery cell.
+            if (!IsOwner || !TryGetComponent<NetworkTransform>(out var movement)) return;
+            GetComponent<PlayerController>()?.CancelEncounterGridMovement();
+            var controller = GetComponent<CharacterController>();
+            bool wasEnabled = controller != null && controller.enabled;
+            if (wasEnabled) controller.enabled = false;
+            try { movement.Teleport(cell, transform.rotation, transform.localScale); }
+            finally { if (wasEnabled) controller.enabled = true; }
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]

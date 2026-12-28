@@ -179,6 +179,7 @@ namespace GameCore.Networking
 
         private void HandleEncounterActiveChanged(bool previous, bool current)
         {
+            if (!current) Reconnects.ClearEncounterPositions();
             ApplyEncounterActive(current);
             EncounterActiveChanged?.Invoke(current);
         }

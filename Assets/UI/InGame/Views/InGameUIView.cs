@@ -62,6 +62,8 @@ namespace GameCore.UI.InGame
         private VisualElement _dmControlsCheatsheetPanel;
         private VisualElement _gameLogPanel;
         private Label _encounterTurnLabel;
+        private VisualElement _feedback;
+        private bool _reserveSheetSpace;
         private bool _playerHudVisible = true;
         private bool _dmHudMode;
         #endregion
@@ -458,12 +460,17 @@ namespace GameCore.UI.InGame
             _sheetTabs?.Dispose();
             _sheetTabs = null;
             _buttonNavigationView = null;
+            _feedback?.parent?.UnregisterCallback<GeometryChangedEvent>(OnHudGeometryChanged);
+            _controlsCheatsheetPanel?.UnregisterCallback<GeometryChangedEvent>(OnHudGeometryChanged);
+            _dmHudColumn?.UnregisterCallback<GeometryChangedEvent>(OnHudGeometryChanged);
             _characterSheetPanel = null;
             _controlsCheatsheetPanel = null;
             _dmHudColumn = null;
             _dmControlsCheatsheetPanel = null;
             _gameLogPanel = null;
             HideAttackResult();
+            _feedback = null;
+            _reserveSheetSpace = false;
             _encounterTurnLabel = null;
             _targetVisibilityState = null;
             _combatSectionView.Reset();
@@ -634,6 +641,10 @@ namespace GameCore.UI.InGame
             _dmControlsCheatsheetPanel = _root.Q<VisualElement>("dm-controls-cheatsheet-panel");
             _gameLogPanel = _root.Q<VisualElement>("game-log-panel");
             _encounterTurnLabel = _root.Q<Label>("encounter-turn-label");
+            _feedback = _root.Q(className: "combat-feedback");
+            _feedback?.parent?.RegisterCallback<GeometryChangedEvent>(OnHudGeometryChanged);
+            _controlsCheatsheetPanel?.RegisterCallback<GeometryChangedEvent>(OnHudGeometryChanged);
+            _dmHudColumn?.RegisterCallback<GeometryChangedEvent>(OnHudGeometryChanged);
             if (_dmHudMode)
             {
                 SetControlsCheatsheetVisible(false);
@@ -927,15 +938,8 @@ namespace GameCore.UI.InGame
                 return;
             }
 
-            // Keep turn and blocked-action messages in the space beside the open sheet.
-            var feedback = _root?.Q(className: "combat-feedback");
-            if (feedback != null)
-                feedback.style.left = isVisible ? new StyleLength(Length.Percent(33)) : StyleKeyword.Null;
-            if (_encounterTurnLabel != null)
-            {
-                _encounterTurnLabel.style.left = isVisible ? new StyleLength(Length.Percent(41)) : StyleKeyword.Null;
-                _encounterTurnLabel.style.maxWidth = isVisible ? new StyleLength(Length.Percent(24)) : StyleKeyword.Null;
-            }
+            _reserveSheetSpace = isVisible;
+            LayoutCombatNotices();
 
             // Stop any ongoing animation and capture current position
             float currentRight = GetCurrentPanelPosition(_characterSheetPanel, isVisible);
@@ -1378,6 +1382,19 @@ namespace GameCore.UI.InGame
         #endregion
 
         private IVisualElementScheduledItem _hideAttackResult;
+
+        private void OnHudGeometryChanged(GeometryChangedEvent evt) => LayoutCombatNotices();
+
+        private void LayoutCombatNotices()
+        {
+            if (_feedback?.parent == null || _encounterTurnLabel == null) return;
+            var column = _dmHudMode ? _dmHudColumn : _controlsCheatsheetPanel;
+            float width = _feedback.parent.layout.width;
+            if (!(width > 0)) return;
+            // Reserve the final panel footprint, independent of the slide animation.
+            float right = width + (_reserveSheetSpace ? PANEL_OFFSCREEN_RIGHT : 0f);
+            CombatNoticeLayout.Apply(_encounterTurnLabel, _feedback, right, column?.layout ?? Rect.zero);
+        }
 
         public void SetAttackPromptVisible(bool visible)
         {

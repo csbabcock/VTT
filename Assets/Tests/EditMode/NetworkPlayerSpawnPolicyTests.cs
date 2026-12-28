@@ -79,6 +79,30 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void PositionBelongsToReturningSeatAndExpiresAtEncounterEnd()
+        {
+            var ledger = new ReconnectLedger();
+            var key = System.Guid.NewGuid();
+            var position = new UnityEngine.Vector3(4, 0, 9);
+            var state = new GameCore.PlayerData.CharacterCombatState { CurrentHitPoints = 23 };
+            Assert.True(ledger.TryJoin(key, out _));
+            ledger.Leave(key, state, position);
+            ledger.Leave(key, default, UnityEngine.Vector3.zero);
+            Assert.True(ledger.TryJoin(System.Guid.NewGuid(), out _, out var unrelated));
+            Assert.IsNull(unrelated);
+            Assert.True(ledger.TryJoin(key, out var restored, out var cell));
+            Assert.AreEqual(position, cell);
+            Assert.AreEqual(23, restored.Value.CurrentHitPoints);
+            Assert.False(ledger.TryJoin(key, out _, out var duplicate));
+            Assert.IsNull(duplicate);
+            ledger.Leave(key, state, position);
+            ledger.ClearEncounterPositions();
+            Assert.True(ledger.TryJoin(key, out var retained, out var cleared));
+            Assert.IsNull(cleared);
+            Assert.AreEqual(23, retained.Value.CurrentHitPoints);
+        }
+
+        [Test]
         public void ShouldSpawnPlayerObject_ReturnsFalse_ForHostClient()
         {
             Assert.IsFalse(NetworkPlayerSpawnPolicy.ShouldSpawnPlayerObject(0, 0));

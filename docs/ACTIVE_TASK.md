@@ -3,6 +3,24 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## Standalone Windows follow-up (local after 82a88c7)
+
+637 EditMode tests passed. Release x64 on one PC, 1600x900 DM and
+1024x768 player through the normal menus. DM encounter start no longer
+opens a blank character sheet. Roster selection opens the correct sheet.
+The compact turn notice stacks below vitals and stays clear of the sheet.
+World nameplates can still sit behind the HUD.
+
+Reproduced a changed spawn square on reconnect. The host now remembers
+the last position during the same encounter and checks placement before
+restoring it. Ending combat clears the positions. Retested by moving the
+mage away from spawn, applying 5 damage, closing the player and rejoining.
+The DM saw the roster empty then return with the mage on the same square,
+45/50 HP and active turn. No runtime errors in the rehearsal logs.
+This single-player encounter does not verify turn order or spent actions
+with other players. Next test on separate PCs with another actor occupying
+the original square and verify movement and action budgets after rejoin.
+
 ## Rendered Windows rehearsal on one PC (local after 783e1c9)
 
 DM and two clients at 1280x720, test copies of Joan (Wizard) and Gideon.

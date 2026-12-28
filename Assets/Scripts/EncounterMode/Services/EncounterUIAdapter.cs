@@ -28,6 +28,8 @@ namespace GameCore.EncounterMode.Services
 
         public void SetCharacterSheetOpen(bool open)
         {
+            // The DM opens a sheet by selecting an actor, never by starting combat.
+            if (open && _presenter?.IsLocalPlayerDungeonMaster == true) return;
             _presenter?.Model?.SetCharacterSheetOpen(open);
         }
     }
