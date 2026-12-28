@@ -64,7 +64,10 @@ namespace GameCore.Networking
                 : new EncounterContext(authority.IsEncounterActive,
                     EncounterTurnPolicy.CanAct(authority.IsEncounterActive,
                         authority.CurrentTurnActorId, _playerActor?.ActorId ?? 0));
-            bool inRange = target != null && WithinReach(target.transform);
+            var ranged = RangedAttack.Find(attackId);
+            bool inRange = target != null && (ranged != null
+                ? ranged.InRange(transform.position, target.transform.position, EncounterSessionLocator.Manager?.GridCellSize ?? 1.524f)
+                : WithinReach(target.transform));
             var result = Attacks.Execute(requestId, rpcParams.Receive.SenderClientId, OwnerClientId, attackId,
                 CanMoveAndAct ? ActorCombatBridge.CreateAttackParticipant(_playerActor) : null,
                 target != null && target.IsSpawned && target.GetSheetData() != null
@@ -72,8 +75,23 @@ namespace GameCore.Networking
                 target == this, inRange, context);
             _actionAvailable.Value = Attacks.ActionAvailable;
             AttackResultOwnerRpc(requestId, CombatActionResultNetwork.FromCore(result));
-            if (target != null)
+            if (!result.Succeeded || target == null) return;
+            if (ranged == null)
                 AttackAnimationFeedback.PlayIfCompleted(transform, result, target.transform);
+            else
+                ProjectileRpc(targetId, transform.position, target.transform.position, NetworkManager.ServerTime.Time,
+                    result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount, ranged == RangedAttack.FireBolt,
+                    CombatGear.Focus(GetSheetData()));
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void ProjectileRpc(ulong targetId, UnityEngine.Vector3 origin, UnityEngine.Vector3 end,
+            double started, bool hit, int damage, bool fire, CombatProp focus)
+        {
+            var manager = NetworkManager;
+            if (manager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var victim))
+                ProjectileFlight.Play(transform, victim.transform, origin, end, hit, damage,
+                    () => manager.ServerTime.Time - started, fire, focus);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

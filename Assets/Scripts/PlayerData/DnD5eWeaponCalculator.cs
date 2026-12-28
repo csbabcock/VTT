@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GameCore.PlayerData;
 using GameCore.UI.InGame.Models;
@@ -14,7 +15,13 @@ namespace GameCore.PlayerData
 
         public static bool HasLongswordEquipped(ICharacterSheet sheet) =>
             sheet is DnD5eCharacterData data && data.inventory != null &&
-            data.inventory.Exists(item => item != null && item.equipped && item.CanEquip);
+            data.inventory.Exists(item => item != null && item.equipped && item.CanEquip &&
+                string.Equals(item.name, Longsword, StringComparison.OrdinalIgnoreCase));
+
+        public static bool HasShortbowEquipped(ICharacterSheet sheet) =>
+            sheet is DnD5eCharacterData data && data.inventory != null &&
+            data.inventory.Exists(item => item != null && item.equipped && item.CanEquip &&
+                string.Equals(item.name, "Shortbow", StringComparison.OrdinalIgnoreCase));
 
         private static readonly string[] KnownWeaponNames =
         {

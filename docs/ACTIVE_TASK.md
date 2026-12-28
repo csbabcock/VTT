@@ -1,7 +1,87 @@
-# Active task — Milestone 5 local six-instance rehearsal complete
+# Active task - Milestone 5 Windows combat rehearsal
 
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
+
+## Rendered Windows rehearsal on one PC (local after 783e1c9)
+
+DM and two clients at 1280x720, test copies of Joan (Wizard) and Gideon.
+Three rounds with Scout and Guard using desktop clicks for targeting and a
+temporary driver for setup, DM actions and repeat requests. After switching
+windows PlayerInputs reapplied exploration lock. The HUD now shares its policy
+through CursorPolicyLocator and applies it on focus gain. Shoulder-relative
+shield reach follows the lunge. Moved notices beside the sheet while open.
+Short automated Tab presses sometimes missed after a window switch. The
+pointer stayed free after the fix. Esc cancelled without spending an action.
+
+Matched across all three: Scout 80 to 72 by arrow then 62 by Fire Bolt.
+Guard 80 to 75 by longsword. DM lowered Joan to 35, Cure Wounds restored 5
+and used one slot. After three rounds DM set Scout to 1. Fire Bolt defeated
+it and the turn skipped it. Reset restored both enemies to 80, ended combat
+and retained Joan at 40 and Gideon's spent slot. Logs/DesktopRound28 has
+the samples, screenshots and 633/633 passing EditMode results. Initial full
+build succeeded. Fixes retested by rebuilding GameCore with the Unity player
+response file for all three instances. Removed temporary driver/build and
+test saves. Restored 20 build-generated changes, verified seven local hashes.
+URP warned about stripped depth of field and Panini passes, no gameplay
+exceptions. Clean Editor console after tests.
+
+Next: clean matching Windows builds on separate PCs. Verify keyboard focus,
+LAN latency, reconnect, and other screen sizes. Cover and long range remain
+open. Keep party variants paused.
+
+## Shortbow, grips and Fire Bolt (local work after 783e1c9)
+
+Equip one Shortbow or Longsword via inventory. Actions > Target uses the equipped
+weapon, defaulting to unarmed. Manual Roll remains local. Shortbow uses 80 ft
+normal range. Wizard Spells > Fire Bolt uses 120 ft, INT and level-scaled d10s.
+Assumes a single-class Wizard knows this cantrip. No slot cost. Recorded notes
+alone grant nothing. Party variants remain paused. Existing saves with both
+weapons marked equipped must uncheck one before saving edits.
+
+Shared TargetingSession skips approach for ranged. NetworkCharacterIdentity
+checks host range, equipment/class, ownership and shared action. Damage resolves
+on host immediately. ProjectileFlight samples server time and snapshots endpoints
+for visual travel and popup timing. Use matching builds. No collision, cover,
+ammo, disadvantage or long-range automation. Grip uses middle knuckle when
+available. Added draw recovery, axe windup and shield forearm placement.
+
+623 EditMode passed after bow and again after grips. Final 627/627 passed
+(Logs/BoltTests.json). Inspected 26 grip frames and 32 staged flight frames.
+Local MPPM DM and temporary Wizard copy, 35 ft: bow hit 120 to 114, no movement,
+both saw arrow at z 6.16/6.20 within 3 ms of server time. Second rehearsal via
+UI Toolkit submit and projected torso confirmation: Fire Bolt 120 to 105 on both,
+then encounter shortbow miss and repeat spell rejected ActionAlreadyUsed.
+Logs/BowSample0/1.txt and FireSample0/1.txt. Known host CloneEditorRunNode
+startup assertion, client console clean. Removed test save, probes and scenario.
+
+Next, check real desktop pointer, WAN/LAN timing, cover and ranged eligibility
+on matching Windows players. Recheck HUD focus before actual group rehearsal.
+
+## Earlier combat visuals at 783e1c9 plus local work
+
+Original faceted sword, axe, bow/arrow, wand, staff and shield in CombatPropMesh.
+CombatGesture follows humanoid hands and adds a two-bone reach for manual rolls
+and casting. CombatEffect adds contact sparks, slash and rising healing ring.
+OwnerNetworkAnimator and NetworkCharacterIdentity.Spells send presentation
+choices from the server. Use matching builds for the changed RPCs. No changes
+to attack eligibility, damage, inventory persistence or turn resolution.
+Equipped Wand takes precedence over Staff/Quarterstaff. Shield is cosmetic.
+Sheet Shortbow, Longsword and new Battleaxe Roll animate locally without a
+target or network damage. Only Longsword and Unarmed Strike have Target combat.
+
+621/621 EditMode passed (Logs/CombatArtTests.json), including Battleaxe stats
+and submission. Sampled five humanoid poses over 26 frames in Play Mode.
+Temporary local MPPM DM + Gideon: both saw wand, shield and healing 56 to 61,
+longsword slash 80 to 64 on guard, unarmed miss without impact, unequipped
+strike with shield and sparks 64 to 59. Logs/ArtSample0.txt and ArtSample1.txt.
+First clone launch stalled. Restarted scenario, one known CloneEditorRunNode
+assertion. Removed scenario and temporary save. Default Idle restored.
+
+Next, check real-time gestures, trail timing, grip alignment and the new
+Battleaxe row in matching Windows players. Aimed ranged combat remains open.
+Use the existing TargetingSession without melee approach for that work.
+Separate-PC focus and LAN validation still pending.
 
 ## Character sheet integration
 
@@ -31,7 +111,28 @@ Reloading both saves confirmed exactly one torch. The temporary driver retried
 one command after a file sharing error. Removed the driver and test saves.
 The clean project then passed 613/613 EditMode tests.
 
-Next, check the merged sheet and HUD overlap in a rendered desktop session.
+## Rendered Windows check at 783e1c9 plus local presenter fix
+
+1280x720 desktop clicks, temporary copies. Spells > Ally exposed Sergio,
+58 to 64 HP, one slot and action spent on all three peers. Actions > Longsword
+left the sheet covering the cancel hint and miss result. InGameUIPresenter
+now closes the player sheet on valid encounter attack targeting. Preserve
+DM inspection and exploration cursor behavior. Turn banner can still be
+partly covered while browsing. Party variants remain paused.
+
+Retested using the player compiler response file and updated GameCore.dll
+in a disposable copy of the earlier probe build. One rendered player,
+headless DM and two others. Right-click cancelled, Tab reopened Actions.
+Target exposed Apateon on the right. Torso click produced a readable critical
+hit for 9. All four agreed on 50 HP and spent action. Logs/desk2823/aim.png,
+view.png and tests.json (613/613 EditMode passed). Removed temporary build
+and seven test saves. No probe in Assets.
+
+Next, check focus switching on separate machines. With three rendered windows
+on one desktop the cursor sometimes recentered and a tab attempt moved Sergio.
+One rendered client worked. Verify Esc with physical input and repeat on a
+clean full player build before group play.
+
 Headless checks exercise network requests and persistence only. Earlier
 rehearsals below predate this merge.
 

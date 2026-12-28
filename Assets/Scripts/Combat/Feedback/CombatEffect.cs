@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace GameCore.Combat.Feedback
+{
+    // Detached visuals never contribute to actor picking, collider bounds or network state.
+    public sealed class CombatEffect : MonoBehaviour
+    {
+        private static readonly Dictionary<CombatProp, Mesh> Shapes = new();
+        private static Material _surface;
+        private Transform _recipient;
+        private Transform _wave;
+        private Transform[] _sparks;
+        private bool _heal;
+        private float _age;
+
+        internal static Transform Make(CombatProp shape, Transform parent)
+        {
+            if (!Shapes.TryGetValue(shape, out var mesh) || !mesh)
+                Shapes[shape] = mesh = CombatPropMesh.Build(shape);
+            if (!_surface) _surface = new Material(Resources.Load<Shader>("CombatFacet"));
+            var go = new GameObject(shape.ToString(), typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = _surface;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            return go.transform;
+        }
+
+        public static void Burst(Transform target, bool healing, bool slash = false, bool fire = false)
+        {
+            if (!target || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            var fx = new GameObject(healing ? "Restoration" : "Contact").AddComponent<CombatEffect>();
+            fx._recipient = target;
+            fx._heal = healing;
+            if (healing || slash)
+                fx._wave = Make(healing ? CombatProp.Ring : CombatProp.Slash, fx.transform);
+            fx._sparks = new Transform[healing ? 18 : fire ? 24 : 9];
+            for (int i=0;i<fx._sparks.Length;i++) fx._sparks[i] = Make(fire && i%3 != 0 ? CombatProp.Ember : CombatProp.Spark,fx.transform);
+            fx.Draw(0);
+        }
+
+        private void LateUpdate()
+        {
+            _age += Time.deltaTime;
+            float t = _age / (_heal ? 1.25f : .29f);
+            if (!_recipient || t >= 1) { Destroy(gameObject); return; }
+            Draw(t);
+        }
+
+        private void Draw(float t)
+        {
+            transform.position = _recipient.position + Vector3.up * (_heal ? .08f : 1.19f);
+            if (_wave)
+            {
+                _wave.localPosition = Vector3.up * (_heal ? 1.48f*t*t : 0);
+                _wave.localRotation = _heal ? Quaternion.identity : Quaternion.Euler(28,165+110*t,32);
+                _wave.localScale = Vector3.one * (_heal ? .51f*Mathf.Sin(Mathf.PI*Mathf.Pow(t,.54f)) : .64f*(1-t*t));
+            }
+            for(int i=0;i<_sparks.Length;i++)
+            {
+                var spark = _sparks[i];
+                float u = _heal ? (t+i*.37f)%1 : t;
+                var dir = Quaternion.Euler(0,i*137.5f+(_heal ? 124*t : 0),0)*Vector3.forward;
+                if (_heal)
+                {
+                    spark.localPosition = dir*(.42f-.16f*u)+Vector3.up*(1.89f*u);
+                    spark.localScale = Vector3.one*(.048f*Mathf.Sin(Mathf.PI*u)*Mathf.Sin(Mathf.PI*t));
+                }
+                else
+                {
+                    dir += Vector3.up*Mathf.Sin(i*4.1f);
+                    spark.up = dir;
+                    spark.localPosition = dir*(.18f+.46f*t)-Vector3.up*(.22f*t*t);
+                    spark.localScale = Vector3.one*(.085f*(1-t));
+                }
+            }
+        }
+    }
+}

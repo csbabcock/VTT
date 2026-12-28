@@ -4,6 +4,8 @@ using GameCore.UI;
 using GameCore;
 using GameCore.Combat;
 using GameCore.Combat.Models;
+using GameCore.Combat.Feedback;
+using GameCore.Combat.Definitions;
 using GameCore.Combat.Targeting;
 using GameCore.UI.InGame.Services;
 using GameCore.UI.InGame.Models;
@@ -29,7 +31,7 @@ namespace GameCore.UI.InGame
     /// Coordinates between the model and view, handles input, and manages player input state.
     /// </summary>
     [DisallowMultipleComponent]
-    public partial class InGameUIPresenter : MonoBehaviour, IUIPresenter<InGameUIModel, InGameUIView>
+    public partial class InGameUIPresenter : MonoBehaviour, IUIPresenter<InGameUIModel, InGameUIView>, ICursorPolicy
     {
         #region Serialized Fields
         [SerializeField] private InGameUIView _view;
@@ -66,13 +68,9 @@ namespace GameCore.UI.InGame
         private IEncounterSessionAuthority _encounterAuthority;
         private KeyboardNavigationService _keyboardNavigationService;
         private EncounterModeManager _encounterModeManager;
-        private static readonly DmCursorPolicy DmCursorPolicyInstance = new DmCursorPolicy();
+        CursorLockMode ICursorPolicy.CursorMode => CursorPolicyLocator.Resolve(
+            IsLocalPlayerDungeonMaster, Model.IsCharacterSheetOpen, IsEncounterModeActive());
         #endregion
-
-        private sealed class DmCursorPolicy : ICursorPolicy
-        {
-            public bool ShouldKeepCursorUnlocked => true;
-        }
 
         #region Unity Lifecycle
 
@@ -226,6 +224,8 @@ namespace GameCore.UI.InGame
             RefreshEncounterTurnUi();
 
             _initialized = true;
+            CursorPolicyLocator.Policy = this;
+            UpdateCursorState(Model.IsCharacterSheetOpen);
         }
 
         private IEnumerator CoApplyInitialCharacterSheetWhenRootReady(ICharacterSheet initialSheet)
@@ -248,6 +248,8 @@ namespace GameCore.UI.InGame
 
         public void Dispose()
         {
+            if (ReferenceEquals(CursorPolicyLocator.Policy, this))
+                CursorPolicyLocator.Clear();
             _targeting.Cancel();
             if (!_initialized)
                 return;
@@ -347,16 +349,13 @@ namespace GameCore.UI.InGame
             _view.SetDmHudMode(true);
             ApplyDmCursorState();
 
-            CursorPolicyLocator.Policy = DmCursorPolicyInstance;
-
             if (_playerInputs != null)
                 _playerInputs.SetInputEnabled(false);
         }
 
         private static void ApplyDmCursorState()
         {
-            UnityEngine.Cursor.lockState = CursorLockMode.None;
-            UnityEngine.Cursor.visible = true;
+            CursorPolicyLocator.Apply(CursorLockMode.None);
         }
 
         private void TeardownDmTools()
@@ -381,9 +380,6 @@ namespace GameCore.UI.InGame
             dmPanel.SetVisible(false);
             _view.SetDmHudMode(false);
             _view.SetPlayerHudVisible(true);
-
-            if (ReferenceEquals(CursorPolicyLocator.Policy, DmCursorPolicyInstance))
-                CursorPolicyLocator.Clear();
 
             _dmToolsInitialized = false;
             ExitPlayerSpectate();
@@ -611,6 +607,8 @@ namespace GameCore.UI.InGame
 
         private void OnEncounterActiveChanged(bool isActive)
         {
+            CursorPolicyLocator.Apply(CursorPolicyLocator.Resolve(
+                IsLocalPlayerDungeonMaster, Model.IsCharacterSheetOpen, isActive));
             RefreshRestOptions();
             RefreshEncounterTurnUi();
             RefreshDmPanelUi();
@@ -792,11 +790,9 @@ namespace GameCore.UI.InGame
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (!IsLocalPlayerDungeonMaster || !hasFocus)
-                return;
-
-            ApplyDmCursorState();
-            EnsureDmHudInteractive();
+            if (!_initialized || !hasFocus) return;
+            UpdateCursorState(Model.IsCharacterSheetOpen);
+            if (IsLocalPlayerDungeonMaster) EnsureDmHudInteractive();
         }
 
         private void EnsureDmHudInteractive()
@@ -1178,24 +1174,8 @@ namespace GameCore.UI.InGame
         /// </summary>
         private void UpdateCursorState(bool isCharacterSheetOpen)
         {
-            if (IsLocalPlayerDungeonMaster)
-            {
-                ApplyDmCursorState();
-                return;
-            }
-
-            if (isCharacterSheetOpen || IsEncounterModeActive())
-            {
-                // Encounter mode keeps the cursor available for UI/tactical interaction.
-                UnityEngine.Cursor.lockState = CursorLockMode.Confined;
-                UnityEngine.Cursor.visible = true;
-            }
-            else
-            {
-                // Hide cursor when character sheet closes
-                UnityEngine.Cursor.lockState = CursorLockMode.Locked;
-                UnityEngine.Cursor.visible = false;
-            }
+            CursorPolicyLocator.Apply(CursorPolicyLocator.Resolve(
+                IsLocalPlayerDungeonMaster, isCharacterSheetOpen, IsEncounterModeActive()));
         }
 
         /// <summary>
@@ -1338,6 +1318,12 @@ namespace GameCore.UI.InGame
                 BeginWorldInteraction();
                 return;
             }
+            if (actionName == RangedAttack.FireBolt.AttackId)
+            {
+                if (RangedAttack.CanUseFireBolt(GetCombatTargetActor()?.Sheet))
+                    BeginAttackTargeting(true);
+                return;
+            }
             if (actionName == "Attack")
             {
                 BeginAttackTargeting();
@@ -1362,7 +1348,7 @@ namespace GameCore.UI.InGame
             _view.SetAttackPromptVisible(false);
         }
 
-        private void BeginAttackTargeting()
+        private void BeginAttackTargeting(bool fireBolt = false)
         {
             if (_combatController == null)
                 return;
@@ -1374,7 +1360,7 @@ namespace GameCore.UI.InGame
                 var sheet = GetActiveSheet();
                 string name = sheet?.CharacterName ?? "You";
                 _view.AddLogEntry(_gameLogService.FormatCombatActionResult(
-                    CombatActionResult.Failed(CombatFailureReason.NotYourTurn, name, string.Empty, GameCore.Combat.Definitions.LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
+                    CombatActionResult.Failed(CombatFailureReason.NotYourTurn, name, string.Empty, fireBolt ? RangedAttack.FireBolt.DisplayName : LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
                 return;
             }
 
@@ -1387,18 +1373,30 @@ namespace GameCore.UI.InGame
                         CombatFailureReason.ActionAlreadyUsed,
                         name,
                         string.Empty,
-                        GameCore.Combat.Definitions.LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
+                        fireBolt ? RangedAttack.FireBolt.DisplayName : LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
                 return;
             }
 
             if (_encounterModeManager != null && _encounterModeManager.IsMovementModeActive)
                 _encounterModeManager.DisableMovementMode();
 
-            _combatController.BeginEquippedAttackTargeting();
+            if (fireBolt) _combatController.BeginFireBoltTargeting();
+            else _combatController.BeginEquippedAttackTargeting();
+            // Exploration needs the open sheet to keep the pointer unlocked.
+            if (IsEncounterModeActive() && !IsLocalPlayerDungeonMaster)
+                Model.SetCharacterSheetOpen(false);
             _view.SetAttackPromptVisible(true);
         }
 
-        private void OnAttackClicked(string weaponName) => _actionLog.RollAttack(weaponName);
+        private void OnAttackClicked(string weaponName)
+        {
+            _actionLog.RollAttack(weaponName);
+            // Manual rolls have no authoritative target or impact.
+            var prop = CombatGear.Weapon(weaponName);
+            if (prop is CombatProp.Bow or CombatProp.Axe or CombatProp.Sword or CombatProp.Staff)
+                CombatGesture.Play(GetCombatTargetActor()?.Transform, prop,
+                    CombatGear.Wears(GetActiveSheet() as DnD5eCharacterData, CombatProp.Shield), manual: true);
+        }
 
         private void OnFeatureClicked(LimitedFeature feature, bool refund, int amount)
         {
@@ -1433,6 +1431,8 @@ namespace GameCore.UI.InGame
             string blocked = caster?.CanRequestCast != true ? "Only the owning player can cast" :
                 CureWoundsRules.BlockReason(sheet, state, onTurn,
                     _encounterAuthority?.IsEncounterActive != true || caster.HasCastAction);
+            _view.BindFireBolt(RangedAttack.CanUseFireBolt(sheet) ? RangedAttack.FireDice(sheet.level) : 0,
+                onTurn && CharacterCombatStateRules.CanMoveAndAct(state) && _combatController?.CanBeginEncounterAttack() == true);
             _view.BindCureWounds(CureWoundsRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
                 sheet.charismaModifier, blocked, state.CurrentHitPoints < CharacterHitPoints.GetDisplayMaxHp(sheet));
         }

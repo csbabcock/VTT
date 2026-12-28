@@ -15,7 +15,8 @@ namespace GameCore.PlayerData
         public string name = "";
         public int quantity = 1;
         public bool equipped;
-        public bool CanEquip => quantity > 0 && string.Equals(name, DnD5eWeaponCalculator.Longsword, StringComparison.OrdinalIgnoreCase);
+        public bool CanEquip => quantity > 0 && (string.Equals(name, "Shortbow", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, DnD5eWeaponCalculator.Longsword, StringComparison.OrdinalIgnoreCase));
 
         public static List<SheetItem> Copy(List<SheetItem> items) =>
             items?.Select(item => item == null ? new SheetItem() : new SheetItem

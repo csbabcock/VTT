@@ -54,13 +54,17 @@ namespace GameCore.Networking
             else ApplyCombatStateAuthoritative(caster);
             target.ApplyCombatStateAuthoritative(recipient);
             int restored = recipient.CurrentHitPoints - before;
-            if (restored > 0) target.PresentHealingRpc(restored);
+            if (restored > 0) target.PresentHealingRpc(restored, NetworkObjectId, CombatGear.Focus(GetSheetData()),
+                CombatGear.Wears(GetSheetData(), CombatProp.Shield));
             return $"{target.ReplicatedDisplayName} recovered {restored} HP.";
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
-        private void PresentHealingRpc(int restored)
+        private void PresentHealingRpc(int restored, ulong casterId, CombatProp focus, bool shield)
         {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(casterId, out var caster))
+                CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
+            CombatEffect.Burst(transform, true);
             CombatTextPopup.ShowHealingAbove(transform, restored);
         }
 

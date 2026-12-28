@@ -9,7 +9,7 @@ and move on. See the [delivery sequence](IMPLEMENTATION_PLAN.md#current-delivery
 
 - **Verified** — Character resources, inventory, equipped longsword, self and ally Cure Wounds, and one chest transferring a torch into saved inventory. Host and client also showed the same melee damage and advanced turns with the attacker animator disabled.
 - **Verified locally** — DM and two clients observed matching Cure Wounds amounts, a melee miss and turn advancement after interrupted healing feedback.
-- **Next** — Repeat the [six-instance rehearsal](tasks/2026-12-27-f06-local.md) on separate PCs. The local DM and five clients passed permissions, torch contention, interrupted and clean reconnects. Actual party and rendered UI checks remain open.
+- **Next** — Repeat the [six-instance rehearsal](tasks/2026-12-27-f06-local.md) on separate PCs. The local DM and five clients passed permissions, torch contention, interrupted and clean reconnects. A rendered Windows DM and two clients completed three rounds on one PC with two enemies, ranged and melee attacks, healing, defeat and reset. See [active task](ACTIVE_TASK.md) for evidence and limits. Actual party and separate-PC checks remain open.
 
 Rules decision (confirmed): Rowan keeps the Artificer class and Cartographer subclass from the supplied published Eberron: Forge of the Artificer sheet. This is the sole revised-rules exception. Everything else uses 2014 rules, including spells, feats, equipment and general combat. Exported 2024 labels outside the retained class/subclass mechanics are provenance only, not selected rules. This supersedes the earlier discretionary mixed-edition policy.
 

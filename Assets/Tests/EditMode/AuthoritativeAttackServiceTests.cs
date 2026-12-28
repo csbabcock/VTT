@@ -35,6 +35,43 @@ namespace GameCore.Tests.EditMode
             bool self = false, bool range = true, EncounterContext? context = null) =>
             _service.Execute(id, sender, 7, attack, _attacker, _target, self, range, context ?? OwnTurn);
 
+        [Test]
+        public void ShortbowRequiresEquipmentRangeAndAnAction()
+        {
+            var sheet = (DnD5eCharacterData)_attacker.Sheet;
+            sheet.dexterity = 16;
+            AssertRejected(Execute(attack:"shortbow"), CombatFailureReason.UnknownAttack);
+            sheet.inventory.Add(new SheetItem { name="Shortbow", equipped=true });
+            Assert.False(DnD5eWeaponCalculator.HasLongswordEquipped(sheet));
+            AssertRejected(Execute(2, attack:"shortbow", range:false), CombatFailureReason.OutOfRange);
+            AssertRejected(Execute(3, attack:"shortbow", context:new EncounterContext(true,false)), CombatFailureReason.NotYourTurn);
+            var shot = Execute(4, attack:"shortbow");
+            Assert.True(shot.Succeeded, shot.FailureReason.ToString());
+            Assert.AreEqual(7,shot.AttackOutcome.DamageAmount);
+            Assert.AreEqual(CombatFailureReason.ActionAlreadyUsed,Execute(5,attack:"shortbow").FailureReason);
+            Assert.AreEqual(1,_target.DamageCalls);
+        }
+
+        [TestCase(1,1)]
+        [TestCase(5,2)]
+        [TestCase(11,3)]
+        [TestCase(17,4)]
+        public void FireBoltUsesWizardLevelAndSharedAction(int level, int dice)
+        {
+            var sheet = (DnD5eCharacterData)_attacker.Sheet;
+            sheet.level = level;
+            sheet.intelligence = 16;
+            sheet.spellbook.Add(new SheetSpell { name="Fire Bolt" });
+            AssertRejected(Execute(attack:"fire_bolt"),CombatFailureReason.UnknownAttack);
+            sheet.characterClass = "Wizard";
+            AssertRejected(Execute(2,attack:"fire_bolt",range:false),CombatFailureReason.OutOfRange);
+            var shot = Execute(3,attack:"fire_bolt");
+            Assert.True(shot.Succeeded);
+            Assert.AreEqual(4*dice,shot.AttackOutcome.DamageAmount);
+            Assert.AreEqual(1+dice,_random.Calls);
+            Assert.AreEqual(CombatFailureReason.ActionAlreadyUsed,Execute(4).FailureReason);
+        }
+
         private void AssertRejected(CombatActionResult result, CombatFailureReason reason, int hp = 20, int rolls = 0)
         {
             Assert.IsFalse(result.Succeeded);
@@ -221,7 +258,7 @@ namespace GameCore.Tests.EditMode
         {
             public int Calls;
             public int Roll = 15;
-            public int RollDie(int sides) { Calls++; return sides == 8 ? 5 : Roll; }
+            public int RollDie(int sides) { Calls++; return sides == 8 ? 5 : sides == 6 || sides == 10 ? 4 : Roll; }
         }
 
         private sealed class Target : IDamageable

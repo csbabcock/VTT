@@ -12,8 +12,9 @@ namespace GameCore.PlayerData
         public int quantity;
         public bool equipped;
 
-        public bool CanEquip => quantity > 0 && string.Equals(name, DnD5eWeaponCalculator.Longsword,
-            StringComparison.OrdinalIgnoreCase);
+        public bool CanEquip => quantity > 0 && (string.Equals(name, "Shortbow", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, DnD5eWeaponCalculator.Longsword,
+            StringComparison.OrdinalIgnoreCase));
     }
 
     [Serializable]

@@ -85,6 +85,8 @@ namespace GameCore.UI.InGame
         public void BeginEquippedAttackTargeting() =>
             BeginAttack(LongswordAttackDefinition.ForSheet(_getLocalActor()?.Sheet));
 
+        public void BeginFireBoltTargeting() => BeginAttack(RangedAttack.FireBolt);
+
         private void BeginAttack(IAttackDefinition attack)
         {
             _targetingSession.BeginActor(_getLocalActor(), _targetResolver, _onAttackTarget);
@@ -119,7 +121,9 @@ namespace GameCore.UI.InGame
                     attackName);
             }
 
-            if (!IsWithinMeleeReach(attackerActor, targetActor))
+            if (attack is RangedAttack ranged
+                ? !ranged.InRange(attackerActor.Transform.position, targetActor.Transform.position, _getFeetPerWorldUnit())
+                : !IsWithinMeleeReach(attackerActor, targetActor))
             {
                 return CombatActionResult.Failed(
                     CombatFailureReason.OutOfRange,
@@ -157,7 +161,15 @@ namespace GameCore.UI.InGame
                 context,
                 context.IsEncounterActive ? _actionEconomy : null);
 
-            AttackAnimationFeedback.PlayIfCompleted(attackerActor.Transform, result, targetActor.Transform);
+            if (result.Succeeded && attack is RangedAttack)
+            {
+                double start = Time.timeAsDouble;
+                ProjectileFlight.Play(attackerActor.Transform, targetActor.Transform, attackerActor.Transform.position,
+                    targetActor.Transform.position, result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount,
+                    () => Time.timeAsDouble-start, attack == RangedAttack.FireBolt,
+                    CombatGear.Focus(attackerActor.Sheet as PlayerData.DnD5eCharacterData));
+            }
+            else AttackAnimationFeedback.PlayIfCompleted(attackerActor.Transform, result, targetActor.Transform);
             return result;
         }
 
@@ -215,6 +227,7 @@ namespace GameCore.UI.InGame
 
         private static string GetDamageType(string weaponName)
         {
+            if (weaponName == RangedAttack.FireBolt.DisplayName) return "Fire";
             var props = RulesetCalculatorFactory.GetDefaultCalculator().GetWeaponProperties(weaponName);
             return props.HasValue ? props.Value.DamageType : string.Empty;
         }

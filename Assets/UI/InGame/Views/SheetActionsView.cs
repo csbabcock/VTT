@@ -104,7 +104,7 @@ namespace GameCore.UI.InGame
             }
 
             Choice(attacks, "action-attack", "Unarmed strike", "5 ft",
-                "Attack with your equipped longsword or strike unarmed. Esc cancels.",
+                "Equip a shortbow for an 80 ft shot or a longsword for melee. Otherwise strike unarmed. Esc cancels.",
                 "Choose target", () => act("Attack"));
             Choice(attacks, "attack-longsword", "Longsword", "5 ft",
                 "One-handed swing. The DM applies damage on a hit.",
@@ -112,6 +112,9 @@ namespace GameCore.UI.InGame
             Choice(attacks, "attack-shortbow", "Shortbow", "80 ft",
                 "Beyond 80 ft, ask the DM about disadvantage. Maximum 320 ft.",
                 "Roll attack + damage", () => roll("Shortbow"));
+            Choice(attacks, "attack-battleaxe", "Battleaxe", "5 ft",
+                "One-handed swing. The DM applies damage on a hit.",
+                "Roll attack + damage", () => roll("Battleaxe"));
 
             Choice(standard, "action-dash", "Dash", "Move farther this turn",
                 "Gain your speed again. With 30 ft of speed, move up to 60 ft this turn.",

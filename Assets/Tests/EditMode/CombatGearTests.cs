@@ -1,0 +1,67 @@
+using GameCore.Combat.Feedback;
+using GameCore.PlayerData;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace GameCore.Tests.EditMode
+{
+    public sealed class CombatGearTests
+    {
+        [TestCase(" shortbow ", CombatProp.Bow)]
+        [TestCase("Longbow", CombatProp.Bow)]
+        [TestCase("Battleaxe", CombatProp.Axe)]
+        [TestCase("Longsword", CombatProp.Sword)]
+        [TestCase("Unarmed Strike", CombatProp.None)]
+        [TestCase("Shield of faith", CombatProp.None)]
+        public void ManualRoll_PicksOnlyKnownProps(string name, CombatProp prop) =>
+            Assert.AreEqual(prop, CombatGear.Weapon(name));
+
+        [Test]
+        public void Focus_OnlyUsesWornItems_WithoutChangingAttackRules()
+        {
+            var sheet = new DnD5eCharacterData();
+            sheet.inventory.Add(new SheetItem { name="Wand" });
+            sheet.inventory.Add(new SheetItem { name="Shield", equipped=true });
+            Assert.AreEqual(CombatProp.None, CombatGear.Focus(sheet));
+            Assert.IsTrue(CombatGear.Wears(sheet, CombatProp.Shield));
+            sheet.inventory.Add(new SheetItem { name="Quarterstaff", equipped=true });
+            Assert.AreEqual(CombatProp.Staff, CombatGear.Focus(sheet));
+            sheet.inventory[0].equipped = true;
+            Assert.AreEqual(CombatProp.Wand, CombatGear.Focus(sheet));
+            sheet.inventory[0].quantity = 0;
+            Assert.AreEqual(CombatProp.Staff, CombatGear.Focus(sheet));
+            Assert.IsFalse(DnD5eWeaponCalculator.HasLongswordEquipped(sheet));
+        }
+
+        [Test]
+        public void ArrowUsesWorldRangeAndClampedFlight()
+        {
+            var bow = GameCore.Combat.Definitions.RangedAttack.Shortbow;
+            var end = Vector3.forward * (16 * 1.524f);
+            Assert.True(bow.InRange(Vector3.zero,end,1.524f));
+            Assert.False(bow.InRange(Vector3.zero,end+Vector3.up,1.524f));
+            Assert.False(bow.InRange(Vector3.zero,end,0));
+            Assert.AreEqual(Vector3.zero,ProjectileFlight.Position(Vector3.zero,end,-1));
+            Assert.Greater(ProjectileFlight.Position(Vector3.zero,end,.5f).y,0);
+            Assert.AreEqual(end,ProjectileFlight.Position(Vector3.zero,end,1.1f));
+        }
+
+        [Test]
+        public void Props_HaveRenderableGeometryAndShader()
+        {
+            Assert.IsNotNull(Resources.Load<Shader>("CombatFacet"));
+            foreach (CombatProp prop in System.Enum.GetValues(typeof(CombatProp)))
+            {
+                if (prop == CombatProp.None) continue;
+                var mesh = CombatPropMesh.Build(prop);
+                try
+                {
+                    Assert.Greater(mesh.vertexCount, 0, prop.ToString());
+                    Assert.AreEqual(mesh.vertexCount, mesh.colors.Length);
+                    Assert.Greater(mesh.bounds.size.magnitude, .1f);
+                }
+                finally { Object.DestroyImmediate(mesh); }
+            }
+        }
+    }
+}

@@ -63,7 +63,8 @@ namespace GameCore.UI.InGame
             {
                 { "action-attack", "Unarmed Strike" },
                 { "attack-longsword", "Longsword" },
-                { "attack-shortbow", "Shortbow" }
+                { "attack-shortbow", "Shortbow" },
+                { "attack-battleaxe", "Battleaxe" }
             };
         }
 

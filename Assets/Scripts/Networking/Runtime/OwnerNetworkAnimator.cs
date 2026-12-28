@@ -1,5 +1,7 @@
 using GameCore.Combat.Feedback;
 using GameCore.Combat.Targeting;
+using GameCore.Actors;
+using GameCore.PlayerData;
 using Unity.Netcode;
 using Unity.Netcode.Components;
 using UnityEngine;
@@ -15,25 +17,28 @@ namespace GameCore.Networking
 
         public void PlayAttack(Transform target, bool didHit = false, int damageAmount = 0)
         {
+            var sheet = GetComponent<PlayerActor>()?.DataService?.GetCharacterSheet() as DnD5eCharacterData;
+            bool sword = DnD5eWeaponCalculator.HasLongswordEquipped(sheet);
+            bool shield = CombatGear.Wears(sheet, CombatProp.Shield);
             if (!IsSpawned)
             {
-                PresentSwing(target, didHit, damageAmount);
+                PresentSwing(target, didHit, damageAmount, sword, shield);
                 return;
             }
 
             if (IsServer && target != null && target.TryGetComponent<NetworkObject>(out var victim)
                 && victim.IsSpawned)
-                PresentSwingRpc(victim.NetworkObjectId, didHit, damageAmount);
+                PresentSwingRpc(victim.NetworkObjectId, didHit, damageAmount, sword, shield);
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
-        private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount)
+        private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount, bool sword, bool shield)
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var victim))
-                PresentSwing(victim.transform, didHit, damageAmount);
+                PresentSwing(victim.transform, didHit, damageAmount, sword, shield);
         }
 
-        private void PresentSwing(Transform target, bool didHit, int damageAmount)
+        private void PresentSwing(Transform target, bool didHit, int damageAmount, bool sword, bool shield)
         {
             if (target == null)
                 return;
@@ -42,21 +47,22 @@ namespace GameCore.Networking
             {
                 float contact = MeleeStandoff.GetBodyRadius(transform) + MeleeStandoff.GetBodyRadius(target) + 0.02f;
                 if (TryGetComponent<AttackMotionPresentation>(out var motion)
-                    && motion.Begin(target.position, contact, TriggerAttack,
-                        () => PresentImpact(target, didHit, damageAmount)))
+                    && motion.Begin(target.position, contact, () => TriggerAttack(target, sword, shield),
+                        () => PresentImpact(target, didHit, damageAmount, sword)))
                     return;
 
-                TriggerAttack();
+                TriggerAttack(target, sword, shield);
             }
 
-            PresentImpact(target, didHit, damageAmount);
+            PresentImpact(target, didHit, damageAmount, sword);
         }
 
-        private static void PresentImpact(Transform target, bool didHit, int damageAmount)
+        private static void PresentImpact(Transform target, bool didHit, int damageAmount, bool sword)
         {
             if (target == null)
                 return;
 
+            if (didHit) CombatEffect.Burst(target, false, sword);
             HitAnimationFeedback.PlayIfHit(target, didHit);
             CombatTextPopup.ShowAbove(target, didHit, damageAmount);
         }
@@ -81,8 +87,9 @@ namespace GameCore.Networking
                 Animator.StringToHash("Base Layer." + HitAnimationFeedback.TriggerName), 0.08f, 0, 0f);
         }
 
-        private void TriggerAttack()
+        private void TriggerAttack(Transform target, bool sword, bool shield)
         {
+            CombatGesture.Play(transform, sword ? CombatProp.Sword : CombatProp.None, shield, target);
             if (!IsSpawned)
                 Animator.SetTrigger(AttackAnimationFeedback.TriggerName);
             else if (IsOwner)

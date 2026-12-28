@@ -24,7 +24,8 @@ namespace GameCore.Combat.Services
             IAttackParticipant attacker, IDamageable target,
             bool selfTarget, bool withinRange, EncounterContext context)
         {
-            var attack = LongswordAttackDefinition.ForSheet(attacker?.Sheet);
+            var attack = attackId == RangedAttack.FireBolt.AttackId && RangedAttack.CanUseFireBolt(attacker?.Sheet)
+                ? RangedAttack.FireBolt : LongswordAttackDefinition.ForSheet(attacker?.Sheet);
             CombatActionResult Reject(CombatFailureReason reason) => CombatActionResult.Failed(
                 reason, attacker?.DisplayName, target?.DisplayName, attack.DisplayName);
 

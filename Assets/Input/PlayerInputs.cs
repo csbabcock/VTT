@@ -103,7 +103,7 @@ namespace GameCore
 
 		private void OnApplicationFocus(bool hasFocus)
 		{
-			ApplyCursorPolicy();
+			if (hasFocus && isActiveAndEnabled) ApplyCursorPolicy();
 		}
 		#endregion
 
@@ -423,22 +423,8 @@ namespace GameCore
 		#region Cursor Management
 		private void ApplyCursorPolicy()
 		{
-			if (CursorPolicyLocator.ShouldKeepCursorUnlocked)
-			{
-				Cursor.lockState = CursorLockMode.None;
-				Cursor.visible = true;
-				return;
-			}
-
-			SetCursorState(cursorLocked);
-		}
-
-		/// <summary>
-		/// Sets the cursor lock state.
-		/// </summary>
-		private void SetCursorState(bool newState)
-		{
-			Cursor.lockState = newState ? CursorLockMode.Locked : CursorLockMode.None;
+			var fallback = cursorLocked ? CursorLockMode.Locked : CursorLockMode.None;
+			CursorPolicyLocator.Apply(CursorPolicyLocator.Policy?.CursorMode ?? fallback);
 		}
 		#endregion
 	}

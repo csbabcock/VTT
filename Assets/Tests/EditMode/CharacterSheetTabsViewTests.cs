@@ -147,7 +147,7 @@ namespace GameCore.Tests.EditMode
             var commands = new System.Collections.Generic.List<string>();
             SheetActionsView.Build(root, commands.Add, weapon => commands.Add("Roll " + weapon));
             Assert.IsNull(root.Q("tab-overview-content").Q("action-attack"));
-            Assert.AreEqual(16, root.Query<Button>(className: "action-choice").ToList().Count);
+            Assert.AreEqual(17, root.Query<Button>(className: "action-choice").ToList().Count);
             Submit(root, "info-action-attack");
             Assert.AreEqual(DisplayStyle.Flex, root.Q("detail-action-attack").style.display.value);
             Submit(root, "info-attack-shortbow");
@@ -172,9 +172,10 @@ namespace GameCore.Tests.EditMode
             Submit(root, "action-use-object");
             Submit(root, "action-attack");
             Submit(root, "attack-shortbow");
+            Submit(root, "attack-battleaxe");
             Submit(root, "attack-longsword");
             Submit(root, "attack-longsword");
-            CollectionAssert.AreEqual(new[] { "Dash", "Use Object", "Attack", "Roll Shortbow",
+            CollectionAssert.AreEqual(new[] { "Dash", "Use Object", "Attack", "Roll Shortbow", "Roll Battleaxe",
                 "Roll Longsword", "Roll Longsword" }, commands);
             foreach (var detail in root.Query(className: "action-detail").ToList())
                 Assert.AreEqual(DisplayStyle.None, detail.style.display.value);
@@ -198,6 +199,7 @@ namespace GameCore.Tests.EditMode
             StringAssert.Contains("+3 Strength", detail.Q<Label>("hit-source").text);
             StringAssert.Contains("+3 proficiency", detail.Q<Label>("hit-source").text);
             StringAssert.DoesNotContain("proficiency", detail.Q<Label>("damage-source").text);
+            Assert.AreEqual("1d8+3", root.Q("info-attack-battleaxe").Q<Label>("damage").text);
             Assert.AreEqual("+2", root.Q("info-attack-shortbow").Q<Label>("hit").text);
             Assert.AreEqual("4", root.Q("info-action-attack").Q<Label>("damage").text);
             fighter.inventory.Add(new SheetItem { name = "Longsword", quantity = 1, equipped = true });
@@ -206,6 +208,11 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("Longsword", targeted.Q<Label>("title").text);
             Assert.AreEqual("1d8+3", targeted.Q<Label>("damage").text);
             Assert.AreEqual("+6", targeted.Q<Label>("hit").text);
+            fighter.inventory[0].name = "Shortbow";
+            CharacterSheetUIUpdater.UpdateCharacterSheet(root, fighter);
+            Assert.AreEqual("Shortbow", targeted.Q<Label>("title").text);
+            Assert.AreEqual("80 ft", targeted.Q<Label>("range").text);
+            Assert.AreEqual("1d6+2", targeted.Q<Label>("damage").text);
             CharacterSheetHeaderView.ToggleArmor(root);
             Assert.AreEqual(DisplayStyle.Flex, root.Q("ac-detail").style.display.value);
             Assert.AreEqual("17", root.Q<Label>("ac-total").text);

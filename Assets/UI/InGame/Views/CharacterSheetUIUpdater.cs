@@ -113,6 +113,9 @@ namespace GameCore.UI.InGame
                 {
                     if (DnD5eWeaponCalculator.HasLongswordEquipped(rulesetData as ICharacterSheet))
                         name = DnD5eWeaponCalculator.Longsword;
+                    else if (DnD5eWeaponCalculator.HasShortbowEquipped(rulesetData as ICharacterSheet))
+                        name = "Shortbow";
+                    row.Q<Label>("range").text = name == "Shortbow" ? "80 ft" : "5 ft";
                     row.Q<Label>("title").text = name;
                     row.tooltip = $"{name} details";
                 }

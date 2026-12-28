@@ -671,6 +671,7 @@ namespace GameCore.UI.InGame
             WireButtons("overview-skills", () => TabClicked?.Invoke(1));
 
             WireButtons("cast-cure", () => CureRequested?.Invoke());
+            WireButtons("cast-fire", () => ActionClicked?.Invoke(GameCore.Combat.Definitions.RangedAttack.FireBolt.AttackId));
             WireButtons("cast-ally", () => AllyCureRequested?.Invoke());
             WireButtons("interaction-use", () => _confirmInteraction?.Invoke());
             WireButtons("interaction-cancel", () => _cancelInteraction?.Invoke());
@@ -926,6 +927,16 @@ namespace GameCore.UI.InGame
                 return;
             }
 
+            // Keep turn and blocked-action messages in the space beside the open sheet.
+            var feedback = _root?.Q(className: "combat-feedback");
+            if (feedback != null)
+                feedback.style.left = isVisible ? new StyleLength(Length.Percent(33)) : StyleKeyword.Null;
+            if (_encounterTurnLabel != null)
+            {
+                _encounterTurnLabel.style.left = isVisible ? new StyleLength(Length.Percent(41)) : StyleKeyword.Null;
+                _encounterTurnLabel.style.maxWidth = isVisible ? new StyleLength(Length.Percent(24)) : StyleKeyword.Null;
+            }
+
             // Stop any ongoing animation and capture current position
             float currentRight = GetCurrentPanelPosition(_characterSheetPanel, isVisible);
             if (_animationController != null)
@@ -1114,10 +1125,19 @@ namespace GameCore.UI.InGame
             });
         }
 
+        public void BindFireBolt(int dice, bool available)
+        {
+            var card = _root?.Q("fire-bolt");
+            if (card == null) return;
+            card.style.display = dice > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            card.Q<Label>("fire-detail").text = $"{dice}d10 fire · 120 ft · Cantrip · 1 action";
+            card.Q<Button>("cast-fire").SetEnabled(available);
+        }
+
         public void BindCureWounds(int maximum, int spent, int modifier, string blocked, bool wounded)
         {
             if (_root == null) return;
-            string summary = maximum == 0 ? "No tracked spells" :
+            string summary = maximum == 0 ? "No tracked spell slots" :
                 $"Level 1    {System.Math.Max(0, maximum - spent)} / {maximum} available   ·   Long rest";
             foreach (var label in _root.Query<Label>("slot-summary").ToList())
                 label.text = summary;

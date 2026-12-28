@@ -25,6 +25,14 @@ namespace GameCore.Combat.Services
             if (sheet == null)
                 return false;
 
+            if (weaponName == Definitions.RangedAttack.FireBolt.DisplayName)
+            {
+                if (!Definitions.RangedAttack.CanUseFireBolt(sheet)) return false;
+                stats = new AttackStats(sheet.GetAbilityModifier("INT") + sheet.ProficiencyBonus, 0,
+                    Definitions.RangedAttack.FireDice(sheet.Level), 10, 0, "Fire");
+                return true;
+            }
+
             var properties = _calculator.GetWeaponProperties(weaponName);
             if (!properties.HasValue)
                 return false;
