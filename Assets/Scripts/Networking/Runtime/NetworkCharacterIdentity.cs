@@ -98,8 +98,15 @@ namespace GameCore.Networking
 
         public override void OnNetworkDespawn()
         {
-            _ledger?.Leave(_reconnectKey, _combatState.Value.ToCore(),
-                EncounterSessionLocator.Authority?.IsEncounterActive == true ? transform.position : null);
+            // Settle accepted hits into the reconnect snapshot before releasing the seat.
+            if (_ledger != null)
+            {
+                var snapshot = _incoming.Resolve(double.PositiveInfinity, _combatState.Value.ToCore(), MaxHitPoints, GetSheetData());
+                _ledger.Leave(_reconnectKey, snapshot,
+                    EncounterSessionLocator.Authority?.IsEncounterActive == true ? transform.position : null);
+            }
+            _incoming.Clear();
+            _outgoing = null;
             _ledger = null;
             _reconnectKey = default;
             _saveUnconfirmed = _pendingSheet != null;
@@ -482,6 +489,7 @@ namespace GameCore.Networking
         internal void ResetEnemySheetServer(DnD5eCharacterData initial)
         {
             if (!IsServer || NetworkObject.IsPlayerObject || initial == null) return;
+            _incoming.Clear();
             var copy = PlayerDataJsonLoader.LoadFromJson(PlayerDataJsonLoader.ToJson(initial, false));
             _playerActor.SetDataService(new InMemoryPlayerDataService(copy));
             ApplyCombatStateAuthoritative(CharacterCombatState.FromSheet(copy));

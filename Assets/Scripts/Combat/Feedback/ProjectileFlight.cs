@@ -22,6 +22,10 @@ namespace GameCore.Combat.Feedback
         public static float Duration(Vector3 start, Vector3 end) =>
             Mathf.Clamp(Vector3.Distance(start,end)/22f, .18f, 1.4f);
 
+        // Both host and observers use the accepted positions, independent of pose or local floor geometry.
+        public static float TravelTime(Vector3 from, Vector3 to) =>
+            Duration(from + Vector3.up*1.35f + (to-from).normalized*.55f, to + Vector3.up*1.18f);
+
         public static Vector3 Position(Vector3 start, Vector3 end, float progress)
         {
             float t = Mathf.Clamp01(progress);
@@ -37,7 +41,27 @@ namespace GameCore.Combat.Feedback
             var forward = (to-from).normalized;
             flight._origin = from + Vector3.up*1.35f + forward*.55f;
             flight._destination = to + Vector3.up*1.18f;
-            var landing = hit ? to : to + Vector3.Cross(Vector3.up,forward).normalized*.85f + forward*1.25f;
+            if (!hit)
+            {
+                var landing = to + Vector3.Cross(Vector3.up,forward).normalized*.85f + forward*1.25f;
+                flight.FindGround(landing);
+                flight._destination = flight._hasGround ? flight._ground : landing;
+            }
+            flight._target = victim;
+            flight._hit = hit;
+            flight._fire = fire;
+            flight._damage = damage;
+            flight._duration = TravelTime(from,to);
+            flight._elapsed = elapsed;
+            if (shooter && elapsed() < Release)
+            {
+                CombatGesture.Play(shooter,fire ? focus : CombatProp.Bow,target:victim,casting:fire,clock:elapsed,fire:fire);
+                shooter.TryGetComponent(out flight._gesture);
+            }
+        }
+
+        private void FindGround(Vector3 landing)
+        {
             // Ignore bodies when finding a floor for a miss or the scorch below a hit.
             float nearest = float.PositiveInfinity;
             foreach (var surface in Physics.RaycastAll(landing + Vector3.up*.75f, Vector3.down, 4,
@@ -46,23 +70,14 @@ namespace GameCore.Combat.Feedback
                 if (surface.distance >= nearest || surface.normal.y < .45f ||
                     surface.collider.GetComponentInParent<Animator>() || surface.collider is CharacterController) continue;
                 nearest = surface.distance;
-                flight._ground = surface.point;
-                flight._normal = surface.normal;
-                flight._hasGround = true;
-            }
-            if (!hit) flight._destination = flight._hasGround ? flight._ground : landing;
-            flight._target = victim;
-            flight._hit = hit;
-            flight._fire = fire;
-            flight._damage = damage;
-            flight._duration = Duration(flight._origin,flight._destination);
-            flight._elapsed = elapsed;
-            if (shooter && elapsed() < Release)
-            {
-                CombatGesture.Play(shooter,fire ? focus : CombatProp.Bow,target:victim,casting:fire,clock:elapsed,fire:fire);
-                shooter.TryGetComponent(out flight._gesture);
+                _ground = surface.point;
+                _normal = surface.normal;
+                _hasGround = true;
             }
         }
+
+        public static Vector3 AimPoint(bool hit, Vector3 landing, Vector3 currentTarget) =>
+            hit ? currentTarget + Vector3.up*1.18f : landing;
 
         private void LateUpdate()
         {
@@ -74,6 +89,7 @@ namespace GameCore.Combat.Feedback
                 if (_gesture && _gesture.TryLaunch(_elapsed, out var release)) _origin = release;
                 _launched = true;
             }
+            if (_target) _destination = AimPoint(_hit, _destination, _target.position);
             if (progress >= 1)
             {
                 if (_target)
@@ -82,6 +98,7 @@ namespace GameCore.Combat.Feedback
                     HitAnimationFeedback.PlayIfHit(_target,_hit);
                     CombatTextPopup.ShowAbove(_target,_hit,_damage);
                 }
+                if (_fire && _hit && _target) FindGround(_target.position);
                 if (_fire && _hasGround)
                     ProjectileResidue.Scorch(_ground, _normal, _hit ? .63f : .39f);
                 else if (!_fire && ((_hit && _target) || (!_hit && _hasGround)))

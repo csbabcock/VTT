@@ -23,6 +23,21 @@ namespace GameCore.Networking
         private ulong _nextAttackRequestId;
         private ulong _pendingAttackRequestId;
         private Action<CombatActionResult> _attackCompleted;
+        private readonly PendingProjectileDamage _incoming = new();
+        private (double time, ulong request, CombatActionResultNetwork result)? _outgoing;
+
+        private void Update()
+        {
+            if (!IsSpawned || !IsServer) return;
+            double now = NetworkManager.ServerTime.Time;
+            if (_incoming.Due(now))
+                ApplyCombatStateAuthoritative(_incoming.Resolve(now, CombatState, MaxHitPoints, GetSheetData()));
+            if (_outgoing is { } shot && now >= shot.time)
+            {
+                _outgoing = null;
+                AttackResultOwnerRpc(shot.request, shot.result);
+            }
+        }
 
         public bool IsNetworkCombatActive => IsNetworkActive();
         public bool IsAttackPending => _pendingAttackRequestId != 0;
@@ -68,18 +83,26 @@ namespace GameCore.Networking
             bool inRange = target != null && (ranged != null
                 ? ranged.InRange(transform.position, target.transform.position, EncounterSessionLocator.Manager?.GridCellSize ?? 1.524f)
                 : WithinReach(target.transform));
+            double started = NetworkManager.ServerTime.Time;
+            double impact = ranged != null && target != null
+                ? started + ProjectileFlight.Release + ProjectileFlight.TravelTime(transform.position, target.transform.position)
+                : 0;
             var result = Attacks.Execute(requestId, rpcParams.Receive.SenderClientId, OwnerClientId, attackId,
                 CanMoveAndAct ? ActorCombatBridge.CreateAttackParticipant(_playerActor) : null,
                 target != null && target.IsSpawned && target.GetSheetData() != null
-                    ? new ServerDamageable(target) : null,
+                    ? new ServerDamageable(target, impact) : null,
                 target == this, inRange, context);
             _actionAvailable.Value = Attacks.ActionAvailable;
-            AttackResultOwnerRpc(requestId, CombatActionResultNetwork.FromCore(result));
+            var response = CombatActionResultNetwork.FromCore(result);
+            if (result.Succeeded && ranged != null)
+                _outgoing = (impact, requestId, response);
+            else
+                AttackResultOwnerRpc(requestId, response);
             if (!result.Succeeded || target == null) return;
             if (ranged == null)
                 AttackAnimationFeedback.PlayIfCompleted(transform, result, target.transform);
             else
-                ProjectileRpc(targetId, transform.position, target.transform.position, NetworkManager.ServerTime.Time,
+                ProjectileRpc(targetId, transform.position, target.transform.position, started,
                     result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount, ranged == RangedAttack.FireBolt,
                     CombatGear.Focus(GetSheetData()));
         }
@@ -129,7 +152,12 @@ namespace GameCore.Networking
         private sealed class ServerDamageable : ICriticalDamageable
         {
             private readonly NetworkCharacterIdentity _target;
-            public ServerDamageable(NetworkCharacterIdentity target) => _target = target;
+            private readonly double _impact;
+            public ServerDamageable(NetworkCharacterIdentity target, double impact)
+            {
+                _target = target;
+                _impact = impact;
+            }
             public string DisplayName => _target._playerActor.DisplayName;
             public int ArmorClass => ActorCombatBridge.GetArmorClass(_target._playerActor);
             public int CurrentHitPoints => _target.CurrentHitPoints;
@@ -139,6 +167,11 @@ namespace GameCore.Networking
             public void ApplyDamage(int amount, bool critical)
             {
                 if (!_target.IsServer || amount <= 0) return;
+                if (_impact > 0)
+                {
+                    _target._incoming.Schedule(_impact, amount, critical);
+                    return;
+                }
                 _target.ApplyCombatStateAuthoritative(CharacterCombatStateRules.ApplyDamage(
                     _target.CombatState, MaxHitPoints, amount, critical, _target.GetSheetData()));
             }

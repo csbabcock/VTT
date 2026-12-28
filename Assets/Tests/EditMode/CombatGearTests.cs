@@ -84,6 +84,18 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void MovingTargetOnlyRedirectsConfirmedHits()
+        {
+            var landing = new Vector3(4,0,6);
+            var moved = new Vector3(7,2,8);
+            var aim = ProjectileFlight.AimPoint(true,landing,moved);
+            Assert.AreEqual(moved + Vector3.up*1.18f, aim);
+            Assert.AreEqual(landing,ProjectileFlight.AimPoint(false,landing,moved));
+            Assert.AreEqual(Vector3.zero, ProjectileFlight.Position(Vector3.zero,aim,0));
+            Assert.AreEqual(aim, ProjectileFlight.Position(Vector3.zero,aim,1));
+        }
+
+        [Test]
         public void ScorchCoolsBeforeFadingAway()
         {
             var shader = Resources.Load<Shader>("ScorchedGround");

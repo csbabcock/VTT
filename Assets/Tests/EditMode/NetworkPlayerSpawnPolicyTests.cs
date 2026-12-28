@@ -1,10 +1,46 @@
 using NUnit.Framework;
 using GameCore.Networking;
+using GameCore.PlayerData;
 
 namespace GameCore.Tests.EditMode
 {
     public class NetworkPlayerSpawnPolicyTests
     {
+        [Test]
+        public void ProjectilesLandInTimeOrderAgainstCurrentDefensesOnlyOnce()
+        {
+            var hits = new PendingProjectileDamage();
+            var state = new CharacterCombatState { CurrentHitPoints = 25 };
+            hits.Schedule(4, 7, false);
+            hits.Schedule(2, 10, false);
+            Assert.False(hits.Due(1.999));
+            state.TemporaryHitPoints = 3;
+            state = hits.Resolve(2, state, 25, null);
+            Assert.AreEqual(18, state.CurrentHitPoints);
+            Assert.Zero(state.TemporaryHitPoints);
+            Assert.False(hits.Due(2));
+            state = hits.Resolve(4, state, 25, null);
+            Assert.AreEqual(11, state.CurrentHitPoints);
+            Assert.AreEqual(11, hits.Resolve(5, state, 25, null).CurrentHitPoints);
+        }
+
+        [Test]
+        public void DisconnectSettlesHitsAndEnemyResetDiscardsOldShots()
+        {
+            var ledger = new ReconnectLedger();
+            var key = System.Guid.NewGuid();
+            Assert.True(ledger.TryJoin(key, out _));
+            var hits = new PendingProjectileDamage();
+            hits.Schedule(10, 3, false);
+            var state = new CharacterCombatState { CurrentHitPoints = 12 };
+            ledger.Leave(key, hits.Resolve(double.PositiveInfinity, state, 12, null));
+            Assert.True(ledger.TryJoin(key, out var restored));
+            Assert.AreEqual(9, restored.Value.CurrentHitPoints);
+            hits.Schedule(20, 4, false);
+            hits.Clear();
+            Assert.False(hits.Due(21));
+        }
+
         [Test]
         public void SpawnPoints_RespectPriorityEvenWhenEnabledInReverse()
         {

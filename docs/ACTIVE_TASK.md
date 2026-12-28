@@ -3,7 +3,25 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
-## Projectile release and impacts (local after 7f04f0c)
+## Moving targets and timed damage (local after 319a4ca)
+
+647 EditMode tests passed. Server rolls and spends the action at acceptance.
+The target queues ranged hits in arrival order. Damage uses current defenses
+at impact and the shooter receives the result then. Disconnect settles incoming
+damage into the reconnect snapshot. DM enemy reset discards pending damage.
+Melee stays immediate. Confirmed hits track target motion, misses stay fixed.
+
+Windows Release x64, same two build warnings. DM plus two local clients,
+AC 10 test guard. Captured 68 HP during Fire Bolt windup and 51 HP on
+17-damage impact. No errors in three logs. In a separate rendered Unity
+preview moved both targets during flight. Arrow anchored 1.18 m above the
+new root and scorch 9 mm above the new ground position. Temporary saves,
+keys and preview script removed. Seven local settings/package edits preserved.
+
+Next verify moving targets and disconnect during travel on separate PCs.
+Test DM advancing turns during long flights. Keep party variants paused.
+
+## Projectile release and impacts (pushed 319a4ca)
 
 644 EditMode tests passed. Windows Release x64 built with the same two
 warnings. Shortbow and Wizard Fire Bolt reuse the existing authoritative
