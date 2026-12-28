@@ -197,10 +197,20 @@ namespace GameCore.Combat.Feedback
             }
             else if (_prop)
             {
-                // The existing attack clip supplies the fist path. Sweep the blade through contact.
-                float sweep = Mathf.SmoothStep(0,1,(t-.09f)*2.9f) - .48f*Mathf.SmoothStep(0,1,(t-.58f)*3);
-                _prop.SetPositionAndRotation(_right.Grip,
-                    facing*Quaternion.Euler(20+99*sweep,0,25-54*sweep));
+                // Use the animated shoulder, including approach displacement. Keep the hilt
+                // outside the shield and bring the edge through contact at 35% of Strike.
+                float lift = Mathf.SmoothStep(0,1,t/.17f);
+                float cut = Mathf.SmoothStep(0,1,(t-.17f)/.26f);
+                float recover = Mathf.SmoothStep(0,1,(t-.45f)/.48f);
+                var carry = new Vector3(.19f,-.41f,.31f);
+                var windup = new Vector3(.30f,.13f,.20f);
+                var finish = new Vector3(.04f,-.29f,.50f);
+                var offset = Vector3.Lerp(Vector3.Lerp(carry,windup,lift),finish,cut);
+                _right.Reach(_right.Shoulder + facing*Vector3.Lerp(offset,carry,recover), .94f);
+                var angles = Vector3.Lerp(new Vector3(68,13,-16),new Vector3(-24,8,-29),lift);
+                angles = Vector3.Lerp(angles,new Vector3(119,-14,6),cut);
+                _prop.SetPositionAndRotation(_right.Grip, facing*Quaternion.Euler(
+                    Vector3.Lerp(angles,new Vector3(68,13,-16),recover)));
             }
             if (_shield)
             {

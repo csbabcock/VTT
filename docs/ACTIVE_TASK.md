@@ -3,7 +3,37 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
-## Next Turn during flight (local after 0c71fa5)
+## Combat animation overhaul handoff
+
+User feedback on this checkpoint: combat looks unnatural and lacks dynamics.
+Rework the combat motions only. Preserve original movement and exploration
+clips. Use this commit as the comparison baseline. Review real-time motion
+and slow playback from multiple angles, including the actual game camera.
+Start with guard, anticipation, weight transfer, fist contact, recoil and
+recovery. Check foot sliding, balance, clipping and hand alignment. Then
+verify sword/shield and the existing bow and focus gestures. Keep the
+network root, targeting and authoritative combat mechanics intact.
+
+## Combat-only animation replacement (baseline after 5251a26)
+
+User priority is replacing the manually imported combat motions only.
+ThirdPerson.controller has just three motion substitutions. Ready.anim,
+Strike.anim and Recoil.anim are editable humanoid clips, keyed from the
+original standing rig reference with new guard, punch and flinch curves.
+The old FBXs remain available but are no longer used by gameplay.
+Preserve all original movement clips, transition logic, run approach and
+reversed return. CombatGesture gives the sword a separate shoulder-relative
+sweep synchronized with the 35% impact frame. Keep unrelated tasks paused.
+
+649 EditMode tests passed. Checked front and side poses on PlayerArmature.
+Windows Release x64 succeeded with the two existing warnings. One-PC DM
+and two clients completed a 7-damage sword attack and a zero-damage unarmed
+hit, both returning to their squares. No exceptions or errors in three logs.
+Test characters, keys and temporary preview script removed. Seven local
+settings and package edits unchanged. Next check a positive-damage punch
+and recoil from multiple angles, including a separate-PC observer.
+
+## Next Turn during flight (pushed 5251a26)
 
 649 EditMode tests passed. Host queues a single Next Turn while projectiles
 are pending, then advances after server damage resolution. Clear, reroll or

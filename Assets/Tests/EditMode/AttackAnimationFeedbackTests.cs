@@ -82,7 +82,7 @@ namespace GameCore.Tests.EditMode
                 Assert.AreEqual(0.5f, animator.GetFloat("EncounterIdle"), 0.001f);
                 handler.UpdateEncounterMode(true, 0.075f);
                 animator.Update(0.01f);
-                AssertIdleClip(animator, "Assets/Animations/Combat/Idle.fbx");
+                AssertIdleClip(animator, "Assets/Animations/Combat/Ready.anim");
 
                 handler.UpdateAnimations(6f, 1f, true, false, false);
                 animator.Update(0.01f);
@@ -104,7 +104,7 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
-        public void GameplayController_AttackUsesImportedClip_AndReturnsToLocomotion()
+        public void GameplayController_AttackUsesNativeCombatClips_AndReturnsToLocomotion()
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Animations/ThirdPerson.controller");
             Assert.NotNull(controller);
@@ -119,14 +119,14 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("EncounterIdle", idle.blendParameter);
             Assert.AreEqual("Assets/Animations/Base/Stand--Idle.anim.fbx",
                 AssetDatabase.GetAssetPath(idle.children[0].motion));
-            Assert.AreEqual("Assets/Animations/Combat/Idle.fbx",
+            Assert.AreEqual("Assets/Animations/Combat/Ready.anim",
                 AssetDatabase.GetAssetPath(idle.children[1].motion));
             Assert.IsTrue(((AnimationClip)idle.children[1].motion).isLooping);
             AnimatorState hit = null;
             foreach (var child in machine.states)
                 if (child.state.name == "Hit") hit = child.state;
             Assert.NotNull(hit);
-            Assert.AreEqual("Assets/Animations/Combat/Hit_Unarmed.fbx", AssetDatabase.GetAssetPath(hit.motion));
+            Assert.AreEqual("Assets/Animations/Combat/Recoil.anim", AssetDatabase.GetAssetPath(hit.motion));
             Assert.AreEqual(1f, hit.speed);
             Assert.AreSame(machine.defaultState, hit.transitions[0].destinationState);
             Assert.IsTrue(hit.transitions[0].hasExitTime);
@@ -135,12 +135,14 @@ namespace GameCore.Tests.EditMode
                 t => t.destinationState == hit && t.conditions.Length == 1
                     && t.conditions[0].parameter == HitAnimationFeedback.TriggerName));
             foreach (string path in new[] {
-                "Assets/Animations/Combat/Idle.fbx",
-                "Assets/Animations/Combat/Unarmed_Strike.fbx",
-                "Assets/Animations/Combat/Hit_Unarmed.fbx" })
+                "Assets/Animations/Combat/Ready.anim",
+                "Assets/Animations/Combat/Strike.anim",
+                "Assets/Animations/Combat/Recoil.anim" })
             {
-                var importer = AssetImporter.GetAtPath(path) as ModelImporter;
-                Assert.AreEqual(ModelImporterAnimationType.Human, importer.animationType, path);
+                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+                Assert.True(clip.isHumanMotion, path);
+                Assert.AreEqual(path.EndsWith("Ready.anim"), clip.isLooping, path);
+                Assert.AreEqual(0, clip.events.Length, path);
             }
             Assert.IsFalse(((AnimationClip)hit.motion).isLooping);
 
@@ -166,10 +168,11 @@ namespace GameCore.Tests.EditMode
             foreach (var child in machine.states)
                 if (child.state.name == "Attack") attack = child.state;
             Assert.NotNull(attack);
-            Assert.AreEqual("Assets/Animations/Combat/Unarmed_Strike.fbx", AssetDatabase.GetAssetPath(attack.motion));
+            Assert.AreEqual("Assets/Animations/Combat/Strike.anim", AssetDatabase.GetAssetPath(attack.motion));
             Assert.IsFalse(attack.speedParameterActive);
             Assert.AreEqual(1f, attack.speed);
             Assert.IsFalse(((AnimationClip)attack.motion).isLooping);
+            Assert.AreEqual(1.05f, attack.motion.averageDuration, .001f);
             Assert.AreEqual(2, attack.transitions.Length);
             var exit = attack.transitions[0];
             Assert.AreSame(retreat, exit.destinationState);
