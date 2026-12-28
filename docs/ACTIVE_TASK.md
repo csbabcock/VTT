@@ -22,9 +22,13 @@ so the existing character picker loads these authored sheets without touching th
 four stale historical templates.
 
 Validation: focused authored-content tests passed 5/5; full EditMode passed 666/666;
-connected Editor compile and console status are clean. No commit or push was made.
-Next concrete step is to verify one selected party sheet through the connected
-encounter UI and then exercise the supported action paths with the real loadouts.
+connected Editor compile and console status are clean. Commit `9f1b8bf` was
+pushed to `origin/main`. In the connected MainMenu-to-Playground flow, selecting
+`Party-joan.json` loaded Joan Springheel at level 9; the live sheet showed the
+authored feature and trait records, and the Fire Bolt and Cure Wounds controls
+were enabled. Current console errors and warnings were both zero.
+Next concrete step is to exercise the supported action paths with real targets
+and then verify the same authored loadouts across multiple peers.
 
 ## F-06 host address and crash recovery
 
