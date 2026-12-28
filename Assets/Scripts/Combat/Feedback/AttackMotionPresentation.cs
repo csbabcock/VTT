@@ -34,8 +34,13 @@ namespace GameCore.Combat.Feedback
         private bool _enteredAttack;
         private bool _returning;
         private bool _capturedRest;
+        private bool _remoteObserver;
+        private float _facingRelease;
 
         public bool IsPlaying { get; private set; }
+        internal float StrikeProgress { get; private set; }
+        internal Quaternion VisualFacing => _visualRoot && (IsPlaying || _facingRelease > 0)
+            ? _visualRoot.rotation : transform.rotation;
 
         private void Awake()
         {
@@ -55,13 +60,15 @@ namespace GameCore.Combat.Feedback
             _capturedRest = true;
         }
 
-        public bool Begin(Vector3 targetPosition, float contactDistance, System.Action onReachedTarget = null, System.Action onImpact = null)
+        public bool Begin(Vector3 targetPosition, float contactDistance, System.Action onReachedTarget = null,
+            System.Action onImpact = null, bool remoteObserver = false)
         {
             CaptureRestPose();
             if (!_capturedRest || _animator == null || !isActiveAndEnabled)
                 return false;
 
             Restore();
+            _remoteObserver = remoteObserver;
             _startRotation = _visualRoot.rotation;
             _facingRotation = AttackMotion.FacingRotation(transform.position, targetPosition, _startRotation);
             _offset = AttackMotion.CalculateOffset(transform.position, targetPosition, contactDistance);
@@ -88,7 +95,18 @@ namespace GameCore.Combat.Feedback
         private void Tick(float deltaTime)
         {
             if (!IsPlaying)
+            {
+                // On observers a stale root rotation can arrive just after the
+                // return. Release the skeleton to the interpolated facing only.
+                if (_facingRelease > 0 && _visualRoot)
+                {
+                    _facingRelease = Mathf.Max(0, _facingRelease - deltaTime);
+                    float hold = Mathf.SmoothStep(0, 1, _facingRelease / .24f);
+                    var rest = _visualRoot.parent.rotation * _restRotation;
+                    _visualRoot.rotation = Quaternion.Slerp(rest, _facingRotation, hold);
+                }
                 return;
+            }
             if (_visualRoot == null || _animator == null || !_animator.isActiveAndEnabled)
             {
                 DeliverImpact();
@@ -120,11 +138,15 @@ namespace GameCore.Combat.Feedback
 
             _elapsed += deltaTime;
             Vector3 localOffset = _visualRoot.parent.InverseTransformVector(_offset);
+            // An adjacent sword target can already be in reach. Finish the
+            // turn during anticipation instead of pivoting in a single frame.
+            float turnTime = _approaching ? _elapsed : _travelDuration + _elapsed;
+            _visualRoot.rotation = Quaternion.Slerp(_startRotation, _facingRotation,
+                turnTime / Mathf.Max(BlendDuration, _travelDuration));
             if (_approaching)
             {
                 float weight = Mathf.Clamp01(_elapsed / _travelDuration);
                 _visualRoot.localPosition = _restPosition + localOffset * weight;
-                _visualRoot.rotation = Quaternion.Slerp(_startRotation, _facingRotation, weight);
                 if (_elapsed >= _travelDuration)
                 {
                     _approaching = false;
@@ -138,7 +160,6 @@ namespace GameCore.Combat.Feedback
 
             // Stay at contact until the full attack clip has finished.
             _visualRoot.localPosition = _restPosition + localOffset;
-            _visualRoot.rotation = _facingRotation;
             AnimatorStateInfo state = _animator.GetCurrentAnimatorStateInfo(0);
             bool inAttack = state.IsName(AttackAnimationFeedback.TriggerName);
             bool blendingToReturn = false;
@@ -156,7 +177,8 @@ namespace GameCore.Combat.Feedback
             if (inAttack)
             {
                 _enteredAttack = true;
-                if (state.normalizedTime >= ImpactNormalizedTime)
+                StrikeProgress = Mathf.Clamp01(state.normalizedTime);
+                if (StrikeProgress >= ImpactNormalizedTime)
                     DeliverImpact();
             }
 
@@ -213,6 +235,7 @@ namespace GameCore.Combat.Feedback
             Quaternion restingWorldRotation = _visualRoot.parent.rotation * _restRotation;
             transform.rotation = (_facingRotation * Quaternion.Inverse(restingWorldRotation)) * transform.rotation;
             Restore();
+            if (_remoteObserver) _facingRelease = .36f;
         }
 
         public void Restore(bool blendToLocomotion = true)
@@ -226,6 +249,8 @@ namespace GameCore.Combat.Feedback
                 _visualRoot.localRotation = _restRotation;
             }
             IsPlaying = false;
+            _facingRelease = 0f;
+            StrikeProgress = 0f;
             _approaching = false;
             _onReachedTarget = null;
             _returning = false;

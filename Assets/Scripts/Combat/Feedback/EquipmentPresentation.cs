@@ -7,8 +7,8 @@ namespace GameCore.Combat.Feedback
     [DefaultExecutionOrder(160)]
     public sealed class EquipmentPresentation : MonoBehaviour
     {
-        private static readonly int Speed = Animator.StringToHash("Speed");
         private Animator _animator;
+        private AttackMotionPresentation _motion;
         private CombatGesture.Arm _left, _right;
         private Transform _rack, _weapon, _shield, _string, _focus;
         private CombatProp _stowed;
@@ -23,6 +23,7 @@ namespace GameCore.Combat.Feedback
                 if (gear == 0 || !actor.TryGetComponent<Animator>(out var animator) || !animator.isHuman) return;
                 view = actor.gameObject.AddComponent<EquipmentPresentation>();
                 view._animator = animator;
+                actor.TryGetComponent(out view._motion);
             }
             view.Clear();
             view._gear = gear;
@@ -65,24 +66,16 @@ namespace GameCore.Combat.Feedback
             _rack.gameObject.SetActive(!busy);
             if (busy) return;
 
-            var facing = transform.rotation;
-            float stride = Mathf.Clamp01(_animator.GetFloat(Speed) / 5.335f);
-            if (_weapon)
+            var facing = _motion ? _motion.VisualFacing : transform.rotation;
+            float guard = CombatGesture.GuardWeight(_animator);
+            if (_weapon && _kind == CombatProp.Sword && guard > 0)
+                CombatGesture.PoseSword(_right, _weapon, facing, guard, 0);
+            else if (_weapon)
             {
                 bool bow = _kind == CombatProp.Bow;
                 var arm = bow ? _left : _right;
-                float side = bow ? -1 : 1;
-                float pitch = _kind switch
-                {
-                    CombatProp.Staff => 20,
-                    CombatProp.Bow => 30,
-                    CombatProp.Wand => 54,
-                    _ => 68
-                };
-                // Keep the clip's hand swing while biasing the elbow away from the hip.
-                var goal = arm.Shoulder + facing * new Vector3(side*(bow ? .32f : .19f), -.41f + .12f*stride, .31f);
-                arm.Reach(goal, .82f - .19f*stride);
-                var rotation = facing * Quaternion.Euler(pitch - 12*stride, side*13, -side*16);
+                CarryPose(arm, _kind, facing, _animator, out var goal, out var rotation, out float weight);
+                arm.Reach(goal, weight);
                 if (_kind == CombatProp.Axe) rotation *= Quaternion.Euler(0,-90,0);
                 _weapon.SetPositionAndRotation(arm.Hold(rotation * Vector3.up), rotation);
                 if (bow)
@@ -108,9 +101,27 @@ namespace GameCore.Combat.Feedback
                     _shield.SetPositionAndRotation(spine.position - transform.forward*.22f, facing*Quaternion.Euler(0,180,0));
                     return;
                 }
-                _left.Reach(_left.Shoulder + facing * new Vector3(-.19f,-.29f,.34f), .86f);
-                _left.PlaceShield(_shield, facing * Quaternion.Euler(0,-43,0));
+                CombatGesture.PoseShield(_left, _shield, facing, guard, 0);
             }
+        }
+
+        // Gestures start and finish at this same grip, including stride bias.
+        internal static void CarryPose(CombatGesture.Arm arm, CombatProp kind, Quaternion facing, Animator animator,
+            out Vector3 goal, out Quaternion rotation, out float weight)
+        {
+            float stride = Mathf.Clamp01(animator.GetFloat("Speed") / 5.335f);
+            bool bow = kind == CombatProp.Bow;
+            float side = bow ? -1 : 1;
+            float pitch = kind switch
+            {
+                CombatProp.Staff => 20,
+                CombatProp.Bow => 30,
+                CombatProp.Wand => 54,
+                _ => 68
+            };
+            goal = arm.Shoulder + facing * new Vector3(bow ? -.32f : .19f, -.41f + .12f * stride, .31f);
+            rotation = facing * Quaternion.Euler(pitch - 12 * stride, side * 13, -side * 16);
+            weight = .82f - .19f * stride;
         }
 
         private void Clear()

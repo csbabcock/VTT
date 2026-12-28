@@ -68,6 +68,13 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void NonMeleeDamageFlash_OnlyServerCanPublish()
+        {
+            AssertRpcPermission(typeof(NetworkCharacterIdentity).GetMethod("PresentDamageFlashRpc",
+                BindingFlags.Instance | BindingFlags.NonPublic), "Server");
+        }
+
+        [Test]
         public void HealingCue_OnlyServerCanPublish()
         {
             AssertRpcPermission(typeof(NetworkCharacterIdentity).GetMethod("PresentHealingRpc",

@@ -37,7 +37,6 @@ namespace GameCore.Networking
         private void RefreshGear(byte previous, byte current) =>
             EquipmentPresentation.Apply(transform, current);
 
-        private bool _hasCombatStateBaseline;
         private System.Guid _reconnectKey;
         private ReconnectLedger _ledger;
 
@@ -90,8 +89,6 @@ namespace GameCore.Networking
             // with the empty spawn value before the server receives it.
             if (!IsOwner || !NetworkObject.IsPlayerObject)
                 ApplyCombatStateToLocalServices(_combatState.Value.ToCore());
-            _hasCombatStateBaseline = true;
-
             if (IsOwner && NetworkObject.IsPlayerObject)
                 StartCoroutine(SubmitLocalCharacterWhenReady());
         }
@@ -381,18 +378,7 @@ namespace GameCore.Networking
             if (!CharacterCombatStateRules.CanMoveAndAct(current.ToCore()))
                 GetComponent<PlayerController>()?.CancelEncounterGridMovement();
 
-            bool showDamage = _hasCombatStateBaseline;
-            _hasCombatStateBaseline = true;
             ApplyCombatStateToLocalServices(current.ToCore());
-
-            int previousHitPoints = previous.ToCore().CurrentHitPoints;
-            int currentHitPoints = current.ToCore().CurrentHitPoints;
-            if (showDamage
-                && currentHitPoints < previousHitPoints
-                && _playerActor?.Transform != null)
-            {
-                DamageFlashIndicator.Flash(_playerActor.Transform);
-            }
         }
 
         private void ApplyDisplayName(FixedString128Bytes value)
@@ -405,7 +391,7 @@ namespace GameCore.Networking
                 _playerActor?.SetDisplayName(name);
         }
 
-        private void ApplyCombatStateAuthoritative(CharacterCombatState state)
+        private void ApplyCombatStateAuthoritative(CharacterCombatState state, bool melee = false)
         {
             var data = GetSheetData();
             if (data == null)
@@ -415,9 +401,18 @@ namespace GameCore.Networking
             state.CurrentHitPoints = CharacterHitPoints.ClampCurrent(state.CurrentHitPoints, maxHp);
             state.ApplyToSheet(data);
             _visibleGear.Value = CombatGear.VisibleGear(data);
+            int previousHp = _combatState.Value.CurrentHitPoints;
             _combatState.Value = CharacterCombatStateNetwork.FromCore(CharacterCombatState.FromSheet(data));
             NotifyActorServiceChanged();
+
+            // HP replication can arrive on either side of the swing cue. Melee owns
+            // its flash at contact. Other HP losses still flash as they resolve.
+            if (!melee && IsSpawned && IsServer && _combatState.Value.CurrentHitPoints < previousHp)
+                PresentDamageFlashRpc();
         }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void PresentDamageFlashRpc() => DamageFlashIndicator.Flash(transform);
 
         private void ApplyCombatStateLocal(CharacterCombatState state)
         {

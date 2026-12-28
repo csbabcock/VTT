@@ -15,56 +15,51 @@ namespace GameCore.Networking
     {
         protected override bool OnIsServerAuthoritative() => false;
 
-        public void PlayAttack(Transform target, bool didHit = false, int damageAmount = 0)
+        public void PlayAttack(Transform target, bool didHit, int damageAmount, bool lostHitPoints)
         {
             var sheet = GetComponent<PlayerActor>()?.DataService?.GetCharacterSheet() as DnD5eCharacterData;
             bool sword = DnD5eWeaponCalculator.HasLongswordEquipped(sheet);
             bool shield = CombatGear.Wears(sheet, CombatProp.Shield);
             if (!IsSpawned)
             {
-                PresentSwing(target, didHit, damageAmount, sword, shield);
+                PresentSwing(target, didHit, damageAmount, lostHitPoints, sword, shield);
                 return;
             }
 
             if (IsServer && target != null && target.TryGetComponent<NetworkObject>(out var victim)
                 && victim.IsSpawned)
-                PresentSwingRpc(victim.NetworkObjectId, didHit, damageAmount, sword, shield);
+                PresentSwingRpc(victim.NetworkObjectId, didHit, damageAmount, lostHitPoints, sword, shield);
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
-        private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount, bool sword, bool shield)
+        private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount, bool lostHitPoints, bool sword, bool shield)
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var victim))
-                PresentSwing(victim.transform, didHit, damageAmount, sword, shield);
+                PresentSwing(victim.transform, didHit, damageAmount, lostHitPoints, sword, shield);
         }
 
-        private void PresentSwing(Transform target, bool didHit, int damageAmount, bool sword, bool shield)
+        private void PresentSwing(Transform target, bool didHit, int damageAmount, bool lostHitPoints, bool sword, bool shield)
         {
             if (target == null)
                 return;
 
+            void PresentImpact() => AttackAnimationFeedback.PresentImpact(
+                target, didHit, damageAmount, lostHitPoints, transform.position, sword);
+
             if (Animator != null && Animator.isActiveAndEnabled && Animator.runtimeAnimatorController != null)
             {
-                float contact = MeleeStandoff.GetBodyRadius(transform) + MeleeStandoff.GetBodyRadius(target) + 0.02f;
+                // Stop the visual skeleton at striking distance. The grid and legal range
+                // still use the original colliders and melee rules.
+                float contact = AttackMotion.ContactDistance(MeleeStandoff.GetBodyRadius(target), sword);
                 if (TryGetComponent<AttackMotionPresentation>(out var motion)
                     && motion.Begin(target.position, contact, () => TriggerAttack(target, sword, shield),
-                        () => PresentImpact(target, didHit, damageAmount, sword)))
+                        PresentImpact, remoteObserver: IsSpawned && !IsOwner))
                     return;
 
                 TriggerAttack(target, sword, shield);
             }
 
-            PresentImpact(target, didHit, damageAmount, sword);
-        }
-
-        private static void PresentImpact(Transform target, bool didHit, int damageAmount, bool sword)
-        {
-            if (target == null)
-                return;
-
-            if (didHit) CombatEffect.Burst(target, false, sword);
-            HitAnimationFeedback.PlayIfHit(target, didHit);
-            CombatTextPopup.ShowAbove(target, didHit, damageAmount);
+            PresentImpact();
         }
 
         public void PlayHit()

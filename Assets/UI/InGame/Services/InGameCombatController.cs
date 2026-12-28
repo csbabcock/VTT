@@ -154,6 +154,7 @@ namespace GameCore.UI.InGame
 
             EncounterContext context = _getEncounterContext();
 
+            int previousHp = target.CurrentHitPoints;
             CombatActionResult result = _executor.TryExecute(
                 attack,
                 attacker,
@@ -169,7 +170,8 @@ namespace GameCore.UI.InGame
                     () => Time.timeAsDouble-start, attack == RangedAttack.FireBolt,
                     CombatGear.Focus(attackerActor.Sheet as PlayerData.DnD5eCharacterData));
             }
-            else AttackAnimationFeedback.PlayIfCompleted(attackerActor.Transform, result, targetActor.Transform);
+            else AttackAnimationFeedback.PlayIfCompleted(attackerActor.Transform, result, targetActor.Transform,
+                lostHitPoints: target.CurrentHitPoints < previousHp);
             return result;
         }
 
@@ -206,7 +208,7 @@ namespace GameCore.UI.InGame
             string damageType = dealtDamage ? GetDamageType(attack.WeaponName) : null;
             _view.AddLogEntry(_gameLogService.FormatCombatAttackRoll(result, damageType));
 
-            if (dealtDamage && targetActor.Transform != null && !HasCombatDamageReceiver(targetActor))
+            if (attack is RangedAttack && dealtDamage && targetActor.Transform != null && !HasCombatDamageReceiver(targetActor))
                 DamageFlashIndicator.Flash(targetActor.Transform);
         }
 

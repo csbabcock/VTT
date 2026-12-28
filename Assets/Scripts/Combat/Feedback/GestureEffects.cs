@@ -67,7 +67,12 @@ namespace GameCore.Combat.Feedback
                     Mathf.InverseLerp(_times[a], _times[b], sample));
                 var delta = previous-point;
                 float width = .036f*(1-i/(float)_lights.Length);
-                bool visible = sample > .12f && time < .68f && delta.sqrMagnitude > .0001f && delta.sqrMagnitude < .16f;
+                // The sword tip can travel nearly half a metre per sample at
+                // contact. Keep the fast arc continuous, but omit recovery.
+                bool swinging = _kind == CombatProp.Sword
+                    ? sample > .24f && time < .55f
+                    : sample > .12f && time < .68f;
+                bool visible = swinging && delta.sqrMagnitude > .0001f && delta.sqrMagnitude < .36f;
                 var light = _lights[i];
                 light.localScale = visible ? new Vector3(width,delta.magnitude*.43f,width) : Vector3.zero;
                 if (visible) light.SetPositionAndRotation(point+delta*.4f,Quaternion.FromToRotation(Vector3.up,delta));

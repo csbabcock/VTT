@@ -23,6 +23,38 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void GameplayPrefab_FrontHitRecoilsBeforeRecovering_WithoutMovingFeet()
+        {
+            var target = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = target.GetComponent<Animator>();
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.SetFloat("MotionSpeed", 1);
+                animator.SetFloat("EncounterIdle", 1);
+                animator.Update(0);
+                var head = animator.GetBoneTransform(HumanBodyBones.Head);
+                var front = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                var rear = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                var start = head.position;
+                var left = front.position;
+                var right = rear.position;
+                HitAnimationFeedback.PlayIfHit(target.transform, true);
+                for (int i = 0; i < 48; i++)
+                {
+                    animator.Update(1f / 60f);
+                    if (i == 9) Assert.Less(head.position.z, start.z - .2f);
+                    Assert.Less(Vector3.Distance(front.position, left), .01f);
+                    Assert.Less(Vector3.Distance(rear.position, right), .01f);
+                }
+                Assert.Less(Vector3.Distance(start, head.position), .08f);
+            }
+            finally { Object.DestroyImmediate(target); }
+        }
+
+        [Test]
         public void GameplayPrefab_HitInterruptsApproach_AndReturnsToIdle()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab");

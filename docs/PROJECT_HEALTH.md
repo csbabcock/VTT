@@ -1,5 +1,30 @@
 # Project Health
 
+## Shield and sword presentation, 2026-12-28
+
+658/658 EditMode passed with four new forearm alignment checks.
+Unity Play Mode rig captures in `Logs/Guard28` cover the targeted sword
+and six secondary gestures. No new network build for this visual pass.
+
+## Melee flash timing, 2026-12-28
+
+654/654 EditMode passed. Windows x64 Release built with two existing
+warnings. The DM and two Windows clients on one PC recorded one red
+flash on the contact frame for each hit. Host HP dropped 684 ms before
+punch contact and 477 ms before sword contact. The rejected repeat
+attack did not flash. Manual HP loss flashed once. See
+`Logs/CombatFlash28/Windows`. Separate-PC timing remains unverified.
+
+## Combat animation pass, 2026-12-28
+
+Unity 6000.7.0a6 passed 652/652 EditMode tests. Windows x64 Release built
+with two existing warnings about mesh pre-baking and the TMP shader pragma.
+One PC, DM and two players with in-memory fighters. All observed 6 unarmed
+and 10 sword damage, guard recovery and zero measured root drift. See
+`Logs/CombatMotion28/Windows` locally. The players logged missing skill and
+rule catalog directories and stripped URP post-processing passes. No gameplay
+exceptions. Separate-PC timing remains unverified.
+
 ## F-06 local six-instance rehearsal — 2026-12-27
 
 495/495 EditMode passed after removing the temporary Windows driver.

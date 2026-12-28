@@ -95,7 +95,7 @@ namespace GameCore.Combat.Feedback
                 if (_target)
                 {
                     if (_hit) CombatEffect.Burst(_target,false,fire:_fire);
-                    HitAnimationFeedback.PlayIfHit(_target,_hit);
+                    HitAnimationFeedback.PlayIfHit(_target, _hit, _origin);
                     CombatTextPopup.ShowAbove(_target,_hit,_damage);
                 }
                 if (_fire && _hit && _target) FindGround(_target.position);

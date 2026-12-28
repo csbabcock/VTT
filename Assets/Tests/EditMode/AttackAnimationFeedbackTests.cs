@@ -22,12 +22,13 @@ namespace GameCore.Tests.EditMode
                     : AttackOutcome.Miss(1, 6, 10);
 
                 AttackAnimationFeedback.PlayIfCompleted(
-                    root.transform, CombatActionResult.Completed(outcome, "Attacker", "Target", "Unarmed"), root.transform);
+                    root.transform, CombatActionResult.Completed(outcome, "Attacker", "Target", "Unarmed"), root.transform, hit);
 
                 Assert.AreEqual(1, player.PlayCount);
                 Assert.AreSame(root.transform, player.LastTarget);
                 Assert.AreEqual(hit, player.LastDidHit);
                 Assert.AreEqual(hit ? 4 : 0, player.LastDamageAmount);
+                Assert.AreEqual(hit, player.LostHitPoints);
             }
             finally { Object.DestroyImmediate(root); }
         }
@@ -43,7 +44,7 @@ namespace GameCore.Tests.EditMode
             {
                 var player = root.AddComponent<RecordingAttackAnimationPlayer>();
                 AttackAnimationFeedback.PlayIfCompleted(
-                    root.transform, CombatActionResult.Failed(reason, "Attacker", "Target", "Unarmed"));
+                    root.transform, CombatActionResult.Failed(reason, "Attacker", "Target", "Unarmed"), null, false);
                 Assert.AreEqual(0, player.PlayCount);
             }
             finally { Object.DestroyImmediate(root); }
@@ -56,8 +57,8 @@ namespace GameCore.Tests.EditMode
             var result = CombatActionResult.Completed(AttackOutcome.Miss(1, 1, 10), "A", "B", "Unarmed");
             try
             {
-                Assert.DoesNotThrow(() => AttackAnimationFeedback.PlayIfCompleted(root.transform, result));
-                Assert.DoesNotThrow(() => AttackAnimationFeedback.PlayIfCompleted(null, result));
+                Assert.DoesNotThrow(() => AttackAnimationFeedback.PlayIfCompleted(root.transform, result, null, false));
+                Assert.DoesNotThrow(() => AttackAnimationFeedback.PlayIfCompleted(null, result, null, false));
             }
             finally { Object.DestroyImmediate(root); }
         }
@@ -101,6 +102,52 @@ namespace GameCore.Tests.EditMode
         {
             Assert.That(animator.GetCurrentAnimatorClipInfo(0), Has.Some.Matches<AnimatorClipInfo>(
                 info => info.weight > 0.99f && AssetDatabase.GetAssetPath(info.clip) == path));
+        }
+
+        [Test]
+        public void GameplayPrefab_StrikeTransfersWeightOverPlantedFeet_AndRecoversGuard()
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.SetFloat("MotionSpeed", 1);
+                animator.SetFloat("EncounterIdle", 1);
+                animator.Update(0f);
+                Vector3 Point(HumanBodyBones bone) =>
+                    actor.transform.InverseTransformPoint(animator.GetBoneTransform(bone).position);
+                var lead = Point(HumanBodyBones.LeftFoot);
+                var toe = Point(HumanBodyBones.RightToes);
+                var guard = Point(HumanBodyBones.RightMiddleProximal);
+                var root = actor.transform.position;
+                float loaded = 0;
+                float reach = 0;
+                animator.SetTrigger("Attack");
+                for (int frame = 0; frame < 75; frame++)
+                {
+                    animator.Update(1f / 60f);
+                    Assert.Less(Vector3.Distance(lead, Point(HumanBodyBones.LeftFoot)), .01f);
+                    Assert.Less(Vector3.Distance(toe, Point(HumanBodyBones.RightToes)), .01f);
+                    var state = animator.GetCurrentAnimatorStateInfo(0);
+                    if (!state.IsName("Attack")) continue;
+                    if (state.normalizedTime < .25f)
+                        loaded = Mathf.Min(loaded, Point(HumanBodyBones.Hips).z);
+                    if (state.normalizedTime < .35f || reach > 0) continue;
+                    reach = Point(HumanBodyBones.RightMiddleProximal).z;
+                    Assert.Greater(Point(HumanBodyBones.Hips).z - loaded, .12f);
+                    Assert.Greater(Point(HumanBodyBones.RightFoot).y, lead.y + .025f);
+                    Assert.Greater(Point(HumanBodyBones.LeftHand).y, 1.25f);
+                }
+                float contact = AttackMotion.ContactDistance(.25f, false);
+                Assert.That(contact - reach, Is.InRange(.08f, .22f));
+                Assert.Greater(AttackMotion.ContactDistance(.25f, true), contact);
+                Assert.Less(Vector3.Distance(guard, Point(HumanBodyBones.RightMiddleProximal)), .08f);
+                Assert.AreEqual(root, actor.transform.position);
+            }
+            finally { Object.DestroyImmediate(actor); }
         }
 
         [Test]
@@ -206,11 +253,13 @@ namespace GameCore.Tests.EditMode
         public Transform LastTarget { get; private set; }
         public bool LastDidHit { get; private set; }
         public int LastDamageAmount { get; private set; }
-        public void PlayAttack(Transform target, bool didHit = false, int damageAmount = 0)
+        public bool LostHitPoints { get; private set; }
+        public void PlayAttack(Transform target, bool didHit, int damageAmount, bool lostHitPoints)
         {
             LastTarget = target;
             LastDidHit = didHit;
             LastDamageAmount = damageAmount;
+            LostHitPoints = lostHitPoints;
             PlayCount++;
         }
     }

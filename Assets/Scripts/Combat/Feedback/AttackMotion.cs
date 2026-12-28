@@ -5,6 +5,11 @@ namespace GameCore.Combat.Feedback
     /// <summary>Geometry for a visual-only melee approach.</summary>
     public static class AttackMotion
     {
+        // At 35% the knuckles are 0.91 m forward. Aim the working edge of the
+        // blade farther out and allow for the gap between capsule and chest.
+        public static float ContactDistance(float targetRadius, bool sword) =>
+            targetRadius + (sword ? 1.28f : .81f);
+
         public static Vector3 CalculateOffset(Vector3 origin, Vector3 target, float contactDistance)
         {
             Vector3 direction = target - origin;

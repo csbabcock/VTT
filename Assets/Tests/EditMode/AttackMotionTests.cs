@@ -7,6 +7,41 @@ namespace GameCore.Tests.EditMode
 {
     public class AttackMotionTests
     {
+        [TestCase(0f)]
+        [TestCase(.2f)]
+        [TestCase(.35f)]
+        [TestCase(.58f)]
+        public void Shield_StrapsFollowForearmThroughCut(float phase)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            var shield = new GameObject("Shield");
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.Play("Attack", 0, phase);
+                animator.Update(0);
+                var arm = System.Activator.CreateInstance(typeof(CombatGesture).GetNestedType("Arm",
+                    System.Reflection.BindingFlags.NonPublic), animator, false);
+                typeof(CombatGesture).GetMethod("PoseShield", System.Reflection.BindingFlags.NonPublic |
+                    System.Reflection.BindingFlags.Static).Invoke(null, new object[] {
+                        arm, shield.transform, Quaternion.identity, 1f, phase == 0 ? 0f : 1f });
+                var elbow = shield.transform.InverseTransformPoint(animator.GetBoneTransform(HumanBodyBones.LeftLowerArm).position);
+                var wrist = shield.transform.InverseTransformPoint(animator.GetBoneTransform(HumanBodyBones.LeftHand).position);
+                Assert.That(elbow.x, Is.LessThan(-.095f));
+                Assert.That(wrist.x, Is.GreaterThan(0));
+                Assert.That(elbow.y, Is.InRange(-.055f, .055f));
+                Assert.That(elbow.z, Is.InRange(-.16f, -.065f));
+                Assert.That(wrist.z, Is.EqualTo(elbow.z).Within(.002f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(shield);
+                Object.DestroyImmediate(actor);
+            }
+        }
+
         private static void InvokeLifecycle(AttackMotionPresentation motion, string method)
         {
             typeof(AttackMotionPresentation).GetMethod(method,
@@ -152,6 +187,40 @@ namespace GameCore.Tests.EditMode
                 Assert.IsFalse(animator.GetBool("CombatMotion"));
                 Assert.AreEqual(rest, visual.localPosition);
                 Assert.AreEqual(restRotation, visual.localRotation);
+                Assert.AreEqual(origin, actor.transform.position);
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
+        [Test]
+        public void AdjacentSwing_BlendsVisualTurn_AndMasksStaleObserverFacingAfterReturn()
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                animator.Rebind();
+                animator.Update(0);
+                var motion = actor.GetComponent<AttackMotionPresentation>();
+                Transform skeleton = actor.transform.Find("Skeleton");
+                Vector3 origin = actor.transform.position;
+                var facing = Quaternion.LookRotation(Vector3.right);
+                Assert.IsTrue(motion.Begin(origin + Vector3.right * 1.524f,
+                    AttackMotion.ContactDistance(.25f, true), remoteObserver: true));
+                Tick(motion, .02f);
+                Assert.That(Quaternion.Angle(skeleton.rotation, facing), Is.InRange(5f, 89f));
+                Tick(motion, .15f);
+                Assert.Less(Quaternion.Angle(skeleton.rotation, facing), .01f);
+                // Simulate missing trigger timeout and an older network sample.
+                Tick(motion, 1f);
+                Tick(motion, .02f);
+                Assert.IsFalse(motion.IsPlaying);
+                actor.transform.rotation = Quaternion.identity;
+                Tick(motion, .05f);
+                Assert.Less(Quaternion.Angle(skeleton.rotation, facing), .01f);
+                Assert.AreEqual(Quaternion.identity, actor.transform.rotation);
+                Tick(motion, .4f);
+                Assert.Less(Quaternion.Angle(skeleton.localRotation, Quaternion.identity), .01f);
                 Assert.AreEqual(origin, actor.transform.position);
             }
             finally { Object.DestroyImmediate(actor); }

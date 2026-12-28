@@ -3,16 +3,86 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
-## Combat animation overhaul handoff
+## Animation polish paused by user
 
-User feedback on this checkpoint: combat looks unnatural and lacks dynamics.
-Rework the combat motions only. Preserve original movement and exploration
-clips. Use this commit as the comparison baseline. Review real-time motion
-and slow playback from multiple angles, including the actual game camera.
-Start with guard, anticipation, weight transfer, fist contact, recoil and
-recovery. Check foot sliding, balance, clipping and hand alignment. Then
-verify sword/shield and the existing bow and focus gestures. Keep the
-network root, targeting and authoritative combat mechanics intact.
+Keep this checkpoint as the baseline. The user plans to import specific
+frames before further animation work. Leave animation polish paused until
+requested. The follow-up checks below apply when that work resumes.
+
+## Forearm guard and sword wind-up, 2026-12-28
+
+User requested a closer shield and stronger body movement, with Solasta
+as a visual reference. CombatPropMesh now has an offset handgrip and
+forearm strap. CombatGesture places the shield along the forearm in
+both EquipmentPresentation and attacks. Manual and targeted swords
+share the high backswing, shoulder turn and diagonal cut. Other weapon
+and cast gestures layer a torso turn above the existing leg animation.
+No edits to clips, locomotion, gameplay or networking in this iteration.
+
+Unity 6000.7.0a6 passed 658/658 EditMode tests. Play Mode prefab renders
+sampled the cut from both sides, manual sword, axe, bow, staff, wand
+Fire Bolt and healing. The first cut missed the centerline and the
+crossguard caught the rim on recovery. Retuned the sweep. At 22/63
+the blade tip was 3.5 cm off center and 1.66 m forward. No sword mesh
+vertices inside the sampled shield disc in 63 frames. Logs/Guard28
+holds test results, poses and frame sheets. Removed capture drivers.
+When resumed, validate against moving opponents in a new multiplayer build.
+The Windows logs below predate these presentation changes.
+
+## Melee damage flash verified locally, 2026-12-28
+
+The server still resolves melee damage during the attack request. The
+swing now carries whether current HP fell. AttackAnimationFeedback shows
+the red overlay with the popup and sparks on the first local frame at
+or past 35% of Strike. HP replication no longer triggers a second flash.
+NetworkCharacterIdentity sends a server-only presentation RPC for other
+HP losses. Use matching builds on all peers because the swing RPC changed.
+
+654/654 EditMode passed. Windows x64 Release and one-PC DM plus two
+clients passed. Punch 6 and sword 12 each produced one flash with zero
+frames between contact and flash on all peers. Both returned to guard.
+Repeat attack rejected with no flash. Manual -1 HP flashed once. Evidence
+in Logs/CombatFlash28. Private test player and drivers removed. Seven
+local edits and 13 save files matched their initial hashes. Unity's
+untracked Assets/_Recovery scene was left intact. Separate-PC checks remain open.
+
+## Combat motion pass complete locally after d8c550f3, 2026-12-28
+
+The user found the old combat clips rigid. Replaced only Ready, Strike and
+Recoil in Assets/Animations/Combat. The editable humanoid clips retain
+their GUIDs, lengths and 35% strike cue. The controller, exploration,
+movement, run in and reversed return, prefab and old FBXs are unchanged.
+No rule, targeting, inventory, camera, grid or network authority changes.
+
+On PlayerArmature the punch now loads the rear leg and transfers the hips
+about 18 cm forward. Knuckle reach went from 53 to 91 cm. Initial root
+extraction slid the feet. Baking body motion into the pose and recalculating
+foot targets fixed it. AttackMotion sets visual spacing to 1.06 m unarmed
+and 1.53 m sword against a 25 cm radius target. No run is needed if already
+in reach. CombatGesture reads AttackMotionPresentation's observed strike
+phase. The blade returns outside the target. EquipmentPresentation shares
+grip poses, and HitDirection redirects upper body recoil on each observer.
+OwnerNetworkAnimator still owns triggering. A stale remote yaw sample caused
+a 90 degree snap. The skeleton now holds and releases its facing during
+interpolation. The final DM sample stayed within 6 degrees of the sword turn.
+
+652/652 EditMode passed. Windows x64 Release succeeded with the existing
+mesh and TMP warnings. Logs/CombatMotion28 contains EditMode.json, bin,
+warnings.txt and Windows peer logs, bone samples and timings. Hidden window
+framebuffer captures were blank and culled the rig. Rendering the game
+cameras into textures fixed the rehearsal. On one PC the DM and two
+in-memory STR 20 fighters on adjacent squares agreed on the punch for 6
+and sword hit for 10, ending at 66/70 HP. Both recovered with no measured
+root drift. Also observed a miss on the preceding pass. No player exceptions.
+Restored 20 build changes and verified all seven unrelated edits and all
+13 save and reconnect files unchanged. Removed test drivers and private players.
+
+Reviewed full and half speed from multiple angles. Sampled the manual axe,
+bow draw, wand and staff, healing and Fire Bolt gestures in Play Mode.
+Separate-PC latency and live spell/projectile checks with this pass remain
+open. The early damage flash was addressed in the follow-up above. Next
+repeat side-on and diagonal attacks with a separate-PC observer. Leave
+party variants paused and do not push without a request.
 
 ## Combat-only animation replacement (baseline after 5251a26)
 

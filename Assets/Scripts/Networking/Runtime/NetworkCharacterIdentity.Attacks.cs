@@ -89,6 +89,7 @@ namespace GameCore.Networking
             double impact = ranged != null && target != null
                 ? started + ProjectileFlight.Release + ProjectileFlight.TravelTime(transform.position, target.transform.position)
                 : 0;
+            int previousHp = target != null ? target.CurrentHitPoints : 0;
             var result = Attacks.Execute(requestId, rpcParams.Receive.SenderClientId, OwnerClientId, attackId,
                 CanMoveAndAct ? ActorCombatBridge.CreateAttackParticipant(_playerActor) : null,
                 target != null && target.IsSpawned && target.GetSheetData() != null
@@ -102,7 +103,8 @@ namespace GameCore.Networking
                 AttackResultOwnerRpc(requestId, response);
             if (!result.Succeeded || target == null) return;
             if (ranged == null)
-                AttackAnimationFeedback.PlayIfCompleted(transform, result, target.transform);
+                AttackAnimationFeedback.PlayIfCompleted(transform, result, target.transform,
+                    lostHitPoints: target.CurrentHitPoints < previousHp);
             else
                 ProjectileRpc(targetId, transform.position, target.transform.position, started,
                     result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount, ranged == RangedAttack.FireBolt,
@@ -175,7 +177,7 @@ namespace GameCore.Networking
                     return;
                 }
                 _target.ApplyCombatStateAuthoritative(CharacterCombatStateRules.ApplyDamage(
-                    _target.CombatState, MaxHitPoints, amount, critical, _target.GetSheetData()));
+                    _target.CombatState, MaxHitPoints, amount, critical, _target.GetSheetData()), melee: true);
             }
         }
     }

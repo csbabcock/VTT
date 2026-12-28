@@ -17,6 +17,7 @@ namespace GameCore.Combat.Feedback
         private static readonly Color Light = new(1,.71f,.21f,1);
         private static readonly Vector3 Y = Vector3.up;
         private static readonly Vector3 Z = Vector3.forward;
+        internal static readonly Vector3 ShieldGrip = new(.145f, 0, -.11f);
 
         public static Mesh Build(CombatProp prop)
         {
@@ -131,12 +132,15 @@ namespace GameCore.Combat.Feedback
                 case CombatProp.Shield:
                     Rod(-Z*.035f,Z*.025f,.33f,.33f,Gold,16);
                     Rod(-Z*.043f,-Z*.034f,.30f,.30f,Wood,16);
-                    Rod(-Z*.115f-Y*.105f,-Z*.115f+Y*.105f,.019f,.019f,Dark);
+                    Rod(ShieldGrip-Y*.09f,ShieldGrip+Y*.09f,.019f,.019f,Dark);
                     foreach (int side in new[]{-1,1})
                     {
-                        var end = Y*(side*.105f);
-                        Rod(end-Z*.12f,end-Z*.04f,.023f,.031f,Steel);
-                        Rod(end-Z*.048f,end-Z*.039f,.049f,.049f,Gold);
+                        var end = ShieldGrip + Y*(side*.09f);
+                        Rod(end,end+Z*.07f,.023f,.031f,Steel);
+                        var strap = Vector3.left*.095f + Y*(side*.079f);
+                        Rod(strap-Z*.04f,strap-Z*.166f,.022f,.022f,Wood);
+                        Rod(strap-Z*.166f,Vector3.left*.095f-Z*.19f,.022f,.022f,Wood);
+                        Rod(strap-Z*.05f,strap-Z*.039f,.036f,.036f,Gold);
                     }
                     Rod(Z*.026f,Z*.076f,.303f,.16f,Dark,16);
                     Rod(Z*.076f,Z*.11f,.16f,.108f,Gold,12);

@@ -36,11 +36,12 @@ namespace GameCore.Tests.EditMode
                 .Invoke(motion, new object[] { deltaTime });
         }
 
-        [TestCase(false, 0)]
-        [TestCase(true, 0)]
-        [TestCase(true, 7)]
-        [TestCase(true, 23)]
-        public void Impact_ShowsOneOutcomePopup_WithTotalDamage(bool didHit, int damageAmount)
+        [TestCase(false, 0, false)]
+        [TestCase(true, 0, false)]
+        [TestCase(true, 7, false)] // All damage absorbed by temporary HP.
+        [TestCase(true, 7, true)]
+        [TestCase(true, 23, true)]
+        public void Impact_ShowsOneOutcomePopup_AndFlashesOnlyForHpLoss(bool didHit, int damageAmount, bool lostHitPoints)
         {
             var attacker = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
             var target = new GameObject("Target");
@@ -52,19 +53,22 @@ namespace GameCore.Tests.EditMode
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 animator.Rebind();
                 var motion = attacker.GetComponent<AttackMotionPresentation>();
-                attacker.GetComponent<IAttackAnimationPlayer>().PlayAttack(target.transform, didHit, damageAmount);
+                attacker.GetComponent<IAttackAnimationPlayer>().PlayAttack(target.transform, didHit, damageAmount, lostHitPoints);
                 Assert.IsEmpty(Object.FindObjectsByType<CombatTextPopup>());
+                Assert.IsNull(target.GetComponent<EntityCombatOverlay>());
                 TickAttack(motion, 1f);
                 animator.ResetTrigger("Attack");
-                animator.Play("Attack", 0, 0.2f);
+                animator.Play("Attack", 0, 0.349f);
                 animator.Update(0f);
                 TickAttack(motion, 0.01f);
                 Assert.IsEmpty(Object.FindObjectsByType<CombatTextPopup>());
                 Assert.AreEqual(0, reaction.PlayCount);
+                Assert.IsNull(target.GetComponent<EntityCombatOverlay>(), "No flash during anticipation");
 
-                animator.Play("Attack", 0, 0.4f);
+                animator.Play("Attack", 0, 0.35f);
                 animator.Update(0f);
                 TickAttack(motion, 0.01f);
+                Assert.AreEqual(lostHitPoints, target.GetComponent<EntityCombatOverlay>() != null, "Flash on contact");
                 TickAttack(motion, 0.01f);
                 var popups = Object.FindObjectsByType<CombatTextPopup>();
                 Assert.AreEqual(1, popups.Length);
