@@ -329,6 +329,55 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void InflictWoundsUsesTouchRangeSpellAttackAndNecroticDice()
+        {
+            var sheet = Sheet("Cleric", 9);
+            sheet.authoredSpellIds.Add("spell.inflict-wounds");
+            sheet.firstLevelSpellSlots = 4;
+            sheet.cureWoundsAbility = "WIS";
+            sheet.wisdom = 18;
+            var caster = CharacterCombatState.FromSheet(sheet);
+            var target = caster;
+            target.CurrentHitPoints = 40;
+            target.TemporaryHitPoints = 0;
+            int rolls = 0;
+
+            string result = InflictWoundsRules.Resolve(sheet, ref caster, ref target, 50, 18, true, true, sides =>
+            {
+                rolls++;
+                return sides == 20 ? 12 : 6;
+            }, out int natural, out int total, out bool hit, out int damage);
+
+            Assert.IsNull(result);
+            Assert.AreEqual(12, natural);
+            Assert.AreEqual(20, total);
+            Assert.IsTrue(hit);
+            Assert.AreEqual(18, damage);
+            Assert.AreEqual(22, target.CurrentHitPoints);
+            Assert.AreEqual(1, caster.Features.FirstLevelSlotsSpent);
+            Assert.AreEqual(4, rolls);
+        }
+
+        [Test]
+        public void InflictWoundsRejectsOutOfTurnAndDeadTargetsWithoutSpending()
+        {
+            var sheet = Sheet("Cleric", 9);
+            sheet.authoredSpellIds.Add("spell.inflict-wounds");
+            sheet.firstLevelSpellSlots = 1;
+            var caster = CharacterCombatState.FromSheet(sheet);
+            var target = caster;
+            target.CurrentHitPoints = 0;
+            target.DeathSaveFailures = 3;
+
+            Assert.AreEqual("Wait for your turn", InflictWoundsRules.Resolve(sheet, ref caster, ref target, 50, 10,
+                false, true, _ => 10, out _, out _, out _, out _));
+            Assert.Zero(caster.Features.FirstLevelSlotsSpent);
+            Assert.AreEqual("Cannot target a dead creature.", InflictWoundsRules.Resolve(sheet, ref caster, ref target, 50,
+                10, true, true, _ => 10, out _, out _, out _, out _));
+            Assert.Zero(caster.Features.FirstLevelSlotsSpent);
+        }
+
+        [Test]
         public void LayOnHandsRejectsInvalidRequestsAndAllowsDmCorrection()
         {
             var sheet = Sheet();

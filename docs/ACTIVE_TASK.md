@@ -12,8 +12,8 @@ IDs for spells, items, attacks/weapons, features and traits; deferred, tracked,
 unresolved, zero-quantity and duplicate rows retain their provenance and are not
 silently granted as supported effects. Runtime conversion preserves authored IDs,
 display records, exact release-target ability/HP/AC values, proficiencies and
-loadout state. Fire Bolt, Cure Wounds, Healing Word, Magic Missile and Guiding
-Bolt availability now use authored action IDs;
+loadout state. Fire Bolt, Cure Wounds, Healing Word, Magic Missile, Guiding Bolt
+and Inflict Wounds availability now use authored action IDs;
 equipped party weapon names resolve through the existing attack path. Feature and
 trait rows appear in the Features tab with their disposition/source. Unsupported
 spell and feature effects remain explicit records only.
@@ -23,18 +23,19 @@ so the existing character picker loads these authored sheets without touching th
 four stale historical templates.
 
 Validation: focused authored-content tests passed 6/6; the feature/rules tests
-passed 69/69; ranged-authority tests passed 27/27; full EditMode passed 673/673.
+passed 71/71; ranged-authority tests passed 27/27; full EditMode passed 675/675.
 Connected Editor compile and console status are clean. The authored party,
-Healing Word and Magic Missile checkpoints are pushed to `origin/main`; this
-slice adds Guiding Bolt from Joan's J-S009/J-S039 source rows. MainMenu-to-
-Playground live checks selected `Party-joan.json`; Joan loaded at level 9 with
-the authored Magic Missile and Guiding Bolt cards visible and enabled, showing
-`3d4 + 3 force · 120 ft · 1 action` and `4d6 radiant · 120 ft · 1 action · Attack +8`.
-Deferred Cure Wounds rows still do not grant runtime actions. Current
-console errors and warnings were both zero.
+Healing Word, Magic Missile and Guiding Bolt checkpoints are pushed to
+`origin/main`; this slice adds Inflict Wounds from Joan's J-S021/J-S041 source
+rows. MainMenu-to-Playground live checks selected `Party-joan.json`; Joan loaded
+at level 9 with the authored Magic Missile, Guiding Bolt and Inflict Wounds cards
+visible and enabled, showing `3d4 + 3 force · 120 ft · 1 action`, `4d6 radiant ·
+120 ft · 1 action · Attack +6` and `3d10 necrotic · 5 ft · 1 action · Attack +6`.
+Deferred Cure Wounds rows still do not grant runtime actions. Current console
+errors and warnings were both zero.
 Next concrete step is to exercise Fire Bolt, Cure Wounds, Healing Word, Magic
-Missile and Guiding Bolt against real targets, then verify the same authored
-loadouts across peers.
+Missile, Guiding Bolt and Inflict Wounds against real targets, then verify the
+same authored loadouts across peers.
 
 ## F-06 host address and crash recovery
 

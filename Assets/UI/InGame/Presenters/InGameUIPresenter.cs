@@ -170,6 +170,7 @@ namespace GameCore.UI.InGame
             _view.HealingWordRequested += BeginHealingWord;
             _view.MagicMissileRequested += BeginMagicMissile;
             _view.GuidingBoltRequested += BeginGuidingBolt;
+            _view.InflictWoundsRequested += BeginInflictWounds;
             _targeting.Cancelled += OnTargetingCancelled;
             _view.RestClicked += OnRestClicked;
             _view.ClearLogClicked += OnClearLogClicked;
@@ -270,6 +271,7 @@ namespace GameCore.UI.InGame
                 _view.HealingWordRequested -= BeginHealingWord;
                 _view.MagicMissileRequested -= BeginMagicMissile;
                 _view.GuidingBoltRequested -= BeginGuidingBolt;
+                _view.InflictWoundsRequested -= BeginInflictWounds;
                 _targeting.Cancelled -= OnTargetingCancelled;
                 _view.RestClicked -= OnRestClicked;
                 _view.ClearLogClicked -= OnClearLogClicked;
@@ -1483,6 +1485,26 @@ namespace GameCore.UI.InGame
             if (_view != null) _view.AddLogEntry(_gameLogService.FormatAction("Guiding Bolt", message));
         }
 
+        private void BeginInflictWounds()
+        {
+            var source = GetCombatTargetActor();
+            if (CharacterSheetAuthorityHelper.TryGetMutableAuthority(source)
+                is not IInflictWoundsCaster caster || !caster.CanRequestCast) return;
+            _encounterModeManager?.DisableMovementMode();
+            _targeting.BeginActor(source, _actorPicker, target =>
+            {
+                _view.HideInteraction();
+                caster.RequestInflictWounds(target, ShowInflictWoundsResult);
+            });
+            if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
+            _view.ShowInteraction("Pick a target within 5 ft", _targeting.Cancel);
+        }
+
+        private void ShowInflictWoundsResult(string message)
+        {
+            if (_view != null) _view.AddLogEntry(_gameLogService.FormatAction("Inflict Wounds", message));
+        }
+
         private void RefreshFeatureUses()
         {
             var actor = GetCombatTargetActor();
@@ -1519,6 +1541,12 @@ namespace GameCore.UI.InGame
                     _encounterAuthority?.IsEncounterActive != true || guidingBoltCaster.HasCastAction);
             _view.BindGuidingBolt(GuidingBoltRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
                 GuidingBoltRules.SpellAttackBonus(sheet), guidingBoltBlocked);
+            var inflictWoundsCaster = CharacterSheetAuthorityHelper.GetAuthority(actor) as IInflictWoundsCaster;
+            string inflictWoundsBlocked = inflictWoundsCaster?.CanRequestCast != true ? "Only the owning player can cast" :
+                InflictWoundsRules.BlockReason(sheet, state, onTurn,
+                    _encounterAuthority?.IsEncounterActive != true || inflictWoundsCaster.HasCastAction);
+            _view.BindInflictWounds(InflictWoundsRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
+                InflictWoundsRules.SpellAttackBonus(sheet), inflictWoundsBlocked);
         }
 
         private void RefreshRestOptions()

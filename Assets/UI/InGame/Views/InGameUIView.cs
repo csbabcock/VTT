@@ -329,6 +329,7 @@ namespace GameCore.UI.InGame
         public event System.Action HealingWordRequested;
         public event System.Action MagicMissileRequested;
         public event System.Action GuidingBoltRequested;
+        public event System.Action InflictWoundsRequested;
 
         /// <summary>
         /// Requests an adjudicated short or long rest.
@@ -690,6 +691,7 @@ namespace GameCore.UI.InGame
             WireButtons("cast-healing-word", () => HealingWordRequested?.Invoke());
             WireButtons("cast-magic-missile", () => MagicMissileRequested?.Invoke());
             WireButtons("cast-guiding-bolt", () => GuidingBoltRequested?.Invoke());
+            WireButtons("cast-inflict-wounds", () => InflictWoundsRequested?.Invoke());
             WireButtons("interaction-use", () => _confirmInteraction?.Invoke());
             WireButtons("interaction-cancel", () => _cancelInteraction?.Invoke());
             WireButtons("overview-actions", () => TabClicked?.Invoke(2));
@@ -1196,6 +1198,19 @@ namespace GameCore.UI.InGame
                 $"4d6 radiant · 120 ft · 1 action · Attack {attackBonus:+0;-0;+0}";
             card.Q<Label>("guiding-bolt-status").text = blocked ?? "Uses one level 1 slot · Attack roll";
             card.Q<Button>("cast-guiding-bolt").SetEnabled(blocked == null);
+        }
+
+        public void BindInflictWounds(int maximum, int spent, int attackBonus, string blocked)
+        {
+            if (_root == null) return;
+            var card = _root.Q("inflict-wounds");
+            if (card == null) return;
+            card.style.display = maximum > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (maximum == 0) return;
+            card.Q<Label>("inflict-wounds-detail").text =
+                $"3d10 necrotic · 5 ft · 1 action · Attack {attackBonus:+0;-0;+0}";
+            card.Q<Label>("inflict-wounds-status").text = blocked ?? "Uses one level 1 slot · Attack roll";
+            card.Q<Button>("cast-inflict-wounds").SetEnabled(blocked == null);
         }
 
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm, DnD5eCharacterData sheet = null)

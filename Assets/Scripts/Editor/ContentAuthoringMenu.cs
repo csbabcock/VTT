@@ -84,6 +84,12 @@ namespace GameCore.Editor
                         spell.rangeFeet = 120; spell.requiresAttackRoll = true;
                         spell.damageDice = 4; spell.damageDie = 6; spell.damageType = "Radiant";
                     }
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Inflict Wounds", StringComparison.OrdinalIgnoreCase))
+                    {
+                        spell.runtimeActionId = "spell.inflict-wounds"; spell.targeting = ContentTargetingMode.Enemy;
+                        spell.rangeFeet = 5; spell.requiresAttackRoll = true;
+                        spell.damageDice = 3; spell.damageDie = 10; spell.damageType = "Necrotic";
+                    }
                     catalog.spells.Add(spell);
                 }
                 else if (row.Kind == ContentRowKind.Weapon)

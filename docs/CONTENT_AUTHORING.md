@@ -36,7 +36,8 @@ not fall back to generic class defaults.
 
 The importer wires only the supported runtime action IDs (`spell.fire-bolt`,
 `spell.cure-wounds`, `spell.healing-word`, `spell.magic-missile`,
-`spell.guiding-bolt`, and existing equipped weapon families).
+`spell.guiding-bolt`, `spell.inflict-wounds`, and existing equipped weapon
+families).
 Only Automated source rows receive runtime action IDs; deferred/item-granted rows
 remain source records without granting an action. Other authored rows
 remain visible records with their explicit disposition and do not become casts,

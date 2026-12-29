@@ -51,6 +51,12 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(4, guidingBolt.damageDice);
             Assert.AreEqual(6, guidingBolt.damageDie);
             Assert.AreEqual("Radiant", guidingBolt.damageType);
+            Assert.IsTrue(catalog.TryGetSpell("spell.j-s021", out var inflictWounds));
+            Assert.AreEqual("spell.inflict-wounds", inflictWounds.runtimeActionId);
+            Assert.AreEqual(5, inflictWounds.rangeFeet);
+            Assert.AreEqual(3, inflictWounds.damageDice);
+            Assert.AreEqual(10, inflictWounds.damageDie);
+            Assert.AreEqual("Necrotic", inflictWounds.damageType);
             Assert.IsTrue(catalog.TryGetSpell("spell.g-s035", out var deferredCure));
             Assert.IsTrue(string.IsNullOrEmpty(deferredCure.runtimeActionId));
             Assert.IsTrue(catalog.spells.Where(spell => !string.IsNullOrWhiteSpace(spell.runtimeActionId))
@@ -90,6 +96,9 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(4, MagicMissileRules.FirstLevelSlots(joan));
             Assert.IsTrue(GuidingBoltRules.HasGuidingBolt(joan));
             Assert.AreEqual(4, GuidingBoltRules.FirstLevelSlots(joan));
+            Assert.IsTrue(joan.authoredSpellIds.Contains("spell.inflict-wounds"));
+            Assert.IsTrue(InflictWoundsRules.HasInflictWounds(joan));
+            Assert.AreEqual(4, InflictWoundsRules.FirstLevelSlots(joan));
             Assert.AreEqual("WIS", joan.cureWoundsAbility);
             Assert.IsTrue(joan.authoredFeatures.Count > 0);
             Assert.IsTrue(joan.authoredTraits.Count > 0);
