@@ -18,45 +18,48 @@ namespace GameCore.Networking
         public void PlayAttack(Transform target, bool didHit, int damageAmount, bool lostHitPoints)
         {
             var sheet = GetComponent<PlayerActor>()?.DataService?.GetCharacterSheet() as DnD5eCharacterData;
-            bool sword = DnD5eWeaponCalculator.HasLongswordEquipped(sheet);
+            CombatProp prop = CombatGear.Weapon(DnD5eWeaponCalculator.GetEquippedWeaponName(sheet));
+            bool longWeapon = prop is CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer or CombatProp.Trident;
             bool shield = CombatGear.Wears(sheet, CombatProp.Shield);
             if (!IsSpawned)
             {
-                PresentSwing(target, didHit, damageAmount, lostHitPoints, sword, shield);
+                PresentSwing(target, didHit, damageAmount, lostHitPoints, prop, shield);
                 return;
             }
 
             if (IsServer && target != null && target.TryGetComponent<NetworkObject>(out var victim)
                 && victim.IsSpawned)
-                PresentSwingRpc(victim.NetworkObjectId, didHit, damageAmount, lostHitPoints, sword, shield);
+                PresentSwingRpc(victim.NetworkObjectId, didHit, damageAmount, lostHitPoints, prop, shield);
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
-        private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount, bool lostHitPoints, bool sword, bool shield)
+        private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount, bool lostHitPoints, CombatProp prop, bool shield)
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var victim))
-                PresentSwing(victim.transform, didHit, damageAmount, lostHitPoints, sword, shield);
+                PresentSwing(victim.transform, didHit, damageAmount, lostHitPoints, prop, shield);
         }
 
-        private void PresentSwing(Transform target, bool didHit, int damageAmount, bool lostHitPoints, bool sword, bool shield)
+        private void PresentSwing(Transform target, bool didHit, int damageAmount, bool lostHitPoints, CombatProp prop, bool shield)
         {
             if (target == null)
                 return;
 
+            bool longWeapon = prop is CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer or CombatProp.Trident;
+            bool slash = prop is CombatProp.Sword or CombatProp.Axe;
             void PresentImpact() => AttackAnimationFeedback.PresentImpact(
-                target, didHit, damageAmount, lostHitPoints, transform.position, sword);
+                target, didHit, damageAmount, lostHitPoints, transform.position, slash);
 
             if (Animator != null && Animator.isActiveAndEnabled && Animator.runtimeAnimatorController != null)
             {
                 // Stop the visual skeleton at striking distance. The grid and legal range
                 // still use the original colliders and melee rules.
-                float contact = AttackMotion.ContactDistance(MeleeStandoff.GetBodyRadius(target), sword);
+                float contact = AttackMotion.ContactDistance(MeleeStandoff.GetBodyRadius(target), longWeapon);
                 if (TryGetComponent<AttackMotionPresentation>(out var motion)
-                    && motion.Begin(target.position, contact, () => TriggerAttack(target, sword, shield),
+                    && motion.Begin(target.position, contact, () => TriggerAttack(target, prop, shield),
                         PresentImpact, remoteObserver: IsSpawned && !IsOwner))
                     return;
 
-                TriggerAttack(target, sword, shield);
+                TriggerAttack(target, prop, shield);
             }
 
             PresentImpact();
@@ -82,9 +85,9 @@ namespace GameCore.Networking
                 Animator.StringToHash("Base Layer." + HitAnimationFeedback.TriggerName), 0.08f, 0, 0f);
         }
 
-        private void TriggerAttack(Transform target, bool sword, bool shield)
+        private void TriggerAttack(Transform target, CombatProp prop, bool shield)
         {
-            CombatGesture.Play(transform, sword ? CombatProp.Sword : CombatProp.None, shield, target);
+            CombatGesture.Play(transform, prop, shield, target);
             if (!IsSpawned)
                 Animator.SetTrigger(AttackAnimationFeedback.TriggerName);
             else if (IsOwner)
