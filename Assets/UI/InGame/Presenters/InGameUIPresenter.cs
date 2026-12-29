@@ -185,6 +185,7 @@ namespace GameCore.UI.InGame
             _view.CombatStabilized += OnCombatStabilized;
             _view.CombatRevived += OnCombatRevived;
             _view.CombatConditionToggled += OnCombatConditionToggled;
+            _view.ItemUseRequested += OnItemUseRequested;
             _view.CombatInspirationChanged += OnCombatInspirationChanged;
             _view.CombatExhaustionAdjusted += OnCombatExhaustionAdjusted;
             _view.VisualTreeBound += OnViewVisualTreeBound;
@@ -287,6 +288,7 @@ namespace GameCore.UI.InGame
                 _view.CombatStabilized -= OnCombatStabilized;
                 _view.CombatRevived -= OnCombatRevived;
                 _view.CombatConditionToggled -= OnCombatConditionToggled;
+                _view.ItemUseRequested -= OnItemUseRequested;
                 _view.CombatInspirationChanged -= OnCombatInspirationChanged;
                 _view.CombatExhaustionAdjusted -= OnCombatExhaustionAdjusted;
                 _view.VisualTreeBound -= OnViewVisualTreeBound;

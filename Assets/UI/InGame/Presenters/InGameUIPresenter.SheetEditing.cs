@@ -26,6 +26,18 @@ namespace GameCore.UI.InGame
                 (name, equip) => ChangeStack(actor, name, 0, equip));
         }
 
+        private void OnItemUseRequested(string name)
+        {
+            var actor = GetCombatTargetActor();
+            if (!string.Equals(name, PotionOfHealingRules.ItemName, System.StringComparison.OrdinalIgnoreCase)) return;
+            if (CharacterSheetAuthorityHelper.GetAuthority(actor) is not IPotionOfHealingUser user || !user.CanRequestUse) return;
+            user.RequestPotionOfHealing(message =>
+            {
+                _view.AddLogEntry(_gameLogService.FormatAction(PotionOfHealingRules.ItemName, message));
+                BindInventory(actor);
+            });
+        }
+
         private void ChangeStack(IActor actor, string name, int delta, bool? equipped = null)
         {
             if (_savingPack || !ReferenceEquals(actor, GetCombatTargetActor()) || !CanEdit(actor)) return;

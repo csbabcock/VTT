@@ -17,6 +17,7 @@ namespace GameCore.Networking
         private int _localRequest;
         private int _ownerRequest;
         private bool _saveUnconfirmed;
+        private Action<bool> _saveCompletion;
 
         public bool CanEditSheet => IsSpawned && NetworkObject.IsPlayerObject &&
             (IsOwner || (IsServer && SessionRoleLocator.IsDungeonMaster)) && GetSheetData() != null;
@@ -57,7 +58,8 @@ namespace GameCore.Networking
         }
 
         // The host serializes concurrent DM/owner changes. Only the owner receives private fields.
-        private void BeginSheetSave(string original, SheetEditData edit, bool fromOwner, int request)
+        private void BeginSheetSave(string original, SheetEditData edit, bool fromOwner, int request,
+            Action<bool> completion = null)
         {
             var data = GetSheetData();
             string error = "Invalid sheet values.";
@@ -67,6 +69,7 @@ namespace GameCore.Networking
             else if (edit != null && edit.Validate(out error))
             {
                 _pendingSheet = edit;
+                _saveCompletion = completion;
                 _requestedByOwner = fromOwner;
                 _ownerRequest = request;
                 int sequence = ++_editSequence;
@@ -74,6 +77,7 @@ namespace GameCore.Networking
                 SaveSheetOnOwnerRpc(original, edit.Serialize(), sequence);
                 return;
             }
+            completion?.Invoke(false);
             if (fromOwner) SheetResultRpc(request, error);
             else FinishSheetEdit(error);
         }
@@ -109,9 +113,12 @@ namespace GameCore.Networking
         {
             var edit = _pendingSheet;
             _pendingSheet = null;
+            var completion = _saveCompletion;
+            _saveCompletion = null;
             var data = GetSheetData();
             string error = "Could not confirm the save on the player's computer. Check the file and reconnect.";
-            if (saved && data != null && edit.TryApply(data, out _))
+            bool applied = saved && data != null && edit.TryApply(data, out _);
+            if (applied)
             {
                 _displayName.Value = new FixedString128Bytes(data.characterName);
                 _playerActor.SetDisplayName(data.characterName);
@@ -119,6 +126,7 @@ namespace GameCore.Networking
                 ActorRegistry.NotifyActorUpdated(_playerActor);
                 error = "";
             }
+            completion?.Invoke(applied);
             if (_requestedByOwner) SheetResultRpc(_ownerRequest, error);
             else FinishSheetEdit(error);
         }

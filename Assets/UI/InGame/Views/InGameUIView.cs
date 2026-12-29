@@ -363,6 +363,7 @@ namespace GameCore.UI.InGame
         public event System.Action CombatStabilized;
         public event System.Action CombatRevived;
         public event System.Action<string> CombatConditionToggled;
+        public event System.Action<string> ItemUseRequested;
         public event System.Action<bool> CombatInspirationChanged;
         public event System.Action<int> CombatExhaustionAdjusted;
         #endregion
@@ -1130,6 +1131,13 @@ namespace GameCore.UI.InGame
                         { name = "pack-equip", text = item.equipped ? "Unequip" : "Equip" };
                     toggle.SetEnabled(editable && !saving);
                     row.Add(toggle);
+                }
+                if (string.Equals(item.name, PotionOfHealingRules.ItemName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    var usePotion = new Button(() => ItemUseRequested?.Invoke(item.name))
+                        { name = "pack-use", text = "Use" };
+                    usePotion.SetEnabled(editable && !saving);
+                    row.Add(usePotion);
                 }
                 var minus = new Button(() => change(item.name, -1)) { text = "−", name = "pack-minus" };
                 var plus = new Button(() => change(item.name, 1)) { text = "+", name = "pack-plus" };

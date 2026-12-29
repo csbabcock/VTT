@@ -16,7 +16,7 @@ namespace GameCore.Networking
     /// replicates combat-tracking sheet fields to every client.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public partial class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver, ICureWoundsCaster, IHealingWordCaster, IMagicMissileCaster, IGuidingBoltCaster, IInflictWoundsCaster, ISpareTheDyingCaster
+    public partial class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver, ICureWoundsCaster, IHealingWordCaster, IMagicMissileCaster, IGuidingBoltCaster, IInflictWoundsCaster, ISpareTheDyingCaster, IPotionOfHealingUser
     {
         [SerializeField] private PlayerActor _playerActor;
 

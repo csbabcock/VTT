@@ -122,6 +122,11 @@ namespace GameCore.Editor
                     item.sourceRowId = row.Id; item.sourceReference = row.Source;
                     item.disposition = row.Disposition; item.sourceOnly = row.Disposition != "Automated" ||
                         row.Acceptance.IndexOf("Duplicate of", StringComparison.OrdinalIgnoreCase) >= 0 || Quantity(row.Entry) == 0;
+                    if (row.Disposition == "Automated" && string.Equals(name, PotionOfHealingRules.ItemName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        item.runtimeActionId = "item.potion-of-healing";
+                        item.category = "Consumable"; item.stackLimit = 99;
+                    }
                     item.equippable = IsEquippableItem(name);
                     string rulesName = RulesWeaponName(name);
                     if (IsRulesWeapon(rulesName))

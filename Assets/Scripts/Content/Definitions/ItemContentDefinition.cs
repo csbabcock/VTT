@@ -13,6 +13,7 @@ namespace GameCore.Content
         public string sourceReference;
         public string disposition = "Tracked";
         public bool sourceOnly;
+        public string runtimeActionId;
         public string category = "Adventuring Gear";
         [Min(1)] public int stackLimit = 1;
         [Min(0)] public float weight;

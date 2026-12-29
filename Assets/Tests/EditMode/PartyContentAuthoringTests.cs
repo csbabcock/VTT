@@ -68,6 +68,8 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(5, spareTheDying.rangeFeet);
             Assert.IsFalse(spareTheDying.requiresAttackRoll);
             Assert.AreEqual("Stabilize", spareTheDying.damageType);
+            Assert.IsTrue(catalog.items.Any(item => item.sourceRowId == "J-I013" &&
+                item.runtimeActionId == "item.potion-of-healing" && item.category == "Consumable"));
             Assert.IsTrue(catalog.TryGetSpell("spell.g-s035", out var deferredCure));
             Assert.IsTrue(string.IsNullOrEmpty(deferredCure.runtimeActionId));
             Assert.IsTrue(catalog.spells.Where(spell => !string.IsNullOrWhiteSpace(spell.runtimeActionId))

@@ -3,6 +3,24 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01b authored Potion of Healing slice, 2026-12-29
+
+Potion of Healing is now the first authored party item with a functional
+runtime action. The importer assigns the stable `item.potion-of-healing` ID to
+the six authoritative Potion of Healing rows, including source-only rows that
+remain records rather than becoming available inventory. The inventory view
+shows a `Use` control for the actual item; the host validates turn, action,
+life-state, full-HP and quantity gates, rolls `2d4+2`, consumes exactly one
+stack entry, saves the updated sheet through the existing owner-save path and
+replicates the healing presentation. This is network-authoritative support;
+offline/direct sheet authority and unsupported potion variants remain deferred.
+
+Validation: PotionOfHealingRules passed 2/2, PartyContentAuthoring passed 6/6,
+and full EditMode passed 682/682. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero. The next open work remains
+real-target/multiplayer verification for the supported authored actions and
+explicitly unsupported spell/item riders.
+
 ## S-01a authoritative party content slice, 2026-12-28
 
 Imported the five supplied level-9 fixtures into `Assets/Content/Authoring/`:
