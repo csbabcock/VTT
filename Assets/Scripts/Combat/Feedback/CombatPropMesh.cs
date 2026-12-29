@@ -220,6 +220,20 @@ namespace GameCore.Combat.Feedback
                         Rod(axis*.07f, axis*.25f + Y*.28f, .018f, .004f, Light, 5);
                     }
                     break;
+                case CombatProp.NecroticWounds:
+                    var voidColor = new Color(.16f,.025f,.24f,1);
+                    var necroticColor = new Color(.58f,.08f,.78f,1);
+                    var sicklyColor = new Color(.32f,.92f,.38f,1);
+                    Rod(-Y*.24f,Y*.18f,.12f,.095f,voidColor,7);
+                    Rod(Y*.18f,Y*.42f,.095f,0,necroticColor,6);
+                    for (int s = -1; s <= 1; s++)
+                    {
+                        var root = new Vector3(s*.065f,.26f,0);
+                        var claw = new Vector3(s*.18f,.47f + (s == 0 ? .04f : 0),s*.018f);
+                        Rod(root,claw,.034f,.008f,necroticColor,5);
+                        Rod(claw,claw + new Vector3(s*.055f,.16f,-s*.035f),.012f,0,sicklyColor,5);
+                    }
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

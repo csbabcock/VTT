@@ -3,6 +3,18 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01i authored Inflict Wounds presentation slice, 2026-12-29
+
+Joan's authoritative `J-S021` / `J-S041` Inflict Wounds rows now use a
+dedicated necrotic claw impact presentation. The server-authoritative
+first-level melee spell attack, 5 ft range, `3d10` necrotic damage and slot
+use remain unchanged; upcasting and additional spell riders remain unsupported.
+
+Validation: the new prop is covered by the existing renderable-geometry test;
+full EditMode passed 691/691. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01h authored Guiding Bolt presentation slice, 2026-12-29
 
 Joan's authoritative `J-S009` / `J-S039` rows and Rowan's `R-S029` row now

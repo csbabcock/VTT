@@ -346,7 +346,7 @@ namespace GameCore.Networking
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(casterId, out var caster))
                 CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
-            if (hit) CombatEffect.Burst(transform, false, slash: true);
+            if (hit) CombatEffect.Burst(transform, false, inflictWounds: true);
             CombatTextPopup.ShowAbove(transform, hit, damage);
         }
 
