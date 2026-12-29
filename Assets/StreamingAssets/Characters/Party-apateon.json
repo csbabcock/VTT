@@ -9,209 +9,245 @@
     "sheetNotes": "",
     "inventory": [
         {
+            "definitionId": "item.a-i001",
             "name": "Mac-Fuirmidh Cittern",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.a-i002",
             "name": "Mystery Key",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.a-i003",
             "name": "Potion of Healing",
             "quantity": 2,
             "equipped": false
         },
         {
+            "definitionId": "item.a-i007",
             "name": "Adventurer’s Map",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.a-i009",
             "name": "Rapier",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.a-i010",
             "name": "Backpack",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.a-i011",
+            "name": "Clothes, Common",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.a-i013",
             "name": "Studded Leather",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.a-i014",
             "name": "Rations",
-            "quantity": 1,
-            "equipped": false
-        },
-        {
-            "name": "Mac-Fuirmidh Cittern (attuned)",
             "quantity": 1,
             "equipped": false
         }
     ],
     "spellbook": [
         {
+            "definitionId": "spell.a-s001",
             "name": "Message",
             "source": "Bard",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s002",
             "name": "Vicious Mockery",
             "source": "Bard",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s003",
             "name": "Minor Illusion",
             "source": "Bard",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s004",
             "name": "Eldritch Blast",
             "source": "Magic Initiate (Warlock)",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s005",
             "name": "Mind Sliver",
             "source": "Magic Initiate (Warlock)",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s006",
             "name": "Healing Word",
             "source": "Bard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s007",
             "name": "Command",
             "source": "Bard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s008",
             "name": "Dissonant Whispers",
             "source": "Bard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s009",
             "name": "Silvery Barbs",
             "source": "Bard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s010",
             "name": "Cure Wounds",
             "source": "Mac-Fuirmidh Cittern",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.a-s011",
             "name": "Fog Cloud",
             "source": "Mac-Fuirmidh Cittern",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s012",
             "name": "Protection from Evil and Good",
             "source": "Mac-Fuirmidh Cittern",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s013",
             "name": "Hex",
             "source": "Magic Initiate (Warlock)",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s014",
             "name": "Suggestion",
             "source": "Bard",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s015",
             "name": "Hold Person",
             "source": "Bard",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s016",
             "name": "Mirror Image",
             "source": "Bard",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s017",
             "name": "Barkskin",
             "source": "Mac-Fuirmidh Cittern",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s018",
             "name": "Invisibility",
             "source": "Mac-Fuirmidh Cittern",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s019",
             "name": "Levitate",
             "source": "Mac-Fuirmidh Cittern",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s020",
             "name": "Ray of Enfeeblement",
             "source": "Additional Magical Secrets",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s021",
             "name": "Slow",
             "source": "Bard",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s022",
             "name": "Hypnotic Pattern",
             "source": "Bard",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s023",
             "name": "Fly",
             "source": "Mac-Fuirmidh Cittern",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s024",
             "name": "Lightning Bolt",
             "source": "Additional Magical Secrets",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s025",
             "name": "Polymorph",
             "source": "Bard",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s026",
             "name": "Greater Invisibility",
             "source": "Bard",
             "level": 4,
             "status": 0
         },
         {
+            "definitionId": "spell.a-s027",
             "name": "Hold Monster",
             "source": "Bard",
             "level": 4,

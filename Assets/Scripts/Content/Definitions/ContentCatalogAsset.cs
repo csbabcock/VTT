@@ -8,6 +8,8 @@ namespace GameCore.Content
     [CreateAssetMenu(fileName = "ContentCatalog", menuName = "VTT/Content/Content Catalog")]
     public sealed class ContentCatalogAsset : ScriptableObject
     {
+        public static ContentCatalogAsset LoadParty() => Resources.Load<ContentCatalogAsset>("PartyContentCatalog");
+
         public List<SpellContentDefinition> spells = new();
         public List<WeaponContentDefinition> weapons = new();
         public List<ItemContentDefinition> items = new();

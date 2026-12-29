@@ -9,592 +9,659 @@
     "sheetNotes": "",
     "inventory": [
         {
+            "definitionId": "item.r-i001",
             "name": "Boots of Elvenkind",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i002",
             "name": "Ring of Spell Storing",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i003",
             "name": "All-Purpose Tool, +1",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i004",
             "name": "Cloak of the Manta Ray",
             "quantity": 1,
             "equipped": false
         },
         {
-            "name": "Trident",
+            "definitionId": "item.r-i005",
+            "name": "Returning Trident",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.r-i006",
             "name": "Adventurer’s Map",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i007",
             "name": "Shield",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.r-i008",
             "name": "Leather",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i009",
             "name": "Breastplate",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.r-i010",
             "name": "Dagger",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i011",
             "name": "Backpack",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i012",
             "name": "Thieves' Tools",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i013",
             "name": "Rope",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i014",
             "name": "Navigator's Tools",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i015",
+            "name": "Traveler's Clothes",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.r-i016",
             "name": "Crowbar",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i017",
+            "name": "Hammer",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.r-i018",
+            "name": "Piton",
+            "quantity": 10,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.r-i019",
             "name": "Rations (1 day)",
             "quantity": 10,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i020",
             "name": "Rope, Hempen (50 feet)",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i021",
             "name": "Tinderbox",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.r-i022",
             "name": "Waterskin",
-            "quantity": 1,
-            "equipped": false
-        },
-        {
-            "name": "Ring of Spell Storing (attuned)",
-            "quantity": 1,
-            "equipped": false
-        },
-        {
-            "name": "All-Purpose Tool, +1 (attuned)",
-            "quantity": 1,
-            "equipped": false
-        },
-        {
-            "name": "Cloak of the Manta Ray (attuned)",
             "quantity": 1,
             "equipped": false
         }
     ],
     "spellbook": [
         {
+            "definitionId": "spell.r-s001",
             "name": "Ray of Frost",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s002",
             "name": "True Strike",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s003",
             "name": "Light",
             "source": "All Purpose Tool Cantrip",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s004",
             "name": "Mending",
             "source": "Tinker’s Magic (Always Prepared)",
             "level": 0,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s005",
             "name": "Feather Fall",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s006",
             "name": "Sanctuary",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s007",
             "name": "Absorb Elements",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s008",
             "name": "Catapult",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s009",
             "name": "Snare",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s010",
             "name": "Tasha's Caustic Brew",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s011",
             "name": "Faerie Fire",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s012",
             "name": "False Life",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s013",
             "name": "Purify Food and Drink [R]",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s014",
             "name": "Grease",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s015",
             "name": "Jump",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s016",
             "name": "Longstrider",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s017",
             "name": "Cure Wounds",
             "source": "Artificer",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s018",
             "name": "Detect Magic [R]",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s019",
             "name": "Disguise Self",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s020",
             "name": "Identify [R]",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s021",
             "name": "Expeditious Retreat",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s022",
             "name": "Alarm [R]",
             "source": "Artificer",
             "level": 1,
             "status": 0
         },
         {
-            "name": "Quick Clothier",
-            "source": "Artificer",
-            "level": 2,
-            "status": 0
-        },
-        {
+            "definitionId": "spell.r-s024",
             "name": "Detect Magic",
             "source": "Firbolg Magic",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s025",
             "name": "Detect Magic",
             "source": "Firbolg Magic (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s026",
             "name": "Disguise Self",
             "source": "Firbolg Magic",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s027",
             "name": "Disguise Self",
             "source": "Firbolg Magic (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s028",
             "name": "Faerie Fire",
             "source": "Cartographer Spells (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s029",
             "name": "Guiding Bolt",
             "source": "Cartographer Spells (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s030",
             "name": "Healing Word",
             "source": "Cartographer Spells (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s031",
             "name": "Faerie Fire",
             "source": "Mapping Magic (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s032",
             "name": "Blur",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s033",
             "name": "Invisibility",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
-            "name": "Tortoise Shell",
-            "source": "Artificer",
-            "level": 2,
-            "status": 0
-        },
-        {
+            "definitionId": "spell.r-s035",
             "name": "Pyrotechnics",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s036",
             "name": "Skywrite [R]",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s037",
             "name": "Kinetic Jaunt",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s038",
             "name": "Vortex Warp",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s039",
             "name": "Air Bubble",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
-            "name": "Arcane Vigor",
-            "source": "Artificer",
-            "level": 2,
-            "status": 0
-        },
-        {
+            "definitionId": "spell.r-s041",
             "name": "Aid",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s042",
             "name": "Alter Self",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s043",
             "name": "Arcane Lock",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s044",
             "name": "Protection from Poison",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s045",
             "name": "Rope Trick",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s046",
             "name": "Levitate",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s047",
             "name": "See Invisibility",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s048",
             "name": "Lesser Restoration",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s049",
             "name": "Magic Mouth [R]",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s050",
             "name": "Magic Weapon",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s051",
             "name": "Continual Flame",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s052",
             "name": "Spider Climb",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s053",
             "name": "Darkvision",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s054",
             "name": "Heat Metal",
             "source": "Artificer",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s055",
             "name": "Dragon's Breath",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s056",
             "name": "Enhance Ability",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s057",
             "name": "Enlarge/Reduce",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s058",
             "name": "Web",
             "source": "Artificer",
             "level": 2,
             "status": 0
         },
         {
-            "name": "Homunculus Servant [R]",
-            "source": "Artificer",
-            "level": 0,
-            "status": 0
-        },
-        {
-            "name": "Conjure Tools",
-            "source": "Artificer",
-            "level": 0,
-            "status": 0
-        },
-        {
+            "definitionId": "spell.r-s061",
             "name": "Locate Object",
             "source": "Cartographer Spells (Always Prepared)",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s062",
             "name": "Mind Spike",
             "source": "Cartographer Spells (Always Prepared)",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s063",
             "name": "Water Breathing [R]",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s064",
             "name": "Dispel Magic",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s065",
             "name": "Blink",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s066",
             "name": "Tiny Servant",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s067",
             "name": "Flame Arrows",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s068",
             "name": "Catnap",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s069",
             "name": "Intellect Fortress",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s070",
             "name": "Ashardalon's Stride",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s071",
             "name": "Protection from Energy",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s072",
             "name": "Fly",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s073",
             "name": "Glyph of Warding",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s074",
             "name": "Revivify",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s075",
             "name": "Create Food and Water",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s076",
             "name": "Haste",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s077",
             "name": "Elemental Weapon",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s078",
             "name": "Water Walk [R]",
             "source": "Artificer",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.r-s079",
             "name": "Call Lightning",
             "source": "Cartographer Spells (Always Prepared)",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.r-s080",
             "name": "Clairvoyance",
             "source": "Cartographer Spells (Always Prepared)",
             "level": 3,

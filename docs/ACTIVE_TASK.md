@@ -1,7 +1,18 @@
-# Active task - Milestone 5 Windows network rehearsal
+# Active task - Party inventory and spells
 
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
-Keep party content variants paused unless directed otherwise.
+See [Party runtime plan](PARTY_RUNTIME_PLAN.md). The next check is a connected
+join, edit, save and reconnect with Joan and Rowan before expanding the UI.
+The Windows rehearsal remains open.
+
+## Party template and catalog checkpoint
+
+The local picker returned exactly five level-nine party files after retiring
+four level-eight templates and archiving a local Joan save. Publishing the
+runtime-loadable catalog produced 110 inventory stacks and 204 spell entries
+across the five templates. Sheet edits preserve definition IDs. Equipped
+tridents now fit the existing network gear mask. Unity EditMode passed 697/697.
+Live replication, new catalog controls and migration of existing saves remain open.
 
 ## S-01o authored Potion of Healing presentation slice, 2026-12-29
 

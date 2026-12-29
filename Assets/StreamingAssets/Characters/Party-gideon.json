@@ -9,96 +9,163 @@
     "sheetNotes": "",
     "inventory": [
         {
+            "definitionId": "item.g-i001",
             "name": "Boots of Elvenkind",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i003",
             "name": "Spellguard Shield",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i004",
             "name": "Adamantine Plate",
             "quantity": 1,
             "equipped": true
         },
         {
-            "name": "Longsword",
+            "definitionId": "item.g-i005",
+            "name": "Longsword, +2",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.g-i008",
             "name": "Adventurer’s Map",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i009",
             "name": "Shield",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.g-i010",
             "name": "Longsword",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i011",
             "name": "Javelin",
             "quantity": 5,
             "equipped": false
         },
         {
-            "name": "Shortsword",
+            "definitionId": "item.g-i012",
+            "name": "Father's Short Sword",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i013",
             "name": "Backpack",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i014",
+            "name": "Clothes, Fine",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i015",
+            "name": "Signet Ring",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i016",
             "name": "Holy Symbol",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i017",
             "name": "Hooded Lantern",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i018",
             "name": "Potion of Healing",
             "quantity": 3,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i019",
+            "name": "Standard Cultist Mask",
+            "quantity": 2,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i020",
+            "name": "Gold Cultist Mask",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i021",
+            "name": "Bedroll",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i022",
+            "name": "Mess Kit",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i023",
+            "name": "Letter from Icarion",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i024",
+            "name": "Letter from Ironhawk",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.g-i025",
             "name": "Rations (1 day)",
             "quantity": 10,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i029",
             "name": "Rope, Hempen (50 feet)",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i030",
             "name": "Tinderbox",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i031",
             "name": "Torch",
             "quantity": 10,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i032",
             "name": "Waterskin",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.g-i033",
             "name": "Smith's Tools",
             "quantity": 1,
             "equipped": false
@@ -106,487 +173,316 @@
     ],
     "spellbook": [
         {
+            "definitionId": "spell.g-s001",
             "name": "Thunderous Smite",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s002",
             "name": "Divine Favor",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s003",
             "name": "Shield of Faith",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s004",
             "name": "Protection from Evil and Good",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s005",
             "name": "Searing Smite",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s006",
             "name": "Cure Wounds",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s007",
             "name": "Wrathful Smite",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s008",
             "name": "Sanctuary",
             "source": "Paladin (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s009",
             "name": "Sleep",
             "source": "Paladin (Always Prepared)",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s010",
             "name": "Bless",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s011",
             "name": "Command",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s012",
             "name": "Detect Evil and Good",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s013",
             "name": "Detect Magic",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s014",
             "name": "Detect Poison and Disease",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s015",
             "name": "Heroism",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s016",
             "name": "Purify Food and Drink",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s017",
             "name": "Compelled Duel",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s018",
             "name": "Ceremony",
             "source": "Paladin",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s019",
             "name": "Divine Smite",
             "source": "Paladin",
             "level": 0,
             "status": 2
         },
         {
-            "name": "Protection from Evil and Good",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Purify Food and Drink",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Bless",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Command",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Compelled Duel",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Searing Smite",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Shield of Faith",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Cure Wounds",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Detect Evil and Good",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Detect Poison and Disease",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Detect Magic",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Divine Favor",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Heroism",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Thunderous Smite",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Wrathful Smite",
-            "source": "Paladin",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Cure Wounds",
-            "source": "Flamebearer’s Amulet",
-            "level": 1,
-            "status": 2
-        },
-        {
+            "definitionId": "spell.g-s036",
             "name": "Lesser Restoration",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s037",
             "name": "Calm Emotions",
             "source": "Paladin (Always Prepared)",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s038",
             "name": "Hold Person",
             "source": "Paladin (Always Prepared)",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s039",
             "name": "Aid",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s040",
             "name": "Find Steed",
             "source": "Paladin",
             "level": 0,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s041",
             "name": "Locate Object",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s042",
             "name": "Magic Weapon",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s043",
             "name": "Protection from Poison",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s044",
             "name": "Zone of Truth",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s045",
             "name": "Branding Smite",
             "source": "Paladin",
             "level": 0,
             "status": 2
         },
         {
-            "name": "Shining Smite",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Aid",
-            "source": "Paladin",
-            "level": 2,
-            "status": 2
-        },
-        {
-            "name": "Find Steed",
-            "source": "Paladin",
-            "level": 0,
-            "status": 2
-        },
-        {
+            "definitionId": "spell.g-s049",
             "name": "Prayer of Healing",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
-            "name": "Protection from Poison",
-            "source": "Paladin",
-            "level": 2,
-            "status": 2
-        },
-        {
+            "definitionId": "spell.g-s051",
             "name": "Gentle Repose",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
-            "name": "Locate Object",
-            "source": "Paladin",
-            "level": 2,
-            "status": 2
-        },
-        {
-            "name": "Lesser Restoration",
-            "source": "Paladin",
-            "level": 2,
-            "status": 2
-        },
-        {
-            "name": "Magic Weapon",
-            "source": "Paladin",
-            "level": 2,
-            "status": 2
-        },
-        {
+            "definitionId": "spell.g-s055",
             "name": "Warding Bond",
             "source": "Paladin",
             "level": 2,
             "status": 2
         },
         {
-            "name": "Zone of Truth",
-            "source": "Paladin",
-            "level": 2,
-            "status": 2
-        },
-        {
-            "name": "Searing Orb",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Pinky Swear",
-            "source": "Paladin",
-            "level": 0,
-            "status": 2
-        },
-        {
+            "definitionId": "spell.g-s059",
             "name": "Counterspell",
             "source": "Paladin (Always Prepared)",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s060",
             "name": "Hypnotic Pattern",
             "source": "Paladin (Always Prepared)",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s061",
             "name": "Create Food and Water",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s062",
             "name": "Daylight",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s063",
             "name": "Dispel Magic",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s064",
             "name": "Magic Circle",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s065",
             "name": "Remove Curse",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s066",
             "name": "Revivify",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s067",
             "name": "Aura of Vitality",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s068",
             "name": "Blinding Smite",
             "source": "Paladin",
             "level": 0,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s069",
             "name": "Crusader's Mantle",
             "source": "Paladin",
             "level": 4,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s070",
             "name": "Elemental Weapon",
             "source": "Paladin",
             "level": 3,
             "status": 2
         },
         {
+            "definitionId": "spell.g-s071",
             "name": "Spirit Shroud",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Aura of Vitality",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Blinding Smite",
-            "source": "Paladin",
-            "level": 0,
-            "status": 2
-        },
-        {
-            "name": "Remove Curse",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Revivify",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Magic Circle",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Crusader's Mantle",
-            "source": "Paladin",
-            "level": 4,
-            "status": 2
-        },
-        {
-            "name": "Create Food and Water",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Daylight",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Dispel Magic",
-            "source": "Paladin",
-            "level": 3,
-            "status": 2
-        },
-        {
-            "name": "Elemental Weapon",
             "source": "Paladin",
             "level": 3,
             "status": 2

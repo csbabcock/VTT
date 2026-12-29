@@ -13,15 +13,29 @@ namespace GameCore.PlayerData
     {
         public const string Longsword = "Longsword";
 
+        // Authoring and runtime use the same base profile without granting magic bonuses.
+        public static string RulesWeaponName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return name;
+            string value = name.StartsWith("Returning ", StringComparison.OrdinalIgnoreCase)
+                ? name.Substring("Returning ".Length) : name;
+            int bonus = value.LastIndexOf(", +", StringComparison.Ordinal);
+            if (bonus > 0 && int.TryParse(value.Substring(bonus + 3), out _))
+                value = value.Substring(0, bonus);
+            if (value.StartsWith("Father's Short Sword", StringComparison.OrdinalIgnoreCase)) return "Shortsword";
+            if (value.StartsWith("Crossbow, Light", StringComparison.OrdinalIgnoreCase)) return "Light Crossbow";
+            return value;
+        }
+
         public static bool HasLongswordEquipped(ICharacterSheet sheet) =>
             sheet is DnD5eCharacterData data && data.inventory != null &&
             data.inventory.Exists(item => item != null && item.equipped && item.CanEquip &&
-                string.Equals(item.name, Longsword, StringComparison.OrdinalIgnoreCase));
+                string.Equals(item.RulesName, Longsword, StringComparison.OrdinalIgnoreCase));
 
         public static bool HasShortbowEquipped(ICharacterSheet sheet) =>
             sheet is DnD5eCharacterData data && data.inventory != null &&
             data.inventory.Exists(item => item != null && item.equipped && item.CanEquip &&
-                string.Equals(item.name, "Shortbow", StringComparison.OrdinalIgnoreCase));
+                string.Equals(item.RulesName, "Shortbow", StringComparison.OrdinalIgnoreCase));
 
         /// <summary>Returns the equipped physical weapon name used by combat rules.</summary>
         public static string GetEquippedWeaponName(ICharacterSheet sheet)
@@ -30,8 +44,8 @@ namespace GameCore.PlayerData
             foreach (var item in data.inventory)
             {
                 if (item == null || !item.equipped || item.quantity <= 0 || !item.CanEquip) continue;
-                var properties = GetWeaponProperties(item.name);
-                if (properties.HasValue && !string.Equals(item.name, "Unarmed Strike", StringComparison.OrdinalIgnoreCase))
+                var properties = GetWeaponProperties(item.RulesName);
+                if (properties.HasValue && !string.Equals(item.RulesName, "Unarmed Strike", StringComparison.OrdinalIgnoreCase))
                     return properties.Value.name;
             }
             return null;

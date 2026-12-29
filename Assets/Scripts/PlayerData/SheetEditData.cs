@@ -13,15 +13,17 @@ namespace GameCore.PlayerData
         public const int MaxNameLength = 48;
         public const int MaxQuantity = 999;
 
+        public string definitionId = "";
         public string name = "";
         public int quantity = 1;
         public bool equipped;
-        public bool CanEquip => quantity > 0 && CombatGear.Weapon(name) != CombatProp.None;
+        public string RulesName => DnD5eWeaponCalculator.RulesWeaponName(name);
+        public bool CanEquip => quantity > 0 && CombatGear.Weapon(RulesName) != CombatProp.None;
 
         public static List<SheetItem> Copy(List<SheetItem> items) =>
             items?.Select(item => item == null ? new SheetItem() : new SheetItem
             {
-                name = item.name, quantity = item.quantity, equipped = item.equipped
+                definitionId = item.definitionId, name = item.name, quantity = item.quantity, equipped = item.equipped
             }).ToList() ?? new List<SheetItem>();
 
         public static bool Validate(List<SheetItem> items, out string error)
@@ -147,9 +149,9 @@ namespace GameCore.PlayerData
                 error = "Enter an item name of up to 48 characters.";
             else if (items.Any(s => s.quantity < 1 || s.quantity > 999))
                 error = "Each stack must contain 1 to 999 items.";
-            else if (items.Count(s => s.equipped && CombatGear.IsWeapon(CombatGear.Weapon(s.name))) > 1)
+            else if (items.Count(s => s.equipped && CombatGear.IsWeapon(CombatGear.Weapon(s.RulesName))) > 1)
                 error = "Equip one supported weapon from your inventory.";
-            else if (items.Count(s => s.equipped && CombatGear.Weapon(s.name) is CombatProp.Wand or CombatProp.Staff) > 1)
+            else if (items.Count(s => s.equipped && CombatGear.Weapon(s.RulesName) is CombatProp.Wand or CombatProp.Staff) > 1)
                 error = "Equip one casting focus.";
             else if (items.Select(s => s.name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != items.Count)
                 error = "Combine items with the same name.";

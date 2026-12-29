@@ -40,6 +40,7 @@ namespace GameCore.Tests.EditMode
         [TestCase("Handaxe", CombatProp.Axe)]
         [TestCase("Shortbow", CombatProp.Bow)]
         [TestCase("Warhammer", CombatProp.Hammer)]
+        [TestCase("Trident", CombatProp.Trident)]
         [TestCase("Wand", CombatProp.Wand)]
         [TestCase("Quarterstaff", CombatProp.Staff)]
         public void GearIsPerCharacterAndOnlyIncludesEquippedStacks(string name, CombatProp expected)

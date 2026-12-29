@@ -22,6 +22,14 @@ namespace GameCore.Combat.Feedback
         public static bool IsWeapon(CombatProp prop) =>
         prop is CombatProp.Sword or CombatProp.Axe or CombatProp.Bow or CombatProp.Hammer or CombatProp.Trident;
 
+        // Bit zero was unused. Preserve the other seven wire values.
+        private static byte GearBit(CombatProp prop) => prop switch
+        {
+            CombatProp.Trident => 1,
+            >= CombatProp.Sword and <= CombatProp.Shield => (byte)(1 << (int)prop),
+            _ => 0
+        };
+
         // One bit per visible family. Never replicate the inventory to observers.
         public static byte VisibleGear(DnD5eCharacterData sheet)
         {
@@ -30,14 +38,14 @@ namespace GameCore.Combat.Feedback
             foreach (var item in sheet.inventory)
             {
                 if (item == null || !item.equipped || item.quantity <= 0) continue;
-                var prop = Weapon(item.name);
-                if (prop != CombatProp.None) mask |= (byte)(1 << (int)prop);
+                var prop = Weapon(item.RulesName);
+                if (prop != CombatProp.None) mask |= GearBit(prop);
             }
             return mask;
         }
 
         public static bool Includes(byte mask, CombatProp prop) =>
-            prop != CombatProp.None && (mask & (1 << (int)prop)) != 0;
+            (mask & GearBit(prop)) != 0;
 
         public static CombatProp Primary(byte mask)
         {
@@ -48,7 +56,7 @@ namespace GameCore.Combat.Feedback
 
         public static bool Wears(DnD5eCharacterData sheet, CombatProp prop) =>
             prop != CombatProp.None && sheet?.inventory?.Exists(item =>
-                item != null && item.equipped && item.quantity > 0 && Weapon(item.name) == prop) == true;
+                item != null && item.equipped && item.quantity > 0 && Weapon(item.RulesName) == prop) == true;
 
         public static CombatProp Focus(DnD5eCharacterData sheet) =>
             Wears(sheet, CombatProp.Wand) ? CombatProp.Wand :

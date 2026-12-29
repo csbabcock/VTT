@@ -14,7 +14,7 @@ namespace GameCore.Tests.EditMode
         [Test]
         public void ImportedPartySheets_PreserveExactLevelNineCombatSnapshots()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var catalog = ContentCatalogAsset.LoadParty();
             Assert.IsNotNull(catalog);
 
             AssertSheet(catalog, "apateon", "Apateon", "Bard", 8, 16, 14, 8, 13, 18, 66, 15);
@@ -27,7 +27,7 @@ namespace GameCore.Tests.EditMode
         [Test]
         public void ImportedPartySheets_ResolveStableRowsAndDeferredSourceRecords()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var catalog = ContentCatalogAsset.LoadParty();
             var apateon = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "apateon.asset");
 
             Assert.IsTrue(apateon.items.Any(item => item.definitionId == "item.a-i012" && item.quantity == 0));
@@ -89,7 +89,7 @@ namespace GameCore.Tests.EditMode
         [Test]
         public void PartyCatalog_HasUniqueStableIdsForAllSourceRows()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var catalog = ContentCatalogAsset.LoadParty();
             var ids = catalog.spells.Select(x => x.id).Concat(catalog.weapons.Select(x => x.id))
                 .Concat(catalog.items.Select(x => x.id)).Concat(catalog.features.Select(x => x.id)).ToList();
             Assert.AreEqual(ids.Count, ids.Distinct().Count());
@@ -102,7 +102,7 @@ namespace GameCore.Tests.EditMode
         [Test]
         public void AuthoredPartyActions_UseContentIdsWithoutClassDefaults()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var catalog = ContentCatalogAsset.LoadParty();
             var joan = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "joan.asset").ToRuntime(catalog);
             var rowan = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "rowan.asset").ToRuntime(catalog);
 
@@ -117,8 +117,9 @@ namespace GameCore.Tests.EditMode
             Assert.IsTrue(rowan.authoredSpellIds.Contains("spell.ray-of-frost"));
             Assert.IsTrue(RangedAttack.CanUseRayOfFrost(rowan));
             Assert.AreEqual(2, RangedAttack.RayOfFrostDice(rowan.level));
-            Assert.IsTrue(rowan.inventory.Any(item => item.name == "Trident" && item.equipped));
-            Assert.True(rowan.inventory.Single(item => item.name == "Trident").CanEquip);
+            var trident = rowan.inventory.Single(item => item.name == "Returning Trident");
+            Assert.True(trident.equipped && trident.CanEquip);
+            Assert.AreEqual("Trident", DnD5eWeaponCalculator.GetEquippedWeaponName(rowan));
             Assert.AreEqual("weapon:trident", EquippedWeaponAttackDefinition.ForSheet(rowan).AttackId);
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.spare-the-dying"));
             Assert.IsTrue(SpareTheDyingRules.HasSpareTheDying(joan));
@@ -138,7 +139,7 @@ namespace GameCore.Tests.EditMode
         [Test]
         public void AuthoredHealingWord_UsesThePartySpellIdAndSharedSlotPool()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var catalog = ContentCatalogAsset.LoadParty();
             var apateon = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "apateon.asset").ToRuntime(catalog);
 
             Assert.IsTrue(apateon.authoredSpellIds.Contains("spell.healing-word"));
@@ -154,6 +155,27 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("Joan Springheel", file.CharacterData.characterName);
             Assert.IsTrue(file.CharacterData.authoredSpellIds.Contains("spell.fire-bolt"));
             Assert.IsTrue(file.CharacterData.authoredFeatures.Count > 0);
+        }
+
+        [TestCase("apateon")]
+        [TestCase("gideon")]
+        [TestCase("joan")]
+        [TestCase("rowan")]
+        [TestCase("sergio")]
+        public void PublishedPartySheetSupportsEditingAndRetainsDefinitionIds(string key)
+        {
+            var catalog = ContentCatalogAsset.LoadParty();
+            var sheet = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + key + ".asset");
+            var data = PlayerDataJsonLoader.LoadFromFile(System.IO.Path.Combine(
+                PlayerDataFilePaths.GetTemplateCharactersDirectory(), "Party-" + key + ".json"));
+            var edit = SheetEditData.FromSheet(data);
+            Assert.True(edit.Validate(out var error), error);
+            Assert.AreEqual(SheetEditData.FromSheet(sheet.ToRuntime(catalog)).Serialize(), edit.Serialize());
+            Assert.IsNotEmpty(edit.inventory);
+            Assert.True(edit.inventory.All(i => catalog.TryGetItem(i.definitionId, out var item) && !item.sourceOnly));
+            Assert.True(edit.spellbook.All(s => catalog.TryGetSpell(s.definitionId, out var spell) && !spell.sourceOnly));
+            Assert.False(edit.inventory.Any(i => i.name.EndsWith(" (attuned)")));
+            Assert.True(edit.inventory.Any(i => catalog.TryGetItem(i.definitionId, out var item) && item.disposition == "Tracked"));
         }
 
         private static void AssertSheet(ContentCatalogAsset catalog, string id, string name, string characterClass,

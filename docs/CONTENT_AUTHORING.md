@@ -67,9 +67,19 @@ remain visible records with their explicit disposition and do not become casts,
 attacks or feature effects automatically.
 
 The same command emits `Party-*.json` bridge templates under
-`Assets/StreamingAssets/Characters` for the existing character picker. The older
-bundled character JSON files remain unchanged and are retained as historical
-templates.
+`Assets/StreamingAssets/Characters` for the existing character picker. Only the
+five level-nine party templates ship. Saved sheets take precedence by filename.
+
+Use `VTT > Content > Publish Party Sheets` to refresh the item inclusion flags
+from the coverage files and export existing character assets without rebuilding
+the catalog. The full import recreates subassets. Keep manual presentation
+work separate until the importer preserves those references.
+
+`ContentCatalogAsset.LoadParty()` loads `Assets/Content/Authoring/Resources/PartyContentCatalog.asset`.
+Editable rows carry definition IDs. Positive tracked stacks are included even
+when there is no automated action. Duplicate, attunement, currency reference,
+deferred and zero-count records stay in the source catalog. Spell entries with
+the same name and casting source merge and retain prepared status.
 
 ## Example authoring order
 

@@ -798,7 +798,7 @@ MonoBehaviour:
   sourceRowId: J-I014
   sourceReference: 'PHB (2014), equipment/background kit: Alms Box'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -2111,7 +2111,7 @@ MonoBehaviour:
   sourceRowId: A-I011
   sourceReference: 'PHB 2014 Equipment: Clothes, Common'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -2275,7 +2275,7 @@ MonoBehaviour:
   sourceRowId: J-I028
   sourceReference: DMG (2014), Flame Tongue
   disposition: Automated
-  sourceOnly: 0
+  sourceOnly: 1
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -2509,7 +2509,7 @@ MonoBehaviour:
   sourceRowId: R-I017
   sourceReference: PHB, adventuring gear (2014)
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -3188,7 +3188,7 @@ MonoBehaviour:
   sourceRowId: R-I015
   sourceReference: PHB, adventuring gear (2014)
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -3593,7 +3593,7 @@ MonoBehaviour:
   sourceRowId: S-I028
   sourceReference: PHB 2014 currency, one additional GP
   disposition: Automated
-  sourceOnly: 0
+  sourceOnly: 1
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -4363,7 +4363,7 @@ MonoBehaviour:
   sourceRowId: S-I020
   sourceReference: 'PHB (2014), equipment: Hammer'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -4537,7 +4537,7 @@ MonoBehaviour:
   sourceRowId: G-I019
   sourceReference: Supplied campaign item; narrative record only, no mechanics specified
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -5110,7 +5110,7 @@ MonoBehaviour:
   sourceRowId: J-I033
   sourceReference: 'PHB (2014), equipment/background kit: Block of Incense'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -6080,7 +6080,7 @@ MonoBehaviour:
   sourceRowId: A-I019
   sourceReference: 'DMG 2014 Instruments of the Bards: Mac-Fuirmidh Cittern'
   disposition: Automated
-  sourceOnly: 0
+  sourceOnly: 1
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -6929,7 +6929,7 @@ MonoBehaviour:
   sourceRowId: J-I015
   sourceReference: 'PHB (2014), equipment/background kit: Small Knife'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -7109,7 +7109,7 @@ MonoBehaviour:
   sourceRowId: G-I024
   sourceReference: Supplied campaign item; narrative record only, no mechanics specified
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -7657,7 +7657,7 @@ MonoBehaviour:
   sourceRowId: R-I018
   sourceReference: PHB, adventuring gear (2014)
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -8001,7 +8001,7 @@ MonoBehaviour:
   sourceRowId: J-I010
   sourceReference: 'PHB (2014), equipment/background kit: Ink (1 ounce bottle)'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -8280,7 +8280,7 @@ MonoBehaviour:
   sourceRowId: G-I015
   sourceReference: 'PHB 2014 Equipment: Signet Ring'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -10074,7 +10074,7 @@ MonoBehaviour:
   sourceRowId: J-I034
   sourceReference: 'PHB (2014), equipment/background kit: Censer'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -11040,7 +11040,7 @@ MonoBehaviour:
   sourceRowId: R-I023
   sourceReference: DMG, Ring of Spell Storing
   disposition: Automated
-  sourceOnly: 0
+  sourceOnly: 1
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -12067,7 +12067,7 @@ MonoBehaviour:
   sourceRowId: G-I020
   sourceReference: Supplied campaign item; narrative record only, no mechanics specified
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -12263,7 +12263,7 @@ MonoBehaviour:
   sourceRowId: S-I021
   sourceReference: 'PHB (2014), equipment: Piton'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -12640,7 +12640,7 @@ MonoBehaviour:
   sourceRowId: G-I014
   sourceReference: 'PHB 2014 Equipment: Clothes, Fine'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -13842,7 +13842,7 @@ MonoBehaviour:
   sourceRowId: R-I024
   sourceReference: TCoE, All-Purpose Tool +1
   disposition: Automated
-  sourceOnly: 0
+  sourceOnly: 1
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -14850,7 +14850,7 @@ MonoBehaviour:
   sourceRowId: J-I035
   sourceReference: 'PHB (2014), equipment/background kit: Vestments'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -15261,7 +15261,7 @@ MonoBehaviour:
   sourceRowId: S-I014
   sourceReference: 'PHB (2014), equipment/background kit: Playing Card Set'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -15398,7 +15398,7 @@ MonoBehaviour:
   sourceRowId: G-I021
   sourceReference: 'PHB 2014 Equipment: Bedroll'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -15815,7 +15815,7 @@ MonoBehaviour:
   sourceRowId: G-I023
   sourceReference: Supplied campaign item; narrative record only, no mechanics specified
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -16454,7 +16454,7 @@ MonoBehaviour:
   sourceRowId: S-I007
   sourceReference: PHB 2014 currency, one additional GP
   disposition: Automated
-  sourceOnly: 0
+  sourceOnly: 1
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -16513,7 +16513,7 @@ MonoBehaviour:
   sourceRowId: R-I025
   sourceReference: DMG, Cloak of the Manta Ray
   disposition: Automated
-  sourceOnly: 0
+  sourceOnly: 1
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -16932,7 +16932,7 @@ MonoBehaviour:
   sourceRowId: J-I012
   sourceReference: 'PHB (2014), equipment/background kit: Clothes, Common'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -17402,7 +17402,7 @@ MonoBehaviour:
   sourceRowId: G-I022
   sourceReference: 'PHB 2014 Equipment: Mess Kit'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -17507,7 +17507,7 @@ MonoBehaviour:
   sourceRowId: J-I020
   sourceReference: 'PHB (2014), equipment: Hammer'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1
@@ -18292,7 +18292,7 @@ MonoBehaviour:
   sourceRowId: S-I013
   sourceReference: 'PHB (2014), equipment/background kit: Clothes, Common'
   disposition: Tracked
-  sourceOnly: 1
+  sourceOnly: 0
   runtimeActionId: 
   category: Adventuring Gear
   stackLimit: 1

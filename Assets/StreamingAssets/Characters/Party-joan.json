@@ -9,662 +9,587 @@
     "sheetNotes": "",
     "inventory": [
         {
+            "definitionId": "item.j-i001",
             "name": "Staff of Power",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i003",
             "name": "Flame Tongue Shortsword",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i004",
             "name": "Adventurer’s Map",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i005",
             "name": "Scale Mail",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.j-i006",
             "name": "Shield",
             "quantity": 1,
             "equipped": true
         },
         {
-            "name": "Light Crossbow",
+            "definitionId": "item.j-i007",
+            "name": "Crossbow, Light",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i008",
             "name": "Warhammer",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i009",
             "name": "Crossbow Bolts",
             "quantity": 20,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i010",
+            "name": "Ink (1 ounce bottle)",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i011",
             "name": "Backpack",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i012",
+            "name": "Clothes, Common",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i013",
             "name": "Potion of Healing",
             "quantity": 2,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i014",
+            "name": "Alms Box",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i015",
+            "name": "Small Knife",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i016",
             "name": "Holy Symbol",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i017",
             "name": "Blanket",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i018",
             "name": "Candle",
             "quantity": 10,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i019",
             "name": "Crowbar",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i020",
+            "name": "Hammer",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i021",
             "name": "Holy Water (flask)",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i022",
             "name": "Manacles",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i023",
             "name": "Mirror, Steel",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i024",
             "name": "Oil (flask)",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i025",
             "name": "Rations (1 day)",
             "quantity": 2,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i026",
             "name": "Tinderbox",
             "quantity": 1,
             "equipped": false
         },
         {
-            "name": "Flame Tongue Shortsword (attuned)",
-            "quantity": 1,
-            "equipped": false
-        },
-        {
+            "definitionId": "item.j-i030",
             "name": "Torch",
             "quantity": 3,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i031",
             "name": "Waterskin",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.j-i032",
             "name": "Stake (Wooden)",
             "quantity": 9,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i033",
+            "name": "Block of Incense",
+            "quantity": 2,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i034",
+            "name": "Censer",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.j-i035",
+            "name": "Vestments",
+            "quantity": 1,
             "equipped": false
         }
     ],
     "spellbook": [
         {
+            "definitionId": "spell.j-s001",
             "name": "Guidance",
             "source": "Cleric",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s002",
             "name": "Word of Radiance",
             "source": "Cleric",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s003",
             "name": "Spare the Dying",
             "source": "Cleric",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s004",
             "name": "Shape Water",
             "source": "Wizard",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s005",
             "name": "Fire Bolt",
             "source": "Wizard",
             "level": 0,
             "status": 2
         },
         {
+            "definitionId": "spell.j-s006",
             "name": "Message",
             "source": "Wizard",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s007",
             "name": "Chill Touch",
             "source": "Wizard",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s008",
             "name": "Mage Hand",
             "source": "Telekinetic",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s009",
             "name": "Guiding Bolt",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s010",
             "name": "Cure Wounds",
             "source": "Cleric",
             "level": 1,
             "status": 2
         },
         {
+            "definitionId": "spell.j-s011",
             "name": "Healing Word",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s012",
             "name": "Sleep",
             "source": "Cleric (Always Prepared)",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s013",
             "name": "Faerie Fire",
             "source": "Cleric (Always Prepared)",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s014",
             "name": "Bane",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s015",
             "name": "Bless",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s016",
             "name": "Command",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s017",
             "name": "Create or Destroy Water",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s018",
             "name": "Detect Evil and Good",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s019",
             "name": "Detect Magic [R]",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s020",
             "name": "Detect Poison and Disease [R]",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s021",
             "name": "Inflict Wounds",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s022",
             "name": "Protection from Evil and Good",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s023",
             "name": "Purify Food and Drink [R]",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s024",
             "name": "Sanctuary",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s025",
             "name": "Shield of Faith",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s026",
             "name": "Ceremony [R]",
             "source": "Cleric",
             "level": 1,
             "status": 0
         },
         {
-            "name": "Bane",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Protection from Evil and Good",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Purify Food and Drink [R]",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Bless",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Command",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Sanctuary",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Shield of Faith",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Create or Destroy Water",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Cure Wounds",
-            "source": "Cleric",
-            "level": 1,
-            "status": 2
-        },
-        {
-            "name": "Detect Evil and Good",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Detect Poison and Disease [R]",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Detect Magic [R]",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Guiding Bolt",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Healing Word",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
-            "name": "Inflict Wounds",
-            "source": "Cleric",
-            "level": 1,
-            "status": 0
-        },
-        {
+            "definitionId": "spell.j-s042",
             "name": "Magic Missile",
             "source": "Wizard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s043",
             "name": "Shield",
             "source": "Wizard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s044",
             "name": "Gift of Alacrity",
             "source": "Wizard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s045",
             "name": "Detect Magic [R]",
             "source": "Wizard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s046",
             "name": "Find Familiar [R]",
             "source": "Wizard",
             "level": 1,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s047",
             "name": "Find Traps",
             "source": "Cleric",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s048",
             "name": "Prayer of Healing",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s049",
             "name": "See Invisibility",
             "source": "Cleric (Always Prepared)",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s050",
             "name": "Moonbeam",
             "source": "Cleric (Always Prepared)",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s051",
             "name": "Aid",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s052",
             "name": "Augury [R]",
             "source": "Cleric",
             "level": 0,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s053",
             "name": "Blindness/Deafness",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s054",
             "name": "Calm Emotions",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s055",
             "name": "Continual Flame",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s056",
             "name": "Enhance Ability",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s057",
             "name": "Gentle Repose [R]",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s058",
             "name": "Hold Person",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s059",
             "name": "Lesser Restoration",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s060",
             "name": "Locate Object",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s061",
             "name": "Protection from Poison",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s062",
             "name": "Silence [R]",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s063",
             "name": "Spiritual Weapon",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s064",
             "name": "Warding Bond",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s065",
             "name": "Zone of Truth",
             "source": "Cleric",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s066",
             "name": "Borrowed Knowledge",
             "source": "Cleric",
             "level": 3,
             "status": 0
         },
         {
-            "name": "Aid",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Augury [R]",
-            "source": "Cleric",
-            "level": 0,
-            "status": 0
-        },
-        {
-            "name": "Find Traps",
-            "source": "Cleric",
-            "level": 0,
-            "status": 0
-        },
-        {
-            "name": "Prayer of Healing",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Protection from Poison",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Blindness/Deafness",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Gentle Repose [R]",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Calm Emotions",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Locate Object",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Lesser Restoration",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Silence [R]",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Continual Flame",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Spiritual Weapon",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Hold Person",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Enhance Ability",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Warding Bond",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Zone of Truth",
-            "source": "Cleric",
-            "level": 2,
-            "status": 0
-        },
-        {
-            "name": "Searing Orb",
-            "source": "Cleric",
-            "level": 3,
-            "status": 0
-        },
-        {
+            "definitionId": "spell.j-s085",
             "name": "Web",
             "source": "Wizard",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s086",
             "name": "Misty Step",
             "source": "Wizard",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s087",
             "name": "Dragon's Breath",
             "source": "Wizard",
             "level": 2,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s088",
             "name": "Fireball",
             "source": "Wizard",
             "level": 3,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s089",
             "name": "Leomund's Tiny Hut [R]",
             "source": "Wizard",
             "level": 4,
             "status": 0
         },
         {
+            "definitionId": "spell.j-s090",
             "name": "Lightning Bolt",
             "source": "Wizard",
             "level": 3,

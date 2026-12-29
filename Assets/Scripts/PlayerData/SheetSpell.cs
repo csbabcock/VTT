@@ -10,9 +10,10 @@ namespace GameCore.PlayerData
     [Serializable]
     public sealed class SheetSpell
     {
-        public const int MaxEntries = 64;
+        public const int MaxEntries = 128;
         public const int MaxName = 64;
         public const int MaxSource = 40;
+        public string definitionId = "";
         public string name = "";
         public string source = "";
         public int level;
@@ -22,7 +23,7 @@ namespace GameCore.PlayerData
         public static List<SheetSpell> Copy(List<SheetSpell> spells) =>
             spells?.Select(s => s == null ? new SheetSpell() : new SheetSpell
             {
-                name = s.name, level = s.level, source = s.source, status = s.status
+                definitionId = s.definitionId, name = s.name, level = s.level, source = s.source, status = s.status
             }).ToList() ?? new List<SheetSpell>();
 
         private static bool ValidText(string value, int limit) =>

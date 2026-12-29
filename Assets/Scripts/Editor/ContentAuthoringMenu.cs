@@ -15,13 +15,13 @@ namespace GameCore.Editor
     public static class ContentAuthoringMenu
     {
         private const string Root = "Assets/Content/Authoring";
-        private const string CatalogPath = Root + "/PartyContentCatalog.asset";
+        private const string CatalogPath = Root + "/Resources/PartyContentCatalog.asset";
         private static readonly Regex QuantityPattern = new(@"(?:qty|quantity)\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         [MenuItem("VTT/Content/Import Authoritative Party Fixtures")]
         public static void ImportAuthoritativePartyFixtures()
         {
-            EnsureFolder(Root);
+            EnsureFolder(Root + "/Resources");
             var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(CatalogPath);
             if (!catalog)
             {
@@ -126,8 +126,7 @@ namespace GameCore.Editor
                     string name = DisplayName(row.Entry);
                     item.id = id; item.displayName = name; item.description = row.Entry;
                     item.sourceRowId = row.Id; item.sourceReference = row.Source;
-                    item.disposition = row.Disposition; item.sourceOnly = row.Disposition != "Automated" ||
-                        row.Acceptance.IndexOf("Duplicate of", StringComparison.OrdinalIgnoreCase) >= 0 || Quantity(row.Entry) == 0;
+                    item.disposition = row.Disposition; item.sourceOnly = IsReferenceOnly(row);
                     if (row.Disposition == "Automated" && string.Equals(name, PotionOfHealingRules.ItemName, StringComparison.OrdinalIgnoreCase))
                     {
                         item.runtimeActionId = "item.potion-of-healing";
@@ -190,6 +189,38 @@ namespace GameCore.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log($"Imported {rows.Count} party source rows into {CatalogPath} and five authored character sheets.");
+        }
+
+        private static bool IsReferenceOnly(CoverageRow row) =>
+            row.Disposition is not ("Automated" or "Tracked") || Quantity(row.Entry) == 0 ||
+            row.Acceptance.IndexOf("Duplicate of", StringComparison.OrdinalIgnoreCase) >= 0 ||
+            DisplayName(row.Entry).EndsWith(" (attuned)", StringComparison.OrdinalIgnoreCase) ||
+            row.Id is "S-I007" or "S-I028";
+
+        [MenuItem("VTT/Content/Publish Party Sheets")]
+        public static void PublishPartySheets()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(CatalogPath);
+            string project = Directory.GetParent(Application.dataPath).FullName;
+            var rows = Directory.GetFiles(Path.Combine(project, "docs", "party-fixtures"), "*-coverage.md")
+                .SelectMany(ReadRows).Where(r => r.Kind == ContentRowKind.Item).ToDictionary(r => r.Id);
+            foreach (var item in catalog.items)
+            {
+                if (!rows.TryGetValue(item.sourceRowId, out var row)) continue;
+                bool referenceOnly = IsReferenceOnly(row);
+                if (item.sourceOnly == referenceOnly) continue;
+                item.sourceOnly = referenceOnly;
+                EditorUtility.SetDirty(item);
+            }
+            AssetDatabase.SaveAssets();
+            foreach (string path in Directory.GetFiles(Root, "*.asset"))
+            {
+                var sheet = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(path);
+                if (!sheet) continue;
+                WriteIfChanged(Path.Combine(PlayerDataFilePaths.GetTemplateCharactersDirectory(),
+                    "Party-" + Path.GetFileNameWithoutExtension(path) + ".json"), sheet.ToJson(catalog));
+            }
+            AssetDatabase.Refresh();
         }
 
         // Kept as a compatibility entry point for the original menu command.
@@ -316,14 +347,7 @@ namespace GameCore.Editor
             if (rules == "Greatsword") weapon.damageDice = 2;
         }
 
-        private static string RulesWeaponName(string name)
-        {
-            string value = name.Replace("Returning ", "", StringComparison.OrdinalIgnoreCase);
-            value = Regex.Replace(value, @",\s*\+\d+", "").Trim();
-            if (value.StartsWith("Father's Short Sword", StringComparison.OrdinalIgnoreCase)) return "Shortsword";
-            if (value.StartsWith("Crossbow, Light", StringComparison.OrdinalIgnoreCase)) return "Light Crossbow";
-            return value;
-        }
+        private static string RulesWeaponName(string name) => DnD5eWeaponCalculator.RulesWeaponName(name);
 
         private static bool IsRulesWeapon(string name) => DnD5eWeaponCalculator.GetWeaponProperties(name).HasValue;
         private static bool IsRanged(string name) => name is "Shortbow" or "Longbow" or "Light Crossbow" or "Hand Crossbow" or "Heavy Crossbow";

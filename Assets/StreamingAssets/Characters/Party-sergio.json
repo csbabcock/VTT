@@ -9,97 +9,128 @@
     "sheetNotes": "",
     "inventory": [
         {
+            "definitionId": "item.s-i001",
             "name": "Potion of Healing",
             "quantity": 2,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i003",
             "name": "Adventurer’s Map",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i004",
             "name": "Shield",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i005",
             "name": "Half Plate",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.s-i006",
             "name": "Chain Mail",
             "quantity": 1,
             "equipped": false
         },
         {
-            "name": "Gold",
-            "quantity": 1,
-            "equipped": false
-        },
-        {
+            "definitionId": "item.s-i008",
             "name": "Handaxe",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i010",
             "name": "Shortbow",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i011",
             "name": "Greatsword",
             "quantity": 1,
             "equipped": true
         },
         {
+            "definitionId": "item.s-i012",
             "name": "Backpack",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i013",
+            "name": "Clothes, Common",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.s-i014",
+            "name": "Playing Card Set",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.s-i015",
             "name": "Dagger",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i018",
             "name": "Greataxe",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i019",
             "name": "Arrows",
             "quantity": 12,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i020",
+            "name": "Hammer",
+            "quantity": 1,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.s-i021",
+            "name": "Piton",
+            "quantity": 10,
+            "equipped": false
+        },
+        {
+            "definitionId": "item.s-i023",
             "name": "Rations (1 day)",
             "quantity": 8,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i024",
             "name": "Rope, Hempen (50 feet)",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i025",
             "name": "Tinderbox",
             "quantity": 1,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i026",
             "name": "Torch",
             "quantity": 10,
             "equipped": false
         },
         {
+            "definitionId": "item.s-i027",
             "name": "Waterskin",
-            "quantity": 1,
-            "equipped": false
-        },
-        {
-            "name": "Gold",
             "quantity": 1,
             "equipped": false
         }

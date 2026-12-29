@@ -86,11 +86,12 @@ namespace GameCore.Content
                 if (catalog.TryGetItem(entry.definitionId, out var item))
                 {
                     if (entry.quantity <= 0 || item.sourceOnly) continue;
-                    result.inventory.Add(new SheetItem { name = item.weapon ? item.weapon.rulesWeaponName : item.displayName,
+                    result.inventory.Add(new SheetItem { definitionId = item.id,
+                        name = item.displayName,
                         quantity = Mathf.Max(1, entry.quantity), equipped = entry.equipped });
                 }
-                else if (catalog.TryGetWeapon(entry.definitionId, out var weapon))
-                    result.inventory.Add(new SheetItem { name = weapon.rulesWeaponName, quantity = Mathf.Max(1, entry.quantity), equipped = entry.equipped });
+                else if (entry.quantity > 0 && catalog.TryGetWeapon(entry.definitionId, out var weapon))
+                    result.inventory.Add(new SheetItem { definitionId = weapon.id, name = weapon.rulesWeaponName, quantity = Mathf.Max(1, entry.quantity), equipped = entry.equipped });
             }
             foreach (var entry in weapons ?? new List<CharacterContentEntry>())
             {
@@ -104,10 +105,20 @@ namespace GameCore.Content
                 if (entry == null || string.IsNullOrWhiteSpace(entry.definitionId) || catalog == null ||
                     !catalog.TryGetSpell(entry.definitionId, out var spell)) continue;
                 AddUnique(result.authoredSpellIds, entry.definitionId);
+                if (spell.sourceOnly) continue;
                 AddUnique(result.authoredSpellIds, spell.runtimeActionId);
-                result.spellbook.Add(new SheetSpell { name = spell.displayName,
-                    source = string.IsNullOrWhiteSpace(spell.castingSource) ? spell.school : spell.castingSource,
-                    level = spell.level, status = entry.prepared ? SpellRecordStatus.Prepared : SpellRecordStatus.Known });
+                string source = string.IsNullOrWhiteSpace(spell.castingSource) ? spell.school : spell.castingSource;
+                var existing = result.spellbook.Find(s =>
+                    string.Equals(s.name, spell.displayName, System.StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(s.source, source, System.StringComparison.OrdinalIgnoreCase));
+                if (existing != null)
+                {
+                    if (entry.prepared) existing.status = SpellRecordStatus.Prepared;
+                    continue;
+                }
+                result.spellbook.Add(new SheetSpell { definitionId = spell.id, name = spell.displayName,
+                    source = source, level = spell.level,
+                    status = entry.prepared ? SpellRecordStatus.Prepared : SpellRecordStatus.Known });
             }
             CopyFeatures(features, false, result, catalog);
             CopyFeatures(traits, true, result, catalog);
