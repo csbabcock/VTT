@@ -13,6 +13,7 @@ namespace GameCore.Tests.EditMode
         [TestCase("Longbow", CombatProp.Bow)]
         [TestCase("Battleaxe", CombatProp.Axe)]
         [TestCase("Longsword", CombatProp.Sword)]
+        [TestCase("Trident", CombatProp.Trident)]
         [TestCase("Unarmed Strike", CombatProp.None)]
         [TestCase("Shield of faith", CombatProp.None)]
         public void ManualRoll_PicksOnlyKnownProps(string name, CombatProp prop) =>
@@ -120,6 +121,20 @@ namespace GameCore.Tests.EditMode
 
             Assert.AreEqual("weapon:warhammer", attack.AttackId);
             Assert.AreEqual("Warhammer", attack.WeaponName);
+            Assert.AreEqual(AttackRangeKind.Melee5Feet, attack.RangeKind);
+        }
+
+        [Test]
+        public void EquippedTridentIsAValidMeleeWeapon()
+        {
+            var sheet = new DnD5eCharacterData();
+            var item = new SheetItem { name = "Trident", equipped = true };
+            Assert.True(item.CanEquip);
+            sheet.inventory.Add(item);
+            var attack = EquippedWeaponAttackDefinition.ForSheet(sheet);
+
+            Assert.AreEqual("weapon:trident", attack.AttackId);
+            Assert.AreEqual("Trident", attack.WeaponName);
             Assert.AreEqual(AttackRangeKind.Melee5Feet, attack.RangeKind);
         }
 

@@ -76,7 +76,7 @@ Automated/Tracked describe required treatment, not current implementation. All a
 
 | ID | Entry | Selected rules source | Disposition | Parent task | Acceptance evidence |
 | --- | --- | --- | --- | --- | --- |
-| R-A001 | Returning Trident | PHB 2014 trident with TCoE Returning Weapon | Automated | I-03/C-02a/C-02b/V-02a | PDF p. 1, pending ATTACK. Test one-handed and versatile melee, thrown range and return on hit or miss. Test proficiency separately under R-F047. |
+| R-A001 | Returning Trident | PHB 2014 trident with TCoE Returning Weapon | Automated | I-03/C-02a/C-02b/V-02a | PDF p. 1; ordinary authored `weapon:trident` 1d6 piercing/STR melee action and dedicated presentation are implemented; +1/thrown/return/versatile riders remain unsupported. Test proficiency separately under R-F047. |
 | R-A002 | Ray of Frost | PHB, Ray of Frost (2014); EFotA class source | Automated | C-05b/C-06-R3/V-03a | PDF p. 1; implemented as authored `spell.ray-of-frost` ranged hit/damage; speed reduction expiry remains unsupported |
 | R-A003 | Unarmed Strike | PHB combat (2014, errata) | Automated | C-02a/V-02a | PDF p. 1; pending ATTACK: unarmed damage and ability, no weapon mastery |
 
@@ -88,7 +88,7 @@ Automated/Tracked describe required treatment, not current implementation. All a
 | R-I002 | Ring of Spell Storing; quantity 1 | DMG, Ring of Spell Storing | Automated | I-03/I-04 | PDF p. 2; pending ITEM: stored spell capacity, original caster parameters, store/cast once |
 | R-I003 | All-Purpose Tool, +1; quantity 1 | TCoE, All-Purpose Tool +1 | Automated | I-03/I-04/C-06-R5 | PDF p. 2; pending ITEM: held/attuned bonus applies to Artificer spells only; tool proficiency and cantrip source |
 | R-I004 | Cloak of the Manta Ray; quantity 1 | DMG, Cloak of the Manta Ray | Automated | I-03/I-04 | PDF p. 2; pending ITEM: hood state, swimming/breathing; no attunement requirement in selected version |
-| R-I005 | Returning Trident; quantity 1 | PHB 2014 trident with TCoE Returning Weapon | Automated | I-03/C-06-R1 | PDF p. 2, pending ITEM. Apply +1 to attack and damage once. Return the same instance after a ranged attack without duplicating inventory. |
+| R-I005 | Returning Trident; quantity 1 | PHB 2014 trident with TCoE Returning Weapon | Automated | I-03/C-06-R1 | PDF p. 2; imported as the equipped ordinary `Trident` action asset; +1 bonus, thrown range, return state and versatile damage remain unsupported. |
 | R-I006 | Adventurer’s Map; quantity 1 | EFotA Cartographer, Adventurer’s Atlas (R-F016) | Automated | C-06-R2/I-01 | PDF p. 2 and user confirmation. Pending ATLAS check. Count Rowan among the five and revoke the old set on replacement or creator death. |
 | R-I007 | Shield; quantity 1 | PHB, equipment (2014) | Automated | I-03/S-03a | PDF p. 2; pending ITEM: selected armor/weapon properties and equipped loadout |
 | R-I008 | Leather; quantity 1 | PHB, equipment (2014) | Automated | I-03/S-03a | PDF p. 2; pending ITEM: selected armor/weapon properties and equipped loadout |

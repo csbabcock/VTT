@@ -118,6 +118,17 @@ namespace GameCore.Combat.Feedback
                     Rod(new(-.16f,.7f,0),new(.16f,.7f,0),.092f,.072f,Steel,8);
                     Rod(new(-.16f,.7f,0),new(-.1f,.7f,0),.108f,.09f,Dark,8);
                     break;
+                case CombatProp.Trident:
+                    Shaft(-.24f,.93f,.022f,Wood);
+                    Grip();
+                    Rod(Y*.89f,Y*1.12f,.027f,.02f,Steel,6);
+                    for (int s = -1; s <= 1; s++)
+                    {
+                        var basePoint = new Vector3(s * .055f, 1.03f, 0);
+                        var tip = new Vector3(s * .055f, 1.36f - Mathf.Abs(s) * .08f, 0);
+                        Rod(basePoint, tip, .019f, .006f, Steel, 5);
+                    }
+                    break;
                 case CombatProp.Wand:
                 case CombatProp.Staff:
                     bool staff = prop == CombatProp.Staff;

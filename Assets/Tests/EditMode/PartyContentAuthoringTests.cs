@@ -117,6 +117,9 @@ namespace GameCore.Tests.EditMode
             Assert.IsTrue(rowan.authoredSpellIds.Contains("spell.ray-of-frost"));
             Assert.IsTrue(RangedAttack.CanUseRayOfFrost(rowan));
             Assert.AreEqual(2, RangedAttack.RayOfFrostDice(rowan.level));
+            Assert.IsTrue(rowan.inventory.Any(item => item.name == "Trident" && item.equipped));
+            Assert.True(rowan.inventory.Single(item => item.name == "Trident").CanEquip);
+            Assert.AreEqual("weapon:trident", EquippedWeaponAttackDefinition.ForSheet(rowan).AttackId);
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.spare-the-dying"));
             Assert.IsTrue(SpareTheDyingRules.HasSpareTheDying(joan));
             Assert.AreEqual(4, CureWoundsRules.FirstLevelSlots(joan));

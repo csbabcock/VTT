@@ -3,6 +3,21 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01f authored Returning Trident asset slice, 2026-12-29
+
+Rowan's authoritative `R-A001` / `R-I005` Returning Trident now has a dedicated
+trident presentation and ordinary melee action path. The imported runtime sheet
+keeps the actual trident equipped, the action retains `weapon:trident`, and host
+resolution uses the PHB 1d6 piercing plus Strength profile at melee reach. The
+trident mesh is distinct from swords, axes and hammers. The Returning Weapon +1
+bonus, thrown 20/60 ft behavior, return-to-hand state and versatile 1d8 option
+remain unsupported and are not silently applied.
+
+Validation: CombatGear passed 23/23, authoritative attack tests passed 32/32,
+party content authoring passed 6/6, and full EditMode passed 691/691. The
+connected Editor is ready with Play Mode stopped and current console
+errors/warnings at zero; real-target and multiplayer verification remain open.
+
 ## S-01e authored Warhammer asset slice, 2026-12-29
 
 Joan's authoritative `J-A004` Warhammer row now has a dedicated equipped
