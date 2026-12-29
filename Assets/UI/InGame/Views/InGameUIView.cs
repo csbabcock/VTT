@@ -330,6 +330,7 @@ namespace GameCore.UI.InGame
         public event System.Action MagicMissileRequested;
         public event System.Action GuidingBoltRequested;
         public event System.Action InflictWoundsRequested;
+        public event System.Action SpareTheDyingRequested;
 
         /// <summary>
         /// Requests an adjudicated short or long rest.
@@ -693,6 +694,7 @@ namespace GameCore.UI.InGame
             WireButtons("cast-magic-missile", () => MagicMissileRequested?.Invoke());
             WireButtons("cast-guiding-bolt", () => GuidingBoltRequested?.Invoke());
             WireButtons("cast-inflict-wounds", () => InflictWoundsRequested?.Invoke());
+            WireButtons("cast-spare-the-dying", () => SpareTheDyingRequested?.Invoke());
             WireButtons("interaction-use", () => _confirmInteraction?.Invoke());
             WireButtons("interaction-cancel", () => _cancelInteraction?.Invoke());
             WireButtons("overview-actions", () => TabClicked?.Invoke(2));
@@ -1222,6 +1224,19 @@ namespace GameCore.UI.InGame
                 $"3d10 necrotic · 5 ft · 1 action · Attack {attackBonus:+0;-0;+0}";
             card.Q<Label>("inflict-wounds-status").text = blocked ?? "Uses one level 1 slot · Attack roll";
             card.Q<Button>("cast-inflict-wounds").SetEnabled(blocked == null);
+        }
+
+        public void BindSpareTheDying(bool available, string blocked)
+        {
+            if (_root == null) return;
+            var card = _root.Q("spare-the-dying");
+            if (card == null) return;
+            card.style.display = available ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!available) return;
+            card.Q<Label>("spare-the-dying-detail").text =
+                "Stabilize a dying ally · 5 ft · Cantrip · 1 action";
+            card.Q<Label>("spare-the-dying-status").text = blocked ?? "No slot · No attack roll";
+            card.Q<Button>("cast-spare-the-dying").SetEnabled(blocked == null);
         }
 
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm, DnD5eCharacterData sheet = null)

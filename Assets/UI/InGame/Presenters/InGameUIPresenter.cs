@@ -171,6 +171,7 @@ namespace GameCore.UI.InGame
             _view.MagicMissileRequested += BeginMagicMissile;
             _view.GuidingBoltRequested += BeginGuidingBolt;
             _view.InflictWoundsRequested += BeginInflictWounds;
+            _view.SpareTheDyingRequested += BeginSpareTheDying;
             _targeting.Cancelled += OnTargetingCancelled;
             _view.RestClicked += OnRestClicked;
             _view.ClearLogClicked += OnClearLogClicked;
@@ -272,6 +273,7 @@ namespace GameCore.UI.InGame
                 _view.MagicMissileRequested -= BeginMagicMissile;
                 _view.GuidingBoltRequested -= BeginGuidingBolt;
                 _view.InflictWoundsRequested -= BeginInflictWounds;
+                _view.SpareTheDyingRequested -= BeginSpareTheDying;
                 _targeting.Cancelled -= OnTargetingCancelled;
                 _view.RestClicked -= OnRestClicked;
                 _view.ClearLogClicked -= OnClearLogClicked;
@@ -1514,6 +1516,26 @@ namespace GameCore.UI.InGame
             if (_view != null) _view.AddLogEntry(_gameLogService.FormatAction("Inflict Wounds", message));
         }
 
+        private void BeginSpareTheDying()
+        {
+            var source = GetCombatTargetActor();
+            if (CharacterSheetAuthorityHelper.TryGetMutableAuthority(source)
+                is not ISpareTheDyingCaster caster || !caster.CanRequestCast) return;
+            _encounterModeManager?.DisableMovementMode();
+            _targeting.BeginActor(source, _actorPicker, target =>
+            {
+                _view.HideInteraction();
+                caster.RequestSpareTheDying(target, ShowSpareTheDyingResult);
+            });
+            if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
+            _view.ShowInteraction("Pick a dying ally within 5 ft", _targeting.Cancel);
+        }
+
+        private void ShowSpareTheDyingResult(string message)
+        {
+            if (_view != null) _view.AddLogEntry(_gameLogService.FormatAction("Spare the Dying", message));
+        }
+
         private void RefreshFeatureUses()
         {
             var actor = GetCombatTargetActor();
@@ -1558,6 +1580,11 @@ namespace GameCore.UI.InGame
                     _encounterAuthority?.IsEncounterActive != true || inflictWoundsCaster.HasCastAction);
             _view.BindInflictWounds(InflictWoundsRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
                 InflictWoundsRules.SpellAttackBonus(sheet), inflictWoundsBlocked);
+            var spareTheDyingCaster = CharacterSheetAuthorityHelper.GetAuthority(actor) as ISpareTheDyingCaster;
+            string spareTheDyingBlocked = spareTheDyingCaster?.CanRequestCast != true ? "Only the owning player can cast" :
+                SpareTheDyingRules.BlockReason(sheet, state, onTurn,
+                    _encounterAuthority?.IsEncounterActive != true || spareTheDyingCaster.HasCastAction);
+            _view.BindSpareTheDying(SpareTheDyingRules.HasSpareTheDying(sheet), spareTheDyingBlocked);
         }
 
         private void RefreshRestOptions()

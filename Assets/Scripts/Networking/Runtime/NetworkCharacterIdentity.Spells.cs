@@ -75,6 +75,18 @@ namespace GameCore.Networking
             CastInflictWoundsRpc(recipient.NetworkObjectId);
         }
 
+        public void RequestSpareTheDying(IActor target, Action<string> completed)
+        {
+            var recipient = target?.Transform?.GetComponent<NetworkCharacterIdentity>();
+            if (!CanRequestCast || recipient == null || recipient == this || !recipient.IsSpawned || _castResult != null)
+            {
+                completed?.Invoke("No available target or cast already pending.");
+                return;
+            }
+            _castResult = completed;
+            CastSpareTheDyingRpc(recipient.NetworkObjectId);
+        }
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void CastCureWoundsRpc(ulong targetId)
         {
@@ -103,6 +115,12 @@ namespace GameCore.Networking
         private void CastInflictWoundsRpc(ulong targetId)
         {
             if (IsServer) CastResultRpc(ResolveInflictWounds(targetId));
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void CastSpareTheDyingRpc(ulong targetId)
+        {
+            if (IsServer) CastResultRpc(ResolveSpareTheDying(targetId));
         }
 
         private string ResolveCureWounds(ulong targetId)
@@ -248,6 +266,30 @@ namespace GameCore.Networking
                 : $"Inflict Wounds missed {target.ReplicatedDisplayName} (attack {total} vs AC {target.GetSheetData().armorClass}).";
         }
 
+        private string ResolveSpareTheDying(ulong targetId)
+        {
+            var session = EncounterSessionLocator.Authority;
+            if (session == null || !NetworkObject.IsPlayerObject || _playerActor == null ||
+                !NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var obj) ||
+                !obj.IsPlayerObject || !obj.TryGetComponent<NetworkCharacterIdentity>(out var target) ||
+                target.GetSheetData() == null) return "Choose a player character.";
+            if (target != this && !WithinReach(target.transform)) return "Move within 5 ft.";
+
+            bool active = session.IsEncounterActive;
+            bool onTurn = EncounterTurnPolicy.CanAct(active, session.CurrentTurnActorId, _playerActor.ActorId);
+            var caster = CombatState;
+            var recipient = target.CombatState;
+            string error = SpareTheDyingRules.Resolve(GetSheetData(), ref caster, ref recipient,
+                target.MaxHitPoints, onTurn, !active || IsActionAvailable);
+            if (error != null) return error;
+            if (active && !TrySpendActionServer()) return "Action already used";
+            ApplyCombatStateAuthoritative(caster);
+            target.ApplyCombatStateAuthoritative(recipient);
+            target.PresentSpareTheDyingRpc(NetworkObjectId, CombatGear.Focus(GetSheetData()),
+                CombatGear.Wears(GetSheetData(), CombatProp.Shield));
+            return $"{target.ReplicatedDisplayName} is stable at 0 HP.";
+        }
+
         private bool HealingWordInRange(UnityEngine.Transform target, float cellSize)
         {
             if (target == null || cellSize <= 0) return false;
@@ -306,6 +348,14 @@ namespace GameCore.Networking
                 CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
             if (hit) CombatEffect.Burst(transform, false, slash: true);
             CombatTextPopup.ShowAbove(transform, hit, damage);
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void PresentSpareTheDyingRpc(ulong casterId, CombatProp focus, bool shield)
+        {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(casterId, out var caster))
+                CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
+            CombatEffect.Burst(transform, true);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

@@ -68,6 +68,11 @@ namespace GameCore.Editor
                         spell.rangeFeet = 120; spell.requiresAttackRoll = true;
                         spell.damageDice = 1; spell.damageDie = 8; spell.damageType = "Necrotic";
                     }
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Spare the Dying", StringComparison.OrdinalIgnoreCase))
+                    {
+                        spell.runtimeActionId = "spell.spare-the-dying"; spell.targeting = ContentTargetingMode.Ally;
+                        spell.rangeFeet = 5; spell.requiresAttackRoll = false; spell.damageType = "Stabilize";
+                    }
                     else if (row.Disposition == "Automated" && string.Equals(name, "Cure Wounds", StringComparison.OrdinalIgnoreCase))
                     {
                         spell.runtimeActionId = "spell.cure-wounds"; spell.targeting = ContentTargetingMode.Ally;

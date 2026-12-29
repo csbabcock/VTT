@@ -12,8 +12,9 @@ IDs for spells, items, attacks/weapons, features and traits; deferred, tracked,
 unresolved, zero-quantity and duplicate rows retain their provenance and are not
 silently granted as supported effects. Runtime conversion preserves authored IDs,
 display records, exact release-target ability/HP/AC values, proficiencies and
-loadout state. Fire Bolt, Chill Touch, Cure Wounds, Healing Word, Magic Missile,
-Guiding Bolt and Inflict Wounds availability now use authored action IDs;
+loadout state. Fire Bolt, Chill Touch, Spare the Dying, Cure Wounds, Healing
+Word, Magic Missile, Guiding Bolt and Inflict Wounds availability now use
+authored action IDs;
 equipped party weapon names resolve through the existing attack path. Feature and
 trait rows appear in the Features tab with their disposition/source. Unsupported
 spell and feature effects remain explicit records only.
@@ -23,7 +24,7 @@ so the existing character picker loads these authored sheets without touching th
 four stale historical templates.
 
 Validation: focused authored-content tests passed 6/6; the feature/rules tests
-passed 71/71; ranged-authority tests passed 28/28; full EditMode passed 676/676.
+passed 71/71; ranged-authority tests passed 28/28; full EditMode passed 680/680.
 Connected Editor compile and console status are clean. The authored party,
 Healing Word, Magic Missile and Guiding Bolt checkpoints are pushed to
 `origin/main`; this slice adds Inflict Wounds from Joan's J-S021/J-S041 source
@@ -35,9 +36,11 @@ Deferred Cure Wounds rows still do not grant runtime actions. Current console
 errors and warnings were both zero.
 Joan's authored Chill Touch now appears as a cantrip card with level-scaled
 necrotic ranged attack details and resolves through the same host-authoritative
-attack boundary. The no-regain-HP and undead disadvantage riders remain
-explicitly unsupported. Next concrete step is to exercise Fire Bolt, Chill
-Touch, Cure Wounds, Healing Word, Magic Missile, Guiding Bolt and Inflict
+attack boundary. Spare the Dying now uses the authoritative 0-HP death-state
+transition to stabilize a dying ally at 0 HP, without a slot or attack roll.
+The Chill Touch no-regain-HP and undead disadvantage riders remain explicitly
+unsupported. Next concrete step is to exercise Fire Bolt, Chill Touch, Spare
+the Dying, Cure Wounds, Healing Word, Magic Missile, Guiding Bolt and Inflict
 Wounds against real targets, then verify the same authored loadouts across
 peers.
 

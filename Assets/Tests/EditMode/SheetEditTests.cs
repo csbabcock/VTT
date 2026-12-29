@@ -14,6 +14,7 @@ namespace GameCore.Tests.EditMode
     {
         [TestCase("SpendFeatureServerRpc", "Owner")]
         [TestCase("CastCureWoundsRpc", "Owner")]
+        [TestCase("CastSpareTheDyingRpc", "Owner")]
         [TestCase("UseObjectRpc", "Owner")]
         [TestCase("InteractionResultRpc", "Server")]
         [TestCase("CastResultRpc", "Server")]
