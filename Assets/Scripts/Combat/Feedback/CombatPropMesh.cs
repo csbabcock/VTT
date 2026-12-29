@@ -294,6 +294,15 @@ namespace GameCore.Combat.Feedback
                         Rod(ray*.05f,ray*.27f + Y*.18f,.012f,0,i % 2 == 0 ? calmColor : calmGold,5);
                     }
                     break;
+                case CombatProp.PotionOfHealing:
+                    var potionGlass = new Color(.18f,.9f,.72f,1);
+                    var potionLiquid = new Color(.95f,1f,.34f,1);
+                    var potionCork = new Color(.35f,.16f,.06f,1);
+                    Rod(-Y*.3f,Y*.08f,.14f,.14f,potionGlass,8);
+                    Rod(-Y*.12f,Y*.12f,.105f,.105f,potionLiquid,8);
+                    Rod(Y*.08f,Y*.28f,.062f,.062f,potionGlass,7);
+                    Rod(Y*.28f,Y*.4f,.06f,0,potionCork,6);
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

@@ -58,9 +58,9 @@ does not heal, spend a slot or apply additional death-save riders.
 `spell.ray-of-frost` uses a dedicated frost-ray projectile and impact
 presentation in the existing host-authoritative ranged path for a 60 ft,
 Intelligence, level-scaled cold attack; its speed-reduction rider is not
-implemented. `item.potion-of-healing`
-is consumed through the owner-authoritative network sheet-save path and heals
-`2d4+2`; it is not an offline/direct-authority action yet.
+implemented. `item.potion-of-healing` uses a dedicated healing-vial
+presentation, is consumed through the owner-authoritative network sheet-save
+path and heals `2d4+2`; it is not an offline/direct-authority action yet.
 Only Automated source rows receive runtime action IDs; deferred/item-granted rows
 remain source records without granting an action. Other authored rows
 remain visible records with their explicit disposition and do not become casts,

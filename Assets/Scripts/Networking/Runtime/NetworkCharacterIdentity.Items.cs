@@ -77,7 +77,7 @@ namespace GameCore.Networking
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(userId, out var user))
                 CombatGesture.Play(user.transform, focus, shield, transform, casting: true);
-            CombatEffect.Burst(transform, true);
+            CombatEffect.Burst(transform, true, potionOfHealing: true);
             CombatTextPopup.ShowHealingAbove(transform, healing);
         }
     }

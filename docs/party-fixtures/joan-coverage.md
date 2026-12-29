@@ -76,7 +76,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-I010 | Ink (1 ounce bottle); qty 1 | PHB (2014), equipment/background kit: Ink (1 ounce bottle) | Tracked | I-01 / I-02 | PDF p. 2; GEAR pending |
 | J-I011 | Backpack; qty 1 | PHB (2014), equipment: Backpack | Automated | I-01/I-02 | PDF p. 2. Pending. Preserve container contents on transfer and reload without duplicating stacks. |
 | J-I012 | Clothes, Common; qty 1 | PHB (2014), equipment/background kit: Clothes, Common | Tracked | I-01 / I-02 | PDF p. 2; GEAR pending |
-| J-I013 | Potion of Healing; qty 2 | PHB (2014), equipment: Potion of Healing | Automated | I-01 / I-03 / I-04 | PDF p. 2; ITEM pending |
+| J-I013 | Potion of Healing; qty 2 | PHB (2014), equipment: Potion of Healing | Automated | I-01 / I-03 / I-04 | PDF p. 2; implemented as owner-authoritative `2d4 + 2` action with quantity/full-HP/turn gates, one-stack consumption and a dedicated healing-vial presentation; offline/direct authority use remains unsupported |
 | J-I014 | Alms Box; qty 1 | PHB (2014), equipment/background kit: Alms Box | Tracked | I-01 / I-02 | PDF p. 2; GEAR pending |
 | J-I015 | Small Knife; qty 1 | PHB (2014), equipment/background kit: Small Knife | Tracked | I-01 / I-02 | PDF p. 2; GEAR pending |
 | J-I016 | Holy Symbol; qty 1 | PHB (2014), equipment: Holy Symbol | Automated | I-01 / I-03 / I-04 | PDF p. 2; ITEM pending |

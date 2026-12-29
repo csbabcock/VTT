@@ -3,6 +3,18 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01o authored Potion of Healing presentation slice, 2026-12-29
+
+Joan's authoritative `J-I013` Potion of Healing stack now uses a dedicated
+healing-vial presentation. The existing owner-authoritative action still
+checks action/turn/full-HP/quantity gates, consumes one stack entry and heals
+`2d4 + 2`; offline/direct authority use remains unsupported.
+
+Validation: the new prop is covered by the existing renderable-geometry test;
+full EditMode passed 691/691. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero; real-target and
+multiplayer item verification remain open.
+
 ## S-01n authored Spare the Dying presentation slice, 2026-12-29
 
 Joan's authoritative `J-S003` Spare the Dying row now uses a dedicated
