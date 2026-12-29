@@ -55,16 +55,19 @@ namespace GameCore.UI.InGame
                 _view.ShowInteraction(target.Prompt, _targeting.Cancel);
                 return;
             }
-            _view.ShowInteraction(target.Root.name, _targeting.Cancel, target.Prompt, () =>
+            void Request(System.Action<System.Action<string>> send)
             {
                 if (target.Root == null) { _targeting.Cancel(); return; }
                 _view.ShowInteraction("Waiting for the host…", _targeting.Cancel);
-                target.RequestUse(result =>
+                send(result =>
                 {
                     if (_view != null && _targeting.Revision == revision)
                         _view.ShowInteraction(result, _targeting.Cancel);
                 });
-            });
+            }
+            _view.ShowInteraction(target.Root.name, _targeting.Cancel, target.Prompt,
+                () => Request(target.RequestUse),
+                target is IWeaponPickup weapon ? () => Request(weapon.RequestHold) : null);
         }
     }
 }

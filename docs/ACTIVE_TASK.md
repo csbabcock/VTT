@@ -5,6 +5,25 @@ See [Party runtime plan](PARTY_RUNTIME_PLAN.md). The next check is a connected
 join, edit, save and reconnect with Joan and Rowan before expanding the UI.
 The Windows rehearsal remains open.
 
+## Stowing and ground weapons
+
+Equipped weapons stow outside encounters, draw on entry and stow again on exit.
+Inventory > Drop > Drop one removes one supported weapon after the owner saves.
+Actions > Use Object selects a ground model. Within 5 ft choose Put in inventory
+or Hold. Hold switches weapons and leaves the previous one packed. The host
+reserves each pickup while awaiting the save. An unconfirmed pickup remains
+locked. Ground objects last only for the network session. Recover gear before
+shutdown. This does not implement a per-turn object interaction budget.
+
+Unity EditMode passed 708/708. Next, run host and two clients with disposable
+copies of Rowan and Gideon. Inspect hip/back clipping, start and end combat,
+drop a weapon, join late, race two pickups, check a full pack and reconnect.
+Verify that only one inventory gained the original entry and the model vanished.
+
+Apateon's five cantrips are still manual. The coverage file marks their rules
+pending. The spellbook labels unsupported authored actions and the published
+template corrects Ray of Enfeeblement to level 2. Existing saves are unchanged.
+
 ## Sword grip and casting checkpoint
 
 The sword crossguard and edge axis now follow the forearm projected across

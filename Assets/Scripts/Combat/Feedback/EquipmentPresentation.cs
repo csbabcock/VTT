@@ -14,6 +14,14 @@ namespace GameCore.Combat.Feedback
         private CombatProp _stowed;
         private CombatProp _kind;
         private byte _gear;
+        private bool _held;
+
+        public static bool ShouldStow(bool encounter, bool held) => !encounter && !held;
+
+        public static void SetHeld(Transform actor, bool held)
+        {
+            if (actor.TryGetComponent<EquipmentPresentation>(out var view)) view._held = held;
+        }
 
         public static void Apply(Transform actor, byte gear)
         {
@@ -66,6 +74,12 @@ namespace GameCore.Combat.Feedback
             _rack.gameObject.SetActive(!busy);
             if (busy) return;
 
+            if (ShouldStow(GameCore.EncounterMode.EncounterSessionLocator.Authority?.IsEncounterActive == true, _held))
+            {
+                Stow();
+                return;
+            }
+
             var facing = _motion ? _motion.VisualFacing : transform.rotation;
             float guard = CombatGesture.GuardWeight(_animator);
             if (_weapon && _kind == CombatProp.Sword && guard > 0)
@@ -104,6 +118,32 @@ namespace GameCore.Combat.Feedback
                 }
                 CombatGesture.PoseShield(_left, _shield, facing, guard, 0);
             }
+        }
+
+        private void Stow()
+        {
+            var hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
+            var spine = _animator.GetBoneTransform(HumanBodyBones.Spine) ?? hips;
+            var facing = transform.rotation;
+            if (_weapon)
+            {
+                bool hip = _kind is CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer or CombatProp.Wand;
+                var rotation = facing * (hip ? Quaternion.Euler(-125, 0, 8) : Quaternion.Euler(0, 0, -29));
+                var position = hip ? hips.position + facing * new Vector3(-.23f, .02f, .09f)
+                    : spine.position + facing * (_kind == CombatProp.Trident
+                        ? new Vector3(-.24f, -.4f, -.22f) : new Vector3(.035f, .13f, -.22f));
+                _weapon.SetPositionAndRotation(position, rotation);
+                if (_string)
+                {
+                    var centre = position - rotation * Vector3.forward * .24f;
+                    var half = rotation * Vector3.up * .67f;
+                    CombatGesture.SetString(_string, centre + half, centre - half, 1);
+                }
+            }
+            if (_shield) _shield.SetPositionAndRotation(spine.position + facing * new Vector3(0,.14f,-.34f),
+                facing * Quaternion.Euler(0,180,0));
+            if (_focus) _focus.SetPositionAndRotation(spine.position + facing * new Vector3(.18f,.08f,-.18f),
+                facing * Quaternion.Euler(0,0,25));
         }
 
         // Gestures start and finish at this same grip, including stride bias.

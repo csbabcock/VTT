@@ -69,6 +69,7 @@ namespace GameCore.Networking
             if (IsServer) _sessionId.Value = Guid.NewGuid().ToString("N");
             EncounterSessionLocator.Authority = this;
             EncounterSessionLocator.Manager = _encounterModeManager;
+            StartWeaponDrops();
 
             _isEncounterActive.OnValueChanged += HandleEncounterActiveChanged;
             _deathSaveDue.OnValueChanged += HandleDeathSaveDueChanged;
@@ -84,6 +85,7 @@ namespace GameCore.Networking
 
         public override void OnNetworkDespawn()
         {
+            StopWeaponDrops();
             _isEncounterActive.OnValueChanged -= HandleEncounterActiveChanged;
             _deathSaveDue.OnValueChanged -= HandleDeathSaveDueChanged;
             _currentTurnActorId.OnValueChanged -= HandleTurnActorChanged;
@@ -200,6 +202,10 @@ namespace GameCore.Networking
 
         private void HandleEncounterActiveChanged(bool previous, bool current)
         {
+            if (IsServer && !current)
+                foreach (var client in NetworkManager.ConnectedClientsList)
+                    if (client.PlayerObject && client.PlayerObject.TryGetComponent<NetworkCharacterIdentity>(out var actor))
+                        actor.StowWeapon();
             if (!current) Reconnects.ClearEncounterPositions();
             ApplyEncounterActive(current);
             EncounterActiveChanged?.Invoke(current);

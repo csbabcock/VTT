@@ -77,16 +77,21 @@ namespace GameCore.UI.InGame
         private ControlTooltip _tooltip;
         public bool IsFieldEditing => _hudInput?.CapturesKeyboard(Time.frameCount) == true;
 
-        private System.Action _confirmInteraction, _cancelInteraction;
+        private System.Action _confirmInteraction, _cancelInteraction, _holdInteraction;
         public bool InteractionVisible => _root?.Q("interaction-panel")?.style.display.value == DisplayStyle.Flex;
 
-        public void ShowInteraction(string message, System.Action close, string label = null, System.Action use = null)
+        public void ShowInteraction(string message, System.Action close, string label = null, System.Action use = null,
+            System.Action hold = null)
         {
             var panel = _root?.Q("interaction-panel");
             if (panel == null) return;
             _confirmInteraction = use;
+            _holdInteraction = hold;
+            panel.Q<Button>("interaction-hold").style.display = hold == null ? DisplayStyle.None : DisplayStyle.Flex;
             _cancelInteraction = close;
-            panel.Q<Label>("interaction-message").text = message;
+            var prompt = panel.Q<Label>("interaction-message");
+            prompt.enableRichText = false;
+            prompt.text = message;
             var button = panel.Q<Button>("interaction-use");
             button.text = label;
             button.style.display = use == null ? DisplayStyle.None : DisplayStyle.Flex;
@@ -96,7 +101,7 @@ namespace GameCore.UI.InGame
 
         public void HideInteraction()
         {
-            _confirmInteraction = _cancelInteraction = null;
+            _confirmInteraction = _cancelInteraction = _holdInteraction = null;
             var panel = _root?.Q("interaction-panel");
             if (panel != null) panel.style.display = DisplayStyle.None;
         }
@@ -698,6 +703,7 @@ namespace GameCore.UI.InGame
             WireButtons("cast-inflict-wounds", () => InflictWoundsRequested?.Invoke());
             WireButtons("cast-spare-the-dying", () => SpareTheDyingRequested?.Invoke());
             WireButtons("interaction-use", () => _confirmInteraction?.Invoke());
+            WireButtons("interaction-hold", () => _holdInteraction?.Invoke());
             WireButtons("interaction-cancel", () => _cancelInteraction?.Invoke());
             WireButtons("overview-actions", () => TabClicked?.Invoke(2));
             WireButtons("ac-container", () => CharacterSheetHeaderView.ToggleArmor(_root));
@@ -1106,7 +1112,7 @@ namespace GameCore.UI.InGame
         }
 
         public void BindInventory(System.Collections.Generic.List<SheetItem> items, bool editable, bool saving, string message,
-            System.Action<string, int> change, System.Action<string, bool> equip)
+            System.Action<string, int> change, System.Action<string, bool> equip, System.Action<string> drop = null)
         {
             var add = _root?.Q<Button>("pack-add");
             if (add == null) return;
@@ -1132,6 +1138,12 @@ namespace GameCore.UI.InGame
                         { name = "pack-equip", text = item.equipped ? "Unequip" : "Equip" };
                     toggle.SetEnabled(editable && !saving);
                     row.Add(toggle);
+                }
+                if (drop != null && GameCore.Interaction.WeaponTransfer.Supported(item))
+                {
+                    var release = new Button(() => drop(item.name)) { name = "pack-drop", text = "Drop" };
+                    release.SetEnabled(editable && !saving);
+                    row.Add(release);
                 }
                 if (string.Equals(item.name, PotionOfHealingRules.ItemName, System.StringComparison.OrdinalIgnoreCase))
                 {

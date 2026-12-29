@@ -12,6 +12,17 @@ namespace GameCore.Tests.EditMode
         private const string Root = "Assets/Content/Authoring/";
 
         [Test]
+        public void ApateonHasFiveCantripsAndRayOfEnfeeblementIsSecondLevel()
+        {
+            var sheet = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "apateon.asset")
+                .ToRuntime(ContentCatalogAsset.LoadParty());
+            CollectionAssert.AreEquivalent(new[] { "Message", "Vicious Mockery", "Minor Illusion",
+                "Eldritch Blast", "Mind Sliver" }, sheet.spellbook.Where(s => s.level == 0).Select(s => s.name));
+            Assert.AreEqual(2, sheet.spellbook.Single(s => s.name == "Ray of Enfeeblement").level);
+        }
+
+
+        [Test]
         public void ImportedPartySheets_PreserveExactLevelNineCombatSnapshots()
         {
             var catalog = ContentCatalogAsset.LoadParty();

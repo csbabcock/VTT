@@ -20,7 +20,7 @@ namespace GameCore.Combat.Feedback
         private bool _rayOfFrost;
         private float _age;
 
-        internal static Transform Make(CombatProp shape, Transform parent)
+        public static Transform Make(CombatProp shape, Transform parent)
         {
             if (!Shapes.TryGetValue(shape, out var mesh) || !mesh)
                 Shapes[shape] = mesh = CombatPropMesh.Build(shape);

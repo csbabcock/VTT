@@ -96,7 +96,7 @@ namespace GameCore.UI.InGame
             var add = new Button { name = "inventory-add", text = "+ Add item" };
             add.AddToClassList("enc-button");
             SheetEditView.AddListHeader(body, add,
-                "Qty is how many you carry. Equipped is a reminder only. Apply bonuses and effects at the table.");
+                "Equipped weapons draw in combat and stow afterward. Use Drop in Inventory to leave a weapon in this session.");
             body.Add(list);
 
             void RefreshLimit()

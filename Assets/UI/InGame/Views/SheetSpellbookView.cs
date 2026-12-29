@@ -87,6 +87,7 @@ namespace GameCore.UI.InGame
             }
 
             string term = _search.value?.Trim() ?? "";
+            var catalog = GameCore.Content.ContentCatalogAsset.LoadParty();
             bool Matches(string value) => value?.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
             var results = spells.Take(SheetSpell.MaxEntries)
                 .Where(s => s != null && (!_preparedOnly || s.IsPrepared) && (Matches(s.name) || Matches(s.source)))
@@ -104,6 +105,10 @@ namespace GameCore.UI.InGame
                     details.AddToClassList("spell-details");
                     details.Add(Text(spell.name, "spell-name"));
                     details.Add(Text(spell.source, "spell-source"));
+                    if (catalog && !string.IsNullOrEmpty(spell.definitionId) &&
+                        catalog.TryGetSpell(spell.definitionId, out var definition) &&
+                        string.IsNullOrEmpty(definition.runtimeActionId))
+                        details.Add(Text("Manual · casting unavailable", "spell-hint"));
                     row.Add(details);
                     int index = (int)spell.status;
                     var status = Text(index >= 0 && index < Statuses.Count ? Statuses[index] : "Check status", "spell-status");

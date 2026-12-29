@@ -34,8 +34,11 @@ namespace GameCore.Networking
 
         private readonly NetworkVariable<byte> _visibleGear = new();
 
-        private void RefreshGear(byte previous, byte current) =>
+        private void RefreshGear(byte previous, byte current)
+        {
             EquipmentPresentation.Apply(transform, current);
+            EquipmentPresentation.SetHeld(transform, current != 0 && _heldWeapon.Value);
+        }
 
         private System.Guid _reconnectKey;
         private ReconnectLedger _ledger;
@@ -80,6 +83,7 @@ namespace GameCore.Networking
             }
 
             _visibleGear.OnValueChanged += RefreshGear;
+            _heldWeapon.OnValueChanged += RefreshHeld;
             RefreshGear(0, _visibleGear.Value);
             _displayName.OnValueChanged += HandleDisplayNameChanged;
             _combatState.OnValueChanged += HandleCombatStateChanged;
@@ -108,6 +112,9 @@ namespace GameCore.Networking
             _ledger = null;
             _reconnectKey = default;
             _saveUnconfirmed = _pendingSheet != null;
+            // A reserved pickup stays quarantined if the owner disconnects mid-save.
+            // Do not dispatch completion RPCs on a despawned player.
+            _saveCompletion = null;
             _interactionResult = null;
             _castResult = null;
             _pendingSheet = null;
@@ -118,6 +125,7 @@ namespace GameCore.Networking
             _attacks = null;
             _nextAttackRequestId = 0;
             _visibleGear.OnValueChanged -= RefreshGear;
+            _heldWeapon.OnValueChanged -= RefreshHeld;
             RefreshGear(_visibleGear.Value, 0);
             _displayName.OnValueChanged -= HandleDisplayNameChanged;
             _combatState.OnValueChanged -= HandleCombatStateChanged;
@@ -402,7 +410,9 @@ namespace GameCore.Networking
             int maxHp = CharacterHitPoints.GetDisplayMaxHp(data);
             state.CurrentHitPoints = CharacterHitPoints.ClampCurrent(state.CurrentHitPoints, maxHp);
             state.ApplyToSheet(data);
-            _visibleGear.Value = CombatGear.VisibleGear(data);
+            byte gear = CombatGear.VisibleGear(data);
+            if (CombatGear.Primary(gear) != CombatGear.Primary(_visibleGear.Value)) StowWeapon();
+            _visibleGear.Value = gear;
             int previousHp = _combatState.Value.CurrentHitPoints;
             _combatState.Value = CharacterCombatStateNetwork.FromCore(CharacterCombatState.FromSheet(data));
             NotifyActorServiceChanged();

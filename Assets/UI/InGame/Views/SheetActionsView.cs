@@ -133,7 +133,7 @@ namespace GameCore.UI.InGame
             Choice(standard, "action-search", "Search", "Look for something hidden",
                 "Tell the DM where you look. They may ask for Perception or Investigation.");
             Choice(standard, "action-use-object", "Use Object", "Choose an object",
-                "Choose a nearby chest to inspect its contents.", "Choose object");
+                "Choose a nearby chest or dropped weapon. Within 5 ft, pick up a weapon to hold it or put it in your inventory.", "Choose object");
 
             var bonus = Group("bonus", "Bonus Action");
             bonus.Add(new VisualElement { name = "bonus-features" });

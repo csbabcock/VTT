@@ -1,4 +1,5 @@
 using GameCore.Actors;
+using GameCore.Interaction;
 using GameCore.PlayerData;
 using UnityEngine.UIElements;
 
@@ -23,7 +24,34 @@ namespace GameCore.UI.InGame
             var sheet = actor?.Sheet as DnD5eCharacterData;
             _view.BindInventory(sheet?.inventory, CanEdit(actor), _savingPack, _packMessage,
                 (name, delta) => ChangeStack(actor, name, delta),
-                (name, equip) => ChangeStack(actor, name, 0, equip));
+                (name, equip) => ChangeStack(actor, name, 0, equip),
+                actor?.IsLocalPlayer == true && NetworkEditor(actor) is IWeaponDropper dropper
+                    ? name => ConfirmDrop(actor, dropper, name) : null);
+        }
+
+        private void ConfirmDrop(IActor actor, IWeaponDropper dropper, string name)
+        {
+            _targeting.Cancel();
+            _view.ShowInteraction($"Drop {name}? This saves your inventory. Pick it up before the host ends the session or it will be lost.",
+                _targeting.Cancel, "Drop one", () =>
+                {
+                    _targeting.Cancel();
+                    DropWeapon(actor, dropper, name);
+                });
+        }
+
+        private void DropWeapon(IActor actor, IWeaponDropper dropper, string name)
+        {
+            if (_savingPack || !ReferenceEquals(actor, GetCombatTargetActor()) || !CanEdit(actor)) return;
+            _savingPack = true;
+            BindInventory(actor);
+            dropper.DropWeapon(name, message =>
+            {
+                _savingPack = false;
+                if (_view?.Root == null) return;
+                if (ReferenceEquals(actor, GetCombatTargetActor())) _packMessage = message;
+                BindInventory(GetCombatTargetActor());
+            });
         }
 
         private void OnItemUseRequested(string name)

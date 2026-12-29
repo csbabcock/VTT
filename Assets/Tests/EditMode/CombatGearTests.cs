@@ -1,5 +1,6 @@
 using GameCore.Combat.Feedback;
 using GameCore.Combat.Targeting;
+using GameCore.Interaction;
 using GameCore.Combat.Definitions;
 using GameCore.Combat;
 using GameCore.PlayerData;
@@ -10,6 +11,52 @@ namespace GameCore.Tests.EditMode
 {
     public sealed class CombatGearTests
     {
+        [TestCase(false, false, true)]
+        [TestCase(true, false, false)]
+        [TestCase(false, true, false)]
+        public void EquippedGearStowsUnlessInCombatOrExplicitlyHeld(bool combat, bool hold, bool stow)
+        {
+            Assert.AreEqual(stow, EquipmentPresentation.ShouldStow(combat, hold));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PickupPreservesDefinitionAndOnlyHoldReplacesWeapon(bool hold)
+        {
+            var from = new SheetEditData();
+            from.inventory.Add(new SheetItem { name = "Returning Trident", equipped = true, definitionId = "item.r-i005" });
+            Assert.True(WeaponTransfer.Drop(from, "Returning Trident", out var weapon, out _));
+            Assert.IsEmpty(from.inventory);
+            Assert.False(WeaponTransfer.Drop(from, "Returning Trident", out _, out _));
+            var to = new SheetEditData();
+            to.inventory.Add(new SheetItem { name = "Longsword", equipped = true });
+            to.inventory.Add(new SheetItem { name = "Shield", equipped = true });
+            Assert.True(WeaponTransfer.Take(to, weapon, hold, out _));
+            Assert.AreEqual(!hold, to.inventory[0].equipped);
+            Assert.True(to.inventory[1].equipped);
+            Assert.AreEqual(hold, to.inventory[2].equipped);
+            Assert.AreEqual("item.r-i005", to.inventory[2].definitionId);
+            Assert.AreEqual("Trident", to.inventory[2].RulesName);
+        }
+
+        [Test]
+        public void DroppingOneFromStackAndRejectedPickupsDoNotLoseOtherItems()
+        {
+            var draft = new SheetEditData();
+            draft.inventory.Add(new SheetItem { name = "Dagger", quantity = 2, equipped = true, definitionId = "one" });
+            Assert.True(WeaponTransfer.Drop(draft, "Dagger", out var weapon, out _));
+            Assert.AreEqual(1, draft.inventory[0].quantity);
+            Assert.True(draft.inventory[0].equipped);
+            weapon.definitionId = "two";
+            Assert.False(WeaponTransfer.Take(draft, weapon, true, out _));
+            Assert.AreEqual(1, draft.inventory[0].quantity);
+            for (int i = 1; i < SheetItem.MaxEntries; i++) draft.inventory.Add(new SheetItem { name = "Tool " + i });
+            Assert.False(WeaponTransfer.Drop(draft, "Tool 1", out _, out _));
+            Assert.False(WeaponTransfer.Take(draft, new SheetItem { name = "Rapier" }, true, out _));
+            Assert.True(draft.inventory[0].equipped);
+            Assert.AreEqual(SheetItem.MaxEntries, draft.inventory.Count);
+        }
+
         [Test]
         public void SurfaceRangeUsesGridScaleAndRejectsInvalidDistances()
         {

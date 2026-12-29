@@ -13480,7 +13480,7 @@ MonoBehaviour:
   sourceOnly: 0
   castingSource: Additional Magical Secrets
   runtimeActionId: 
-  level: 0
+  level: 2
   school: Evocation
   targeting: 2
   rangeFeet: 60
