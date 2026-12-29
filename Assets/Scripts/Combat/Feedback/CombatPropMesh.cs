@@ -284,6 +284,16 @@ namespace GameCore.Combat.Feedback
                     Rod(new(-.16f,.08f,0),new(.16f,.08f,0),.018f,.01f,wordGlow,5);
                     Rod(new(-.1f,.02f,0),new(.1f,-.08f,0),.012f,0,wordColor,5);
                     break;
+                case CombatProp.SpareTheDying:
+                    var calmColor = new Color(.28f,1f,.78f,1);
+                    var calmGold = new Color(.9f,1f,.72f,1);
+                    Rod(-Y*.16f,Y*.26f,.04f,.07f,calmColor,7);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var ray = Quaternion.AngleAxis(i * 45, Y) * Z;
+                        Rod(ray*.05f,ray*.27f + Y*.18f,.012f,0,i % 2 == 0 ? calmColor : calmGold,5);
+                    }
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

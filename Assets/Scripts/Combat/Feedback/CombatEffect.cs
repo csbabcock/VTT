@@ -37,7 +37,7 @@ namespace GameCore.Combat.Feedback
         public static void Burst(Transform target, bool healing, bool slash = false, bool fire = false,
             bool magicMissile = false, bool guidingBolt = false, bool inflictWounds = false,
             bool chillTouch = false, bool rayOfFrost = false, bool cureWounds = false,
-            bool healingWord = false)
+            bool healingWord = false, bool spareTheDying = false)
         {
             if (!target || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var fx = new GameObject(healing ? "Restoration" : "Contact").AddComponent<CombatEffect>();
@@ -50,7 +50,8 @@ namespace GameCore.Combat.Feedback
             fx._rayOfFrost = rayOfFrost;
             if (healing || slash)
                 fx._wave = Make(healing ? cureWounds ? CombatProp.CureWounds :
-                    healingWord ? CombatProp.HealingWord : CombatProp.Ring : CombatProp.Slash, fx.transform);
+                    healingWord ? CombatProp.HealingWord : spareTheDying ? CombatProp.SpareTheDying :
+                    CombatProp.Ring : CombatProp.Slash, fx.transform);
             fx._sparks = new Transform[healing ? 18 : magicMissile ? 3 : guidingBolt ? 1 : inflictWounds ? 3 : chillTouch ? 4 : rayOfFrost ? 2 : fire ? 24 : 9];
             for (int i=0;i<fx._sparks.Length;i++)
                 fx._sparks[i] = Make(magicMissile ? CombatProp.Missile : guidingBolt ? CombatProp.GuidingBolt :

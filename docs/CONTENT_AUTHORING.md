@@ -53,6 +53,8 @@ impact/trail presentation; no additional spell rider is implemented.
 `spell.cure-wounds` uses a restorative cross healing presentation and
 `spell.healing-word` uses a rose-gold word-sigil healing presentation; upcasting
 and additional healing riders are not implemented.
+`spell.spare-the-dying` uses a dedicated stabilization halo presentation; it
+does not heal, spend a slot or apply additional death-save riders.
 `spell.ray-of-frost` uses a dedicated frost-ray projectile and impact
 presentation in the existing host-authoritative ranged path for a 60 ft,
 Intelligence, level-scaled cold attack; its speed-reduction rider is not

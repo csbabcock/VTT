@@ -102,7 +102,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-I036 | Holy Symbol; qty 1 | PHB (2014), equipment: Holy Symbol | Automated | I-01 / I-03 / I-04 | PDF p. 4. Duplicate of J-I016. Verify no extra quantity or effect on reload. |
 | J-S001 | Guidance; Cleric; marker O | PHB (2014), Guidance | Automated | C-05c / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S002 | Word of Radiance; Cleric; marker O | XGtE 171 | Automated | C-05d / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
-| J-S003 | Spare the Dying; Cleric; marker O | PHB (2014), Spare the Dying | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
+| J-S003 | Spare the Dying; Cleric; marker O | PHB (2014), Spare the Dying | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored stabilization transition to stable at 0 HP with a dedicated stabilization halo; no healing, slot or attack roll |
 | J-S004 | Shape Water; Wizard; marker O | EE 164 | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S005 | Fire Bolt; Wizard; marker O | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored 120 ft level-scaled fire attack with a named fiery bolt projectile and fire impact/trail presentation |
 | J-S006 | Message; Wizard; marker O | PHB (2014), Message | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |

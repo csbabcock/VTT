@@ -356,7 +356,7 @@ namespace GameCore.Networking
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(casterId, out var caster))
                 CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
-            CombatEffect.Burst(transform, true);
+            CombatEffect.Burst(transform, true, spareTheDying: true);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

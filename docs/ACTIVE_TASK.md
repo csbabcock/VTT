@@ -3,6 +3,17 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01n authored Spare the Dying presentation slice, 2026-12-29
+
+Joan's authoritative `J-S003` Spare the Dying row now uses a dedicated
+stabilization halo presentation. The host-authoritative action still changes a
+dying target to stable at 0 HP without healing, a slot or an attack roll.
+
+Validation: the new prop is covered by the existing renderable-geometry test;
+full EditMode passed 691/691. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01m authored healing presentation slice, 2026-12-29
 
 Joan's authored Cure Wounds and Healing Word rows now use distinct healing
