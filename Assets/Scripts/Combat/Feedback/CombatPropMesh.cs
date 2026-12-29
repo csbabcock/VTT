@@ -247,6 +247,17 @@ namespace GameCore.Combat.Feedback
                         Rod(finger,finger + new Vector3(s*.045f,.14f,-s*.03f),.008f,0,shadowColor,5);
                     }
                     break;
+                case CombatProp.RayOfFrost:
+                    var iceColor = new Color(.52f,.9f,1f,1);
+                    var glintColor = new Color(.88f,1f,1f,1);
+                    Rod(-Y*.58f,Y*.46f,.026f,.06f,iceColor,6);
+                    Rod(Y*.46f,Y*.82f,.06f,0,glintColor,6);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        var shard = Quaternion.AngleAxis(i * 60, Y) * Z;
+                        Rod(shard*.07f,shard*.27f + Y*.34f,.012f,.003f,iceColor,5);
+                    }
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

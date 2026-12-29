@@ -48,9 +48,10 @@ presentation; upcasting and additional spell riders are not implemented.
 `spell.chill-touch` uses a dedicated spectral-hand projectile and impact
 presentation; its undead disadvantage and no-regain-HP riders are not
 implemented.
-`spell.ray-of-frost` uses the existing host-authoritative ranged path for a
-60 ft, Intelligence, level-scaled cold attack; its speed-reduction rider is
-not implemented. `item.potion-of-healing`
+`spell.ray-of-frost` uses a dedicated frost-ray projectile and impact
+presentation in the existing host-authoritative ranged path for a 60 ft,
+Intelligence, level-scaled cold attack; its speed-reduction rider is not
+implemented. `item.potion-of-healing`
 is consumed through the owner-authoritative network sheet-save path and heals
 `2d4+2`; it is not an offline/direct-authority action yet.
 Only Automated source rows receive runtime action IDs; deferred/item-granted rows

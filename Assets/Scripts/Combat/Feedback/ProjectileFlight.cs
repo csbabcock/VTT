@@ -103,7 +103,7 @@ namespace GameCore.Combat.Feedback
             {
                 if (_target)
                 {
-                    if (_hit) CombatEffect.Burst(_target,false,fire:_fire,chillTouch:_chillTouch);
+                    if (_hit) CombatEffect.Burst(_target,false,fire:_fire,chillTouch:_chillTouch,rayOfFrost:_cold);
                     HitAnimationFeedback.PlayIfHit(_target, _hit, _origin);
                     CombatTextPopup.ShowAbove(_target,_hit,_damage);
                 }
@@ -118,7 +118,8 @@ namespace GameCore.Combat.Feedback
             }
             if (!_model)
             {
-                _model = CombatEffect.Make(_fire || _cold ? CombatProp.Bolt : _chillTouch ? CombatProp.ChillTouch : CombatProp.Arrow,transform);
+                _model = CombatEffect.Make(_fire ? CombatProp.Bolt : _cold ? CombatProp.RayOfFrost :
+                    _chillTouch ? CombatProp.ChillTouch : CombatProp.Arrow,transform);
                 if (_fire)
                 {
                     _trail = new Transform[12];

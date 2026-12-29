@@ -3,6 +3,19 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01k authored Ray of Frost presentation slice, 2026-12-29
+
+Rowan's authoritative `R-A002` / `R-S001` Ray of Frost rows now use a
+dedicated frost-ray projectile and impact presentation. The existing
+host-authoritative cantrip remains a 60 ft Intelligence attack with
+level-scaled cold damage; the speed-reduction rider and expiry remain
+unsupported.
+
+Validation: the new prop is covered by the existing renderable-geometry test;
+full EditMode passed 691/691. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01j authored Chill Touch presentation slice, 2026-12-29
 
 Joan's authoritative `J-A005` / `J-S007` Chill Touch rows now use a dedicated
