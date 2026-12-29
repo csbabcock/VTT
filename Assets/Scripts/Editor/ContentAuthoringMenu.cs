@@ -72,6 +72,12 @@ namespace GameCore.Editor
                         spell.runtimeActionId = "spell.healing-word"; spell.targeting = ContentTargetingMode.Ally;
                         spell.requiresAttackRoll = false; spell.damageType = "Healing";
                     }
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Magic Missile", StringComparison.OrdinalIgnoreCase))
+                    {
+                        spell.runtimeActionId = "spell.magic-missile"; spell.targeting = ContentTargetingMode.Enemy;
+                        spell.rangeFeet = 120; spell.requiresAttackRoll = false;
+                        spell.damageDice = 3; spell.damageDie = 4; spell.damageType = "Force";
+                    }
                     catalog.spells.Add(spell);
                 }
                 else if (row.Kind == ContentRowKind.Weapon)

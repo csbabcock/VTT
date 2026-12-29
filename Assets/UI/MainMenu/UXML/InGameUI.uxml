@@ -353,6 +353,14 @@
                         </ui:VisualElement>
                         <ui:Button name="cast-healing-word" text="Target" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="magic-missile" class="feature-pool" style="display: none;">
+                        <ui:VisualElement class="feature-info">
+                            <ui:Label text="Magic Missile" />
+                            <ui:Label name="magic-missile-detail" class="feature-detail" />
+                            <ui:Label name="magic-missile-status" class="feature-detail" />
+                        </ui:VisualElement>
+                        <ui:Button name="cast-magic-missile" text="Target" />
+                    </ui:VisualElement>
                     <ui:Label name="spells" class="section-hint" text="Resolve other spells at the table." />
                     <ui:VisualElement name="spellbook" />
                 </ui:ScrollView>

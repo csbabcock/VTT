@@ -168,6 +168,7 @@ namespace GameCore.UI.InGame
             _view.CureRequested += OnCureRequested;
             _view.AllyCureRequested += BeginAllyCure;
             _view.HealingWordRequested += BeginHealingWord;
+            _view.MagicMissileRequested += BeginMagicMissile;
             _targeting.Cancelled += OnTargetingCancelled;
             _view.RestClicked += OnRestClicked;
             _view.ClearLogClicked += OnClearLogClicked;
@@ -266,6 +267,7 @@ namespace GameCore.UI.InGame
                 _view.CureRequested -= OnCureRequested;
                 _view.AllyCureRequested -= BeginAllyCure;
                 _view.HealingWordRequested -= BeginHealingWord;
+                _view.MagicMissileRequested -= BeginMagicMissile;
                 _targeting.Cancelled -= OnTargetingCancelled;
                 _view.RestClicked -= OnRestClicked;
                 _view.ClearLogClicked -= OnClearLogClicked;
@@ -1439,6 +1441,26 @@ namespace GameCore.UI.InGame
             if (_view != null) _view.AddLogEntry(_gameLogService.FormatAction("Healing Word", message));
         }
 
+        private void BeginMagicMissile()
+        {
+            var source = GetCombatTargetActor();
+            if (CharacterSheetAuthorityHelper.TryGetMutableAuthority(source)
+                is not IMagicMissileCaster caster || !caster.CanRequestCast) return;
+            _encounterModeManager?.DisableMovementMode();
+            _targeting.BeginActor(source, _actorPicker, target =>
+            {
+                _view.HideInteraction();
+                caster.RequestMagicMissile(target, ShowMagicMissileResult);
+            });
+            if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
+            _view.ShowInteraction("Pick a target within 120 ft", _targeting.Cancel);
+        }
+
+        private void ShowMagicMissileResult(string message)
+        {
+            if (_view != null) _view.AddLogEntry(_gameLogService.FormatAction("Magic Missile", message));
+        }
+
         private void RefreshFeatureUses()
         {
             var actor = GetCombatTargetActor();
@@ -1463,6 +1485,12 @@ namespace GameCore.UI.InGame
                     _encounterAuthority?.IsEncounterActive != true || healingWordCaster.HasCastBonusAction);
             _view.BindHealingWord(HealingWordRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
                 sheet.GetAbilityModifier(sheet.cureWoundsAbility), healingWordBlocked);
+            var magicMissileCaster = CharacterSheetAuthorityHelper.GetAuthority(actor) as IMagicMissileCaster;
+            string magicMissileBlocked = magicMissileCaster?.CanRequestCast != true ? "Only the owning player can cast" :
+                MagicMissileRules.BlockReason(sheet, state, onTurn,
+                    _encounterAuthority?.IsEncounterActive != true || magicMissileCaster.HasCastAction);
+            _view.BindMagicMissile(MagicMissileRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
+                magicMissileBlocked);
         }
 
         private void RefreshRestOptions()

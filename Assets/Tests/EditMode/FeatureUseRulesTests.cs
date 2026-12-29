@@ -226,6 +226,55 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void MagicMissileUsesThreeDartsAnActionAndTheSharedFirstLevelSlotPool()
+        {
+            var sheet = Sheet("Wizard", 9);
+            sheet.authoredSpellIds.Add("spell.magic-missile");
+            sheet.firstLevelSpellSlots = 4;
+            var caster = CharacterCombatState.FromSheet(sheet);
+            var target = caster;
+            target.CurrentHitPoints = 40;
+            int rolls = 0;
+            string Cast(bool turn, bool action) => MagicMissileRules.Resolve(sheet, ref caster, ref target, 50,
+                turn, action, sides =>
+                {
+                    Assert.AreEqual(4, sides);
+                    rolls++;
+                    return 2;
+                }, out int damage);
+
+            Assert.IsNull(Cast(true, true));
+            Assert.AreEqual(34, target.CurrentHitPoints);
+            Assert.Zero(target.TemporaryHitPoints);
+            Assert.AreEqual(1, caster.Features.FirstLevelSlotsSpent);
+            Assert.AreEqual(3, rolls);
+            Assert.AreEqual("Action already used", Cast(true, false));
+            Assert.AreEqual(1, caster.Features.FirstLevelSlotsSpent);
+            Assert.AreEqual("Wait for your turn", Cast(false, true));
+            caster.Features.FirstLevelSlotsSpent = 4;
+            Assert.AreEqual("No level 1 slots left", Cast(true, true));
+        }
+
+        [Test]
+        public void MagicMissileDoesNotSpendAResourceAgainstADeadTarget()
+        {
+            var sheet = Sheet("Wizard", 9);
+            sheet.authoredSpellIds.Add("spell.magic-missile");
+            sheet.firstLevelSpellSlots = 1;
+            var caster = CharacterCombatState.FromSheet(sheet);
+            var target = caster;
+            target.CurrentHitPoints = 0;
+            target.DeathSaveFailures = 3;
+
+            string result = MagicMissileRules.Resolve(sheet, ref caster, ref target, 50, true, true, _ => 4,
+                out int damage);
+
+            Assert.AreEqual("Cannot target a dead creature.", result);
+            Assert.Zero(damage);
+            Assert.Zero(caster.Features.FirstLevelSlotsSpent);
+        }
+
+        [Test]
         public void LayOnHandsRejectsInvalidRequestsAndAllowsDmCorrection()
         {
             var sheet = Sheet();

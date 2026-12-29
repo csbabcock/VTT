@@ -12,7 +12,8 @@ IDs for spells, items, attacks/weapons, features and traits; deferred, tracked,
 unresolved, zero-quantity and duplicate rows retain their provenance and are not
 silently granted as supported effects. Runtime conversion preserves authored IDs,
 display records, exact release-target ability/HP/AC values, proficiencies and
-loadout state. Fire Bolt and Cure Wounds availability now use authored action IDs;
+loadout state. Fire Bolt, Cure Wounds, Healing Word and Magic Missile availability
+now use authored action IDs;
 equipped party weapon names resolve through the existing attack path. Feature and
 trait rows appear in the Features tab with their disposition/source. Unsupported
 spell and feature effects remain explicit records only.
@@ -22,16 +23,17 @@ so the existing character picker loads these authored sheets without touching th
 four stale historical templates.
 
 Validation: focused authored-content tests passed 6/6; the feature/rules tests
-passed 65/65; full EditMode passed 668/668. Connected Editor compile and console
-status are clean. Commit `9f1b8bf` was pushed to `origin/main`; the current spell
-slice remains local until review. MainMenu-to-Playground live checks selected
-`Party-joan.json` and `Party-apateon.json`; Joan loaded at level 9 with authored
-features/traits and enabled Fire Bolt/Cure Wounds controls, while Apateon showed
-an authored Healing Word card with its target control enabled. Deferred Cure
-Wounds rows no longer grant runtime actions. Current console errors and warnings
-were both zero.
-Next concrete step is to exercise Fire Bolt, Cure Wounds and Healing Word against
-real targets, then verify the same authored loadouts across multiple peers.
+passed 67/67; full EditMode passed 670/670. Connected Editor compile and console
+status are clean. The authored party checkpoint and Healing Word slice are pushed
+to `origin/main`; this slice adds Magic Missile from Joan's J-S042 source row.
+MainMenu-to-Playground live checks selected `Party-joan.json` and
+`Party-apateon.json`; Joan loaded at level 9 with authored features/traits,
+enabled Fire Bolt/Cure Wounds controls, and an enabled Magic Missile card showing
+`3d4 + 3 force · 120 ft · 1 action`, while Apateon showed an authored Healing Word
+card with its target control enabled. Deferred Cure Wounds rows still do not grant
+runtime actions. Current console errors and warnings were both zero.
+Next concrete step is to exercise Fire Bolt, Cure Wounds, Healing Word and Magic
+Missile against real targets, then verify the same authored loadouts across peers.
 
 ## F-06 host address and crash recovery
 
