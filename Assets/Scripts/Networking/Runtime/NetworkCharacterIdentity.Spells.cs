@@ -328,7 +328,7 @@ namespace GameCore.Networking
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(casterId, out var caster))
                 CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
-            CombatEffect.Burst(transform, false);
+            CombatEffect.Burst(transform, false, magicMissile: true);
             CombatTextPopup.ShowAbove(transform, true, damage);
         }
 

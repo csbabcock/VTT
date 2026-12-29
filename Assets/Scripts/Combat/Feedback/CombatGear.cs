@@ -2,7 +2,7 @@ using GameCore.PlayerData;
 
 namespace GameCore.Combat.Feedback
 {
-    public enum CombatProp : byte { None, Sword, Axe, Bow, Hammer, Wand, Staff, Shield, Arrow, Spark, Ring, Slash, Bowstring, Bolt, Ember, Trident }
+    public enum CombatProp : byte { None, Sword, Axe, Bow, Hammer, Wand, Staff, Shield, Arrow, Spark, Ring, Slash, Bowstring, Bolt, Ember, Trident, Missile }
 
     public static class CombatGear
     {

@@ -141,7 +141,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-S039 | Guiding Bolt; Cleric; marker O | PHB (2014), Guiding Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S040 | Healing Word; Cleric; marker O | PHB (2014), Healing Word | Automated | C-05c / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S041 | Inflict Wounds; Cleric; marker O | PHB (2014), Inflict Wounds | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
-| J-S042 | Magic Missile; Wizard; marker O | PHB (2014), Magic Missile | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
+| J-S042 | Magic Missile; Wizard; marker O | PHB (2014), Magic Missile | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored first-level `3d4 + 3` force action against one creature with a dedicated three-missile impact presentation; upcasting and independent dart allocation remain unsupported |
 | J-S043 | Shield; Wizard; marker O | PHB (2014), Shield | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S044 | Gift of Alacrity; Wizard; marker O | EGtW 186 | Automated | C-05c / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S045 | Detect Magic [R]; Wizard; marker O | PHB (2014), Detect Magic | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |

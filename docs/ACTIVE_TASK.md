@@ -3,6 +3,17 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01g authored Magic Missile presentation slice, 2026-12-29
+
+Joan's authoritative `J-S042` Magic Missile row now uses a dedicated three-
+missile force impact presentation. The server-authoritative first-level action,
+single-creature targeting, slot consumption and exact `3d4 + 3` force damage
+remain unchanged; upcasting and independent dart allocation remain unsupported.
+
+Validation: full EditMode passed 691/691. The connected Editor is ready with
+Play Mode stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01f authored Returning Trident asset slice, 2026-12-29
 
 Rowan's authoritative `R-A001` / `R-I005` Returning Trident now has a dedicated

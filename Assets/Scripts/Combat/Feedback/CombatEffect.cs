@@ -13,6 +13,7 @@ namespace GameCore.Combat.Feedback
         private Transform _wave;
         private Transform[] _sparks;
         private bool _heal;
+        private bool _magicMissile;
         private float _age;
 
         internal static Transform Make(CombatProp shape, Transform parent)
@@ -29,16 +30,20 @@ namespace GameCore.Combat.Feedback
             return go.transform;
         }
 
-        public static void Burst(Transform target, bool healing, bool slash = false, bool fire = false)
+        public static void Burst(Transform target, bool healing, bool slash = false, bool fire = false,
+            bool magicMissile = false)
         {
             if (!target || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var fx = new GameObject(healing ? "Restoration" : "Contact").AddComponent<CombatEffect>();
             fx._recipient = target;
             fx._heal = healing;
+            fx._magicMissile = magicMissile;
             if (healing || slash)
                 fx._wave = Make(healing ? CombatProp.Ring : CombatProp.Slash, fx.transform);
-            fx._sparks = new Transform[healing ? 18 : fire ? 24 : 9];
-            for (int i=0;i<fx._sparks.Length;i++) fx._sparks[i] = Make(fire && i%3 != 0 ? CombatProp.Ember : CombatProp.Spark,fx.transform);
+            fx._sparks = new Transform[healing ? 18 : magicMissile ? 3 : fire ? 24 : 9];
+            for (int i=0;i<fx._sparks.Length;i++)
+                fx._sparks[i] = Make(magicMissile ? CombatProp.Missile :
+                    fire && i%3 != 0 ? CombatProp.Ember : CombatProp.Spark,fx.transform);
             fx.Draw(0);
         }
 
@@ -71,10 +76,11 @@ namespace GameCore.Combat.Feedback
                 }
                 else
                 {
-                    dir += Vector3.up*Mathf.Sin(i*4.1f);
+                    dir += Vector3.up * (_magicMissile ? Mathf.Sin(i * 2.1f) * .25f : Mathf.Sin(i*4.1f));
                     spark.up = dir;
-                    spark.localPosition = dir*(.18f+.46f*t)-Vector3.up*(.22f*t*t);
-                    spark.localScale = Vector3.one*(.085f*(1-t));
+                    spark.localPosition = dir * (_magicMissile ? .34f + .22f * t : .18f + .46f * t)
+                        - Vector3.up * (_magicMissile ? .05f * t * t : .22f * t * t);
+                    spark.localScale = Vector3.one * (_magicMissile ? .12f * (1 - t) : .085f * (1-t));
                 }
             }
         }

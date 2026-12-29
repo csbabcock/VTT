@@ -206,6 +206,11 @@ namespace GameCore.Combat.Feedback
                     Rod(-Y,Y,0,.48f,new Color(1,.065f,.005f,1),5);
                     Rod(Y,Y*1.5f,.48f,0,Light,5);
                     break;
+                case CombatProp.Missile:
+                    Rod(-Y*.36f,Y*.27f,.032f,.075f,new Color(.18f,.48f,1,1),7);
+                    Rod(Y*.27f,Y*.58f,.075f,0,new Color(.72f,.92f,1,1),7);
+                    Rod(-Y*.36f,-Y*.48f,.018f,.006f,Jade,5);
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);
