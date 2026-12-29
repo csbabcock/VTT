@@ -35,7 +35,7 @@ abilities when supplied and otherwise the authoritative source snapshot; it does
 not fall back to generic class defaults.
 
 The importer wires only the supported runtime action IDs (`spell.fire-bolt`,
-`spell.cure-wounds`, `spell.healing-word`, `spell.magic-missile`,
+`spell.chill-touch`, `spell.cure-wounds`, `spell.healing-word`, `spell.magic-missile`,
 `spell.guiding-bolt`, `spell.inflict-wounds`, and existing equipped weapon
 families).
 Only Automated source rows receive runtime action IDs; deferred/item-granted rows

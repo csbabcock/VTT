@@ -62,6 +62,12 @@ namespace GameCore.Editor
                     {
                         spell.runtimeActionId = "spell.fire-bolt"; spell.damageType = "Fire";
                     }
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Chill Touch", StringComparison.OrdinalIgnoreCase))
+                    {
+                        spell.runtimeActionId = "spell.chill-touch"; spell.targeting = ContentTargetingMode.Enemy;
+                        spell.rangeFeet = 120; spell.requiresAttackRoll = true;
+                        spell.damageDice = 1; spell.damageDie = 8; spell.damageType = "Necrotic";
+                    }
                     else if (row.Disposition == "Automated" && string.Equals(name, "Cure Wounds", StringComparison.OrdinalIgnoreCase))
                     {
                         spell.runtimeActionId = "spell.cure-wounds"; spell.targeting = ContentTargetingMode.Ally;

@@ -687,6 +687,7 @@ namespace GameCore.UI.InGame
 
             WireButtons("cast-cure", () => CureRequested?.Invoke());
             WireButtons("cast-fire", () => ActionClicked?.Invoke(GameCore.Combat.Definitions.RangedAttack.FireBolt.AttackId));
+            WireButtons("cast-chill-touch", () => ActionClicked?.Invoke(GameCore.Combat.Definitions.RangedAttack.ChillTouch.AttackId));
             WireButtons("cast-ally", () => AllyCureRequested?.Invoke());
             WireButtons("cast-healing-word", () => HealingWordRequested?.Invoke());
             WireButtons("cast-magic-missile", () => MagicMissileRequested?.Invoke());
@@ -1144,6 +1145,16 @@ namespace GameCore.UI.InGame
             card.style.display = dice > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             card.Q<Label>("fire-detail").text = $"{dice}d10 fire · 120 ft · Cantrip · 1 action";
             card.Q<Button>("cast-fire").SetEnabled(available);
+        }
+
+        public void BindChillTouch(int dice, bool available)
+        {
+            var card = _root?.Q("chill-touch");
+            if (card == null) return;
+            card.style.display = dice > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            card.Q<Label>("chill-touch-detail").text =
+                $"{dice}d8 necrotic · 120 ft · Cantrip · 1 action · Attack roll";
+            card.Q<Button>("cast-chill-touch").SetEnabled(available);
         }
 
         public void BindCureWounds(int maximum, int spent, int modifier, string blocked, bool wounded)

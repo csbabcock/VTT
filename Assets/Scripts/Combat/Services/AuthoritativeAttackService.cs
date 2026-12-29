@@ -25,7 +25,9 @@ namespace GameCore.Combat.Services
             bool selfTarget, bool withinRange, EncounterContext context)
         {
             var attack = attackId == RangedAttack.FireBolt.AttackId && RangedAttack.CanUseFireBolt(attacker?.Sheet)
-                ? RangedAttack.FireBolt : attackId == RangedAttack.GuidingBolt.AttackId &&
+                ? RangedAttack.FireBolt : attackId == RangedAttack.ChillTouch.AttackId &&
+                RangedAttack.CanUseChillTouch(attacker?.Sheet) ? RangedAttack.ChillTouch :
+                attackId == RangedAttack.GuidingBolt.AttackId &&
                 RangedAttack.CanUseGuidingBolt(attacker?.Sheet) ? RangedAttack.GuidingBolt :
                 LongswordAttackDefinition.ForSheet(attacker?.Sheet);
             CombatActionResult Reject(CombatFailureReason reason) => CombatActionResult.Failed(

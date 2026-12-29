@@ -12,8 +12,8 @@ IDs for spells, items, attacks/weapons, features and traits; deferred, tracked,
 unresolved, zero-quantity and duplicate rows retain their provenance and are not
 silently granted as supported effects. Runtime conversion preserves authored IDs,
 display records, exact release-target ability/HP/AC values, proficiencies and
-loadout state. Fire Bolt, Cure Wounds, Healing Word, Magic Missile, Guiding Bolt
-and Inflict Wounds availability now use authored action IDs;
+loadout state. Fire Bolt, Chill Touch, Cure Wounds, Healing Word, Magic Missile,
+Guiding Bolt and Inflict Wounds availability now use authored action IDs;
 equipped party weapon names resolve through the existing attack path. Feature and
 trait rows appear in the Features tab with their disposition/source. Unsupported
 spell and feature effects remain explicit records only.
@@ -23,7 +23,7 @@ so the existing character picker loads these authored sheets without touching th
 four stale historical templates.
 
 Validation: focused authored-content tests passed 6/6; the feature/rules tests
-passed 71/71; ranged-authority tests passed 27/27; full EditMode passed 675/675.
+passed 71/71; ranged-authority tests passed 28/28; full EditMode passed 676/676.
 Connected Editor compile and console status are clean. The authored party,
 Healing Word, Magic Missile and Guiding Bolt checkpoints are pushed to
 `origin/main`; this slice adds Inflict Wounds from Joan's J-S021/J-S041 source
@@ -33,9 +33,13 @@ visible and enabled, showing `3d4 + 3 force · 120 ft · 1 action`, `4d6 radiant
 120 ft · 1 action · Attack +6` and `3d10 necrotic · 5 ft · 1 action · Attack +6`.
 Deferred Cure Wounds rows still do not grant runtime actions. Current console
 errors and warnings were both zero.
-Next concrete step is to exercise Fire Bolt, Cure Wounds, Healing Word, Magic
-Missile, Guiding Bolt and Inflict Wounds against real targets, then verify the
-same authored loadouts across peers.
+Joan's authored Chill Touch now appears as a cantrip card with level-scaled
+necrotic ranged attack details and resolves through the same host-authoritative
+attack boundary. The no-regain-HP and undead disadvantage riders remain
+explicitly unsupported. Next concrete step is to exercise Fire Bolt, Chill
+Touch, Cure Wounds, Healing Word, Magic Missile, Guiding Bolt and Inflict
+Wounds against real targets, then verify the same authored loadouts across
+peers.
 
 ## F-06 host address and crash recovery
 

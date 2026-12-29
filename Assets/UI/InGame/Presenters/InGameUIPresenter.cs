@@ -1332,6 +1332,12 @@ namespace GameCore.UI.InGame
                     BeginAttackTargeting(true);
                 return;
             }
+            if (actionName == RangedAttack.ChillTouch.AttackId)
+            {
+                if (RangedAttack.CanUseChillTouch(GetCombatTargetActor()?.Sheet))
+                    BeginAttackTargeting(false, RangedAttack.ChillTouch);
+                return;
+            }
             if (actionName == "Attack")
             {
                 BeginAttackTargeting();
@@ -1356,7 +1362,7 @@ namespace GameCore.UI.InGame
             _view.SetAttackPromptVisible(false);
         }
 
-        private void BeginAttackTargeting(bool fireBolt = false)
+        private void BeginAttackTargeting(bool fireBolt = false, RangedAttack rangedAttack = null)
         {
             if (_combatController == null)
                 return;
@@ -1368,7 +1374,8 @@ namespace GameCore.UI.InGame
                 var sheet = GetActiveSheet();
                 string name = sheet?.CharacterName ?? "You";
                 _view.AddLogEntry(_gameLogService.FormatCombatActionResult(
-                    CombatActionResult.Failed(CombatFailureReason.NotYourTurn, name, string.Empty, fireBolt ? RangedAttack.FireBolt.DisplayName : LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
+                    CombatActionResult.Failed(CombatFailureReason.NotYourTurn, name, string.Empty,
+                        rangedAttack?.DisplayName ?? (fireBolt ? RangedAttack.FireBolt.DisplayName : LongswordAttackDefinition.ForSheet(sheet).DisplayName))));
                 return;
             }
 
@@ -1381,19 +1388,21 @@ namespace GameCore.UI.InGame
                         CombatFailureReason.ActionAlreadyUsed,
                         name,
                         string.Empty,
-                        fireBolt ? RangedAttack.FireBolt.DisplayName : LongswordAttackDefinition.ForSheet(sheet).DisplayName)));
+                        rangedAttack?.DisplayName ?? (fireBolt ? RangedAttack.FireBolt.DisplayName : LongswordAttackDefinition.ForSheet(sheet).DisplayName))));
                 return;
             }
 
             if (_encounterModeManager != null && _encounterModeManager.IsMovementModeActive)
                 _encounterModeManager.DisableMovementMode();
 
-            if (fireBolt) _combatController.BeginFireBoltTargeting();
+            if (rangedAttack == RangedAttack.ChillTouch) _combatController.BeginChillTouchTargeting();
+            else if (fireBolt) _combatController.BeginFireBoltTargeting();
             else _combatController.BeginEquippedAttackTargeting();
             // Exploration needs the open sheet to keep the pointer unlocked.
             if (IsEncounterModeActive() && !IsLocalPlayerDungeonMaster)
                 Model.SetCharacterSheetOpen(false);
-            _view.ShowInteraction(fireBolt ? "Pick a target within 120 ft for Fire Bolt" : "Pick a target", _targeting.Cancel);
+            _view.ShowInteraction(rangedAttack == RangedAttack.ChillTouch ? "Pick a target within 120 ft for Chill Touch" :
+                fireBolt ? "Pick a target within 120 ft for Fire Bolt" : "Pick a target", _targeting.Cancel);
             _view.SetAttackPromptVisible(true);
         }
 
@@ -1520,6 +1529,8 @@ namespace GameCore.UI.InGame
                 CureWoundsRules.BlockReason(sheet, state, onTurn,
                     _encounterAuthority?.IsEncounterActive != true || caster.HasCastAction);
             _view.BindFireBolt(RangedAttack.CanUseFireBolt(sheet) ? RangedAttack.FireDice(sheet.level) : 0,
+                onTurn && CharacterCombatStateRules.CanMoveAndAct(state) && _combatController?.CanBeginEncounterAttack() == true);
+            _view.BindChillTouch(RangedAttack.CanUseChillTouch(sheet) ? RangedAttack.ChillTouchDice(sheet.level) : 0,
                 onTurn && CharacterCombatStateRules.CanMoveAndAct(state) && _combatController?.CanBeginEncounterAttack() == true);
             _view.BindCureWounds(CureWoundsRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
                 sheet.charismaModifier, blocked, state.CurrentHitPoints < CharacterHitPoints.GetDisplayMaxHp(sheet));

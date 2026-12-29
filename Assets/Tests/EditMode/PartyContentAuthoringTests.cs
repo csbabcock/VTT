@@ -57,6 +57,12 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(3, inflictWounds.damageDice);
             Assert.AreEqual(10, inflictWounds.damageDie);
             Assert.AreEqual("Necrotic", inflictWounds.damageType);
+            Assert.IsTrue(catalog.TryGetSpell("spell.j-s007", out var chillTouch));
+            Assert.AreEqual("spell.chill-touch", chillTouch.runtimeActionId);
+            Assert.AreEqual(120, chillTouch.rangeFeet);
+            Assert.AreEqual(1, chillTouch.damageDice);
+            Assert.AreEqual(8, chillTouch.damageDie);
+            Assert.AreEqual("Necrotic", chillTouch.damageType);
             Assert.IsTrue(catalog.TryGetSpell("spell.g-s035", out var deferredCure));
             Assert.IsTrue(string.IsNullOrEmpty(deferredCure.runtimeActionId));
             Assert.IsTrue(catalog.spells.Where(spell => !string.IsNullOrWhiteSpace(spell.runtimeActionId))
@@ -91,6 +97,9 @@ namespace GameCore.Tests.EditMode
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.magic-missile"));
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.guiding-bolt"));
             Assert.IsTrue(RangedAttack.CanUseFireBolt(joan));
+            Assert.IsTrue(joan.authoredSpellIds.Contains("spell.chill-touch"));
+            Assert.IsTrue(RangedAttack.CanUseChillTouch(joan));
+            Assert.AreEqual(2, RangedAttack.ChillTouchDice(joan.level));
             Assert.AreEqual(4, CureWoundsRules.FirstLevelSlots(joan));
             Assert.IsTrue(MagicMissileRules.HasMagicMissile(joan));
             Assert.AreEqual(4, MagicMissileRules.FirstLevelSlots(joan));

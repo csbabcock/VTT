@@ -87,6 +87,8 @@ namespace GameCore.UI.InGame
 
         public void BeginFireBoltTargeting() => BeginAttack(RangedAttack.FireBolt);
 
+        public void BeginChillTouchTargeting() => BeginAttack(RangedAttack.ChillTouch);
+
         private void BeginAttack(IAttackDefinition attack)
         {
             _targetingSession.BeginActor(_getLocalActor(), _targetResolver, _onAttackTarget);
@@ -230,6 +232,7 @@ namespace GameCore.UI.InGame
         private static string GetDamageType(string weaponName)
         {
             if (weaponName == RangedAttack.FireBolt.DisplayName) return "Fire";
+            if (weaponName == RangedAttack.ChillTouch.DisplayName) return "Necrotic";
             var props = RulesetCalculatorFactory.GetDefaultCalculator().GetWeaponProperties(weaponName);
             return props.HasValue ? props.Value.DamageType : string.Empty;
         }

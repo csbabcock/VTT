@@ -87,6 +87,19 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(5, _random.Calls);
         }
 
+        [Test]
+        public void ChillTouchUsesAuthoredWizardCantripAndLevelScaling()
+        {
+            var sheet = (DnD5eCharacterData)_attacker.Sheet;
+            sheet.level = 9;
+            sheet.intelligence = 16;
+            sheet.authoredSpellIds.Add("spell.chill-touch");
+            var shot = Execute(attack: "chill_touch");
+            Assert.True(shot.Succeeded, shot.FailureReason.ToString());
+            Assert.AreEqual(10, shot.AttackOutcome.DamageAmount); // 2d8 at level 9; the fixture roll is 5 per d8.
+            Assert.AreEqual(3, _random.Calls); // attack roll plus two damage dice.
+        }
+
         private void AssertRejected(CombatActionResult result, CombatFailureReason reason, int hp = 20, int rolls = 0)
         {
             Assert.IsFalse(result.Succeeded);
