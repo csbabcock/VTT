@@ -16,7 +16,7 @@ namespace GameCore.Networking
     /// replicates combat-tracking sheet fields to every client.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public partial class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver, ICureWoundsCaster
+    public partial class NetworkCharacterIdentity : NetworkBehaviour, ICharacterSheetAuthority, ICombatDamageReceiver, ICureWoundsCaster, IHealingWordCaster
     {
         [SerializeField] private PlayerActor _playerActor;
 
@@ -84,6 +84,7 @@ namespace GameCore.Networking
             _displayName.OnValueChanged += HandleDisplayNameChanged;
             _combatState.OnValueChanged += HandleCombatStateChanged;
             _actionAvailable.OnValueChanged += HandleActionChanged;
+            _bonusActionAvailable.OnValueChanged += HandleActionChanged;
             ApplyDisplayName(_displayName.Value);
             // The owner's sheet is the submission source. Do not overwrite its resources
             // with the empty spawn value before the server receives it.
@@ -121,6 +122,7 @@ namespace GameCore.Networking
             _displayName.OnValueChanged -= HandleDisplayNameChanged;
             _combatState.OnValueChanged -= HandleCombatStateChanged;
             _actionAvailable.OnValueChanged -= HandleActionChanged;
+            _bonusActionAvailable.OnValueChanged -= HandleActionChanged;
         }
 
         public void RequestDamageFromAttacker(int amount, int attackerOwnerId, bool critical = false)

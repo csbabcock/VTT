@@ -19,6 +19,8 @@ namespace GameCore.Networking
     {
         private readonly NetworkVariable<bool> _actionAvailable = new(true,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<bool> _bonusActionAvailable = new(true,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private AuthoritativeAttackService _attacks;
         private ulong _nextAttackRequestId;
         private ulong _pendingAttackRequestId;
@@ -44,6 +46,7 @@ namespace GameCore.Networking
         public bool IsNetworkCombatActive => IsNetworkActive();
         public bool IsAttackPending => _pendingAttackRequestId != 0;
         public bool IsActionAvailable => CanMoveAndAct && _actionAvailable.Value;
+        public bool IsBonusActionAvailable => CanMoveAndAct && _bonusActionAvailable.Value;
 
         private AuthoritativeAttackService Attacks => _attacks ??= new AuthoritativeAttackService(
             new CombatActionExecutor(new AttackStatBuilder(RulesetCalculatorFactory.GetDefaultCalculator()),
@@ -142,12 +145,20 @@ namespace GameCore.Networking
             if (!IsServer) return;
             Attacks.ResetForNewTurn();
             _actionAvailable.Value = true;
+            _bonusActionAvailable.Value = true;
         }
 
         public bool TrySpendActionServer()
         {
             if (!IsServer || !CanMoveAndAct || !Attacks.TrySpendAction()) return false;
             _actionAvailable.Value = false;
+            return true;
+        }
+
+        public bool TrySpendBonusActionServer()
+        {
+            if (!IsServer || !CanMoveAndAct || !_bonusActionAvailable.Value) return false;
+            _bonusActionAvailable.Value = false;
             return true;
         }
 

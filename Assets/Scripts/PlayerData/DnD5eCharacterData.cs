@@ -52,6 +52,11 @@ namespace GameCore.PlayerData
         public List<SheetFeature> authoredTraits = new List<SheetFeature>();
         public int firstLevelSpellSlots;
         public string cureWoundsAbility = "CHA";
+
+        /// <summary>True when this sheet came from authored party/content definitions.</summary>
+        public bool HasAuthoredContent => (authoredItemIds?.Count ?? 0) > 0 ||
+            (authoredSpellIds?.Count ?? 0) > 0 || (authoredWeaponIds?.Count ?? 0) > 0 ||
+            (authoredFeatures?.Count ?? 0) > 0 || (authoredTraits?.Count ?? 0) > 0;
         public string alignment = "";
         public string playerName = "";
         public int experiencePoints = 0;

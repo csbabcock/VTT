@@ -167,6 +167,7 @@ namespace GameCore.UI.InGame
             _view.FeatureClicked += OnFeatureClicked;
             _view.CureRequested += OnCureRequested;
             _view.AllyCureRequested += BeginAllyCure;
+            _view.HealingWordRequested += BeginHealingWord;
             _targeting.Cancelled += OnTargetingCancelled;
             _view.RestClicked += OnRestClicked;
             _view.ClearLogClicked += OnClearLogClicked;
@@ -264,6 +265,7 @@ namespace GameCore.UI.InGame
                 _view.FeatureClicked -= OnFeatureClicked;
                 _view.CureRequested -= OnCureRequested;
                 _view.AllyCureRequested -= BeginAllyCure;
+                _view.HealingWordRequested -= BeginHealingWord;
                 _targeting.Cancelled -= OnTargetingCancelled;
                 _view.RestClicked -= OnRestClicked;
                 _view.ClearLogClicked -= OnClearLogClicked;
@@ -1418,6 +1420,25 @@ namespace GameCore.UI.InGame
             caster.RequestCureWounds(GetCombatTargetActor(), ShowCastResult);
         }
 
+        private void BeginHealingWord()
+        {
+            var source = GetCombatTargetActor();
+            if (CharacterSheetAuthorityHelper.TryGetMutableAuthority(source)
+                is not IHealingWordCaster caster || !caster.CanRequestCast) return;
+            _encounterModeManager?.DisableMovementMode();
+            _targeting.BeginActor(source, _actorPicker, target =>
+            {
+                _view.HideInteraction();
+                caster.RequestHealingWord(target, ShowHealingWordResult);
+            });
+            if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
+        }
+
+        private void ShowHealingWordResult(string message)
+        {
+            if (_view != null) _view.AddLogEntry(_gameLogService.FormatAction("Healing Word", message));
+        }
+
         private void RefreshFeatureUses()
         {
             var actor = GetCombatTargetActor();
@@ -1436,6 +1457,12 @@ namespace GameCore.UI.InGame
                 onTurn && CharacterCombatStateRules.CanMoveAndAct(state) && _combatController?.CanBeginEncounterAttack() == true);
             _view.BindCureWounds(CureWoundsRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
                 sheet.charismaModifier, blocked, state.CurrentHitPoints < CharacterHitPoints.GetDisplayMaxHp(sheet));
+            var healingWordCaster = CharacterSheetAuthorityHelper.GetAuthority(actor) as IHealingWordCaster;
+            string healingWordBlocked = healingWordCaster?.CanRequestCast != true ? "Only the owning player can cast" :
+                HealingWordRules.BlockReason(sheet, state, onTurn,
+                    _encounterAuthority?.IsEncounterActive != true || healingWordCaster.HasCastBonusAction);
+            _view.BindHealingWord(HealingWordRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
+                sheet.GetAbilityModifier(sheet.cureWoundsAbility), healingWordBlocked);
         }
 
         private void RefreshRestOptions()

@@ -21,14 +21,17 @@ The importer also emits `Party-*.json` bridges in `Assets/StreamingAssets/Charac
 so the existing character picker loads these authored sheets without touching the
 four stale historical templates.
 
-Validation: focused authored-content tests passed 5/5; full EditMode passed 666/666;
-connected Editor compile and console status are clean. Commit `9f1b8bf` was
-pushed to `origin/main`. In the connected MainMenu-to-Playground flow, selecting
-`Party-joan.json` loaded Joan Springheel at level 9; the live sheet showed the
-authored feature and trait records, and the Fire Bolt and Cure Wounds controls
-were enabled. Current console errors and warnings were both zero.
-Next concrete step is to exercise the supported action paths with real targets
-and then verify the same authored loadouts across multiple peers.
+Validation: focused authored-content tests passed 6/6; the feature/rules tests
+passed 65/65; full EditMode passed 668/668. Connected Editor compile and console
+status are clean. Commit `9f1b8bf` was pushed to `origin/main`; the current spell
+slice remains local until review. MainMenu-to-Playground live checks selected
+`Party-joan.json` and `Party-apateon.json`; Joan loaded at level 9 with authored
+features/traits and enabled Fire Bolt/Cure Wounds controls, while Apateon showed
+an authored Healing Word card with its target control enabled. Deferred Cure
+Wounds rows no longer grant runtime actions. Current console errors and warnings
+were both zero.
+Next concrete step is to exercise Fire Bolt, Cure Wounds and Healing Word against
+real targets, then verify the same authored loadouts across multiple peers.
 
 ## F-06 host address and crash recovery
 

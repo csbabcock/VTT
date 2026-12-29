@@ -37,6 +37,12 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("A-F001", feature.sourceRowId);
             Assert.IsTrue(catalog.TryGetSpell("spell.j-s005", out var fireBolt));
             Assert.AreEqual("spell.fire-bolt", fireBolt.runtimeActionId);
+            Assert.IsTrue(catalog.TryGetSpell("spell.j-s011", out var healingWord));
+            Assert.AreEqual("spell.healing-word", healingWord.runtimeActionId);
+            Assert.IsTrue(catalog.TryGetSpell("spell.g-s035", out var deferredCure));
+            Assert.IsTrue(string.IsNullOrEmpty(deferredCure.runtimeActionId));
+            Assert.IsTrue(catalog.spells.Where(spell => !string.IsNullOrWhiteSpace(spell.runtimeActionId))
+                .All(spell => spell.disposition == "Automated" && !spell.sourceOnly));
 
             var runtime = apateon.ToRuntime(catalog);
             Assert.AreEqual(1, runtime.inventory.Count(item => item.name == "Rations"));
@@ -69,6 +75,17 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("WIS", joan.cureWoundsAbility);
             Assert.IsTrue(joan.authoredFeatures.Count > 0);
             Assert.IsTrue(joan.authoredTraits.Count > 0);
+        }
+
+        [Test]
+        public void AuthoredHealingWord_UsesThePartySpellIdAndSharedSlotPool()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
+            var apateon = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "apateon.asset").ToRuntime(catalog);
+
+            Assert.IsTrue(apateon.authoredSpellIds.Contains("spell.healing-word"));
+            Assert.IsTrue(HealingWordRules.HasHealingWord(apateon));
+            Assert.AreEqual(4, HealingWordRules.FirstLevelSlots(apateon));
         }
 
         [Test]

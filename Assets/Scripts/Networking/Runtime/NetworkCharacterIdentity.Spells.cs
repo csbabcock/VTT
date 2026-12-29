@@ -13,6 +13,7 @@ namespace GameCore.Networking
         private Action<string> _castResult;
         public bool CanRequestCast => IsSpawned && IsOwner && NetworkObject.IsPlayerObject;
         public bool HasCastAction => IsActionAvailable;
+        public bool HasCastBonusAction => IsBonusActionAvailable;
 
         public void RequestCureWounds(IActor target, Action<string> completed)
         {
@@ -26,10 +27,28 @@ namespace GameCore.Networking
             CastCureWoundsRpc(recipient.NetworkObjectId);
         }
 
+        public void RequestHealingWord(IActor target, Action<string> completed)
+        {
+            var recipient = target?.Transform?.GetComponent<NetworkCharacterIdentity>();
+            if (!CanRequestCast || recipient == null || !recipient.IsSpawned || _castResult != null)
+            {
+                completed?.Invoke("No available target or cast already pending.");
+                return;
+            }
+            _castResult = completed;
+            CastHealingWordRpc(recipient.NetworkObjectId);
+        }
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void CastCureWoundsRpc(ulong targetId)
         {
             if (IsServer) CastResultRpc(ResolveCureWounds(targetId));
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void CastHealingWordRpc(ulong targetId)
+        {
+            if (IsServer) CastResultRpc(ResolveHealingWord(targetId));
         }
 
         private string ResolveCureWounds(ulong targetId)
@@ -57,6 +76,41 @@ namespace GameCore.Networking
             if (restored > 0) target.PresentHealingRpc(restored, NetworkObjectId, CombatGear.Focus(GetSheetData()),
                 CombatGear.Wears(GetSheetData(), CombatProp.Shield));
             return $"{target.ReplicatedDisplayName} recovered {restored} HP.";
+        }
+
+        private string ResolveHealingWord(ulong targetId)
+        {
+            var session = EncounterSessionLocator.Authority;
+            if (session == null || !NetworkObject.IsPlayerObject || _playerActor == null ||
+                !NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var obj) ||
+                !obj.IsPlayerObject || !obj.TryGetComponent<NetworkCharacterIdentity>(out var target) ||
+                target.GetSheetData() == null) return "Choose a player character.";
+
+            float feet = EncounterSessionLocator.Manager?.GridCellSize ?? 1.524f;
+            if (target != this && !HealingWordInRange(target.transform, feet)) return "Choose a target within 60 ft.";
+
+            bool active = session.IsEncounterActive;
+            bool onTurn = EncounterTurnPolicy.CanAct(active, session.CurrentTurnActorId, _playerActor.ActorId);
+            var caster = CombatState;
+            var recipient = target.CombatState;
+            int before = recipient.CurrentHitPoints;
+            string error = HealingWordRules.Resolve(GetSheetData(), ref caster, ref recipient, target.MaxHitPoints,
+                onTurn, !active || IsBonusActionAvailable, new Combat.UnityRandomSource().RollDie);
+            if (error != null) return error;
+            if (active && !TrySpendBonusActionServer()) return "Bonus action already used";
+            if (target == this) recipient.Features = caster.Features;
+            else ApplyCombatStateAuthoritative(caster);
+            target.ApplyCombatStateAuthoritative(recipient);
+            int restored = recipient.CurrentHitPoints - before;
+            if (restored > 0) target.PresentHealingRpc(restored, NetworkObjectId, CombatGear.Focus(GetSheetData()),
+                CombatGear.Wears(GetSheetData(), CombatProp.Shield));
+            return $"{target.ReplicatedDisplayName} recovered {restored} HP.";
+        }
+
+        private bool HealingWordInRange(UnityEngine.Transform target, float cellSize)
+        {
+            if (target == null || cellSize <= 0) return false;
+            return UnityEngine.Vector3.Distance(transform.position, target.position) <= 12f * cellSize + .001f;
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]

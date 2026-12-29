@@ -326,6 +326,7 @@ namespace GameCore.UI.InGame
         public event System.Action<LimitedFeature, bool, int> FeatureClicked;
         public event System.Action CureRequested;
         public event System.Action AllyCureRequested;
+        public event System.Action HealingWordRequested;
 
         /// <summary>
         /// Requests an adjudicated short or long rest.
@@ -684,6 +685,7 @@ namespace GameCore.UI.InGame
             WireButtons("cast-cure", () => CureRequested?.Invoke());
             WireButtons("cast-fire", () => ActionClicked?.Invoke(GameCore.Combat.Definitions.RangedAttack.FireBolt.AttackId));
             WireButtons("cast-ally", () => AllyCureRequested?.Invoke());
+            WireButtons("cast-healing-word", () => HealingWordRequested?.Invoke());
             WireButtons("interaction-use", () => _confirmInteraction?.Invoke());
             WireButtons("interaction-cancel", () => _cancelInteraction?.Invoke());
             WireButtons("overview-actions", () => TabClicked?.Invoke(2));
@@ -1153,6 +1155,18 @@ namespace GameCore.UI.InGame
             card.Q<Label>("cure-status").text = blocked ?? "Uses one level 1 slot";
             card.Q<Button>("cast-cure").SetEnabled(blocked == null && wounded);
             card.Q<Button>("cast-ally").SetEnabled(blocked == null);
+        }
+
+        public void BindHealingWord(int maximum, int spent, int modifier, string blocked)
+        {
+            if (_root == null) return;
+            var card = _root.Q("healing-word");
+            if (card == null) return;
+            card.style.display = maximum > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (maximum == 0) return;
+            card.Q<Label>("healing-word-detail").text = $"Heal 1d4 {modifier:+0;-0;+0} HP · 60 ft · Bonus action";
+            card.Q<Label>("healing-word-status").text = blocked ?? "Uses one level 1 slot";
+            card.Q<Button>("cast-healing-word").SetEnabled(blocked == null);
         }
 
         public void BindFeatureUses(IEnumerable<FeaturePool> pools, FeatureUses uses, bool canSpend, bool dm, DnD5eCharacterData sheet = null)

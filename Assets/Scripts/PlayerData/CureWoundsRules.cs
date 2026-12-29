@@ -14,13 +14,14 @@ namespace GameCore.PlayerData
     {
         public static bool HasCureWounds(DnD5eCharacterData sheet) =>
             sheet != null && (sheet.authoredSpellIds?.Contains("spell.cure-wounds") == true ||
-                (sheet.spellbook?.Exists(spell => spell != null && string.Equals(spell.name, "Cure Wounds", StringComparison.OrdinalIgnoreCase) && spell.IsPrepared) == true));
+                (!sheet.HasAuthoredContent && sheet.spellbook?.Exists(spell => spell != null &&
+                    string.Equals(spell.name, "Cure Wounds", StringComparison.OrdinalIgnoreCase) && spell.IsPrepared) == true));
 
         public static int FirstLevelSlots(DnD5eCharacterData sheet)
         {
             if (sheet == null) return 0;
             if (sheet.firstLevelSpellSlots > 0 && HasCureWounds(sheet)) return sheet.firstLevelSpellSlots;
-            if (sheet.level < 2 || sheet.level > 20 ||
+            if (sheet.HasAuthoredContent || sheet.level < 2 || sheet.level > 20 ||
                 !string.Equals(sheet.characterClass?.Trim(), "Paladin", StringComparison.OrdinalIgnoreCase)) return 0;
             return sheet.level == 2 ? 2 : sheet.level < 5 ? 3 : 4;
         }

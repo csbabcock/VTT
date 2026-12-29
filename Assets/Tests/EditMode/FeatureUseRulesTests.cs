@@ -197,6 +197,35 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void HealingWordUsesBonusActionAndTheSharedFirstLevelSlotPool()
+        {
+            var sheet = Sheet("Bard", 9);
+            sheet.authoredSpellIds.Add("spell.healing-word");
+            sheet.firstLevelSpellSlots = 4;
+            sheet.currentHitPoints = 30;
+            var state = CharacterCombatState.FromSheet(sheet);
+            int rolls = 0;
+            string Cast(bool turn, bool bonusAction) =>
+                HealingWordRules.Resolve(sheet, ref state, ref state, 40, turn, bonusAction, sides =>
+                {
+                    Assert.AreEqual(4, sides);
+                    rolls++;
+                    return 3;
+                });
+
+            Assert.IsNull(Cast(true, true));
+            Assert.AreEqual(37, state.CurrentHitPoints);
+            Assert.AreEqual(1, state.Features.FirstLevelSlotsSpent);
+            Assert.AreEqual(1, rolls);
+            state.CurrentHitPoints = 30;
+            Assert.AreEqual("Bonus action already used", Cast(true, false));
+            Assert.AreEqual(1, state.Features.FirstLevelSlotsSpent);
+            Assert.AreEqual("Wait for your turn", Cast(false, true));
+            state.Features.FirstLevelSlotsSpent = 4;
+            Assert.AreEqual("No level 1 slots left", Cast(true, true));
+        }
+
+        [Test]
         public void LayOnHandsRejectsInvalidRequestsAndAllowsDmCorrection()
         {
             var sheet = Sheet();

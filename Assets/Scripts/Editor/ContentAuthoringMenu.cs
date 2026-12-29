@@ -58,13 +58,18 @@ namespace GameCore.Editor
                     spell.disposition = row.Disposition; spell.sourceOnly = row.Disposition != "Automated";
                     spell.castingSource = SpellSource(row.Entry);
                     spell.level = InferSpellLevel(name);
-                    if (string.Equals(name, "Fire Bolt", StringComparison.OrdinalIgnoreCase))
+                    if (row.Disposition == "Automated" && string.Equals(name, "Fire Bolt", StringComparison.OrdinalIgnoreCase))
                     {
                         spell.runtimeActionId = "spell.fire-bolt"; spell.damageType = "Fire";
                     }
-                    else if (string.Equals(name, "Cure Wounds", StringComparison.OrdinalIgnoreCase))
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Cure Wounds", StringComparison.OrdinalIgnoreCase))
                     {
                         spell.runtimeActionId = "spell.cure-wounds"; spell.targeting = ContentTargetingMode.Ally;
+                        spell.requiresAttackRoll = false; spell.damageType = "Healing";
+                    }
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Healing Word", StringComparison.OrdinalIgnoreCase))
+                    {
+                        spell.runtimeActionId = "spell.healing-word"; spell.targeting = ContentTargetingMode.Ally;
                         spell.requiresAttackRoll = false; spell.damageType = "Healing";
                     }
                     catalog.spells.Add(spell);

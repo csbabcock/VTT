@@ -13,7 +13,7 @@ namespace GameCore.Combat.Definitions
         public static bool CanUseFireBolt(ICharacterSheet sheet) =>
             sheet is DnD5eCharacterData data && data.level is >= 1 and <= 20 &&
             (data.authoredSpellIds?.Contains("spell.fire-bolt") == true ||
-             string.Equals(data.characterClass?.Trim(), "Wizard", System.StringComparison.OrdinalIgnoreCase));
+             (!data.HasAuthoredContent && string.Equals(data.characterClass?.Trim(), "Wizard", System.StringComparison.OrdinalIgnoreCase)));
 
         public static int FireDice(int level) => level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
 
