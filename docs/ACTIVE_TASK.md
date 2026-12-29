@@ -3,6 +3,21 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01d authored Light Crossbow asset slice, 2026-12-29
+
+Joan's authoritative `J-A001` Crossbow, Light row now retains its actual
+equipped weapon identity instead of falling through to the Shortbow definition.
+The existing authored sheet/inventory path can equip it as `Light Crossbow`,
+the action uses its 1d8 piercing and Dexterity profile, and the network host
+validates the dedicated `weapon:light-crossbow` action at its 80 ft range.
+Projectile presentation continues to use the existing ranged arrow effect;
+crossbow-specific loading/ammunition and mastery riders remain unsupported.
+
+Validation: CombatGear passed 19/19, authoritative attack tests passed 30/30,
+and full EditMode passed 685/685. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero. Real-target/multiplayer
+verification remains open.
+
 ## S-01c authored Ray of Frost slice, 2026-12-29
 
 Ray of Frost is now a supported authored cantrip from Rowan's actual

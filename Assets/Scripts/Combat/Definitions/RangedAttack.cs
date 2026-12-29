@@ -32,6 +32,26 @@ namespace GameCore.Combat.Definitions
 
         public static int RayOfFrostDice(int level) => FireDice(level);
 
+        public static RangedAttack ForWeapon(string weaponName)
+        {
+            if (string.IsNullOrWhiteSpace(weaponName)) return null;
+            int feet = weaponName.Trim() switch
+            {
+                "Blowgun" => 25,
+                "Dart" => 60,
+                "Hand Crossbow" => 30,
+                "Heavy Crossbow" => 100,
+                "Javelin" => 30,
+                "Light Crossbow" => 80,
+                "Longbow" => 150,
+                "Net" => 15,
+                "Shortbow" => 80,
+                "Sling" => 30,
+                _ => 0
+            };
+            return feet > 0 ? new RangedAttack("weapon:" + weaponName.Trim().ToLowerInvariant().Replace(" ", "-"), weaponName.Trim(), feet) : null;
+        }
+
         public static bool CanUseGuidingBolt(ICharacterSheet sheet) =>
             sheet is DnD5eCharacterData data && data.level is >= 1 and <= 20 &&
             data.authoredSpellIds?.Contains("spell.guiding-bolt") == true;

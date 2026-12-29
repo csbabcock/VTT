@@ -96,6 +96,19 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void EquippedLightCrossbowKeepsItsOwnRangedProfile()
+        {
+            var sheet = new DnD5eCharacterData();
+            sheet.inventory.Add(new SheetItem { name = "Light Crossbow", equipped = true });
+            var attack = EquippedWeaponAttackDefinition.ForSheet(sheet);
+
+            Assert.AreEqual("weapon:light-crossbow", attack.AttackId);
+            Assert.AreEqual("Light Crossbow", attack.WeaponName);
+            Assert.AreEqual(AttackRangeKind.Ranged, attack.RangeKind);
+            Assert.True(attack is RangedAttack ranged && ranged.InRange(Vector3.zero, Vector3.forward * (16 * 1.524f), 1.524f));
+        }
+
+        [Test]
         public void ArrowUsesWorldRangeAndClampedFlight()
         {
             var bow = GameCore.Combat.Definitions.RangedAttack.Shortbow;

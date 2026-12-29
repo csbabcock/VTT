@@ -52,6 +52,21 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(1,_target.DamageCalls);
         }
 
+        [Test]
+        public void LightCrossbowUsesItsOwnDamageProfileAndRange()
+        {
+            var sheet = (DnD5eCharacterData)_attacker.Sheet;
+            sheet.dexterity = 16;
+            sheet.inventory.Add(new SheetItem { name = "Light Crossbow", equipped = true });
+
+            AssertRejected(Execute(attack: "weapon:light-crossbow", range: false), CombatFailureReason.OutOfRange);
+            var shot = Execute(2, attack: "weapon:light-crossbow");
+
+            Assert.True(shot.Succeeded, shot.FailureReason.ToString());
+            Assert.AreEqual(8, shot.AttackOutcome.DamageAmount); // 1d8 piercing plus DEX +3.
+            Assert.AreEqual(2, _random.Calls); // attack roll plus one damage die.
+        }
+
         [TestCase(1,1)]
         [TestCase(5,2)]
         [TestCase(11,3)]

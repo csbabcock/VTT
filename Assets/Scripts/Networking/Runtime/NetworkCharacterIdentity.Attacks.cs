@@ -84,7 +84,9 @@ namespace GameCore.Networking
                 : new EncounterContext(authority.IsEncounterActive,
                     EncounterTurnPolicy.CanAct(authority.IsEncounterActive,
                         authority.CurrentTurnActorId, _playerActor?.ActorId ?? 0));
-            var ranged = RangedAttack.Find(attackId);
+            var equippedAttack = LongswordAttackDefinition.ForSheet(_playerActor?.Sheet);
+            var ranged = equippedAttack is RangedAttack equippedRanged && equippedAttack.AttackId == attackId
+                ? equippedRanged : RangedAttack.Find(attackId);
             bool inRange = target != null && (ranged != null
                 ? ranged.InRange(transform.position, target.transform.position, EncounterSessionLocator.Manager?.GridCellSize ?? 1.524f)
                 : WithinReach(target.transform));

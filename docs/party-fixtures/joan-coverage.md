@@ -58,7 +58,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-F048 | Telekinetic • TCoE 81 | TCoE 81 | Automated | C-06-J4 | PDF p. 3; MOVE pending |
 | J-F049 | Intelligence • [detail of Telekinetic] | TCoE 81 | Automated | C-06-J4 / S-03a | PDF p. 3; Verify +1 INT from Telekinetic once and recalculate shove DC |
 | J-F050 | Telekinetic: Shove: 1 Bonus Action | TCoE 81 | Automated | C-06-J4 | PDF p. 3; MOVE pending |
-| J-A001 | Crossbow, Light | PHB (2014), Crossbow, Light | Automated | I-03 / I-04 / C-02b / V-02 | PDF p. 1; ATTACK pending |
+| J-A001 | Crossbow, Light | PHB (2014), Crossbow, Light | Automated | I-03 / I-04 / C-02b / V-02 | PDF p. 1; implemented as authored Light Crossbow 1d8 piercing/DEX/80 ft; loading/ammunition/mastery remain unsupported |
 | J-A002 | Flame Tongue Shortsword | DMG (2014), Flame Tongue | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
 | J-A003 | Staff of Power | DMG (2014), Staff of Power | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
 | J-A004 | Warhammer | PHB (2014), Warhammer | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |

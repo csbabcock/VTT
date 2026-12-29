@@ -1,4 +1,3 @@
-using GameCore.Combat.Feedback;
 using GameCore.PlayerData;
 
 namespace GameCore.Combat.Definitions
@@ -22,7 +21,9 @@ namespace GameCore.Combat.Definitions
             if (weapon.Equals(DnD5eWeaponCalculator.Longsword, System.StringComparison.OrdinalIgnoreCase))
                 return LongswordAttackDefinition.Instance;
             if (weapon.Equals("Longbow", System.StringComparison.OrdinalIgnoreCase)) return RangedAttack.Longbow;
-            if (CombatGear.Weapon(weapon) == CombatProp.Bow) return RangedAttack.Shortbow;
+            if (weapon.Equals("Shortbow", System.StringComparison.OrdinalIgnoreCase)) return RangedAttack.Shortbow;
+            var properties = DnD5eWeaponCalculator.GetWeaponProperties(weapon);
+            if (properties?.isRanged == true) return RangedAttack.ForWeapon(properties.Value.name);
             return new EquippedWeaponAttackDefinition(weapon);
         }
 
