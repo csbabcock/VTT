@@ -211,6 +211,15 @@ namespace GameCore.Combat.Feedback
                     Rod(Y*.27f,Y*.58f,.075f,0,new Color(.72f,.92f,1,1),7);
                     Rod(-Y*.36f,-Y*.48f,.018f,.006f,Jade,5);
                     break;
+                case CombatProp.GuidingBolt:
+                    Rod(-Y*.48f,Y*.25f,.048f,.11f,new Color(1,.68f,.12f,1),7);
+                    Rod(Y*.25f,Y*.72f,.11f,0,new Color(1,.97f,.72f,1),7);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        var axis = Quaternion.AngleAxis(i * 60, Y) * Z;
+                        Rod(axis*.07f, axis*.25f + Y*.28f, .018f, .004f, Light, 5);
+                    }
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

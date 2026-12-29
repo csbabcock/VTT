@@ -3,6 +3,18 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01h authored Guiding Bolt presentation slice, 2026-12-29
+
+Joan's authoritative `J-S009` / `J-S039` rows and Rowan's `R-S029` row now
+use a dedicated radiant-bolt impact presentation. The server-authoritative
+first-level action, 120 ft range, `4d6` radiant damage, slot use and attack roll
+remain unchanged; upcasting and the 2014 advantage-on-next-attack rider remain
+unsupported.
+
+Validation: full EditMode passed 691/691. The connected Editor is ready with
+Play Mode stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01g authored Magic Missile presentation slice, 2026-12-29
 
 Joan's authoritative `J-S042` Magic Missile row now uses a dedicated three-

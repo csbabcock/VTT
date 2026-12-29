@@ -108,7 +108,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-S006 | Message; Wizard; marker O | PHB (2014), Message | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S007 | Chill Touch; Wizard; marker O | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S008 | Mage Hand; Telekinetic; marker O | PHB (2014), Mage Hand; TCoE 81 feat rider | Automated | C-05f / C-06-J4 / V-03 | PDF p. 6; SPELL pending |
-| J-S009 | Guiding Bolt; Cleric; marker O | PHB (2014), Guiding Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
+| J-S009 | Guiding Bolt; Cleric; marker O | PHB (2014), Guiding Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored first-level `4d6` radiant attack at 120 ft with a dedicated radiant-bolt impact presentation; upcasting and the advantage rider remain unsupported |
 | J-S010 | Cure Wounds; Cleric; marker O | PHB (2014), Cure Wounds | Automated | C-05c / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S011 | Healing Word; Cleric; marker O | PHB (2014), Healing Word | Automated | C-05c / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S012 | Sleep; Cleric (Always Prepared); marker P | PHB (2014), Sleep; TCoE Twilight Domain grant | Automated | C-05d / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
@@ -138,7 +138,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-S036 | Detect Evil and Good; Cleric; marker O | PHB (2014), Detect Evil and Good | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S037 | Detect Poison and Disease [R]; Cleric; marker O | PHB (2014), Detect Poison and Disease | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S038 | Detect Magic [R]; Cleric; marker O | PHB (2014), Detect Magic | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
-| J-S039 | Guiding Bolt; Cleric; marker O | PHB (2014), Guiding Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
+| J-S039 | Guiding Bolt; Cleric; marker O | PHB (2014), Guiding Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored first-level `4d6` radiant attack at 120 ft with a dedicated radiant-bolt impact presentation; upcasting and the advantage rider remain unsupported |
 | J-S040 | Healing Word; Cleric; marker O | PHB (2014), Healing Word | Automated | C-05c / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S041 | Inflict Wounds; Cleric; marker O | PHB (2014), Inflict Wounds | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S042 | Magic Missile; Wizard; marker O | PHB (2014), Magic Missile | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored first-level `3d4 + 3` force action against one creature with a dedicated three-missile impact presentation; upcasting and independent dart allocation remain unsupported |

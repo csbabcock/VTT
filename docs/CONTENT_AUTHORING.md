@@ -41,7 +41,9 @@ The importer wires only the supported runtime action IDs (`spell.fire-bolt`,
 existing equipped weapon families, including the authored Light Crossbow,
 Warhammer and ordinary Trident profiles). `spell.magic-missile` uses a
 dedicated three-missile force impact presentation; upcasting and independent
-dart allocation are not implemented. `spell.ray-of-frost` uses the existing
+dart allocation are not implemented. `spell.guiding-bolt` uses a dedicated
+radiant-bolt impact presentation; upcasting and its advantage rider are not
+implemented. `spell.ray-of-frost` uses the existing
 host-authoritative ranged path for a 60 ft, Intelligence, level-scaled cold
 attack; its speed-reduction rider is not implemented. `item.potion-of-healing`
 is consumed through the owner-authoritative network sheet-save path and heals
