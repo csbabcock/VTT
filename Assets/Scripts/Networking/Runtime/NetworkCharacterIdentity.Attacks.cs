@@ -110,18 +110,19 @@ namespace GameCore.Networking
                     lostHitPoints: target.CurrentHitPoints < previousHp);
             else
                 ProjectileRpc(targetId, transform.position, target.transform.position, started,
-                    result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount, ranged == RangedAttack.FireBolt,
+                    result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount,
+                    ranged == RangedAttack.FireBolt, ranged == RangedAttack.RayOfFrost,
                     CombatGear.Focus(GetSheetData()));
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
         private void ProjectileRpc(ulong targetId, UnityEngine.Vector3 origin, UnityEngine.Vector3 end,
-            double started, bool hit, int damage, bool fire, CombatProp focus)
+            double started, bool hit, int damage, bool fire, bool cold, CombatProp focus)
         {
             var manager = NetworkManager;
             if (manager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var victim))
                 ProjectileFlight.Play(transform, victim.transform, origin, end, hit, damage,
-                    () => manager.ServerTime.Time - started, fire, focus);
+                    () => manager.ServerTime.Time - started, fire, focus, cold);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

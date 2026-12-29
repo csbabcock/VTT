@@ -77,7 +77,7 @@ Automated/Tracked describe required treatment, not current implementation. All a
 | ID | Entry | Selected rules source | Disposition | Parent task | Acceptance evidence |
 | --- | --- | --- | --- | --- | --- |
 | R-A001 | Returning Trident | PHB 2014 trident with TCoE Returning Weapon | Automated | I-03/C-02a/C-02b/V-02a | PDF p. 1, pending ATTACK. Test one-handed and versatile melee, thrown range and return on hit or miss. Test proficiency separately under R-F047. |
-| R-A002 | Ray of Frost | PHB, Ray of Frost (2014); EFotA class source | Automated | C-05b/C-06-R3/V-03a | PDF p. 1; pending ATTACK/SPELL: spell hit and speed reduction expiry |
+| R-A002 | Ray of Frost | PHB, Ray of Frost (2014); EFotA class source | Automated | C-05b/C-06-R3/V-03a | PDF p. 1; implemented as authored `spell.ray-of-frost` ranged hit/damage; speed reduction expiry remains unsupported |
 | R-A003 | Unarmed Strike | PHB combat (2014, errata) | Automated | C-02a/V-02a | PDF p. 1; pending ATTACK: unarmed damage and ability, no weapon mastery |
 
 ## Items
@@ -114,7 +114,7 @@ Automated/Tracked describe required treatment, not current implementation. All a
 
 | ID | Entry | Selected rules source | Disposition | Parent task | Acceptance evidence |
 | --- | --- | --- | --- | --- | --- |
-| R-S001 | Ray of Frost; O; Artificer | PHB, Ray of Frost (2014) | Automated | C-05b/C-06-R3/V-03a/V-04a | PDF p. 6; pending SPELL: attack/save result and damage |
+| R-S001 | Ray of Frost; O; Artificer | PHB, Ray of Frost (2014) | Automated | C-05b/C-06-R3/V-03a/V-04a | PDF p. 6; implemented as authored `spell.ray-of-frost` 60 ft cold attack; speed reduction remains unsupported |
 | R-S002 | True Strike; O; Artificer | PHB, True Strike (2014) | Automated | C-05f/C-06-R3/V-03a/V-04a | PDF p. 6; pending SPELL: 2014 concentration/next-turn advantage; no revised weapon attack or ability substitution |
 | R-S003 | Light; O; All Purpose Tool Cantrip | PHB, Light (2014) | Automated | C-05f/C-06-R5/V-03a/V-04a | PDF p. 6; pending SPELL: named utility/reaction/buff effect and ritual/component handling where applicable |
 | R-S004 | Mending; P; Tinker’s Magic (Always Prepared) | PHB, Mending (2014) | Automated | C-05f/C-06-R3/V-03a/V-04a | PDF p. 6; pending SPELL: named utility/reaction/buff effect and ritual/component handling where applicable |

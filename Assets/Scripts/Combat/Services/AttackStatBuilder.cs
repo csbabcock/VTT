@@ -41,6 +41,14 @@ namespace GameCore.Combat.Services
                 return true;
             }
 
+            if (weaponName == Definitions.RangedAttack.RayOfFrost.DisplayName)
+            {
+                if (!Definitions.RangedAttack.CanUseRayOfFrost(sheet)) return false;
+                stats = new AttackStats(sheet.GetAbilityModifier("INT") + sheet.ProficiencyBonus, 0,
+                    Definitions.RangedAttack.RayOfFrostDice(sheet.Level), 8, 0, "Cold");
+                return true;
+            }
+
             if (weaponName == Definitions.RangedAttack.GuidingBolt.DisplayName)
             {
                 if (!Definitions.RangedAttack.CanUseGuidingBolt(sheet)) return false;

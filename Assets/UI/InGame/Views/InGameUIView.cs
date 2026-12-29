@@ -690,6 +690,7 @@ namespace GameCore.UI.InGame
             WireButtons("cast-cure", () => CureRequested?.Invoke());
             WireButtons("cast-fire", () => ActionClicked?.Invoke(GameCore.Combat.Definitions.RangedAttack.FireBolt.AttackId));
             WireButtons("cast-chill-touch", () => ActionClicked?.Invoke(GameCore.Combat.Definitions.RangedAttack.ChillTouch.AttackId));
+            WireButtons("cast-ray-of-frost", () => ActionClicked?.Invoke(GameCore.Combat.Definitions.RangedAttack.RayOfFrost.AttackId));
             WireButtons("cast-ally", () => AllyCureRequested?.Invoke());
             WireButtons("cast-healing-word", () => HealingWordRequested?.Invoke());
             WireButtons("cast-magic-missile", () => MagicMissileRequested?.Invoke());
@@ -1165,6 +1166,16 @@ namespace GameCore.UI.InGame
             card.Q<Label>("chill-touch-detail").text =
                 $"{dice}d8 necrotic · 120 ft · Cantrip · 1 action · Attack roll";
             card.Q<Button>("cast-chill-touch").SetEnabled(available);
+        }
+
+        public void BindRayOfFrost(int dice, bool available)
+        {
+            var card = _root?.Q("ray-of-frost");
+            if (card == null) return;
+            card.style.display = dice > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            card.Q<Label>("ray-of-frost-detail").text =
+                $"{dice}d8 cold · 60 ft · Cantrip · 1 action · Attack roll · Speed rider unsupported";
+            card.Q<Button>("cast-ray-of-frost").SetEnabled(available);
         }
 
         public void BindCureWounds(int maximum, int spent, int modifier, string blocked, bool wounded)

@@ -343,6 +343,13 @@
                         </ui:VisualElement>
                         <ui:Button name="cast-chill-touch" text="Target" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="ray-of-frost" class="feature-pool" style="display: none;">
+                        <ui:VisualElement class="feature-info">
+                            <ui:Label text="Ray of Frost" />
+                            <ui:Label name="ray-of-frost-detail" class="feature-detail" />
+                        </ui:VisualElement>
+                        <ui:Button name="cast-ray-of-frost" text="Target" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="cure-wounds" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
                             <ui:Label text="Cure Wounds" />

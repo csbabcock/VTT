@@ -68,6 +68,12 @@ namespace GameCore.Editor
                         spell.rangeFeet = 120; spell.requiresAttackRoll = true;
                         spell.damageDice = 1; spell.damageDie = 8; spell.damageType = "Necrotic";
                     }
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Ray of Frost", StringComparison.OrdinalIgnoreCase))
+                    {
+                        spell.runtimeActionId = "spell.ray-of-frost"; spell.targeting = ContentTargetingMode.Enemy;
+                        spell.rangeFeet = 60; spell.requiresAttackRoll = true;
+                        spell.damageDice = 1; spell.damageDie = 8; spell.damageType = "Cold";
+                    }
                     else if (row.Disposition == "Automated" && string.Equals(name, "Spare the Dying", StringComparison.OrdinalIgnoreCase))
                     {
                         spell.runtimeActionId = "spell.spare-the-dying"; spell.targeting = ContentTargetingMode.Ally;

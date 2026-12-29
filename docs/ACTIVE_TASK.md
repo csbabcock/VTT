@@ -3,6 +3,23 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01c authored Ray of Frost slice, 2026-12-29
+
+Ray of Frost is now a supported authored cantrip from Rowan's actual
+`R-S001` spell row. The catalog assigns `spell.ray-of-frost`, Rowan's runtime
+sheet carries that ID, and the spell card targets the existing ranged attack
+path at 60 ft with an Intelligence attack and level-scaled cold damage
+(`1d8`, `2d8` at level 5, and the shared cantrip progression thereafter).
+The projectile uses the existing server-authoritative hit, damage, action,
+range and replay validation. The 2014 speed-reduction rider is deliberately
+not applied yet and remains visible as unsupported in the spell card.
+
+Validation: the focused authoritative attack suite passed 29/29, party content
+authoring passed 6/6, and full EditMode passed 683/683. The connected Editor is
+ready with Play Mode stopped and current console errors/warnings at zero.
+Potion of Healing remains network-authoritative only; direct/offline item use
+and real-target/multiplayer verification remain open.
+
 ## S-01b authored Potion of Healing slice, 2026-12-29
 
 Potion of Healing is now the first authored party item with a functional

@@ -63,6 +63,12 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(1, chillTouch.damageDice);
             Assert.AreEqual(8, chillTouch.damageDie);
             Assert.AreEqual("Necrotic", chillTouch.damageType);
+            Assert.IsTrue(catalog.TryGetSpell("spell.r-s001", out var rayOfFrost));
+            Assert.AreEqual("spell.ray-of-frost", rayOfFrost.runtimeActionId);
+            Assert.AreEqual(60, rayOfFrost.rangeFeet);
+            Assert.AreEqual(1, rayOfFrost.damageDice);
+            Assert.AreEqual(8, rayOfFrost.damageDie);
+            Assert.AreEqual("Cold", rayOfFrost.damageType);
             Assert.IsTrue(catalog.TryGetSpell("spell.j-s003", out var spareTheDying));
             Assert.AreEqual("spell.spare-the-dying", spareTheDying.runtimeActionId);
             Assert.AreEqual(5, spareTheDying.rangeFeet);
@@ -98,6 +104,7 @@ namespace GameCore.Tests.EditMode
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalogAsset>(Root + "PartyContentCatalog.asset");
             var joan = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "joan.asset").ToRuntime(catalog);
+            var rowan = AssetDatabase.LoadAssetAtPath<CharacterSheetAsset>(Root + "rowan.asset").ToRuntime(catalog);
 
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.fire-bolt"));
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.cure-wounds"));
@@ -107,6 +114,9 @@ namespace GameCore.Tests.EditMode
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.chill-touch"));
             Assert.IsTrue(RangedAttack.CanUseChillTouch(joan));
             Assert.AreEqual(2, RangedAttack.ChillTouchDice(joan.level));
+            Assert.IsTrue(rowan.authoredSpellIds.Contains("spell.ray-of-frost"));
+            Assert.IsTrue(RangedAttack.CanUseRayOfFrost(rowan));
+            Assert.AreEqual(2, RangedAttack.RayOfFrostDice(rowan.level));
             Assert.IsTrue(joan.authoredSpellIds.Contains("spell.spare-the-dying"));
             Assert.IsTrue(SpareTheDyingRules.HasSpareTheDying(joan));
             Assert.AreEqual(4, CureWoundsRules.FirstLevelSlots(joan));

@@ -1342,6 +1342,12 @@ namespace GameCore.UI.InGame
                     BeginAttackTargeting(false, RangedAttack.ChillTouch);
                 return;
             }
+            if (actionName == RangedAttack.RayOfFrost.AttackId)
+            {
+                if (RangedAttack.CanUseRayOfFrost(GetCombatTargetActor()?.Sheet))
+                    BeginAttackTargeting(false, RangedAttack.RayOfFrost);
+                return;
+            }
             if (actionName == "Attack")
             {
                 BeginAttackTargeting();
@@ -1400,12 +1406,14 @@ namespace GameCore.UI.InGame
                 _encounterModeManager.DisableMovementMode();
 
             if (rangedAttack == RangedAttack.ChillTouch) _combatController.BeginChillTouchTargeting();
+            else if (rangedAttack == RangedAttack.RayOfFrost) _combatController.BeginRayOfFrostTargeting();
             else if (fireBolt) _combatController.BeginFireBoltTargeting();
             else _combatController.BeginEquippedAttackTargeting();
             // Exploration needs the open sheet to keep the pointer unlocked.
             if (IsEncounterModeActive() && !IsLocalPlayerDungeonMaster)
                 Model.SetCharacterSheetOpen(false);
             _view.ShowInteraction(rangedAttack == RangedAttack.ChillTouch ? "Pick a target within 120 ft for Chill Touch" :
+                rangedAttack == RangedAttack.RayOfFrost ? "Pick a target within 60 ft for Ray of Frost" :
                 fireBolt ? "Pick a target within 120 ft for Fire Bolt" : "Pick a target", _targeting.Cancel);
             _view.SetAttackPromptVisible(true);
         }
@@ -1555,6 +1563,8 @@ namespace GameCore.UI.InGame
             _view.BindFireBolt(RangedAttack.CanUseFireBolt(sheet) ? RangedAttack.FireDice(sheet.level) : 0,
                 onTurn && CharacterCombatStateRules.CanMoveAndAct(state) && _combatController?.CanBeginEncounterAttack() == true);
             _view.BindChillTouch(RangedAttack.CanUseChillTouch(sheet) ? RangedAttack.ChillTouchDice(sheet.level) : 0,
+                onTurn && CharacterCombatStateRules.CanMoveAndAct(state) && _combatController?.CanBeginEncounterAttack() == true);
+            _view.BindRayOfFrost(RangedAttack.CanUseRayOfFrost(sheet) ? RangedAttack.RayOfFrostDice(sheet.level) : 0,
                 onTurn && CharacterCombatStateRules.CanMoveAndAct(state) && _combatController?.CanBeginEncounterAttack() == true);
             _view.BindCureWounds(CureWoundsRules.FirstLevelSlots(sheet), state.Features.FirstLevelSlotsSpent,
                 sheet.charismaModifier, blocked, state.CurrentHitPoints < CharacterHitPoints.GetDisplayMaxHp(sheet));

@@ -89,6 +89,8 @@ namespace GameCore.UI.InGame
 
         public void BeginChillTouchTargeting() => BeginAttack(RangedAttack.ChillTouch);
 
+        public void BeginRayOfFrostTargeting() => BeginAttack(RangedAttack.RayOfFrost);
+
         private void BeginAttack(IAttackDefinition attack)
         {
             _targetingSession.BeginActor(_getLocalActor(), _targetResolver, _onAttackTarget);
@@ -170,7 +172,8 @@ namespace GameCore.UI.InGame
                 ProjectileFlight.Play(attackerActor.Transform, targetActor.Transform, attackerActor.Transform.position,
                     targetActor.Transform.position, result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount,
                     () => Time.timeAsDouble-start, attack == RangedAttack.FireBolt,
-                    CombatGear.Focus(attackerActor.Sheet as PlayerData.DnD5eCharacterData));
+                    CombatGear.Focus(attackerActor.Sheet as PlayerData.DnD5eCharacterData),
+                    attack == RangedAttack.RayOfFrost);
             }
             else AttackAnimationFeedback.PlayIfCompleted(attackerActor.Transform, result, targetActor.Transform,
                 lostHitPoints: target.CurrentHitPoints < previousHp);
@@ -233,6 +236,7 @@ namespace GameCore.UI.InGame
         {
             if (weaponName == RangedAttack.FireBolt.DisplayName) return "Fire";
             if (weaponName == RangedAttack.ChillTouch.DisplayName) return "Necrotic";
+            if (weaponName == RangedAttack.RayOfFrost.DisplayName) return "Cold";
             var props = RulesetCalculatorFactory.GetDefaultCalculator().GetWeaponProperties(weaponName);
             return props.HasValue ? props.Value.DamageType : string.Empty;
         }
