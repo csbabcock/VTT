@@ -3,6 +3,18 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01l authored Fire Bolt presentation slice, 2026-12-29
+
+Joan's authoritative `J-A006` / `J-S005` Fire Bolt rows now use a named fiery
+bolt projectile asset and the existing fire impact/trail presentation. The
+host-authoritative cantrip remains a 120 ft Intelligence attack with
+level-scaled fire damage; no additional spell rider is applied.
+
+Validation: the new prop is covered by the existing renderable-geometry test;
+full EditMode passed 691/691. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01k authored Ray of Frost presentation slice, 2026-12-29
 
 Rowan's authoritative `R-A002` / `R-S001` Ray of Frost rows now use a

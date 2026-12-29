@@ -258,6 +258,17 @@ namespace GameCore.Combat.Feedback
                         Rod(shard*.07f,shard*.27f + Y*.34f,.012f,.003f,iceColor,5);
                     }
                     break;
+                case CombatProp.FireBolt:
+                    var flameColor = new Color(1f,.12f,.005f,1);
+                    var flareColor = new Color(1f,.78f,.16f,1);
+                    Rod(-Y*.58f,Y*.43f,.034f,.078f,flameColor,7);
+                    Rod(Y*.43f,Y*.84f,.078f,0,flareColor,7);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        var flame = Quaternion.AngleAxis(i * 60, Y) * Z;
+                        Rod(flame*.07f,flame*.24f - Y*.14f,.014f,0,flameColor,5);
+                    }
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

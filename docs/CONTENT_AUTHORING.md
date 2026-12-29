@@ -48,6 +48,8 @@ presentation; upcasting and additional spell riders are not implemented.
 `spell.chill-touch` uses a dedicated spectral-hand projectile and impact
 presentation; its undead disadvantage and no-regain-HP riders are not
 implemented.
+`spell.fire-bolt` uses a named fiery bolt projectile with the existing fire
+impact/trail presentation; no additional spell rider is implemented.
 `spell.ray-of-frost` uses a dedicated frost-ray projectile and impact
 presentation in the existing host-authoritative ranged path for a 60 ft,
 Intelligence, level-scaled cold attack; its speed-reduction rider is not

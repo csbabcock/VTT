@@ -118,7 +118,7 @@ namespace GameCore.Combat.Feedback
             }
             if (!_model)
             {
-                _model = CombatEffect.Make(_fire ? CombatProp.Bolt : _cold ? CombatProp.RayOfFrost :
+                _model = CombatEffect.Make(_fire ? CombatProp.FireBolt : _cold ? CombatProp.RayOfFrost :
                     _chillTouch ? CombatProp.ChillTouch : CombatProp.Arrow,transform);
                 if (_fire)
                 {

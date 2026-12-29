@@ -63,7 +63,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-A003 | Staff of Power | DMG (2014), Staff of Power | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
 | J-A004 | Warhammer | PHB (2014), Warhammer | Automated | I-03 / C-02a / V-02 | PDF p. 1; implemented as authored 1d8 bludgeoning/STR melee action; versatile/mastery remain unsupported |
 | J-A005 | Chill Touch | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; implemented as authored 120 ft level-scaled necrotic attack with a dedicated spectral-hand projectile/impact presentation; undead disadvantage and no-regain-HP riders remain unsupported |
-| J-A006 | Fire Bolt | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; ATTACK pending |
+| J-A006 | Fire Bolt | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; implemented as authored 120 ft level-scaled fire attack with a named fiery bolt projectile and fire impact/trail presentation |
 | J-I001 | Staff of Power; qty 1 | DMG (2014), Staff of Power | Automated | I-01 / I-03 / I-04 / C-05f | PDF p. 2; STAFF pending |
 | J-I002 | Time Weaver Stopwatch; qty 1 | User-confirmed homebrew focus based on a +1 wand | Deferred | S-01a / I-01 | PDF p. 2, INERT pending. Holding it adds no spell attack bonus and leaves Half Cover in effect for release. |
 | J-I003 | Flame Tongue Shortsword; qty 1 | DMG (2014), Flame Tongue | Automated | I-01 / I-03 / I-04 / C-05f | PDF p. 2; FLAME pending |
@@ -104,7 +104,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-S002 | Word of Radiance; Cleric; marker O | XGtE 171 | Automated | C-05d / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S003 | Spare the Dying; Cleric; marker O | PHB (2014), Spare the Dying | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S004 | Shape Water; Wizard; marker O | EE 164 | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
-| J-S005 | Fire Bolt; Wizard; marker O | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
+| J-S005 | Fire Bolt; Wizard; marker O | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored 120 ft level-scaled fire attack with a named fiery bolt projectile and fire impact/trail presentation |
 | J-S006 | Message; Wizard; marker O | PHB (2014), Message | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S007 | Chill Touch; Wizard; marker O | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored 120 ft level-scaled necrotic attack with a dedicated spectral-hand projectile/impact presentation; undead disadvantage and no-regain-HP riders remain unsupported |
 | J-S008 | Mage Hand; Telekinetic; marker O | PHB (2014), Mage Hand; TCoE 81 feat rider | Automated | C-05f / C-06-J4 / V-03 | PDF p. 6; SPELL pending |
