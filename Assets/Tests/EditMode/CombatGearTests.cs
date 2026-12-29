@@ -38,6 +38,7 @@ namespace GameCore.Tests.EditMode
         [TestCase("Longsword", CombatProp.Sword)]
         [TestCase("Handaxe", CombatProp.Axe)]
         [TestCase("Shortbow", CombatProp.Bow)]
+        [TestCase("Warhammer", CombatProp.Hammer)]
         [TestCase("Wand", CombatProp.Wand)]
         [TestCase("Quarterstaff", CombatProp.Staff)]
         public void GearIsPerCharacterAndOnlyIncludesEquippedStacks(string name, CombatProp expected)
@@ -106,6 +107,20 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual("Light Crossbow", attack.WeaponName);
             Assert.AreEqual(AttackRangeKind.Ranged, attack.RangeKind);
             Assert.True(attack is RangedAttack ranged && ranged.InRange(Vector3.zero, Vector3.forward * (16 * 1.524f), 1.524f));
+        }
+
+        [Test]
+        public void EquippedWarhammerIsAValidMeleeWeapon()
+        {
+            var sheet = new DnD5eCharacterData();
+            var item = new SheetItem { name = "Warhammer", equipped = true };
+            Assert.True(item.CanEquip);
+            sheet.inventory.Add(item);
+            var attack = EquippedWeaponAttackDefinition.ForSheet(sheet);
+
+            Assert.AreEqual("weapon:warhammer", attack.AttackId);
+            Assert.AreEqual("Warhammer", attack.WeaponName);
+            Assert.AreEqual(AttackRangeKind.Melee5Feet, attack.RangeKind);
         }
 
         [Test]

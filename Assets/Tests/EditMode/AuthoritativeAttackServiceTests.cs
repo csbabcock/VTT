@@ -67,6 +67,19 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(2, _random.Calls); // attack roll plus one damage die.
         }
 
+        [Test]
+        public void WarhammerUsesItsAuthoredMeleeDamageProfile()
+        {
+            var sheet = (DnD5eCharacterData)_attacker.Sheet;
+            sheet.strength = 16;
+            sheet.inventory.Add(new SheetItem { name = "Warhammer", equipped = true });
+            var hit = Execute(attack: "weapon:warhammer");
+
+            Assert.True(hit.Succeeded, hit.FailureReason.ToString());
+            Assert.AreEqual(8, hit.AttackOutcome.DamageAmount); // 1d8 bludgeoning plus STR +3.
+            Assert.AreEqual(2, _random.Calls); // attack roll plus one damage die.
+        }
+
         [TestCase(1,1)]
         [TestCase(5,2)]
         [TestCase(11,3)]

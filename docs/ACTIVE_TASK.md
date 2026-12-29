@@ -3,6 +3,21 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01e authored Warhammer asset slice, 2026-12-29
+
+Joan's authoritative `J-A004` Warhammer row now has a dedicated equipped
+weapon presentation and action path. Inventory equip validation recognizes the
+Warhammer family, the character action retains the actual `weapon:warhammer`
+identity, and host-authoritative resolution uses the existing PHB 1d8
+bludgeoning plus Strength profile at melee reach. The new hammer prop keeps
+the presented asset distinct from swords and axes. Versatile, ammunition,
+mastery and other weapon riders remain unsupported.
+
+Validation: CombatGear passed 21/21, authoritative attack tests passed 31/31,
+and full EditMode passed 687/687. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero. Real-target/multiplayer
+verification remains open.
+
 ## S-01d authored Light Crossbow asset slice, 2026-12-29
 
 Joan's authoritative `J-A001` Crossbow, Light row now retains its actual

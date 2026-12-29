@@ -2,7 +2,7 @@ using GameCore.PlayerData;
 
 namespace GameCore.Combat.Feedback
 {
-    public enum CombatProp : byte { None, Sword, Axe, Bow, Wand, Staff, Shield, Arrow, Spark, Ring, Slash, Bowstring, Bolt, Ember }
+    public enum CombatProp : byte { None, Sword, Axe, Bow, Hammer, Wand, Staff, Shield, Arrow, Spark, Ring, Slash, Bowstring, Bolt, Ember }
 
     public static class CombatGear
     {
@@ -11,6 +11,7 @@ namespace GameCore.Combat.Feedback
             "longsword" or "shortsword" or "greatsword" or "rapier" or "scimitar" or "dagger" => CombatProp.Sword,
             "battleaxe" or "handaxe" or "greataxe" or "axe" => CombatProp.Axe,
             "longbow" or "shortbow" or "light crossbow" or "hand crossbow" or "heavy crossbow" => CombatProp.Bow,
+            "warhammer" => CombatProp.Hammer,
             "wand" => CombatProp.Wand,
             "staff" or "quarterstaff" => CombatProp.Staff,
             "shield" => CombatProp.Shield,
@@ -18,7 +19,7 @@ namespace GameCore.Combat.Feedback
         };
 
         public static bool IsWeapon(CombatProp prop) =>
-            prop is CombatProp.Sword or CombatProp.Axe or CombatProp.Bow;
+        prop is CombatProp.Sword or CombatProp.Axe or CombatProp.Bow or CombatProp.Hammer;
 
         // One bit per visible family. Never replicate the inventory to observers.
         public static byte VisibleGear(DnD5eCharacterData sheet)

@@ -61,7 +61,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-A001 | Crossbow, Light | PHB (2014), Crossbow, Light | Automated | I-03 / I-04 / C-02b / V-02 | PDF p. 1; implemented as authored Light Crossbow 1d8 piercing/DEX/80 ft; loading/ammunition/mastery remain unsupported |
 | J-A002 | Flame Tongue Shortsword | DMG (2014), Flame Tongue | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
 | J-A003 | Staff of Power | DMG (2014), Staff of Power | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
-| J-A004 | Warhammer | PHB (2014), Warhammer | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
+| J-A004 | Warhammer | PHB (2014), Warhammer | Automated | I-03 / C-02a / V-02 | PDF p. 1; implemented as authored 1d8 bludgeoning/STR melee action; versatile/mastery remain unsupported |
 | J-A005 | Chill Touch | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; ATTACK pending |
 | J-A006 | Fire Bolt | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; ATTACK pending |
 | J-I001 | Staff of Power; qty 1 | DMG (2014), Staff of Power | Automated | I-01 / I-03 / I-04 / C-05f | PDF p. 2; STAFF pending |

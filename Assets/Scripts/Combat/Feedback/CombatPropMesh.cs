@@ -112,6 +112,12 @@ namespace GameCore.Combat.Feedback
                     }
                     Rod(Y*.57f,new(-.15f,.6f,0),.079f,0,Steel,4);
                     break;
+                case CombatProp.Hammer:
+                    Shaft(-.24f,.69f,.027f,Wood);
+                    Grip();
+                    Rod(new(-.16f,.7f,0),new(.16f,.7f,0),.092f,.072f,Steel,8);
+                    Rod(new(-.16f,.7f,0),new(-.1f,.7f,0),.108f,.09f,Dark,8);
+                    break;
                 case CombatProp.Wand:
                 case CombatProp.Staff:
                     bool staff = prop == CombatProp.Staff;
