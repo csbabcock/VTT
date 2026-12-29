@@ -62,7 +62,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-A002 | Flame Tongue Shortsword | DMG (2014), Flame Tongue | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
 | J-A003 | Staff of Power | DMG (2014), Staff of Power | Automated | I-03 / C-02a / V-02 | PDF p. 1; ATTACK pending |
 | J-A004 | Warhammer | PHB (2014), Warhammer | Automated | I-03 / C-02a / V-02 | PDF p. 1; implemented as authored 1d8 bludgeoning/STR melee action; versatile/mastery remain unsupported |
-| J-A005 | Chill Touch | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; ATTACK pending |
+| J-A005 | Chill Touch | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; implemented as authored 120 ft level-scaled necrotic attack with a dedicated spectral-hand projectile/impact presentation; undead disadvantage and no-regain-HP riders remain unsupported |
 | J-A006 | Fire Bolt | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 | PDF p. 1; ATTACK pending |
 | J-I001 | Staff of Power; qty 1 | DMG (2014), Staff of Power | Automated | I-01 / I-03 / I-04 / C-05f | PDF p. 2; STAFF pending |
 | J-I002 | Time Weaver Stopwatch; qty 1 | User-confirmed homebrew focus based on a +1 wand | Deferred | S-01a / I-01 | PDF p. 2, INERT pending. Holding it adds no spell attack bonus and leaves Half Cover in effect for release. |
@@ -106,7 +106,7 @@ Source cross-checks: Local [Wizard](../../Assets/GameData/Rulesets/DnD5e/classes
 | J-S004 | Shape Water; Wizard; marker O | EE 164 | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S005 | Fire Bolt; Wizard; marker O | PHB (2014), Fire Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
 | J-S006 | Message; Wizard; marker O | PHB (2014), Message | Automated | C-05f / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
-| J-S007 | Chill Touch; Wizard; marker O | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
+| J-S007 | Chill Touch; Wizard; marker O | PHB (2014), Chill Touch | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored 120 ft level-scaled necrotic attack with a dedicated spectral-hand projectile/impact presentation; undead disadvantage and no-regain-HP riders remain unsupported |
 | J-S008 | Mage Hand; Telekinetic; marker O | PHB (2014), Mage Hand; TCoE 81 feat rider | Automated | C-05f / C-06-J4 / V-03 | PDF p. 6; SPELL pending |
 | J-S009 | Guiding Bolt; Cleric; marker O | PHB (2014), Guiding Bolt | Automated | C-05b / C-06-J1 / V-03 / V-04 | PDF p. 6; implemented as authored first-level `4d6` radiant attack at 120 ft with a dedicated radiant-bolt impact presentation; upcasting and the advantage rider remain unsupported |
 | J-S010 | Cure Wounds; Cleric; marker O | PHB (2014), Cure Wounds | Automated | C-05c / C-06-J1 / V-03 / V-04 | PDF p. 6; SPELL pending |
@@ -276,7 +276,7 @@ J-I002. Both benefits remain deferred for release.
 | Wizard | +7 | +8 | +7 | 15 |
 
 Use the class figures directly. Subtracting one from those figures would remove
-the bonus twice. Pending check for J-A005 and J-A006: with only the deferred
+the bonus twice. Pending check for J-A006: with only the deferred
 focus present, both use +7 and apply normal Half Cover rules.
 
 ## Reconciliations still open

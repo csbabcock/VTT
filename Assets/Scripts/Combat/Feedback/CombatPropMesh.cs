@@ -234,6 +234,19 @@ namespace GameCore.Combat.Feedback
                         Rod(claw,claw + new Vector3(s*.055f,.16f,-s*.035f),.012f,0,sicklyColor,5);
                     }
                     break;
+                case CombatProp.ChillTouch:
+                    var spectralColor = new Color(.36f,.77f,1f,1);
+                    var shadowColor = new Color(.11f,.14f,.42f,1);
+                    Rod(-Y*.36f,Y*.18f,.08f,.1f,shadowColor,6);
+                    Rod(Y*.18f,Y*.42f,.1f,0,spectralColor,6);
+                    for (int s = -1; s <= 1; s++)
+                    {
+                        var root = new Vector3(s*.055f,.22f,0);
+                        var finger = new Vector3(s*.15f,.44f + (s == 0 ? .06f : 0),s*.02f);
+                        Rod(root,finger,.02f,.006f,spectralColor,5);
+                        Rod(finger,finger + new Vector3(s*.045f,.14f,-s*.03f),.008f,0,shadowColor,5);
+                    }
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

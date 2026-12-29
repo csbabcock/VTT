@@ -16,6 +16,7 @@ namespace GameCore.Combat.Feedback
         private bool _magicMissile;
         private bool _guidingBolt;
         private bool _inflictWounds;
+        private bool _chillTouch;
         private float _age;
 
         internal static Transform Make(CombatProp shape, Transform parent)
@@ -33,7 +34,8 @@ namespace GameCore.Combat.Feedback
         }
 
         public static void Burst(Transform target, bool healing, bool slash = false, bool fire = false,
-            bool magicMissile = false, bool guidingBolt = false, bool inflictWounds = false)
+            bool magicMissile = false, bool guidingBolt = false, bool inflictWounds = false,
+            bool chillTouch = false)
         {
             if (!target || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var fx = new GameObject(healing ? "Restoration" : "Contact").AddComponent<CombatEffect>();
@@ -42,12 +44,13 @@ namespace GameCore.Combat.Feedback
             fx._magicMissile = magicMissile;
             fx._guidingBolt = guidingBolt;
             fx._inflictWounds = inflictWounds;
+            fx._chillTouch = chillTouch;
             if (healing || slash)
                 fx._wave = Make(healing ? CombatProp.Ring : CombatProp.Slash, fx.transform);
-            fx._sparks = new Transform[healing ? 18 : magicMissile ? 3 : guidingBolt ? 1 : inflictWounds ? 3 : fire ? 24 : 9];
+            fx._sparks = new Transform[healing ? 18 : magicMissile ? 3 : guidingBolt ? 1 : inflictWounds ? 3 : chillTouch ? 4 : fire ? 24 : 9];
             for (int i=0;i<fx._sparks.Length;i++)
                 fx._sparks[i] = Make(magicMissile ? CombatProp.Missile : guidingBolt ? CombatProp.GuidingBolt :
-                    inflictWounds ? CombatProp.NecroticWounds :
+                    inflictWounds ? CombatProp.NecroticWounds : chillTouch ? CombatProp.ChillTouch :
                     fire && i%3 != 0 ? CombatProp.Ember : CombatProp.Spark,fx.transform);
             fx.Draw(0);
         }
@@ -82,14 +85,17 @@ namespace GameCore.Combat.Feedback
                 else
                 {
                     dir += Vector3.up * (_magicMissile ? Mathf.Sin(i * 2.1f) * .25f :
-                        _guidingBolt ? 0 : _inflictWounds ? Mathf.Cos(i * 2.3f) * .18f : Mathf.Sin(i*4.1f));
+                        _guidingBolt ? 0 : _inflictWounds ? Mathf.Cos(i * 2.3f) * .18f :
+                        _chillTouch ? Mathf.Sin(i * 1.7f) * .28f : Mathf.Sin(i*4.1f));
                     spark.up = dir;
                     spark.localPosition = dir * (_magicMissile ? .34f + .22f * t :
-                        _guidingBolt ? .38f + .12f * t : _inflictWounds ? .34f + .08f * t : .18f + .46f * t)
+                        _guidingBolt ? .38f + .12f * t : _inflictWounds ? .34f + .08f * t :
+                        _chillTouch ? .3f + .16f * t : .18f + .46f * t)
                         - Vector3.up * (_magicMissile ? .05f * t * t :
-                            _guidingBolt ? 0 : _inflictWounds ? .05f * t * t : .22f * t * t);
+                            _guidingBolt ? 0 : _inflictWounds ? .05f * t * t : _chillTouch ? 0 : .22f * t * t);
                     spark.localScale = Vector3.one * (_magicMissile ? .12f * (1 - t) :
-                        _guidingBolt ? .22f * (1 - t) : _inflictWounds ? .28f * (1 - t) : .085f * (1-t));
+                        _guidingBolt ? .22f * (1 - t) : _inflictWounds ? .28f * (1 - t) :
+                        _chillTouch ? .16f * (1 - t) : .085f * (1-t));
                 }
             }
         }

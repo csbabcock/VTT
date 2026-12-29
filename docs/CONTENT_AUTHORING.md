@@ -45,6 +45,9 @@ dart allocation are not implemented. `spell.guiding-bolt` uses a dedicated
 radiant-bolt impact presentation; upcasting and its advantage rider are not
 implemented. `spell.inflict-wounds` uses a dedicated necrotic claw impact
 presentation; upcasting and additional spell riders are not implemented.
+`spell.chill-touch` uses a dedicated spectral-hand projectile and impact
+presentation; its undead disadvantage and no-regain-HP riders are not
+implemented.
 `spell.ray-of-frost` uses the existing host-authoritative ranged path for a
 60 ft, Intelligence, level-scaled cold attack; its speed-reduction rider is
 not implemented. `item.potion-of-healing`

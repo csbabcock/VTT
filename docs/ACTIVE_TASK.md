@@ -3,6 +3,19 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01j authored Chill Touch presentation slice, 2026-12-29
+
+Joan's authoritative `J-A005` / `J-S007` Chill Touch rows now use a dedicated
+spectral-hand projectile and impact presentation. The existing authored
+host-authoritative cantrip remains a 120 ft attack with level-scaled `d8`
+necrotic damage; the undead disadvantage and no-regain-HP riders remain
+unsupported.
+
+Validation: the new prop is covered by the existing renderable-geometry test;
+full EditMode passed 691/691. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01i authored Inflict Wounds presentation slice, 2026-12-29
 
 Joan's authoritative `J-S021` / `J-S041` Inflict Wounds rows now use a

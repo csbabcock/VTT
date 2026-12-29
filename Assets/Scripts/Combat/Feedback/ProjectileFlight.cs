@@ -14,7 +14,7 @@ namespace GameCore.Combat.Feedback
         private Vector3 _ground, _normal;
         private bool _hasGround, _launched;
         private float _duration;
-        private bool _hit, _fire, _cold;
+        private bool _hit, _fire, _cold, _chillTouch;
         private Transform[] _trail;
         private int _damage;
         private System.Func<double> _elapsed;
@@ -35,7 +35,7 @@ namespace GameCore.Combat.Feedback
 
         public static void Play(Transform shooter, Transform victim, Vector3 from, Vector3 to,
             bool hit, int damage, System.Func<double> elapsed, bool fire = false,
-            CombatProp focus = CombatProp.None, bool cold = false)
+            CombatProp focus = CombatProp.None, bool cold = false, bool chillTouch = false)
         {
             if (!victim || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var flight = new GameObject("Projectile flight").AddComponent<ProjectileFlight>();
@@ -52,6 +52,7 @@ namespace GameCore.Combat.Feedback
             flight._hit = hit;
             flight._fire = fire;
             flight._cold = cold;
+            flight._chillTouch = chillTouch;
             flight._damage = damage;
             flight._duration = TravelTime(from,to);
             flight._elapsed = elapsed;
@@ -61,7 +62,7 @@ namespace GameCore.Combat.Feedback
                 // authoritative impact burst. This is presentation-only; damage and
                 // release timing remain server-owned.
                 if (fire) CombatEffect.Burst(shooter, false, fire: true);
-                bool casting = fire || cold;
+                bool casting = fire || cold || chillTouch;
                 CombatGesture.Play(shooter, casting ? focus : CombatProp.Bow, target:victim,
                     casting:casting, clock:elapsed, fire:fire);
                 shooter.TryGetComponent(out flight._gesture);
@@ -102,14 +103,14 @@ namespace GameCore.Combat.Feedback
             {
                 if (_target)
                 {
-                    if (_hit) CombatEffect.Burst(_target,false,fire:_fire);
+                    if (_hit) CombatEffect.Burst(_target,false,fire:_fire,chillTouch:_chillTouch);
                     HitAnimationFeedback.PlayIfHit(_target, _hit, _origin);
                     CombatTextPopup.ShowAbove(_target,_hit,_damage);
                 }
                 if (_fire && _hit && _target) FindGround(_target.position);
                 if (_fire && _hasGround)
                     ProjectileResidue.Scorch(_ground, _normal, _hit ? .63f : .39f);
-                else if (!_fire && !_cold && ((_hit && _target) || (!_hit && _hasGround)))
+                else if (!_fire && !_cold && !_chillTouch && ((_hit && _target) || (!_hit && _hasGround)))
                     ProjectileResidue.Arrow(_destination, _destination - Position(_origin, _destination, .97f),
                         _hit ? _target : null);
                 Destroy(gameObject);
@@ -117,7 +118,7 @@ namespace GameCore.Combat.Feedback
             }
             if (!_model)
             {
-                _model = CombatEffect.Make(_fire || _cold ? CombatProp.Bolt : CombatProp.Arrow,transform);
+                _model = CombatEffect.Make(_fire || _cold ? CombatProp.Bolt : _chillTouch ? CombatProp.ChillTouch : CombatProp.Arrow,transform);
                 if (_fire)
                 {
                     _trail = new Transform[12];
