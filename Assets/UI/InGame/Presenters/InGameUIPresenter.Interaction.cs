@@ -1,6 +1,7 @@
 using GameCore.Interaction;
 using GameCore.Actors;
 using GameCore.Combat.Targeting;
+using GameCore.Combat.Feedback;
 using GameCore.PlayerData;
 using GameCore.Interaction.ScreenPick;
 using UnityEngine;
@@ -26,7 +27,7 @@ namespace GameCore.UI.InGame
             // In exploration the open sheet keeps the cursor unlocked. In an encounter
             // the tactical cursor stays available while we expose the ally and popup.
             if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
-            _view.ShowInteraction("Pick a wounded ally within 5 ft", _targeting.Cancel);
+            ShowCombatPick(CombatProp.CureWounds, "Cure Wounds", 5);
         }
 
         private void ShowCastResult(string message)

@@ -9,11 +9,15 @@ namespace GameCore.UI.InGame
         private readonly Button[] _buttons;
         private readonly ScrollView[] _pages;
         private readonly Action[] _handlers;
+        private readonly VisualElement _casts, _actionsHost, _spellsHost;
         public int ActiveIndex { get; private set; } = -1;
         public ScrollView ActivePage => PageAt(ActiveIndex);
 
         public CharacterSheetTabsView(VisualElement root, Action<int> select)
         {
+            _casts = root.Q("cast-controls");
+            _actionsHost = root.Q("action-casts");
+            _spellsHost = root.Q("spell-casts");
             _buttons = root.Query<Button>(className: "charsheet-tab").ToList().ToArray();
             _pages = new ScrollView[_buttons.Length];
             _handlers = new Action[_buttons.Length];
@@ -43,6 +47,9 @@ namespace GameCore.UI.InGame
         {
             if (index == ActiveIndex || PageAt(index) == null) return;
             ActiveIndex = index;
+            // Share live buttons including their slot, turn and ownership gates.
+            var host = ActivePage.name == "tab-actions-content" ? _actionsHost : _spellsHost;
+            if (_casts != null && host != null && _casts.parent != host) host.Add(_casts);
             for (int i = 0; i < _buttons.Length; i++)
             {
                 bool active = i == index;

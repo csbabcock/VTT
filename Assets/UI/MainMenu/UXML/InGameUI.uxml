@@ -320,6 +320,7 @@
                 <!-- TAB 2: Actions -->
                 <ui:ScrollView name="tab-actions-content" class="charsheet-tab-panel">
                     <ui:VisualElement name="action-guide" />
+                    <ui:VisualElement name="action-casts" />
                 </ui:ScrollView>
 
                 <!-- TAB 3: Spells -->
@@ -329,26 +330,28 @@
                         <ui:Button name="spell-edit" text="Manage" class="enc-button enc-primary" />
                     </ui:VisualElement>
                     <ui:Label name="slot-summary" class="feature-detail" />
+                    <ui:VisualElement name="spell-casts">
+                    <ui:VisualElement name="cast-controls">
                     <ui:VisualElement name="fire-bolt" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
                             <ui:Label text="Fire Bolt" />
                             <ui:Label name="fire-detail" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-fire" text="Target" />
+                        <ui:Button name="cast-fire" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="chill-touch" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
                             <ui:Label text="Chill Touch" />
                             <ui:Label name="chill-touch-detail" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-chill-touch" text="Target" />
+                        <ui:Button name="cast-chill-touch" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="ray-of-frost" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
                             <ui:Label text="Ray of Frost" />
                             <ui:Label name="ray-of-frost-detail" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-ray-of-frost" text="Target" />
+                        <ui:Button name="cast-ray-of-frost" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="cure-wounds" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
@@ -357,7 +360,7 @@
                             <ui:Label name="cure-status" class="feature-detail" />
                         </ui:VisualElement>
                         <ui:Button name="cast-cure" text="Self" />
-                        <ui:Button name="cast-ally" text="Ally" />
+                        <ui:Button name="cast-ally" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="healing-word" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
@@ -365,7 +368,7 @@
                             <ui:Label name="healing-word-detail" class="feature-detail" />
                             <ui:Label name="healing-word-status" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-healing-word" text="Target" />
+                        <ui:Button name="cast-healing-word" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="spare-the-dying" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
@@ -373,7 +376,7 @@
                             <ui:Label name="spare-the-dying-detail" class="feature-detail" />
                             <ui:Label name="spare-the-dying-status" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-spare-the-dying" text="Target" />
+                        <ui:Button name="cast-spare-the-dying" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="magic-missile" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
@@ -381,7 +384,7 @@
                             <ui:Label name="magic-missile-detail" class="feature-detail" />
                             <ui:Label name="magic-missile-status" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-magic-missile" text="Target" />
+                        <ui:Button name="cast-magic-missile" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="guiding-bolt" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
@@ -389,7 +392,7 @@
                             <ui:Label name="guiding-bolt-detail" class="feature-detail" />
                             <ui:Label name="guiding-bolt-status" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-guiding-bolt" text="Target" />
+                        <ui:Button name="cast-guiding-bolt" text="Cast" />
                     </ui:VisualElement>
                     <ui:VisualElement name="inflict-wounds" class="feature-pool" style="display: none;">
                         <ui:VisualElement class="feature-info">
@@ -397,9 +400,11 @@
                             <ui:Label name="inflict-wounds-detail" class="feature-detail" />
                             <ui:Label name="inflict-wounds-status" class="feature-detail" />
                         </ui:VisualElement>
-                        <ui:Button name="cast-inflict-wounds" text="Target" />
+                        <ui:Button name="cast-inflict-wounds" text="Cast" />
                     </ui:VisualElement>
                     <ui:Label name="spells" class="section-hint" text="Resolve other spells at the table." />
+                    </ui:VisualElement>
+                    </ui:VisualElement>
                     <ui:VisualElement name="spellbook" />
                 </ui:ScrollView>
 

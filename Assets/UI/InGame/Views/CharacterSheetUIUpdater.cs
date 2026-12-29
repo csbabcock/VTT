@@ -113,7 +113,9 @@ namespace GameCore.UI.InGame
                 {
                     string equipped = DnD5eWeaponCalculator.GetEquippedWeaponName(rulesetData as ICharacterSheet);
                     if (!string.IsNullOrWhiteSpace(equipped)) name = equipped;
-                    row.Q<Label>("range").text = name == "Shortbow" ? "80 ft" : "5 ft";
+                    var attack = GameCore.Combat.Definitions.EquippedWeaponAttackDefinition.ForSheet(rulesetData as ICharacterSheet);
+                    row.Q<Label>("range").text = attack is GameCore.Combat.Definitions.RangedAttack ranged
+                        ? $"{ranged.Feet} ft" : "5 ft";
                     row.Q<Label>("title").text = name;
                     row.tooltip = $"{name} details";
                 }

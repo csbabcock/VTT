@@ -173,7 +173,7 @@ namespace GameCore.UI.InGame
                     targetActor.Transform.position, result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount,
                     () => Time.timeAsDouble-start, attack == RangedAttack.FireBolt,
                     CombatGear.Focus(attackerActor.Sheet as PlayerData.DnD5eCharacterData),
-                    attack == RangedAttack.RayOfFrost);
+                    attack == RangedAttack.RayOfFrost, attack == RangedAttack.ChillTouch);
             }
             else AttackAnimationFeedback.PlayIfCompleted(attackerActor.Transform, result, targetActor.Transform,
                 lostHitPoints: target.CurrentHitPoints < previousHp);

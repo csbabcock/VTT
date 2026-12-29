@@ -34,6 +34,7 @@ namespace GameCore.Combat.Feedback
             private Quaternion _wrist;
             private bool _aligned;
             public Vector3 Shoulder => _upper.position;
+            public Vector3 Forearm => Hand.position - _lower.position;
             public Vector3 Grip => _knuckle ? Vector3.Lerp(Hand.position,_knuckle.position,.78f) : Hand.position;
 
             public Arm(Animator animator, bool right)
@@ -310,6 +311,15 @@ namespace GameCore.Combat.Feedback
         internal static float GuardWeight(Animator animator) =>
             animator.GetFloat("EncounterIdle") * Mathf.Clamp01(1f - animator.GetFloat("Speed"));
 
+        // Keep the blade axis (Y), aligning the guard and cutting edges (X) with the forearm.
+        public static Quaternion SwordGrip(Quaternion pose, Vector3 forearm)
+        {
+            var shaft = pose * Vector3.up;
+            var edge = Vector3.ProjectOnPlane(forearm, shaft);
+            if (edge.sqrMagnitude < .000001f) return pose;
+            return Quaternion.LookRotation(Vector3.Cross(edge, shaft), shaft);
+        }
+
         internal static void PoseSword(Arm arm, Transform sword, Quaternion facing, float guard, float t)
         {
             // Lead with the hilt. Let the edge trail the hand, then pass through
@@ -335,7 +345,7 @@ namespace GameCore.Combat.Feedback
             arc.y -= 16 * Mathf.SmoothStep(0, 1, (t - .35f) / .10f);
             var returnArc = Vector3.Lerp(arc, angles, recover);
             returnArc.y += 40 * Mathf.Sin(Mathf.PI * recover);
-            var rotation = facing * Quaternion.Euler(returnArc);
+            var rotation = SwordGrip(facing * Quaternion.Euler(returnArc), arm.Forearm);
             sword.SetPositionAndRotation(arm.Hold(rotation * Vector3.up), rotation);
         }
 

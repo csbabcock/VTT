@@ -1368,6 +1368,7 @@ namespace GameCore.UI.InGame
 
         private void OnTargetingCancelled()
         {
+            _surfaceSpell = CombatProp.None;
             _view.HideInteraction();
             _view.SetAttackPromptVisible(false);
         }
@@ -1412,9 +1413,8 @@ namespace GameCore.UI.InGame
             // Exploration needs the open sheet to keep the pointer unlocked.
             if (IsEncounterModeActive() && !IsLocalPlayerDungeonMaster)
                 Model.SetCharacterSheetOpen(false);
-            _view.ShowInteraction(rangedAttack == RangedAttack.ChillTouch ? "Pick a target within 120 ft for Chill Touch" :
-                rangedAttack == RangedAttack.RayOfFrost ? "Pick a target within 60 ft for Ray of Frost" :
-                fireBolt ? "Pick a target within 120 ft for Fire Bolt" : "Pick a target", _targeting.Cancel);
+            var attack = _combatController.ActiveAttack;
+            ShowCombatPick(CombatProp.None, attack?.DisplayName, (attack as RangedAttack)?.Feet ?? 5);
             _view.SetAttackPromptVisible(true);
         }
 
@@ -1459,6 +1459,7 @@ namespace GameCore.UI.InGame
                 caster.RequestHealingWord(target, ShowHealingWordResult);
             });
             if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
+            ShowCombatPick(CombatProp.HealingWord, "Healing Word", 60);
         }
 
         private void ShowHealingWordResult(string message)
@@ -1478,7 +1479,7 @@ namespace GameCore.UI.InGame
                 caster.RequestMagicMissile(target, ShowMagicMissileResult);
             });
             if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
-            _view.ShowInteraction("Pick a target within 120 ft", _targeting.Cancel);
+            ShowCombatPick(CombatProp.Missile, "Magic Missile", MagicMissileRules.RangeFeet);
         }
 
         private void ShowMagicMissileResult(string message)
@@ -1498,7 +1499,7 @@ namespace GameCore.UI.InGame
                 caster.RequestGuidingBolt(target, ShowGuidingBoltResult);
             });
             if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
-            _view.ShowInteraction("Pick a target within 120 ft", _targeting.Cancel);
+            ShowCombatPick(CombatProp.GuidingBolt, "Guiding Bolt", 120);
         }
 
         private void ShowGuidingBoltResult(string message)
@@ -1518,7 +1519,7 @@ namespace GameCore.UI.InGame
                 caster.RequestInflictWounds(target, ShowInflictWoundsResult);
             });
             if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
-            _view.ShowInteraction("Pick a target within 5 ft", _targeting.Cancel);
+            ShowCombatPick(CombatProp.NecroticWounds, "Inflict Wounds", InflictWoundsRules.RangeFeet);
         }
 
         private void ShowInflictWoundsResult(string message)
@@ -1538,7 +1539,7 @@ namespace GameCore.UI.InGame
                 caster.RequestSpareTheDying(target, ShowSpareTheDyingResult);
             });
             if (IsEncounterModeActive()) Model.SetCharacterSheetOpen(false);
-            _view.ShowInteraction("Pick a dying ally within 5 ft", _targeting.Cancel);
+            ShowCombatPick(CombatProp.SpareTheDying, "Spare the Dying", 5);
         }
 
         private void ShowSpareTheDyingResult(string message)
@@ -1712,8 +1713,12 @@ namespace GameCore.UI.InGame
             if (UIInputGateLocator.ShouldBlockInput())
                 return;
 
-            if (_targeting.Confirm(GetGameplayCamera(), mouse.position.ReadValue()))
+            var camera = GetGameplayCamera();
+            var point = mouse.position.ReadValue();
+            if (_targeting.Confirm(camera, point))
                 _view.SetAttackPromptVisible(false);
+            else if (_targeting.IsActive && (_surfaceSpell != CombatProp.None || _combatController?.ActiveAttack != null))
+                TrySurfacePick(camera, point);
         }
 
         private IEnumerator CoCompleteAttackWithApproach(IActor targetActor)

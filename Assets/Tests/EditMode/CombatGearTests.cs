@@ -1,4 +1,5 @@
 using GameCore.Combat.Feedback;
+using GameCore.Combat.Targeting;
 using GameCore.Combat.Definitions;
 using GameCore.Combat;
 using GameCore.PlayerData;
@@ -9,6 +10,40 @@ namespace GameCore.Tests.EditMode
 {
     public sealed class CombatGearTests
     {
+        [Test]
+        public void SurfaceRangeUsesGridScaleAndRejectsInvalidDistances()
+        {
+            Assert.True(SurfaceRoll.InRange(Vector3.zero, Vector3.forward * 1.524f, 5, 1.524f));
+            Assert.False(SurfaceRoll.InRange(Vector3.zero, Vector3.forward * 1.6f, 5, 1.524f));
+            Assert.True(SurfaceRoll.InRange(Vector3.zero, Vector3.forward * 24f, 120, 1f));
+            Assert.False(SurfaceRoll.InRange(Vector3.zero, Vector3.forward, 120, float.NaN));
+        }
+
+        [Test]
+        public void PreviewUsesDamageDiceAndDoesNotMutateSheet()
+        {
+            var sheet = new DnD5eCharacterData { level = 9, strength = 16, currentHitPoints = 12 };
+            var before = JsonUtility.ToJson(sheet);
+            Assert.AreEqual("15 force", SurfaceRoll.Resolve(sheet, null, CombatProp.Missile, sides => sides));
+            Assert.AreEqual("30 necrotic", SurfaceRoll.Resolve(sheet, null, CombatProp.NecroticWounds, sides => sides));
+            Assert.AreEqual("24 radiant", SurfaceRoll.Resolve(sheet, null, CombatProp.GuidingBolt, sides => sides));
+            StringAssert.StartsWith("11 ", SurfaceRoll.Resolve(sheet, LongswordAttackDefinition.Instance,
+                CombatProp.None, sides => sides));
+            Assert.AreEqual(before, JsonUtility.ToJson(sheet));
+        }
+
+        [Test]
+        public void SwordGuardFollowsForearmWithoutChangingSwingAxis()
+        {
+            var pose = Quaternion.Euler(39, 5, -13);
+            var arm = new Vector3(.16f, -.12f, .31f);
+            var grip = CombatGesture.SwordGrip(pose, arm);
+            var shaft = pose * Vector3.up;
+            Assert.Less(Vector3.Angle(shaft, grip * Vector3.up), .05f);
+            Assert.Less(Vector3.Angle(Vector3.ProjectOnPlane(arm, shaft), grip * Vector3.right), .05f);
+            Assert.AreEqual(pose, CombatGesture.SwordGrip(pose, shaft));
+        }
+
         [TestCase(" shortbow ", CombatProp.Bow)]
         [TestCase("Longbow", CombatProp.Bow)]
         [TestCase("Battleaxe", CombatProp.Axe)]

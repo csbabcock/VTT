@@ -76,6 +76,7 @@ namespace GameCore.Combat.Feedback
                 var arm = bow ? _left : _right;
                 CarryPose(arm, _kind, facing, _animator, out var goal, out var rotation, out float weight);
                 arm.Reach(goal, weight);
+                if (_kind == CombatProp.Sword) rotation = CombatGesture.SwordGrip(rotation, arm.Forearm);
                 if (_kind == CombatProp.Axe) rotation *= Quaternion.Euler(0,-90,0);
                 _weapon.SetPositionAndRotation(arm.Hold(rotation * Vector3.up), rotation);
                 if (bow)

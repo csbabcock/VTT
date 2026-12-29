@@ -5,6 +5,20 @@ See [Party runtime plan](PARTY_RUNTIME_PLAN.md). The next check is a connected
 join, edit, save and reconnect with Joan and Rowan before expanding the UI.
 The Windows rehearsal remains open.
 
+## Sword grip and casting checkpoint
+
+The sword crossguard and edge axis now follow the forearm projected across
+the grip during carry, guard and swings. Actions and Spells share nine Cast
+buttons. Equipped weapon Target uses the same picker. Character selections
+retain their existing authority checks. In-range clicks on solid scenery
+play a local preview with a roll and effect. No slots, actions or HP change
+for previews. There is no replicated damage to props or area damage yet.
+
+Unity EditMode passed 701/701 including grip geometry, both tab layouts,
+range and preview math. Next, visually inspect the sword on an animated rig
+and check both tabs, targeting and cancellation on host and client. Verify
+actor damage and slot use once per cast before adding networked scenery.
+
 ## Party template and catalog checkpoint
 
 The local picker returned exactly five level-nine party files after retiring

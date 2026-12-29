@@ -42,6 +42,9 @@ namespace GameCore.Combat.Feedback
                 didHit ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.9f, 0.55f));
         }
 
+        public static CombatTextPopup ShowPreview(Vector3 point, string result) =>
+            Create(point + Vector3.up * .45f, "Scenery roll", $"Preview · {result}", new Color(1, .85f, .52f));
+
         public static CombatTextPopup ShowHealingAbove(Transform target, int restored)
         {
             if (target == null || restored <= 0) return null;

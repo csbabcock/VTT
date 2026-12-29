@@ -17,6 +17,7 @@ namespace GameCore.Combat.Feedback
         private bool _hit, _fire, _cold, _chillTouch;
         private Transform[] _trail;
         private int _damage;
+        private string _preview;
         private System.Func<double> _elapsed;
 
         public static float Duration(Vector3 start, Vector3 end) =>
@@ -35,7 +36,7 @@ namespace GameCore.Combat.Feedback
 
         public static void Play(Transform shooter, Transform victim, Vector3 from, Vector3 to,
             bool hit, int damage, System.Func<double> elapsed, bool fire = false,
-            CombatProp focus = CombatProp.None, bool cold = false, bool chillTouch = false)
+            CombatProp focus = CombatProp.None, bool cold = false, bool chillTouch = false, string preview = null)
         {
             if (!victim || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             var flight = new GameObject("Projectile flight").AddComponent<ProjectileFlight>();
@@ -54,6 +55,7 @@ namespace GameCore.Combat.Feedback
             flight._cold = cold;
             flight._chillTouch = chillTouch;
             flight._damage = damage;
+            flight._preview = preview;
             flight._duration = TravelTime(from,to);
             flight._elapsed = elapsed;
             if (shooter && elapsed() < Release)
@@ -104,9 +106,14 @@ namespace GameCore.Combat.Feedback
                 if (_target)
                 {
                     if (_hit) CombatEffect.Burst(_target,false,fire:_fire,chillTouch:_chillTouch,rayOfFrost:_cold);
-                    HitAnimationFeedback.PlayIfHit(_target, _hit, _origin);
-                    CombatTextPopup.ShowAbove(_target,_hit,_damage);
+                    if (_preview != null) CombatTextPopup.ShowPreview(_destination, _preview);
+                    else
+                    {
+                        HitAnimationFeedback.PlayIfHit(_target, _hit, _origin);
+                        CombatTextPopup.ShowAbove(_target,_hit,_damage);
+                    }
                 }
+                if (_preview != null) { Destroy(gameObject); return; }
                 if (_fire && _hit && _target) FindGround(_target.position);
                 if (_fire && _hasGround)
                     ProjectileResidue.Scorch(_ground, _normal, _hit ? .63f : .39f);

@@ -8,6 +8,22 @@ namespace GameCore.Tests.EditMode
 {
     public class CharacterSheetTabsViewTests
     {
+        [Test]
+        public void ActionsAndSpellsShareTheSameCastControlsAndAvailability()
+        {
+            var root = BuildSheet();
+            using var tabs = new CharacterSheetTabsView(root, _ => { });
+            var fire = root.Q<Button>("cast-fire");
+            fire.SetEnabled(false);
+            foreach (int index in new[] { 2, 3, 2 })
+            {
+                tabs.Show(index);
+                Assert.AreSame(fire, tabs.ActivePage.Q<Button>("cast-fire"));
+                Assert.IsFalse(fire.enabledSelf);
+                Assert.AreEqual(9, tabs.ActivePage.Query<Button>().ToList().FindAll(b => b.text == "Cast").Count);
+            }
+        }
+
         private static VisualElement BuildSheet()
         {
             var asset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>("Assets/UI/MainMenu/UXML/InGameUI.uxml");
