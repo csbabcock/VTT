@@ -33,6 +33,14 @@ namespace GameCore.Combat.Services
                 return true;
             }
 
+            if (weaponName == Definitions.RangedAttack.GuidingBolt.DisplayName)
+            {
+                if (!Definitions.RangedAttack.CanUseGuidingBolt(sheet)) return false;
+                stats = new AttackStats(GuidingBoltRules.SpellAttackBonus(sheet as DnD5eCharacterData), 0,
+                    GuidingBoltRules.DamageDice, GuidingBoltRules.DamageDie, 0, "Radiant");
+                return true;
+            }
+
             var properties = _calculator.GetWeaponProperties(weaponName);
             if (!properties.HasValue)
                 return false;

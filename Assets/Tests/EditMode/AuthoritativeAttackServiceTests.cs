@@ -72,6 +72,21 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(CombatFailureReason.ActionAlreadyUsed,Execute(4).FailureReason);
         }
 
+        [Test]
+        public void GuidingBoltUsesAuthoredSpellAttackAndRadiantDice()
+        {
+            var sheet = (DnD5eCharacterData)_attacker.Sheet;
+            sheet.level = 9;
+            sheet.wisdom = 16;
+            sheet.cureWoundsAbility = "WIS";
+            sheet.firstLevelSpellSlots = 4;
+            sheet.authoredSpellIds.Add("spell.guiding-bolt");
+            var shot = Execute(attack: "guiding_bolt");
+            Assert.True(shot.Succeeded, shot.FailureReason.ToString());
+            Assert.AreEqual(16, shot.AttackOutcome.DamageAmount);
+            Assert.AreEqual(5, _random.Calls);
+        }
+
         private void AssertRejected(CombatActionResult result, CombatFailureReason reason, int hp = 20, int rolls = 0)
         {
             Assert.IsFalse(result.Succeeded);

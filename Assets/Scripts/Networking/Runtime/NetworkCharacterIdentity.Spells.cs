@@ -51,6 +51,18 @@ namespace GameCore.Networking
             CastMagicMissileRpc(recipient.NetworkObjectId);
         }
 
+        public void RequestGuidingBolt(IActor target, Action<string> completed)
+        {
+            var recipient = target?.Transform?.GetComponent<NetworkCharacterIdentity>();
+            if (!CanRequestCast || recipient == null || recipient == this || !recipient.IsSpawned || _castResult != null)
+            {
+                completed?.Invoke("No available target or cast already pending.");
+                return;
+            }
+            _castResult = completed;
+            CastGuidingBoltRpc(recipient.NetworkObjectId);
+        }
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void CastCureWoundsRpc(ulong targetId)
         {
@@ -67,6 +79,12 @@ namespace GameCore.Networking
         private void CastMagicMissileRpc(ulong targetId)
         {
             if (IsServer) CastResultRpc(ResolveMagicMissile(targetId));
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void CastGuidingBoltRpc(ulong targetId)
+        {
+            if (IsServer) CastResultRpc(ResolveGuidingBolt(targetId));
         }
 
         private string ResolveCureWounds(ulong targetId)
@@ -152,6 +170,36 @@ namespace GameCore.Networking
             return $"{target.ReplicatedDisplayName} took {damage} force damage.";
         }
 
+        private string ResolveGuidingBolt(ulong targetId)
+        {
+            var session = EncounterSessionLocator.Authority;
+            if (session == null || !NetworkObject.IsPlayerObject || _playerActor == null ||
+                !NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var obj) ||
+                !obj.TryGetComponent<NetworkCharacterIdentity>(out var target) || target == this ||
+                target.GetSheetData() == null) return "Choose a creature target.";
+
+            float feet = EncounterSessionLocator.Manager?.GridCellSize ?? 1.524f;
+            if (!GuidingBoltInRange(target.transform, feet)) return "Choose a target within 120 ft.";
+
+            bool active = session.IsEncounterActive;
+            bool onTurn = EncounterTurnPolicy.CanAct(active, session.CurrentTurnActorId, _playerActor.ActorId);
+            var caster = CombatState;
+            var recipient = target.CombatState;
+            string error = GuidingBoltRules.Resolve(GetSheetData(), ref caster, ref recipient,
+                target.MaxHitPoints, target.GetSheetData().armorClass, onTurn, !active || IsActionAvailable,
+                new Combat.UnityRandomSource().RollDie, out int natural, out int total, out bool hit,
+                out int damage, target.GetSheetData());
+            if (error != null) return error;
+            if (active && !TrySpendActionServer()) return "Action already used";
+            ApplyCombatStateAuthoritative(caster);
+            target.ApplyCombatStateAuthoritative(recipient);
+            target.PresentGuidingBoltRpc(hit, damage, NetworkObjectId, CombatGear.Focus(GetSheetData()),
+                CombatGear.Wears(GetSheetData(), CombatProp.Shield));
+            return hit
+                ? $"{target.ReplicatedDisplayName} took {damage} radiant damage (attack {total} vs AC {target.GetSheetData().armorClass})."
+                : $"Guiding Bolt missed {target.ReplicatedDisplayName} (attack {total} vs AC {target.GetSheetData().armorClass}).";
+        }
+
         private bool HealingWordInRange(UnityEngine.Transform target, float cellSize)
         {
             if (target == null || cellSize <= 0) return false;
@@ -159,6 +207,12 @@ namespace GameCore.Networking
         }
 
         private bool MagicMissileInRange(UnityEngine.Transform target, float cellSize)
+        {
+            if (target == null || cellSize <= 0) return false;
+            return UnityEngine.Vector3.Distance(transform.position, target.position) <= 24f * cellSize + .001f;
+        }
+
+        private bool GuidingBoltInRange(UnityEngine.Transform target, float cellSize)
         {
             if (target == null || cellSize <= 0) return false;
             return UnityEngine.Vector3.Distance(transform.position, target.position) <= 24f * cellSize + .001f;
@@ -180,6 +234,15 @@ namespace GameCore.Networking
                 CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
             CombatEffect.Burst(transform, false);
             CombatTextPopup.ShowAbove(transform, true, damage);
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void PresentGuidingBoltRpc(bool hit, int damage, ulong casterId, CombatProp focus, bool shield)
+        {
+            if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(casterId, out var caster))
+                CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
+            if (hit) CombatEffect.Burst(transform, false);
+            CombatTextPopup.ShowAbove(transform, hit, damage);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]

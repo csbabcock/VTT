@@ -275,6 +275,60 @@ namespace GameCore.Tests.EditMode
         }
 
         [Test]
+        public void GuidingBoltUsesSpellAttackAndRadiantDamageDice()
+        {
+            var sheet = Sheet("Cleric", 9);
+            sheet.authoredSpellIds.Add("spell.guiding-bolt");
+            sheet.firstLevelSpellSlots = 4;
+            sheet.cureWoundsAbility = "WIS";
+            sheet.wisdom = 18;
+            var caster = CharacterCombatState.FromSheet(sheet);
+            var target = caster;
+            target.CurrentHitPoints = 40;
+            target.TemporaryHitPoints = 0;
+            int rolls = 0;
+
+            string result = GuidingBoltRules.Resolve(sheet, ref caster, ref target, 50, 18, true, true, sides =>
+            {
+                rolls++;
+                return sides == 20 ? 12 : 4;
+            }, out int natural, out int total, out bool hit, out int damage);
+
+            Assert.IsNull(result);
+            Assert.AreEqual(12, natural);
+            Assert.AreEqual(20, total);
+            Assert.IsTrue(hit);
+            Assert.AreEqual(16, damage);
+            Assert.AreEqual(24, target.CurrentHitPoints);
+            Assert.AreEqual(1, caster.Features.FirstLevelSlotsSpent);
+            Assert.AreEqual(5, rolls);
+        }
+
+        [Test]
+        public void GuidingBoltMissStillConsumesTheActionAndSpellSlot()
+        {
+            var sheet = Sheet("Cleric", 9);
+            sheet.authoredSpellIds.Add("spell.guiding-bolt");
+            sheet.firstLevelSpellSlots = 1;
+            sheet.cureWoundsAbility = "WIS";
+            var caster = CharacterCombatState.FromSheet(sheet);
+            var target = caster;
+            target.CurrentHitPoints = 40;
+            target.TemporaryHitPoints = 0;
+
+            string result = GuidingBoltRules.Resolve(sheet, ref caster, ref target, 50, 30, true, true, _ => 1,
+                out int natural, out int total, out bool hit, out int damage);
+
+            Assert.IsNull(result);
+            Assert.AreEqual(1, natural);
+            Assert.AreEqual(5, total);
+            Assert.IsFalse(hit);
+            Assert.Zero(damage);
+            Assert.AreEqual(40, target.CurrentHitPoints);
+            Assert.AreEqual(1, caster.Features.FirstLevelSlotsSpent);
+        }
+
+        [Test]
         public void LayOnHandsRejectsInvalidRequestsAndAllowsDmCorrection()
         {
             var sheet = Sheet();

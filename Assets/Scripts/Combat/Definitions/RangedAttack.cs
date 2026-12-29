@@ -8,6 +8,7 @@ namespace GameCore.Combat.Definitions
         public static readonly RangedAttack Shortbow = new("shortbow", "Shortbow", 80);
         public static readonly RangedAttack Longbow = new("longbow", "Longbow", 150);
         public static readonly RangedAttack FireBolt = new("fire_bolt", "Fire Bolt", 120);
+        public static readonly RangedAttack GuidingBolt = new("guiding_bolt", "Guiding Bolt", 120);
 
         // Authored party sheets opt in by stable action ID. Legacy single-class Wizard data keeps its prior behavior.
         public static bool CanUseFireBolt(ICharacterSheet sheet) =>
@@ -16,6 +17,10 @@ namespace GameCore.Combat.Definitions
              (!data.HasAuthoredContent && string.Equals(data.characterClass?.Trim(), "Wizard", System.StringComparison.OrdinalIgnoreCase)));
 
         public static int FireDice(int level) => level >= 17 ? 4 : level >= 11 ? 3 : level >= 5 ? 2 : 1;
+
+        public static bool CanUseGuidingBolt(ICharacterSheet sheet) =>
+            sheet is DnD5eCharacterData data && data.level is >= 1 and <= 20 &&
+            data.authoredSpellIds?.Contains("spell.guiding-bolt") == true;
 
         public string AttackId { get; }
         public string DisplayName { get; }
@@ -39,6 +44,7 @@ namespace GameCore.Combat.Definitions
 
         public static RangedAttack Find(string id) => id == Shortbow.AttackId ? Shortbow :
             id == Longbow.AttackId ? Longbow :
-            id == FireBolt.AttackId ? FireBolt : null;
+            id == FireBolt.AttackId ? FireBolt :
+            id == GuidingBolt.AttackId ? GuidingBolt : null;
     }
 }

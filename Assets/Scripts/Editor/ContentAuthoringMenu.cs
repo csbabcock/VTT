@@ -78,6 +78,12 @@ namespace GameCore.Editor
                         spell.rangeFeet = 120; spell.requiresAttackRoll = false;
                         spell.damageDice = 3; spell.damageDie = 4; spell.damageType = "Force";
                     }
+                    else if (row.Disposition == "Automated" && string.Equals(name, "Guiding Bolt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        spell.runtimeActionId = "spell.guiding-bolt"; spell.targeting = ContentTargetingMode.Enemy;
+                        spell.rangeFeet = 120; spell.requiresAttackRoll = true;
+                        spell.damageDice = 4; spell.damageDie = 6; spell.damageType = "Radiant";
+                    }
                     catalog.spells.Add(spell);
                 }
                 else if (row.Kind == ContentRowKind.Weapon)

@@ -361,6 +361,14 @@
                         </ui:VisualElement>
                         <ui:Button name="cast-magic-missile" text="Target" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="guiding-bolt" class="feature-pool" style="display: none;">
+                        <ui:VisualElement class="feature-info">
+                            <ui:Label text="Guiding Bolt" />
+                            <ui:Label name="guiding-bolt-detail" class="feature-detail" />
+                            <ui:Label name="guiding-bolt-status" class="feature-detail" />
+                        </ui:VisualElement>
+                        <ui:Button name="cast-guiding-bolt" text="Target" />
+                    </ui:VisualElement>
                     <ui:Label name="spells" class="section-hint" text="Resolve other spells at the table." />
                     <ui:VisualElement name="spellbook" />
                 </ui:ScrollView>
