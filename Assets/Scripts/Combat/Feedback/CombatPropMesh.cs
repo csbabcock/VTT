@@ -269,6 +269,21 @@ namespace GameCore.Combat.Feedback
                         Rod(flame*.07f,flame*.24f - Y*.14f,.014f,0,flameColor,5);
                     }
                     break;
+                case CombatProp.CureWounds:
+                    var cureColor = new Color(.1f,1f,.58f,1);
+                    var cureGold = new Color(.9f,1f,.48f,1);
+                    Rod(-Y*.28f,Y*.28f,.055f,.085f,cureColor,7);
+                    Rod(-Z*.2f,Z*.2f,.055f,.055f,cureGold,7);
+                    Rod(-Y*.05f,Y*.45f,.018f,0,cureGold,5);
+                    break;
+                case CombatProp.HealingWord:
+                    var wordColor = new Color(1f,.58f,.88f,1);
+                    var wordGlow = new Color(1f,.92f,.58f,1);
+                    Rod(-Y*.24f,Y*.18f,.045f,.075f,wordColor,7);
+                    Rod(Y*.18f,Y*.43f,.075f,0,wordGlow,7);
+                    Rod(new(-.16f,.08f,0),new(.16f,.08f,0),.018f,.01f,wordGlow,5);
+                    Rod(new(-.1f,.02f,0),new(.1f,-.08f,0),.012f,0,wordColor,5);
+                    break;
                 case CombatProp.Spark:
                     Rod(-Y,Y,0,.36f,Light,5);
                     Rod(Y,Y*1.5f,.36f,0,Light,5);

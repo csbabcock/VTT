@@ -3,6 +3,19 @@
 Read AGENTS.md and verify Git before editing. Preserve unrelated local settings and package edits.
 Keep party content variants paused unless directed otherwise.
 
+## S-01m authored healing presentation slice, 2026-12-29
+
+Joan's authored Cure Wounds and Healing Word rows now use distinct healing
+presentation assets: a restorative cross for Cure Wounds and a rose-gold word
+sigil for Healing Word. The existing host-authoritative touch/bonus-action
+rules, first-level healing dice and slot pools remain unchanged; upcasting and
+additional healing riders remain unsupported.
+
+Validation: the new props are covered by the existing renderable-geometry test;
+full EditMode passed 691/691. The connected Editor is ready with Play Mode
+stopped and current console errors/warnings at zero; real-target and
+multiplayer spell verification remain open.
+
 ## S-01l authored Fire Bolt presentation slice, 2026-12-29
 
 Joan's authoritative `J-A006` / `J-S005` Fire Bolt rows now use a named fiery

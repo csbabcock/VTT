@@ -146,7 +146,7 @@ namespace GameCore.Networking
             target.ApplyCombatStateAuthoritative(recipient);
             int restored = recipient.CurrentHitPoints - before;
             if (restored > 0) target.PresentHealingRpc(restored, NetworkObjectId, CombatGear.Focus(GetSheetData()),
-                CombatGear.Wears(GetSheetData(), CombatProp.Shield));
+                CombatGear.Wears(GetSheetData(), CombatProp.Shield), cureWounds: true, healingWord: false);
             return $"{target.ReplicatedDisplayName} recovered {restored} HP.";
         }
 
@@ -175,7 +175,7 @@ namespace GameCore.Networking
             target.ApplyCombatStateAuthoritative(recipient);
             int restored = recipient.CurrentHitPoints - before;
             if (restored > 0) target.PresentHealingRpc(restored, NetworkObjectId, CombatGear.Focus(GetSheetData()),
-                CombatGear.Wears(GetSheetData(), CombatProp.Shield));
+                CombatGear.Wears(GetSheetData(), CombatProp.Shield), cureWounds: false, healingWord: true);
             return $"{target.ReplicatedDisplayName} recovered {restored} HP.";
         }
 
@@ -315,11 +315,12 @@ namespace GameCore.Networking
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
-        private void PresentHealingRpc(int restored, ulong casterId, CombatProp focus, bool shield)
+        private void PresentHealingRpc(int restored, ulong casterId, CombatProp focus, bool shield,
+            bool cureWounds, bool healingWord)
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(casterId, out var caster))
                 CombatGesture.Play(caster.transform, focus, shield, transform, casting: true);
-            CombatEffect.Burst(transform, true);
+            CombatEffect.Burst(transform, true, cureWounds: cureWounds, healingWord: healingWord);
             CombatTextPopup.ShowHealingAbove(transform, restored);
         }
 
