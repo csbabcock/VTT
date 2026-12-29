@@ -50,7 +50,7 @@ namespace GameCore.Combat.Feedback
 
             // Sample the moving edge at fixed time offsets, independent of render rate.
             var edge = prop.TransformPoint(_kind == CombatProp.Axe
-                ? new Vector3(.23f,.57f,0) : Vector3.up*.96f);
+                ? CombatPropMesh.AxeEdge : CombatPropMesh.SwordTip);
             int slot = _count++ % _history.Length;
             _times[slot] = time;
             _history[slot] = edge;

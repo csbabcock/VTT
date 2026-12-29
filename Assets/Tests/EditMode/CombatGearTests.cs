@@ -211,6 +211,31 @@ namespace GameCore.Tests.EditMode
             Assert.Zero(ProjectileResidue.Fade(12));
         }
 
+        [TestCase(CombatProp.Sword, .98f)]
+        [TestCase(CombatProp.Axe, .72f)]
+        [TestCase(CombatProp.Hammer, .67f)]
+        [TestCase(CombatProp.Trident, 1.73f)]
+        [TestCase(CombatProp.Wand, .375f)]
+        [TestCase(CombatProp.Staff, 1.66f)]
+        [TestCase(CombatProp.Shield, .57f)]
+        [TestCase(CombatProp.Bow, 1.35f)]
+        [TestCase(CombatProp.Arrow, .79f)]
+        public void EquipmentFitsPlayerScaleAndTriangleBudget(CombatProp prop, float height)
+        {
+            var mesh = CombatPropMesh.Build(prop);
+            try
+            {
+                Assert.AreEqual(height, mesh.bounds.size.y, .02f);
+                Assert.LessOrEqual(mesh.triangles.Length / 3, 240);
+                Assert.IsTrue(mesh.bounds.Contains(Vector3.zero));
+                if (prop == CombatProp.Sword)
+                    Assert.Less(mesh.bounds.size.z, .06f);
+                if (prop == CombatProp.Arrow)
+                    Assert.AreEqual(-.61f, mesh.bounds.min.y, .001f);
+            }
+            finally { Object.DestroyImmediate(mesh); }
+        }
+
         [Test]
         public void Props_HaveRenderableGeometryAndShader()
         {

@@ -202,8 +202,8 @@ namespace GameCore.Combat.Feedback
                     facing, weight);
                 _right.Reach(origin + forward * (.34f - .24f * draw - .09f * release)
                     + right * (.16f + .16f * release) + Vector3.up * .015f, weight);
-                var centre = _prop.position - _prop.forward * (.24f * size);
-                var half = _prop.up * (.67f * size);
+                var centre = _prop.position - _prop.forward * (CombatPropMesh.BowDepth * size);
+                var half = _prop.up * (CombatPropMesh.BowHalfHeight * size);
                 var pulled = Vector3.Lerp(_right.Grip, centre, Mathf.SmoothStep(0, 1, (t - .58f) * 18));
                 var nock = Vector3.Lerp(centre, pulled, weight);
                 SetString(_upperString, centre + half, nock, size);
@@ -211,7 +211,7 @@ namespace GameCore.Combat.Feedback
                 if (!_released)
                 {
                     _direction = (_prop.position+Vector3.up*.05f-_right.Grip).normalized;
-                    _launch = _right.Grip+_direction*.61f;
+                    _launch = _right.Grip+_direction*CombatPropMesh.NockOffset;
                     _released = _time >= ProjectileFlight.Release;
                 }
                 if (_clock != null && _released) _arrow.gameObject.SetActive(false);
@@ -243,7 +243,7 @@ namespace GameCore.Combat.Feedback
             if (_kind == CombatProp.Axe && _prop) _prop.Rotate(0,-90,0);
             if (_prop) _prop.localScale = Vector3.one*size;
             var tip = _casting && _prop
-                ? _prop.TransformPoint(Vector3.up * (_kind == CombatProp.Staff ? .98f : .42f))
+                ? _prop.TransformPoint(Vector3.up * (_kind == CombatProp.Staff ? CombatPropMesh.StaffTip : CombatPropMesh.WandTip))
                 : _right.Grip + facing * Vector3.forward * .1f;
             if (_casting && !_released && _time >= ProjectileFlight.Release)
             {

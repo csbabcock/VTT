@@ -81,8 +81,8 @@ namespace GameCore.Combat.Feedback
                 _weapon.SetPositionAndRotation(arm.Hold(rotation * Vector3.up), rotation);
                 if (bow)
                 {
-                    var centre = _weapon.position - rotation * Vector3.forward * .24f;
-                    var half = rotation * Vector3.up * .67f;
+                    var centre = _weapon.position - rotation * Vector3.forward * CombatPropMesh.BowDepth;
+                    var half = rotation * Vector3.up * CombatPropMesh.BowHalfHeight;
                     CombatGesture.SetString(_string, centre + half, centre - half, 1);
                 }
             }

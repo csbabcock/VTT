@@ -5,6 +5,16 @@ See [Party runtime plan](PARTY_RUNTIME_PLAN.md). The next check is a connected
 join, edit, save and reconnect with Joan and Rowan before expanding the UI.
 The Windows rehearsal remains open.
 
+## Low-poly equipment checkpoint
+
+CombatPropMesh now sizes the eight equipment families and arrow against the
+1.76 m Armature mesh. CombatGesture, EquipmentPresentation and GestureEffects
+share the mesh attachment dimensions. Grip axes and gameplay rules are unchanged.
+A separate geometry calculation found 44–232 triangles per item and no
+zero-area faces. Unity was unavailable here. Run CombatGearTests in EditMode,
+then inspect carry, swings, bow draw and casting on the animated player,
+including the shield strap and long shafts during locomotion.
+
 ## Sword grip and casting checkpoint
 
 The sword crossguard and edge axis now follow the forearm projected across

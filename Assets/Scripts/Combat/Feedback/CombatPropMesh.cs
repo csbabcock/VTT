@@ -9,9 +9,9 @@ namespace GameCore.Combat.Feedback
         private readonly List<Vector3> _vertices = new();
         private readonly List<Color> _colors = new();
         private readonly List<int> _indices = new();
-        private static readonly Color Gold = new(.91f,.49f,.095f,0);
-        private static readonly Color Steel = new(.52f,.73f,.88f,0);
-        private static readonly Color Dark = new(.024f,.046f,.09f,0);
+        private static readonly Color Iron = new(.16f,.18f,.20f,0);
+        private static readonly Color Steel = new(.55f,.59f,.62f,0);
+        private static readonly Color Dark = new(.078f,.046f,.028f,0);
         private static readonly Color Wood = new(.23f,.079f,.029f,0);
         private static readonly Color Jade = new(.045f,.93f,.58f,1);
         private static readonly Color Light = new(1,.71f,.21f,1);
@@ -38,11 +38,11 @@ namespace GameCore.Combat.Feedback
             for (int k = 0; k < 3; ++k) { _indices.Add(i+k); _colors.Add(color); }
         }
 
-        private void Rod(Vector3 a, Vector3 b, float r, float end, Color color, int sides = 8)
+        private void Rod(Vector3 a, Vector3 b, float r, float end, Color color, int sides = 8, float depth = 1f)
         {
             var axis = (b-a).normalized;
             var u = Vector3.Cross(axis, Mathf.Abs(axis.z) > .9f ? Y : Z).normalized;
-            var v = Vector3.Cross(axis,u);
+            var v = Vector3.Cross(axis,u) * depth;
             Vector3 At(int i)
             {
                 float angle = 2*Mathf.PI*i/sides;
@@ -65,132 +65,88 @@ namespace GameCore.Combat.Feedback
             }
         }
 
-        private void Shaft(float a, float b, float r, Color color) => Rod(Y*a,Y*b,r,r,color);
-
-        private void Grip()
-        {
-            Shaft(-.14f,.12f,.022f,Dark);
-            for (int i=-5;i<=4;i++) Shaft(.023f*i,.023f*i+.005f,.024f,Wood);
-            Shaft(-.15f,-.12f,.033f,Gold);
-            Shaft(.105f,.13f,.033f,Gold);
-        }
+        // Metres on the 1.76 m player. Animation samples these same local points.
+        internal static readonly Vector3 SwordTip = Y * .86f;
+        internal static readonly Vector3 AxeEdge = new(.155f, .46f, 0);
+        internal const float StaffTip = .88f;
+        internal const float WandTip = .30f;
+        internal const float BowHalfHeight = .67f;
+        internal const float BowDepth = .24f;
+        internal const float NockOffset = .61f;
 
         private void Shape(CombatProp prop)
         {
             switch (prop)
             {
                 case CombatProp.Sword:
-                    Grip();
-                    Rod(-Y*.15f,-Y*.21f,.042f,0,Gold,6);
-                    foreach (int sign in new[]{-1,1})
-                    {
-                        Vector3 tip = new(sign*.17f,.18f,0);
-                        Rod(Y*.14f,tip,.035f,.014f,Gold);
-                        Rod(tip,tip+Y*.04f,.02f,0,Gold);
-                    }
-                    Rod(Y*.15f,Y*.86f,.056f,.034f,Steel,4);
-                    foreach (int side in new[]{-1,1})
-                        Rod(Y*.23f+Z*(side*.054f),Y*.81f+Z*(side*.036f),.008f,.002f,Dark,4);
-                    Rod(Y*.86f,Y*1.04f,.034f,0,Steel,4);
-                    Rod(-Z*.058f+Y*.16f,Z*.058f+Y*.16f,.032f,.032f,Jade,6);
+                    Rod(-Y*.095f, Y*.08f, .017f, .017f, Dark, 6);
+                    Rod(-Y*.12f, -Y*.093f, .023f, .028f, Steel, 6);
+                    Rod(new(-.105f,.08f,0), new(.105f,.08f,0), .018f, .018f, Iron, 4);
+                    // Diamond section with the cutting edges along local X.
+                    Rod(Y*.09f, Y*.76f, .029f, .019f, Steel, 4, .25f);
+                    Rod(Y*.76f, SwordTip, .019f, 0, Steel, 4, .25f);
                     break;
                 case CombatProp.Axe:
-                    Shaft(-.24f,.69f,.027f,Wood);
-                    Grip();
-                    Shaft(.45f,.69f,.04f,Gold);
-                    foreach (int s in new[]{-1,1})
-                    {
-                        Vector3 core = new(0,.575f,.052f*s);
-                        for (int i=0;i<8;i++)
-                        {
-                            Vector3 Edge(int j) => new(.244f-.073f*Mathf.Pow((j-4)/4f,2),.37f+.048f*j,0);
-                            var a=Edge(i); var b=Edge(i+1);
-                            var c=Vector3.Lerp(a,core,.2f); var d=Vector3.Lerp(b,core,.2f);
-                            Face(core,c,d,Dark);
-                            Face(a,b,c,Steel); Face(b,d,c,Steel);
-                        }
-                    }
-                    Rod(Y*.57f,new(-.15f,.6f,0),.079f,0,Steel,4);
+                    Rod(-Y*.17f, Y*.50f, .018f, .016f, Wood, 6);
+                    Rod(new(-.045f,.46f,0), new(.035f,.46f,0), .04f, .04f, Iron, 6, .65f);
+                    Rod(new(.02f,.46f,0), new(.135f,.46f,0), .035f, .087f, Iron, 6, .16f);
+                    Rod(new(.135f,.46f,0), AxeEdge, .087f, .089f, Steel, 6, .10f);
                     break;
                 case CombatProp.Hammer:
-                    Shaft(-.24f,.69f,.027f,Wood);
-                    Grip();
-                    Rod(new(-.16f,.7f,0),new(.16f,.7f,0),.092f,.072f,Steel,8);
-                    Rod(new(-.16f,.7f,0),new(-.1f,.7f,0),.108f,.09f,Dark,8);
+                    Rod(-Y*.16f, Y*.46f, .018f, .016f, Wood, 6);
+                    Rod(new(-.10f,.445f,0), new(.09f,.445f,0), .055f, .055f, Iron, 4);
+                    Rod(new(.085f,.445f,0), new(.115f,.445f,0), .055f, .062f, Steel, 4);
                     break;
                 case CombatProp.Trident:
-                    Shaft(-.24f,.93f,.022f,Wood);
-                    Grip();
-                    Rod(Y*.89f,Y*1.12f,.027f,.02f,Steel,6);
+                    Rod(-Y*.60f, Y*.88f, .017f, .015f, Wood, 6);
+                    Rod(new(-.082f,.88f,0), new(.082f,.88f,0), .016f, .016f, Iron, 4);
                     for (int s = -1; s <= 1; s++)
                     {
-                        var basePoint = new Vector3(s * .055f, 1.03f, 0);
-                        var tip = new Vector3(s * .055f, 1.36f - Mathf.Abs(s) * .08f, 0);
-                        Rod(basePoint, tip, .019f, .006f, Steel, 5);
+                        var root = new Vector3(s*.075f, .88f, 0);
+                        Rod(root, root + Y*(s == 0 ? .25f : .20f), .014f, 0, Steel, 4);
                     }
                     break;
                 case CombatProp.Wand:
+                    Rod(-Y*.075f, Y*.055f, .015f, .013f, Dark, 6);
+                    Rod(Y*.055f, Y*WandTip, .013f, .004f, Wood, 6);
+                    break;
                 case CombatProp.Staff:
-                    bool staff = prop == CombatProp.Staff;
-                    float h = staff ? .82f : .34f;
-                    float radius = staff ? .069f : .033f;
-                    Rod(-Y*(staff ? .89f : .14f),Y*h,.023f,.016f,Wood);
-                    Grip();
-                    Shaft(h-.08f,h,.026f,Gold);
-                    Rod(Y*h,Y*(h+radius*1.4f),0,radius,Jade,6);
-                    Rod(Y*(h+radius*1.4f),Y*(h+radius*3.3f),radius,0,Jade,6);
-                    foreach (int s in new[]{-1,1})
-                    {
-                        Vector3 claw = new(s*radius*1.38f,h+radius,0);
-                        Rod(Y*h,claw,.018f,.013f,Gold);
-                        Rod(claw,claw+Y*radius*1.5f,.013f,0,Gold);
-                    }
+                    Rod(-Y*.78f, Y*.81f, .017f, .021f, Wood, 6);
+                    Rod(Y*.81f, Y*StaffTip, .024f, .021f, Iron, 6);
                     break;
                 case CombatProp.Shield:
-                    Rod(-Z*.035f,Z*.025f,.33f,.33f,Gold,16);
-                    Rod(-Z*.043f,-Z*.034f,.30f,.30f,Wood,16);
-                    Rod(ShieldGrip-Y*.09f,ShieldGrip+Y*.09f,.019f,.019f,Dark);
-                    foreach (int side in new[]{-1,1})
+                    Rod(-Z*.032f, Z*.005f, .285f, .285f, Iron, 12);
+                    Rod(Z*.005f, Z*.015f, .26f, .26f, Wood, 12);
+                    Rod(Z*.015f, Z*.066f, .087f, .045f, Steel, 8);
+                    Rod(ShieldGrip-Y*.08f, ShieldGrip+Y*.08f, .017f, .017f, Dark, 6);
+                    for (int side = -1; side <= 1; side += 2)
                     {
-                        var end = ShieldGrip + Y*(side*.09f);
-                        Rod(end,end+Z*.07f,.023f,.031f,Steel);
-                        var strap = Vector3.left*.095f + Y*(side*.079f);
-                        Rod(strap-Z*.04f,strap-Z*.166f,.022f,.022f,Wood);
-                        Rod(strap-Z*.166f,Vector3.left*.095f-Z*.19f,.022f,.022f,Wood);
-                        Rod(strap-Z*.05f,strap-Z*.039f,.036f,.036f,Gold);
+                        var end = ShieldGrip + Y*(side*.08f);
+                        Rod(end, end+Z*.08f, .018f, .018f, Iron, 4);
+                        var strap = Vector3.left*.095f + Y*(side*.08f);
+                        Rod(strap-Z*.03f, strap-Z*.16f, .016f, .016f, Dark, 4);
                     }
-                    Rod(Z*.026f,Z*.076f,.303f,.16f,Dark,16);
-                    Rod(Z*.076f,Z*.11f,.16f,.108f,Gold,12);
-                    Rod(Z*.11f,Z*.159f,.1f,0,Steel);
-                    for(int i=0;i<8;i++)
-                    {
-                        var p = Quaternion.AngleAxis(i*45,Z)*Y*.26f;
-                        Rod(p+Z*.044f,p+Z*.068f,.016f,.01f,Gold);
-                    }
+                    Rod(new(-.095f,-.08f,-.16f), new(-.095f,.08f,-.16f), .016f, .016f, Dark, 4);
                     break;
                 case CombatProp.Bow:
-                    Grip();
-                    foreach(int s in new[]{-1,1})
+                    Rod(-Y*.09f, Y*.09f, .018f, .018f, Dark, 6);
+                    for (int side = -1; side <= 1; side += 2)
                     {
-                        Vector3 p=Y*.11f*s;
-                        for(int i=1;i<=8;i++)
-                        {
-                            float t=i/8f;
-                            Vector3 q=new(0,s*(.11f+.56f*t),-.24f*t*t);
-                            Rod(p,q,.023f-.012f*t,.022f-.012f*t,i==8 ? Gold : Wood);
-                            if (i==3 || i==7)
-                                Rod(Vector3.Lerp(p,q,.75f),q,.021f,.021f,Gold);
-                            p=q;
-                        }
+                        var bend = new Vector3(0, side*.36f, -.045f);
+                        var shoulder = new Vector3(0, side*.55f, -.13f);
+                        var tip = new Vector3(0, side*BowHalfHeight, -BowDepth);
+                        Rod(Y*(side*.085f), bend, .017f, .015f, Wood, 5);
+                        Rod(bend, shoulder, .015f, .012f, Wood, 5);
+                        Rod(shoulder, tip, .012f, .007f, Wood, 5);
                     }
                     break;
                 case CombatProp.Bowstring:
                     Rod(Vector3.zero,Y,.003f,.003f,Steel,4);
                     break;
                 case CombatProp.Arrow:
-                    Shaft(-.61f,.12f,.009f,Wood);
-                    Rod(Y*.12f,Y*.24f,.036f,0,Steel,4);
-                    Rod(-Y*.61f,-Y*.48f,.035f,.009f,Gold,4);
+                    Rod(-Y*NockOffset, Y*.12f, .005f, .005f, Wood, 5);
+                    Rod(Y*.12f, Y*.18f, .016f, 0, Steel, 4, .4f);
+                    Rod(-Y*.59f, -Y*.50f, .017f, .005f, Iron, 4, .3f);
                     break;
                 case CombatProp.Bolt:
                     Rod(-Y*.46f,Vector3.zero,0,.116f,new Color(1,.075f,.008f,1),7);
