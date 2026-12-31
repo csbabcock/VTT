@@ -6,6 +6,10 @@ namespace GameCore.Combat.Feedback
 
     public static class CombatGear
     {
+        // Crossbows share the carried model but keep their original firing gesture.
+        public static bool UsesBowDraw(string weapon) =>
+            weapon?.Trim().ToLowerInvariant() is "shortbow" or "longbow";
+
         public static CombatProp Weapon(string name) => name?.Trim().ToLowerInvariant() switch
         {
             "longsword" or "shortsword" or "greatsword" or "rapier" or "scimitar" or "dagger" => CombatProp.Sword,

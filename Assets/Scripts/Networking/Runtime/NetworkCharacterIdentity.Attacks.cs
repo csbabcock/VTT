@@ -115,7 +115,7 @@ namespace GameCore.Networking
                     result.AttackOutcome.DidHit, result.AttackOutcome.DamageAmount,
                     ranged == RangedAttack.FireBolt, ranged == RangedAttack.RayOfFrost,
                     ranged == RangedAttack.ChillTouch,
-                    CombatGear.Focus(GetSheetData()));
+                    CombatGear.UsesBowDraw(ranged.WeaponName) ? CombatProp.Bow : CombatGear.Focus(GetSheetData()));
         }
 
         [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]

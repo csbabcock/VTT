@@ -7,6 +7,41 @@ namespace GameCore.Tests.EditMode
 {
     public class AttackMotionTests
     {
+        [TestCase(0f)]
+        [TestCase(.32f)]
+        [TestCase(.605f)]
+        public void BowDraw_ReleasesOnProjectileClockAndRecovers(float elapsed)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.SetFloat("MotionSpeed", 1);
+                animator.Update(.5f);
+                CombatGesture.StartBowDraw(animator, elapsed);
+                const float dt = 1f / 120;
+                float release = -1;
+                for (; elapsed < 1.3f; elapsed += dt)
+                {
+                    animator.Update(dt);
+                    if (release < 0 && animator.GetCurrentAnimatorStateInfo(0).IsName("Bow Shoot"))
+                    {
+                        release = elapsed;
+                        var left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                        var right = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                        Assert.That(left.position.z - right.position.z, Is.InRange(.64f, .87f));
+                        Assert.That(left.position.y, Is.EqualTo(right.position.y).Within(.09f));
+                    }
+                }
+                Assert.That(release, Is.EqualTo(ProjectileFlight.Release).Within(.04f));
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName("Idle Walk Run Blend"));
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
         [TestCase(CombatProp.Sword, "MeleeShield")]
         [TestCase(CombatProp.Axe, "Melee")]
         [TestCase(CombatProp.Hammer, "MeleeShield")]

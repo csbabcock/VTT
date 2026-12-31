@@ -11,6 +11,17 @@ namespace GameCore.Tests.EditMode
 {
     public sealed class CombatGearTests
     {
+        [TestCase("Shortbow", true)]
+        [TestCase(" Longbow ", true)]
+        [TestCase("Hand Crossbow", false)]
+        [TestCase("Light Crossbow", false)]
+        [TestCase("Heavy Crossbow", false)]
+        [TestCase("Fire Bolt", false)]
+        public void DrawClipOnlyAppliesToBows(string weapon, bool expected)
+        {
+            Assert.AreEqual(expected, CombatGear.UsesBowDraw(weapon));
+        }
+
         [TestCase(false, false, true)]
         [TestCase(true, false, false)]
         [TestCase(false, true, false)]

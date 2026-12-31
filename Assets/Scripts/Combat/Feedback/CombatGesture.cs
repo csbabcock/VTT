@@ -22,6 +22,8 @@ namespace GameCore.Combat.Feedback
         private Transform _spine, _head;
         private Quaternion _spineRest, _headRest;
         private bool _turned;
+        private Transform _bowSkeleton;
+        private Quaternion _bowRest;
 
         internal sealed class Arm
         {
@@ -139,7 +141,8 @@ namespace GameCore.Combat.Feedback
         }
 
         public static void Play(Transform actor, CombatProp kind, bool shield = false,
-            Transform target = null, bool manual = false, bool casting = false, System.Func<double> clock = null, bool fire = false)
+            Transform target = null, bool manual = false, bool casting = false, System.Func<double> clock = null,
+            bool fire = false, bool bowDraw = false)
         {
             if (!actor || !actor.gameObject.activeInHierarchy || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             if (casting && EquipmentPresentation.PlayShieldAction(actor, "Casting")) return;
@@ -177,6 +180,15 @@ namespace GameCore.Combat.Feedback
                 g._arrow = CombatEffect.Make(CombatProp.Arrow,g._root);
                 g._upperString = CombatEffect.Make(CombatProp.Bowstring,g._root);
                 g._lowerString = CombatEffect.Make(CombatProp.Bowstring,g._root);
+                if (bowDraw && clock != null && animator.HasState(0, Animator.StringToHash("Base Layer.Bow Draw")))
+                {
+                    g._bowSkeleton = actor.Find("Skeleton");
+                    if (g._bowSkeleton)
+                    {
+                        g._bowRest = g._bowSkeleton.localRotation;
+                        StartBowDraw(animator, (float)clock());
+                    }
+                }
             }
             else if (shield) g._shield = CombatEffect.Make(CombatProp.Shield,g._root);
             g._effects = GestureEffects.Create(g._root, kind, casting, fire);
@@ -191,6 +203,7 @@ namespace GameCore.Combat.Feedback
 
         private void Update()
         {
+            if (_bowSkeleton) _bowSkeleton.localRotation = _bowRest;
             RestoreTurn();
             _right?.Restore();
             _left?.Restore();
@@ -222,6 +235,11 @@ namespace GameCore.Combat.Feedback
                 _right.AttachMelee(_prop, facing, _kind, t);
                 if (_shield) _left.PlaceShield(_shield, facing, 1, weight);
                 _effects?.Draw(_time, _prop, _prop.position, facing);
+                return;
+            }
+            if (_bowSkeleton)
+            {
+                PoseBow(facing, weight);
                 return;
             }
             PoseTorso(facing, t, weight);
@@ -285,6 +303,43 @@ namespace GameCore.Combat.Feedback
             }
             _effects?.Draw(_time, _prop, tip, facing);
             if (_shield) _shield.localScale = Vector3.one*(_shieldCarried ? 1 : weight);
+        }
+
+        public static void StartBowDraw(Animator animator, float elapsed)
+        {
+            // Bow_Notch holds full draw from halfway through the clip. A late
+            // observer must enter before the exit point, even on a slow frame.
+            float offset = .5f * Mathf.Clamp(elapsed / ProjectileFlight.Release, 0, .999f);
+            if (ProjectileFlight.Release - elapsed < .1f)
+                animator.Play("Base Layer.Bow Draw", 0, offset);
+            else
+                animator.CrossFade("Base Layer.Bow Draw", .04f, 0, offset);
+        }
+
+        private void PoseBow(Quaternion facing, float weight)
+        {
+            // Turn the visual rig only. The accepted shot owns the projectile clock.
+            _bowSkeleton.rotation = Quaternion.Slerp(transform.rotation, facing, weight) * _bowRest;
+            float draw = Mathf.SmoothStep(0, 1, (_time - .19f) / .13f);
+            var rotation = Quaternion.Slerp(transform.rotation * Quaternion.Euler(30, -13, 16), facing, weight);
+            _prop.SetPositionAndRotation(_left.Hold(rotation * Vector3.up), rotation);
+            var centre = _prop.position - _prop.forward * .24f;
+            var half = _prop.up * .67f;
+            var grip = _right.Grip;
+            // Match the flight's nominal 22 m/s while the string catches up to the limbs.
+            var nock = Vector3.MoveTowards(Vector3.Lerp(centre, grip, draw), centre,
+                Mathf.Max(0, _time - ProjectileFlight.Release) * 22f);
+            SetString(_upperString, centre + half, nock, 1);
+            SetString(_lowerString, centre - half, nock, 1);
+            if (!_released)
+            {
+                _direction = (_prop.position + _prop.up * .05f - grip).normalized;
+                _launch = grip + _direction * .61f;
+                _released = _time >= ProjectileFlight.Release;
+            }
+            _arrow.gameObject.SetActive(!_released && draw > 0);
+            _arrow.SetPositionAndRotation(_launch, Quaternion.FromToRotation(Vector3.up, _direction));
+            _prop.localScale = Vector3.one * (_carried ? 1 : weight);
         }
 
         private void PoseTorso(Quaternion facing, float t, float weight)
@@ -396,6 +451,8 @@ namespace GameCore.Combat.Feedback
 
         private void Clear()
         {
+            if (_bowSkeleton) _bowSkeleton.localRotation = _bowRest;
+            _bowSkeleton = null;
             RestoreTurn();
             _right?.Restore();
             _left?.Restore();

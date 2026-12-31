@@ -66,7 +66,7 @@ namespace GameCore.Combat.Feedback
                 if (fire) CombatEffect.Burst(shooter, false, fire: true);
                 bool casting = fire || cold || chillTouch;
                 CombatGesture.Play(shooter, casting ? focus : CombatProp.Bow, target:victim,
-                    casting:casting, clock:elapsed, fire:fire);
+                    casting:casting, clock:elapsed, fire:fire, bowDraw:!casting && focus == CombatProp.Bow);
                 shooter.TryGetComponent(out flight._gesture);
             }
         }
