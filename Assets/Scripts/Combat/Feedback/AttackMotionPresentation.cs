@@ -29,7 +29,7 @@ namespace GameCore.Combat.Feedback
         private bool _approaching;
         private System.Action _onReachedTarget;
         private System.Action _onImpact;
-        private const float ImpactNormalizedTime = 0.35f;
+        private float _impactNormalizedTime;
         private float _returnElapsed;
         private bool _enteredAttack;
         private bool _returning;
@@ -61,12 +61,15 @@ namespace GameCore.Combat.Feedback
         }
 
         public bool Begin(Vector3 targetPosition, float contactDistance, System.Action onReachedTarget = null,
-            System.Action onImpact = null, bool remoteObserver = false)
+            System.Action onImpact = null, bool remoteObserver = false, float impactPhase = .35f)
         {
             CaptureRestPose();
             if (!_capturedRest || _animator == null || !isActiveAndEnabled)
                 return false;
 
+            // A newer swing can interrupt the clip before its confirmed impact cue.
+            // Despawn and disable still discard pending presentation via Restore.
+            DeliverImpact();
             Restore();
             _remoteObserver = remoteObserver;
             _startRotation = _visualRoot.rotation;
@@ -80,6 +83,7 @@ namespace GameCore.Combat.Feedback
             _approaching = true;
             _onReachedTarget = onReachedTarget;
             _onImpact = onImpact;
+            _impactNormalizedTime = impactPhase;
             _enteredAttack = false;
             _returning = false;
             IsPlaying = true;
@@ -115,9 +119,9 @@ namespace GameCore.Combat.Feedback
             }
 
             // Let a hit interrupt presentation without blending over the reaction.
-            bool reacting = _animator.GetCurrentAnimatorStateInfo(0).IsName(HitAnimationFeedback.TriggerName)
+            bool reacting = IsReaction(_animator.GetCurrentAnimatorStateInfo(0))
                 || (_animator.IsInTransition(0)
-                    && _animator.GetNextAnimatorStateInfo(0).IsName(HitAnimationFeedback.TriggerName));
+                    && IsReaction(_animator.GetNextAnimatorStateInfo(0)));
             if (reacting)
             {
                 DeliverImpact();
@@ -178,7 +182,7 @@ namespace GameCore.Combat.Feedback
             {
                 _enteredAttack = true;
                 StrikeProgress = Mathf.Clamp01(state.normalizedTime);
-                if (StrikeProgress >= ImpactNormalizedTime)
+                if (StrikeProgress >= _impactNormalizedTime)
                     DeliverImpact();
             }
 
@@ -195,6 +199,10 @@ namespace GameCore.Combat.Feedback
                     BlendToState(ReturnState);
             }
         }
+
+        private static bool IsReaction(AnimatorStateInfo state) =>
+            state.IsName(HitAnimationFeedback.TriggerName) || state.IsName("Shield Death")
+            || state.IsName("Shield Block") || state.IsName("Shield Impact Back");
 
         private void DeliverImpact()
         {

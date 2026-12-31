@@ -91,6 +91,26 @@ namespace GameCore.Tests.EditMode
             Assert.AreEqual(pose, CombatGesture.SwordGrip(pose, shaft));
         }
 
+        [Test]
+        public void SwordAndShieldAnimationFollowsEquippedGearOnIndependentPlayers()
+        {
+            var first = new DnD5eCharacterData();
+            var second = new DnD5eCharacterData();
+            first.inventory.Add(new SheetItem { name = "Longsword", equipped = true });
+            second.inventory.Add(new SheetItem { name = "Rapier", equipped = true });
+            var shield = new SheetItem { name = "Shield", equipped = true };
+            first.inventory.Add(shield);
+            Assert.AreEqual("MeleeShield", CombatGear.MeleeSet(CombatGear.VisibleGear(first)));
+            Assert.AreEqual("Melee", CombatGear.MeleeSet(CombatGear.VisibleGear(second)));
+            first.inventory.Remove(shield);
+            second.inventory.Add(shield);
+            Assert.AreEqual("Melee", CombatGear.MeleeSet(CombatGear.VisibleGear(first)));
+            Assert.AreEqual("MeleeShield", CombatGear.MeleeSet(CombatGear.VisibleGear(second)));
+            shield.equipped = false;
+            Assert.AreEqual("Melee", CombatGear.MeleeSet(CombatGear.VisibleGear(second)));
+            Assert.IsNull(CombatGear.MeleeSet(0));
+        }
+
         [TestCase(" shortbow ", CombatProp.Bow)]
         [TestCase("Longbow", CombatProp.Bow)]
         [TestCase("Battleaxe", CombatProp.Axe)]
@@ -135,6 +155,12 @@ namespace GameCore.Tests.EditMode
             sheet.inventory.Add(new SheetItem { name = "Greatsword" });
             byte mask = CombatGear.VisibleGear(sheet);
             Assert.AreEqual(expected, CombatGear.Primary(mask));
+            Assert.AreEqual(expected switch
+            {
+                CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer => "MeleeShield",
+                CombatProp.Trident => "TridentShield",
+                _ => null
+            }, CombatGear.MeleeSet(mask));
             Assert.True(CombatGear.Includes(mask, CombatProp.Shield));
             Assert.Zero(CombatGear.VisibleGear(new DnD5eCharacterData()));
             item.quantity = 0;

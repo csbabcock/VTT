@@ -47,6 +47,17 @@ namespace GameCore.Combat.Feedback
         public static bool Includes(byte mask, CombatProp prop) =>
             (mask & GearBit(prop)) != 0;
 
+        public static string MeleeSet(byte mask)
+        {
+            bool shield = Includes(mask, CombatProp.Shield);
+            return Primary(mask) switch
+            {
+                CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer => shield ? "MeleeShield" : "Melee",
+                CombatProp.Trident => shield ? "TridentShield" : "Trident",
+                _ => null
+            };
+        }
+
         public static CombatProp Primary(byte mask)
         {
             foreach (var prop in new[] { CombatProp.Sword, CombatProp.Axe, CombatProp.Bow, CombatProp.Hammer, CombatProp.Trident, CombatProp.Wand, CombatProp.Staff })

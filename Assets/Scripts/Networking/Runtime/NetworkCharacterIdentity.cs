@@ -37,7 +37,14 @@ namespace GameCore.Networking
         private void RefreshGear(byte previous, byte current)
         {
             EquipmentPresentation.Apply(transform, current);
+            RefreshEquipmentLifeState();
             EquipmentPresentation.SetHeld(transform, current != 0 && _heldWeapon.Value);
+        }
+
+        private void RefreshEquipmentLifeState()
+        {
+            if (TryGetComponent<EquipmentPresentation>(out var view))
+                view.SetDead(CharacterCombatStateRules.GetLifeStatus(CombatState) == CharacterLifeStatus.Dead);
         }
 
         private System.Guid _reconnectKey;
@@ -126,7 +133,8 @@ namespace GameCore.Networking
             _nextAttackRequestId = 0;
             _visibleGear.OnValueChanged -= RefreshGear;
             _heldWeapon.OnValueChanged -= RefreshHeld;
-            RefreshGear(_visibleGear.Value, 0);
+            if (TryGetComponent<EquipmentPresentation>(out var equipment))
+                equipment.enabled = false;
             _displayName.OnValueChanged -= HandleDisplayNameChanged;
             _combatState.OnValueChanged -= HandleCombatStateChanged;
             _actionAvailable.OnValueChanged -= HandleActionChanged;
@@ -388,6 +396,7 @@ namespace GameCore.Networking
             if (!CharacterCombatStateRules.CanMoveAndAct(current.ToCore()))
                 GetComponent<PlayerController>()?.CancelEncounterGridMovement();
 
+            RefreshEquipmentLifeState();
             ApplyCombatStateToLocalServices(current.ToCore());
         }
 

@@ -7,6 +7,184 @@ namespace GameCore.Tests.EditMode
 {
     public class AttackMotionTests
     {
+        [TestCase(CombatProp.Sword, "MeleeShield")]
+        [TestCase(CombatProp.Axe, "Melee")]
+        [TestCase(CombatProp.Hammer, "MeleeShield")]
+        [TestCase(CombatProp.Trident, "Trident")]
+        [TestCase(CombatProp.Trident, "TridentShield")]
+        public void EquippedStrike_ReachesTargetOnceAndReturns(CombatProp kind, string resource)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            var weapon = new GameObject(kind.ToString());
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                var set = Resources.Load<AnimatorOverrideController>(resource);
+                Assert.AreSame(animator.runtimeAnimatorController, set.runtimeAnimatorController);
+                Assert.AreEqual(kind == CombatProp.Trident ? "Armature|Punch_Cross" : "Armature|Sword_Attack_Standing",
+                    set["Strike"].name);
+                if (resource.EndsWith("Shield"))
+                {
+                    Assert.AreEqual("Armature|Shield_OneShot", set["Sword And Shield Block"].name);
+                    Assert.AreEqual("Armature|Idle_Shield_Loop", set["Ready"].name);
+                    Assert.AreEqual("Sword And Shield Walk", set["Walk_N"].name);
+                    Assert.AreEqual("Sword And Shield Run", set["Run_N"].name);
+                }
+                else
+                {
+                    Assert.AreEqual("Walk_N", set["Walk_N"].name);
+                    Assert.AreEqual("Run_N", set["Run_N"].name);
+                }
+                animator.runtimeAnimatorController = set;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.SetFloat("MotionSpeed", 1);
+                animator.SetFloat("EncounterIdle", 1);
+                animator.Update(.5f);
+                var arm = System.Activator.CreateInstance(typeof(CombatGesture).GetNestedType("Arm",
+                    System.Reflection.BindingFlags.NonPublic), animator, true);
+                var motion = actor.GetComponent<AttackMotionPresentation>();
+                InvokeLifecycle(motion, "Awake");
+                var origin = actor.transform.position;
+                var phase = AttackMotion.MeleeImpactPhase(kind);
+                var contact = AttackMotion.MeleeContactDistance(.25f, kind);
+                int count = 0;
+                Vector3 edge = default;
+                Assert.True(motion.Begin(origin + Vector3.forward * contact, contact,
+                    () => animator.SetTrigger("Attack"), () =>
+                    {
+                        count++;
+                        arm.GetType().GetMethod("AttachMelee").Invoke(arm,
+                            new object[] { weapon.transform, actor.transform.rotation, kind, phase });
+                        var point = kind switch
+                        {
+                            CombatProp.Axe => new Vector3(.24f, .57f, 0),
+                            CombatProp.Hammer => new Vector3(.16f, .7f, 0),
+                            CombatProp.Trident => Vector3.up * 1.36f,
+                            _ => Vector3.up * .9f
+                        };
+                        edge = actor.transform.InverseTransformPoint(weapon.transform.TransformPoint(point));
+                    }, impactPhase: phase));
+                for (int i = 0; i < 155; i++)
+                {
+                    animator.Update(1f / 60);
+                    Tick(motion, 1f / 60);
+                }
+                Assert.AreEqual(1, count);
+                Assert.That(edge.z, Is.EqualTo(contact).Within(.26f), edge.ToString());
+                Assert.That(Mathf.Abs(edge.x), Is.LessThan(.45f), edge.ToString());
+                Assert.False(motion.IsPlaying);
+                Assert.AreEqual(origin, actor.transform.position);
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName("Idle Walk Run Blend"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(weapon);
+                Object.DestroyImmediate(actor);
+            }
+        }
+
+        [TestCase(2)]
+        [TestCase(6)]
+        public void RapidCutsAtTenFps_PresentEachConfirmedImpactOnce(int framesBeforeRepeat)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                animator.runtimeAnimatorController = Resources.Load<AnimatorOverrideController>("MeleeShield");
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.SetFloat("MotionSpeed", 1);
+                animator.Update(.5f);
+                var motion = actor.GetComponent<AttackMotionPresentation>();
+                InvokeLifecycle(motion, "Awake");
+                var rest = actor.transform.Find("Skeleton").localPosition;
+                int[] impacts = new int[2];
+                for (int swing = 0; swing < 2; swing++)
+                {
+                    int index = swing;
+                    Assert.True(motion.Begin(actor.transform.position + Vector3.forward, 1f,
+                        () => animator.SetTrigger("Attack"), () => impacts[index]++,
+                        impactPhase: AttackMotion.MeleeImpactPhase(CombatProp.Sword)));
+                    bool sawCut = false;
+                    for (int frame = 0; frame < (index == 0 ? framesBeforeRepeat : 40); frame++)
+                    {
+                        animator.Update(.1f);
+                        Tick(motion, .1f);
+                        sawCut |= animator.GetCurrentAnimatorStateInfo(0).IsName("Attack")
+                            || animator.GetNextAnimatorStateInfo(0).IsName("Attack");
+                    }
+                    Assert.True(sawCut);
+                }
+                CollectionAssert.AreEqual(new[] { 1, 1 }, impacts);
+                Assert.False(motion.IsPlaying);
+                Assert.AreEqual(rest, actor.transform.Find("Skeleton").localPosition);
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName("Idle Walk Run Blend"));
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
+        [TestCase(false, "Unarmed", "Punch_Cross")]
+        [TestCase(true, "UnarmedKick", "Kick")]
+        public void UnarmedSet_HoldsGuardContactsOnceAndPreservesBase(bool kick, string resource, string strike)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                var set = Resources.Load<AnimatorOverrideController>(resource);
+                Assert.AreSame(animator.runtimeAnimatorController, set.runtimeAnimatorController);
+                Assert.AreEqual("Armature|" + strike, set["Strike"].name);
+                Assert.AreEqual("Armature|PunchKick_Enter", set["Ready"].name);
+                Assert.AreEqual("Armature|Hit_Chest", set["Recoil"].name);
+                Assert.AreEqual("Armature|Death01", set["Sword And Shield Death"].name);
+                foreach (var clip in set.runtimeAnimatorController.animationClips)
+                    if (AssetDatabase.GetAssetPath(clip).StartsWith("Assets/Animations/Base/"))
+                        CollectionAssert.Contains(set.animationClips, clip);
+
+                animator.runtimeAnimatorController = set;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.SetFloat("MotionSpeed", 1f);
+                animator.SetFloat("EncounterIdle", 1f);
+                Vector3 Point(HumanBodyBones bone) =>
+                    actor.transform.InverseTransformPoint(animator.GetBoneTransform(bone).position);
+                for (int i = 0; i < 150; i++)
+                {
+                    animator.Update(1f / 60);
+                    if (i > 45) Assert.Greater(Point(HumanBodyBones.LeftHand).y, 1.25f);
+                }
+
+                var motion = actor.GetComponent<AttackMotionPresentation>();
+                InvokeLifecycle(motion, "Awake");
+                var origin = actor.transform.position;
+                var contact = AttackMotion.UnarmedContactDistance(.25f, kick);
+                int impacts = 0;
+                float reach = 0;
+                Assert.True(motion.Begin(origin + Vector3.forward * contact, contact,
+                    () => animator.SetTrigger("Attack"), () =>
+                    {
+                        impacts++;
+                        reach = Point(kick ? HumanBodyBones.RightToes : HumanBodyBones.RightMiddleProximal).z;
+                    }));
+                for (int i = 0; i < 160; i++)
+                {
+                    animator.Update(1f / 60);
+                    Tick(motion, 1f / 60);
+                }
+                Assert.AreEqual(1, impacts);
+                Assert.That(contact - reach, Is.InRange(.04f, .24f));
+                Assert.False(motion.IsPlaying);
+                Assert.AreEqual(origin, actor.transform.position);
+                Assert.Greater(Point(HumanBodyBones.LeftHand).y, 1.25f);
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
         [TestCase(0f)]
         [TestCase(.2f)]
         [TestCase(.35f)]

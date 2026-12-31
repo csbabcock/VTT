@@ -15,7 +15,7 @@ namespace GameCore.Combat.Feedback
         private Arm _right, _left;
         private CombatProp _kind;
         private float _time;
-        private bool _casting, _manual;
+        private bool _casting, _manual, _clipDriven;
         private Vector3 _launch, _direction;
         private bool _released, _carried, _shieldCarried;
         private System.Func<double> _clock;
@@ -72,6 +72,30 @@ namespace GameCore.Combat.Feedback
                 var carry = Vector3.Lerp(new Vector3(-.04f, -.32f, .27f), new Vector3(.055f, -.09f, .22f), guard);
                 var goal = Vector3.Lerp(carry, new Vector3(-.04f, -.13f, .23f), action);
                 Reach(Shoulder + facing * goal, 1f, facing * new Vector3(-.85f, -1f, .12f));
+                AttachShield(shield, facing);
+            }
+
+            public void AttachMelee(Transform weapon, Quaternion facing, CombatProp kind, float phase)
+            {
+                var axis = _index && _little ? (_index.position - _little.position).normalized : facing * Vector3.up;
+                if (kind == CombatProp.Trident)
+                {
+                    // The library has no spear thrust. Level the shaft as the punching arm extends.
+                    float thrust = Mathf.SmoothStep(0, 1, phase / .24f)
+                        * Mathf.SmoothStep(1, 0, (phase - .55f) / .38f);
+                    axis = facing * Quaternion.Euler(Mathf.Lerp(25, 90, thrust), -3, 0) * Vector3.up;
+                }
+                var normal = Vector3.ProjectOnPlane(facing * Vector3.right, axis);
+                if (normal.sqrMagnitude < .001f) normal = Vector3.ProjectOnPlane(facing * Vector3.forward, axis);
+                var rotation = Quaternion.LookRotation(normal, axis);
+                if (kind is CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer)
+                    rotation = SwordGrip(rotation, Forearm);
+                if (kind == CombatProp.Trident) rotation *= Quaternion.Euler(0, 90, 0);
+                weapon.SetPositionAndRotation(Hold(axis), rotation);
+            }
+
+            public void AttachShield(Transform shield, Quaternion facing)
+            {
                 var across = (Hand.position - _lower.position).normalized;
                 var outward = facing * new Vector3(-.72f, 0, 1);
                 var normal = Vector3.ProjectOnPlane(outward, across).normalized;
@@ -118,6 +142,7 @@ namespace GameCore.Combat.Feedback
             Transform target = null, bool manual = false, bool casting = false, System.Func<double> clock = null, bool fire = false)
         {
             if (!actor || !actor.gameObject.activeInHierarchy || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            if (casting && EquipmentPresentation.PlayShieldAction(actor, "Casting")) return;
             var animator = actor.GetComponent<Animator>();
             if (!animator || !animator.isActiveAndEnabled || !animator.isHuman) return;
             var right = animator.GetBoneTransform(HumanBodyBones.RightHand);
@@ -133,12 +158,13 @@ namespace GameCore.Combat.Feedback
             g._animator = animator;
             g._spine = animator.GetBoneTransform(HumanBodyBones.Spine);
             g._head = animator.GetBoneTransform(HumanBodyBones.Head);
-            if (!manual && !casting && clock == null && kind is CombatProp.Sword or CombatProp.None
+            actor.TryGetComponent<EquipmentPresentation>(out var equipment);
+            g._clipDriven = !manual && !casting && clock == null && equipment && equipment.UsesMeleeMotion(kind);
+            if (!manual && !casting && clock == null && (g._clipDriven || kind is CombatProp.Sword or CombatProp.None)
                 && actor.TryGetComponent<AttackMotionPresentation>(out var motion) && motion.IsPlaying)
                 g._motion = motion;
             g._clock = clock;
             g._kind = kind;
-            actor.TryGetComponent<EquipmentPresentation>(out var equipment);
             g._carried = equipment && equipment.Carries(kind);
             g._shieldCarried = equipment && equipment.Carries(CombatProp.Shield);
             g._manual = manual;
@@ -191,6 +217,13 @@ namespace GameCore.Combat.Feedback
             var right = Vector3.Cross(Vector3.up,forward).normalized;
             var facing = _motion ? _motion.VisualFacing : Quaternion.LookRotation(forward);
             float size = _carried ? 1 : weight;
+            if (_clipDriven)
+            {
+                _right.AttachMelee(_prop, facing, _kind, t);
+                if (_shield) _left.PlaceShield(_shield, facing, 1, weight);
+                _effects?.Draw(_time, _prop, _prop.position, facing);
+                return;
+            }
             PoseTorso(facing, t, weight);
             if (_arrow)
             {

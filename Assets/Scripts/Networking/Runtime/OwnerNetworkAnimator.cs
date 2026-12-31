@@ -19,11 +19,10 @@ namespace GameCore.Networking
         {
             var sheet = GetComponent<PlayerActor>()?.DataService?.GetCharacterSheet() as DnD5eCharacterData;
             CombatProp prop = CombatGear.Weapon(DnD5eWeaponCalculator.GetEquippedWeaponName(sheet));
-            bool longWeapon = prop is CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer or CombatProp.Trident;
             bool shield = CombatGear.Wears(sheet, CombatProp.Shield);
             if (!IsSpawned)
             {
-                PresentSwing(target, didHit, damageAmount, lostHitPoints, prop, shield);
+                PresentSwing(target, didHit, damageAmount, lostHitPoints, prop, shield, 0);
                 return;
             }
 
@@ -36,10 +35,10 @@ namespace GameCore.Networking
         private void PresentSwingRpc(ulong targetId, bool didHit, int damageAmount, bool lostHitPoints, CombatProp prop, bool shield)
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(targetId, out var victim))
-                PresentSwing(victim.transform, didHit, damageAmount, lostHitPoints, prop, shield);
+                PresentSwing(victim.transform, didHit, damageAmount, lostHitPoints, prop, shield, targetId);
         }
 
-        private void PresentSwing(Transform target, bool didHit, int damageAmount, bool lostHitPoints, CombatProp prop, bool shield)
+        private void PresentSwing(Transform target, bool didHit, int damageAmount, bool lostHitPoints, CombatProp prop, bool shield, ulong targetId)
         {
             if (target == null)
                 return;
@@ -53,10 +52,26 @@ namespace GameCore.Networking
             {
                 // Stop the visual skeleton at striking distance. The grid and legal range
                 // still use the original colliders and melee rules.
-                float contact = AttackMotion.ContactDistance(MeleeStandoff.GetBodyRadius(target), longWeapon);
+                float radius = MeleeStandoff.GetBodyRadius(target);
+                float contact = AttackMotion.ContactDistance(radius, longWeapon);
+                float phase = .35f;
+                if (longWeapon && TryGetComponent<EquipmentPresentation>(out var equipment)
+                    && equipment.UsesMeleeMotion(prop))
+                {
+                    contact = AttackMotion.MeleeContactDistance(radius, prop);
+                    phase = AttackMotion.MeleeImpactPhase(prop);
+                }
+                if (prop == CombatProp.None && !shield)
+                {
+                    if (!IsSpawned && !TryGetComponent<EquipmentPresentation>(out _))
+                        EquipmentPresentation.Apply(transform, 0);
+                    bool kick = AttackMotion.UseKick(targetId, damageAmount);
+                    if (TryGetComponent<EquipmentPresentation>(out var view) && view.PrepareUnarmedStrike(kick))
+                        contact = AttackMotion.UnarmedContactDistance(radius, kick);
+                }
                 if (TryGetComponent<AttackMotionPresentation>(out var motion)
                     && motion.Begin(target.position, contact, () => TriggerAttack(target, prop, shield),
-                        PresentImpact, remoteObserver: IsSpawned && !IsOwner))
+                        PresentImpact, remoteObserver: IsSpawned && !IsOwner, impactPhase: phase))
                     return;
 
                 TriggerAttack(target, prop, shield);
