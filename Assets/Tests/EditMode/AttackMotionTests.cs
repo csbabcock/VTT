@@ -7,6 +7,40 @@ namespace GameCore.Tests.EditMode
 {
     public class AttackMotionTests
     {
+        [TestCase("Cast Both")]
+        [TestCase("Cast Right")]
+        public void LateRelease_DoesNotReplayAfterRecoveryOrReplaceAHit(string cast)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                var gesture = actor.AddComponent<CombatGesture>();
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic;
+                typeof(CombatGesture).GetField("_animator", flags).SetValue(gesture, animator);
+                var keep = typeof(CombatGesture).GetMethod("KeepCastRecovery", flags);
+                void Receive(string state, float phase)
+                {
+                    animator.Play("Base Layer." + state, 0, phase);
+                    animator.Update(0);
+                    keep.Invoke(gesture, null);
+                }
+                Receive(cast + " Exit", .32f);
+                Receive(cast + " Release", .45f);
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName(cast + " Exit"));
+                Assert.That(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, Is.EqualTo(.32f).Within(.01f));
+                Receive("Hit", .1f);
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName("Hit"));
+                typeof(CombatGesture).GetMethod("Clear", flags).Invoke(gesture, null);
+                Receive(cast + " Release", .1f);
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName(cast + " Release"));
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
         [TestCase(CombatProp.None, false, "Unarmed", 0f, "Both")]
         [TestCase(CombatProp.None, false, "Unarmed", .605f, "Both")]
         [TestCase(CombatProp.None, true, "MeleeShield", 0f, "Right")]
@@ -449,6 +483,61 @@ namespace GameCore.Tests.EditMode
                 Assert.AreEqual(rest, visual.localPosition);
                 Assert.AreEqual(restRotation, visual.localRotation);
                 Assert.AreEqual(origin, actor.transform.position);
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EquippedReturn_ConsumesAttackFacingButAllowsNextStandingTurn(bool observer)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                var set = Resources.Load<AnimatorOverrideController>("MeleeShield");
+                animator.runtimeAnimatorController = set;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.Update(.2f);
+                var view = actor.AddComponent<EquipmentPresentation>();
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic;
+                void Set(string name, object value) => typeof(EquipmentPresentation).GetField(name, flags).SetValue(view, value);
+                Set("_animator", animator);
+                Set("_held", true);
+                Set("_gear", (byte)130);
+                Set("_meleeSet", set);
+                Set("_activeSet", set);
+                Set("_drawn", true);
+                var update = typeof(EquipmentPresentation).GetMethod("UpdateCombatPose", flags);
+                var motion = actor.GetComponent<AttackMotionPresentation>();
+                Set("_motion", motion);
+                InvokeLifecycle(motion, "Awake");
+                Assert.True(motion.Begin(actor.transform.position + Vector3.right, 1f,
+                    () => animator.SetTrigger("Attack"), remoteObserver: observer));
+                int returnedFrames = 0;
+                for (int i = 0; i < 180; i++)
+                {
+                    if (observer && !motion.IsPlaying)
+                    {
+                        // Simulate old network samples while the owner's 90-degree
+                        // facing catches up to the observer after a slow frame.
+                        if (++returnedFrames <= 10) actor.transform.rotation = Quaternion.identity;
+                        else actor.transform.rotation = Quaternion.LookRotation(Vector3.right);
+                    }
+                    update.Invoke(view, null);
+                    animator.Update(1f / 60);
+                    Tick(motion, 1f / 60);
+                    Assert.False(animator.GetCurrentAnimatorStateInfo(0).IsName("Shield Right Turn"));
+                    Assert.False(animator.GetCurrentAnimatorStateInfo(0).IsName("Shield Left Turn"));
+                }
+                Assert.False(motion.IsPlaying);
+                Assert.That(actor.transform.eulerAngles.y, Is.EqualTo(90f).Within(.1f));
+                actor.transform.rotation = Quaternion.identity;
+                update.Invoke(view, null);
+                animator.Update(.12f);
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName("Shield Left Turn"));
             }
             finally { Object.DestroyImmediate(actor); }
         }

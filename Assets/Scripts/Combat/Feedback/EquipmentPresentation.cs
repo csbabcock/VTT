@@ -39,14 +39,20 @@ namespace GameCore.Combat.Feedback
                 else if (_meleeSet && (!Stowed || _dead)) next = _meleeSet;
             }
             if (next == _activeSet) return;
+            // Rebinding an override during a shot resets its animated hands to idle.
+            // The normal Update will pick up the latest equipment after recovery.
+            if (!_dead && isActiveAndEnabled && TryGetComponent<CombatGesture>(out var gesture)
+                && gesture.IsAiming) return;
             var current = _animator.runtimeAnimatorController;
             var original = _activeSet ? _activeSet.runtimeAnimatorController : current;
             if (_activeSet && current != _activeSet || next && next.runtimeAnimatorController != original) return;
             _activeSet = next;
             _drawn = next && next == _meleeSet;
-            _heading = transform.eulerAngles.y;
+            SyncHeading();
             _animator.runtimeAnimatorController = next ? next : original;
         }
+
+        internal void SyncHeading() => _heading = transform.eulerAngles.y;
 
         public bool PrepareUnarmedStrike(bool kick)
         {
@@ -85,6 +91,9 @@ namespace GameCore.Combat.Feedback
                 return;
             }
             if (!_drawn) return;
+            // Observer interpolation may briefly restore the pre-attack yaw.
+            // Keep the completed swing's heading until the visual facing settles.
+            if (_motion && _motion.IsReleasingFacing) return;
             float yaw = transform.eulerAngles.y;
             float delta = Mathf.DeltaAngle(_heading, yaw);
             if (state.IsName(Locomotion) && _animator.GetFloat("Speed") < .1f)

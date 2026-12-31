@@ -26,6 +26,9 @@ namespace GameCore.Combat.Feedback
         private Transform _aimSkeleton;
         private Quaternion _aimRest;
         internal Transform CastSkeleton => _casting ? _aimSkeleton : null;
+        internal bool IsAiming => _aimSkeleton && isActiveAndEnabled;
+        private int _castExit;
+        private float _exitPhase;
 
         internal sealed class Arm
         {
@@ -256,6 +259,7 @@ namespace GameCore.Combat.Feedback
             }
             if (_aimSkeleton)
             {
+                if (_casting) KeepCastRecovery();
                 // Rotate only the visual rig. Leave the actor and collider in place.
                 _aimSkeleton.rotation = Quaternion.Slerp(transform.rotation, facing, weight) * _aimRest;
                 if (_casting) PoseCast(facing, weight);
@@ -337,6 +341,25 @@ namespace GameCore.Combat.Feedback
                 animator.Play(state, 0, offset);
             else
                 animator.CrossFade(state, .04f, 0, offset);
+        }
+
+        // A slow owner's NetworkAnimator can publish Release after the observer
+        // has already reached Exit on the shared clock. Only correct that rewind
+        // within this cast. Hits and other interruptions remain authoritative.
+        private void KeepCastRecovery()
+        {
+            var state = _animator.GetCurrentAnimatorStateInfo(0);
+            if (state.IsName("Cast Both Exit") || state.IsName("Cast Right Exit"))
+            {
+                _castExit = state.fullPathHash;
+                _exitPhase = state.normalizedTime;
+            }
+            else if (_castExit != 0 && !_animator.IsInTransition(0) &&
+                (state.IsName("Cast Both Release") || state.IsName("Cast Right Release")))
+            {
+                _animator.Play(_castExit, 0, _exitPhase);
+                _animator.Update(0);
+            }
         }
 
         private void PoseCast(Quaternion facing, float weight)
@@ -516,6 +539,7 @@ namespace GameCore.Combat.Feedback
         {
             if (_aimSkeleton) _aimSkeleton.localRotation = _aimRest;
             _aimSkeleton = null;
+            _castExit = 0;
             RestoreTurn();
             _right?.Restore();
             _left?.Restore();

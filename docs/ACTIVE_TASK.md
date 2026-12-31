@@ -1,33 +1,36 @@
-# Shared player animations · 3E casting
+# Shared player animations · 3F multiplayer verification
 
-2026-12-31 UTC · Local main 858e1ba. Phase 3E unstaged. Preserve unrelated staging.
+2026-12-31 · main 94dd06c (3E pushed). 3F is local. Preserve unrelated staging.
 [Import audit](tasks/2026-12-30-animation-audit.md) and
 [earlier checkpoints](tasks/2026-12-30-checkpoints.md).
 
 ## Protected scope
 
-Preserve Base assets and usage, transitions, approach, reversed return, sword/shield
-walk and run, legacy keys and assets. No cleanup yet. Every PlayerArmature uses
-equipment and action. Preserve rules, authority and RPC format.
+Keep Base assets and usages, approach, reversed return, sword/shield walk and run,
+legacy override keys and old assets. Use equipment and action on every PlayerArmature.
+Keep host rules and RPC format unchanged.
 
 ## Verified
 
-3C adf4bbb and 3D 858e1ba pushed. Host and observer checked melee presentation,
-gear and stowing. Bow uses U2 Bow_Notch and Bow_Shoot with the projectile clock.
-Crossbows retain fallback. Prior PlayMode checks used controlled shot timing.
+MPPM main DM host, one client with disposable JSON, host-owned PlayerArmature target.
+Called RequestAttack with real initiative, sheets and owner RPCs. Self, wrong weapon,
+spent action, wrong turn and range rejected without another attack. Both peers saw
+melee, bow, spell, hit and block feedback. A host Fire Bolt interrupted a client bow
+draw. Both attacks resolved once. Rejoin retained 145 HP, position and TridentShield.
+Client equipment changes used RequestSheetEdit.
 
-3E adds two Universal Library 1 sequences to ThirdPerson. CombatGesture mirrors
-Spell_Simple for a right-hand focus or free casting hand with shield. Empty hands use
-Spell_Double with explicit exit before the loop repeats. Projectile release remains
-0.609 s. EquipmentPresentation stows weapons while casting. Potion uses the previous
-gesture. Instant spell results retain original timing. No RPC or rule changes.
+Fixed extra standing turns after attack facing transfer, including stale observer yaw.
+Fixed late release replay on observers and deferred controller changes during aimed
+gestures. At about 10 FPS, observed one release per peer for wand/shield Fire Bolt
+and empty-hand Ray of Frost. Switching from trident/shield to shortbow during a cast
+kept release and recovery intact. Full EditMode suite passed 736/736.
 
-732/732 EditMode passed including five cast tests. Inspected controlled PlayMode
-frames for empty hands, wand, staff and sword/shield. Fixed disappearing sword and
-early gesture end on slow first frames. Real-time self-cast showed Enter, Shoot,
-Exit and Idle with gesture disabled at 1.051 s. Editor stopped.
+Final trident replay at 9.79 FPS reproduced stale root rotation from 90 to 0
+degrees. Both peers returned to 90 without another turn clip and agreed on 138 HP
+and action spent. Removed test save, seat and Verify3F scenario. Editor stopped.
 
-## Resume
+## Remaining scope
 
-3F multiplayer remains. Verify real accepted and rejected requests, client ownership,
-bow and spell replication, interruption, reconnect, gear changes and low FPS.
+Local two-peer Editor checks used direct gameplay APIs and clip/state sampling.
+No Windows build, WAN simulation, full-party session or exhaustive spell/UI pass.
+Review local changes before any cleanup.

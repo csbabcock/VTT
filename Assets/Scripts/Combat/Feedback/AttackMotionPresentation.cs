@@ -38,6 +38,7 @@ namespace GameCore.Combat.Feedback
         private float _facingRelease;
 
         public bool IsPlaying { get; private set; }
+        internal bool IsReleasingFacing => _facingRelease > 0;
         internal float StrikeProgress { get; private set; }
         internal Quaternion VisualFacing => _visualRoot && (IsPlaying || _facingRelease > 0)
             ? _visualRoot.rotation : transform.rotation;
@@ -242,6 +243,10 @@ namespace GameCore.Combat.Feedback
             // This prevents snapping back to the pre-attack orientation at arrival.
             Quaternion restingWorldRotation = _visualRoot.parent.rotation * _restRotation;
             transform.rotation = (_facingRotation * Quaternion.Inverse(restingWorldRotation)) * transform.rotation;
+            // The skeleton already turned during the attack. Do not play a second
+            // standing turn when the animator returns to locomotion.
+            if (TryGetComponent<EquipmentPresentation>(out var equipment))
+                equipment.SyncHeading();
             Restore();
             if (_remoteObserver) _facingRelease = .36f;
         }
