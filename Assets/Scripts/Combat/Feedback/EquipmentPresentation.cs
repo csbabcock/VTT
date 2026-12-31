@@ -148,7 +148,7 @@ namespace GameCore.Combat.Feedback
         }
 
         internal bool Carries(CombatProp prop) => isActiveAndEnabled &&
-            (prop == _kind || (prop == CombatProp.Shield && _shield));
+            (prop == _kind || (prop == CombatProp.Shield && CombatGear.Includes(_gear, prop)));
 
         private void Update()
         {
@@ -164,12 +164,17 @@ namespace GameCore.Combat.Feedback
             if (!_rack) Bind();
             if (!_rack) return;
             bool busy = TryGetComponent<CombatGesture>(out var gesture) && gesture.isActiveAndEnabled;
-            _rack.gameObject.SetActive(!busy);
-            if (busy) return;
+            bool casting = busy && gesture.CastSkeleton && CombatGear.IsWeapon(_kind);
+            _rack.gameObject.SetActive(!busy || casting);
+            if (busy && !casting) return;
+            // The casting gesture supplies its own focus and shield. Keep the
+            // regular weapon on the hip or back while the casting hand is free.
+            if (_shield) _shield.gameObject.SetActive(!casting);
+            if (_focus) _focus.gameObject.SetActive(!casting);
 
-            if (Stowed && !_drawn)
+            if (casting || (Stowed && !_drawn))
             {
-                Stow();
+                Stow(casting ? gesture.CastSkeleton.rotation : transform.rotation);
                 return;
             }
 
@@ -226,11 +231,10 @@ namespace GameCore.Combat.Feedback
             }
         }
 
-        private void Stow()
+        private void Stow(Quaternion facing)
         {
             var hips = _animator.GetBoneTransform(HumanBodyBones.Hips);
             var spine = _animator.GetBoneTransform(HumanBodyBones.Spine) ?? hips;
-            var facing = transform.rotation;
             if (_weapon)
             {
                 bool hip = _kind is CombatProp.Sword or CombatProp.Axe or CombatProp.Hammer or CombatProp.Wand;

@@ -15,6 +15,7 @@ namespace GameCore.Combat.Feedback
         private Arm _right, _left;
         private CombatProp _kind;
         private float _time;
+        private double _castStarted;
         private bool _casting, _manual, _clipDriven;
         private Vector3 _launch, _direction;
         private bool _released, _carried, _shieldCarried;
@@ -22,8 +23,9 @@ namespace GameCore.Combat.Feedback
         private Transform _spine, _head;
         private Quaternion _spineRest, _headRest;
         private bool _turned;
-        private Transform _bowSkeleton;
-        private Quaternion _bowRest;
+        private Transform _aimSkeleton;
+        private Quaternion _aimRest;
+        internal Transform CastSkeleton => _casting ? _aimSkeleton : null;
 
         internal sealed class Arm
         {
@@ -142,12 +144,14 @@ namespace GameCore.Combat.Feedback
 
         public static void Play(Transform actor, CombatProp kind, bool shield = false,
             Transform target = null, bool manual = false, bool casting = false, System.Func<double> clock = null,
-            bool fire = false, bool bowDraw = false)
+            bool fire = false, bool bowDraw = false, bool potion = false)
         {
             if (!actor || !actor.gameObject.activeInHierarchy || !Application.isPlaying || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
-            if (casting && EquipmentPresentation.PlayShieldAction(actor, "Casting")) return;
             var animator = actor.GetComponent<Animator>();
             if (!animator || !animator.isActiveAndEnabled || !animator.isHuman) return;
+            bool useCast = casting && !potion && animator.runtimeAnimatorController &&
+                animator.HasState(0, Animator.StringToHash("Base Layer.Cast Right Enter"));
+            if (casting && !useCast && EquipmentPresentation.PlayShieldAction(actor, "Casting")) return;
             var right = animator.GetBoneTransform(HumanBodyBones.RightHand);
             var left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
             if (!right || !left) return;
@@ -170,6 +174,8 @@ namespace GameCore.Combat.Feedback
             g._kind = kind;
             g._carried = equipment && equipment.Carries(kind);
             g._shieldCarried = equipment && equipment.Carries(CombatProp.Shield);
+            // Projectile RPCs supply the focus. The shield comes from replicated gear.
+            if (useCast) shield |= g._shieldCarried;
             g._manual = manual;
             g._target = target;
             g._casting = casting;
@@ -180,17 +186,24 @@ namespace GameCore.Combat.Feedback
                 g._arrow = CombatEffect.Make(CombatProp.Arrow,g._root);
                 g._upperString = CombatEffect.Make(CombatProp.Bowstring,g._root);
                 g._lowerString = CombatEffect.Make(CombatProp.Bowstring,g._root);
-                if (bowDraw && clock != null && animator.HasState(0, Animator.StringToHash("Base Layer.Bow Draw")))
-                {
-                    g._bowSkeleton = actor.Find("Skeleton");
-                    if (g._bowSkeleton)
-                    {
-                        g._bowRest = g._bowSkeleton.localRotation;
-                        StartBowDraw(animator, (float)clock());
-                    }
-                }
             }
             else if (shield) g._shield = CombatEffect.Make(CombatProp.Shield,g._root);
+            if (useCast || (g._arrow && bowDraw && clock != null &&
+                animator.HasState(0, Animator.StringToHash("Base Layer.Bow Draw"))))
+            {
+                g._aimSkeleton = actor.Find("Skeleton");
+                if (g._aimSkeleton)
+                {
+                    g._aimRest = g._aimSkeleton.localRotation;
+                    float elapsed = clock == null ? 0 : (float)clock();
+                    if (useCast)
+                    {
+                        g._castStarted = Time.timeAsDouble;
+                        StartCast(animator, kind, shield, elapsed);
+                    }
+                    else StartBowDraw(animator, elapsed);
+                }
+            }
             g._effects = GestureEffects.Create(g._root, kind, casting, fire);
             g.enabled = true;
         }
@@ -203,7 +216,7 @@ namespace GameCore.Combat.Feedback
 
         private void Update()
         {
-            if (_bowSkeleton) _bowSkeleton.localRotation = _bowRest;
+            if (_aimSkeleton) _aimSkeleton.localRotation = _aimRest;
             RestoreTurn();
             _right?.Restore();
             _left?.Restore();
@@ -218,7 +231,11 @@ namespace GameCore.Combat.Feedback
                 if (!_motion.IsPlaying) { enabled = false; return; }
                 _time = _motion.StrikeProgress * 1.05f;
             }
-            else _time = _clock == null ? _time + Time.deltaTime : (float)_clock();
+            else if (_clock != null) _time = (float)_clock();
+            // A spell can start partway through a long frame. Don't count that
+            // frame's previous time against the new cast.
+            else if (CastSkeleton) _time = (float)(Time.timeAsDouble - _castStarted);
+            else _time += Time.deltaTime;
             if (!_root || _right == null || !_right.Hand || !_left.Hand || _time >= 1.05f) { enabled=false; return; }
             float t = _time/1.05f;
             float weight = Mathf.SmoothStep(0,1,Mathf.Min(t*5,(1-t)*5));
@@ -237,9 +254,12 @@ namespace GameCore.Combat.Feedback
                 _effects?.Draw(_time, _prop, _prop.position, facing);
                 return;
             }
-            if (_bowSkeleton)
+            if (_aimSkeleton)
             {
-                PoseBow(facing, weight);
+                // Rotate only the visual rig. Leave the actor and collider in place.
+                _aimSkeleton.rotation = Quaternion.Slerp(transform.rotation, facing, weight) * _aimRest;
+                if (_casting) PoseCast(facing, weight);
+                else PoseBow(facing, weight);
                 return;
             }
             PoseTorso(facing, t, weight);
@@ -296,30 +316,73 @@ namespace GameCore.Combat.Feedback
             var tip = _casting && _prop
                 ? _prop.TransformPoint(Vector3.up * (_kind == CombatProp.Staff ? .98f : .42f))
                 : _right.Grip + facing * Vector3.forward * .1f;
-            if (_casting && !_released && _time >= ProjectileFlight.Release)
-            {
-                _launch = tip;
-                _released = true;
-            }
+            if (_casting) CaptureRelease(tip);
             _effects?.Draw(_time, _prop, tip, facing);
             if (_shield) _shield.localScale = Vector3.one*(_shieldCarried ? 1 : weight);
         }
 
-        public static void StartBowDraw(Animator animator, float elapsed)
+        public static void StartCast(Animator animator, CombatProp focus, bool shield, float elapsed) =>
+            StartAimedState(animator, focus == CombatProp.None && !shield
+                ? "Base Layer.Cast Both Enter" : "Base Layer.Cast Right Enter", elapsed, 1f);
+
+        // Bow_Notch holds full draw from halfway through the clip.
+        public static void StartBowDraw(Animator animator, float elapsed) =>
+            StartAimedState(animator, "Base Layer.Bow Draw", elapsed, .5f);
+
+        private static void StartAimedState(Animator animator, string state, float elapsed, float exitPhase)
         {
-            // Bow_Notch holds full draw from halfway through the clip. A late
-            // observer must enter before the exit point, even on a slow frame.
-            float offset = .5f * Mathf.Clamp(elapsed / ProjectileFlight.Release, 0, .999f);
+            // Keep late observers before the exit point, even on a slow frame.
+            float offset = exitPhase * Mathf.Clamp(elapsed / ProjectileFlight.Release, 0, .999f);
             if (ProjectileFlight.Release - elapsed < .1f)
-                animator.Play("Base Layer.Bow Draw", 0, offset);
+                animator.Play(state, 0, offset);
             else
-                animator.CrossFade("Base Layer.Bow Draw", .04f, 0, offset);
+                animator.CrossFade(state, .04f, 0, offset);
+        }
+
+        private void PoseCast(Quaternion facing, float weight)
+        {
+            // The mirrored Simple clip frees the left arm for a shield.
+            if (_shield)
+            {
+                _left.PlaceShield(_shield, facing, 1, weight);
+                _shield.localScale = Vector3.one * (_shieldCarried ? 1 : weight);
+            }
+            Vector3 tip;
+            if (_prop)
+            {
+                bool staff = _kind == CombatProp.Staff;
+                float extend = Mathf.SmoothStep(0, 1, (_time - .16f) / .38f)
+                    * Mathf.SmoothStep(1, 0, (_time - .8f) / .22f);
+                var rotation = facing * Quaternion.Euler(Mathf.Lerp(staff ? 20 : 54,
+                    staff ? 24 : 82, extend), 0, -12);
+                _prop.SetPositionAndRotation(_right.Hold(rotation * Vector3.up), rotation);
+                _prop.localScale = Vector3.one * (_carried ? 1 : weight);
+                tip = _prop.TransformPoint(Vector3.up * (staff ? .98f : .42f));
+            }
+            else
+            {
+                var hands = _shield ? _right.Grip : (_left.Grip + _right.Grip) * .5f;
+                tip = hands + facing * Vector3.forward * .1f;
+            }
+            CaptureRelease(tip);
+            // Let the hands rise before the two-handed charge becomes visible.
+            float charge = !_shield && !_prop
+                ? Mathf.InverseLerp(.24f, ProjectileFlight.Release, _time) * ProjectileFlight.Release
+                : _time;
+            _effects?.Draw(charge, _prop, tip, facing);
+        }
+
+        private void CaptureRelease(Vector3 tip)
+        {
+            if (!_released && _time >= ProjectileFlight.Release)
+            {
+                _launch = tip;
+                _released = true;
+            }
         }
 
         private void PoseBow(Quaternion facing, float weight)
         {
-            // Turn the visual rig only. The accepted shot owns the projectile clock.
-            _bowSkeleton.rotation = Quaternion.Slerp(transform.rotation, facing, weight) * _bowRest;
             float draw = Mathf.SmoothStep(0, 1, (_time - .19f) / .13f);
             var rotation = Quaternion.Slerp(transform.rotation * Quaternion.Euler(30, -13, 16), facing, weight);
             _prop.SetPositionAndRotation(_left.Hold(rotation * Vector3.up), rotation);
@@ -451,8 +514,8 @@ namespace GameCore.Combat.Feedback
 
         private void Clear()
         {
-            if (_bowSkeleton) _bowSkeleton.localRotation = _bowRest;
-            _bowSkeleton = null;
+            if (_aimSkeleton) _aimSkeleton.localRotation = _aimRest;
+            _aimSkeleton = null;
             RestoreTurn();
             _right?.Restore();
             _left?.Restore();

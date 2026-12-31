@@ -1,32 +1,33 @@
-# Shared player animations · 3D bow
+# Shared player animations · 3E casting
 
-2026-12-31 UTC · Local main. 3C pushed as adf4bbb. Preserve unrelated staging.
+2026-12-31 UTC · Local main 858e1ba. Phase 3E unstaged. Preserve unrelated staging.
 [Import audit](tasks/2026-12-30-animation-audit.md) and
 [earlier checkpoints](tasks/2026-12-30-checkpoints.md).
 
 ## Protected scope
 
-Keep Assets/Animations/Base, its usages, events, transitions, approach and reversed
-return. Keep sword/shield walk and run, legacy keys and assets. No cleanup yet.
-Every PlayerArmature selects by equipment and action. Preserve authority and RPC format.
+Preserve Base assets and usage, transitions, approach, reversed return, sword/shield
+walk and run, legacy keys and assets. No cleanup yet. Every PlayerArmature uses
+equipment and action. Preserve rules, authority and RPC format.
 
 ## Verified
 
-3C passed 718 EditMode tests. Rapid replacement swings deliver each pending confirmed
-cue once. MPPM host and observer verified handaxe turns, switching, stowing and empty
-gear. Sampled shield clearance and earlier PlayAttack probes covered hit, miss and thrust.
+3C adf4bbb and 3D 858e1ba pushed. Host and observer checked melee presentation,
+gear and stowing. Bow uses U2 Bow_Notch and Bow_Shoot with the projectile clock.
+Crossbows retain fallback. Prior PlayMode checks used controlled shot timing.
 
-3D uses Universal Library 2 Bow_Notch through halfway, then Bow_Shoot and recovery.
-For approved shortbow and longbow actions the existing projectile focus field carries
-CombatProp.Bow. Crossbows and other weapons retain the previous fallback. CombatGesture
-follows both hands, rotates the visual skeleton and releases to ProjectileFlight at
-the existing 0.609 s cue. Full EditMode suite passed 727/727 including draw offsets
-0, 0.32 and 0.605 s. Inspected eight PlayMode frames on a temporary PlayerArmature
-with a controlled ProjectileFlight clock and a target ten metres ahead. Adjusted
-string return speed and rechecked the same frames. Editor stopped.
+3E adds two Universal Library 1 sequences to ThirdPerson. CombatGesture mirrors
+Spell_Simple for a right-hand focus or free casting hand with shield. Empty hands use
+Spell_Double with explicit exit before the loop repeats. Projectile release remains
+0.609 s. EquipmentPresentation stows weapons while casting. Potion uses the previous
+gesture. Instant spell results retain original timing. No RPC or rule changes.
+
+732/732 EditMode passed including five cast tests. Inspected controlled PlayMode
+frames for empty hands, wand, staff and sword/shield. Fixed disappearing sword and
+early gesture end on slow first frames. Real-time self-cast showed Enter, Shoot,
+Exit and Idle with gesture disabled at 1.051 s. Editor stopped.
 
 ## Resume
 
-Next 3E casting, then 3F multiplayer verification. Bow still needs host/client
-observation, especially client-owned attacks, interruptions and low FPS. Verify
-actual accepted and rejected requests, reconnect and equipment changes in flight.
+3F multiplayer remains. Verify real accepted and rejected requests, client ownership,
+bow and spell replication, interruption, reconnect, gear changes and low FPS.

@@ -7,6 +7,54 @@ namespace GameCore.Tests.EditMode
 {
     public class AttackMotionTests
     {
+        [TestCase(CombatProp.None, false, "Unarmed", 0f, "Both")]
+        [TestCase(CombatProp.None, false, "Unarmed", .605f, "Both")]
+        [TestCase(CombatProp.None, true, "MeleeShield", 0f, "Right")]
+        [TestCase(CombatProp.Wand, false, null, .32f, "Right")]
+        [TestCase(CombatProp.Staff, true, null, .605f, "Right")]
+        public void Cast_ReleasesOnceThenExits(CombatProp focus, bool shield, string resource,
+            float elapsed, string style)
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayerArmature.prefab"));
+            try
+            {
+                var animator = actor.GetComponent<Animator>();
+                if (resource != null) animator.runtimeAnimatorController = Resources.Load<AnimatorOverrideController>(resource);
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                animator.Rebind();
+                animator.SetBool("Grounded", true);
+                animator.SetFloat("MotionSpeed", 1);
+                animator.Update(.5f);
+                CombatGesture.StartCast(animator, focus, shield, elapsed);
+                const float dt = 1f / 120;
+                int releases = 0;
+                bool inRelease = false, recovered = false;
+                for (; elapsed < 1.4f; elapsed += dt)
+                {
+                    animator.Update(dt);
+                    var state = animator.GetCurrentAnimatorStateInfo(0);
+                    bool shooting = state.IsName("Cast " + style + " Release");
+                    recovered |= state.IsName("Cast " + style + " Exit");
+                    if (shooting) Assert.Less(state.normalizedTime, 1f);
+                    if (shooting && !inRelease)
+                    {
+                        releases++;
+                        Assert.That(elapsed, Is.EqualTo(ProjectileFlight.Release).Within(.04f));
+                        var left = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+                        var right = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                        Assert.Greater(right.position.y, 1.3f);
+                        if (style == "Right") Assert.Greater(right.position.z - left.position.z, .7f);
+                        else Assert.Greater(left.position.y, 1.3f);
+                    }
+                    inRelease = shooting;
+                }
+                Assert.AreEqual(1, releases);
+                Assert.True(recovered);
+                Assert.True(animator.GetCurrentAnimatorStateInfo(0).IsName("Idle Walk Run Blend"));
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
         [TestCase(0f)]
         [TestCase(.32f)]
         [TestCase(.605f)]

@@ -76,7 +76,7 @@ namespace GameCore.Networking
         private void PresentPotionOfHealingRpc(int healing, ulong userId, CombatProp focus, bool shield)
         {
             if (NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(userId, out var user))
-                CombatGesture.Play(user.transform, focus, shield, transform, casting: true);
+                CombatGesture.Play(user.transform, focus, shield, transform, casting: true, potion: true);
             CombatEffect.Burst(transform, true, potionOfHealing: true);
             CombatTextPopup.ShowHealingAbove(transform, healing);
         }
