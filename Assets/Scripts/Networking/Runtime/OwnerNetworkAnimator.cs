@@ -103,10 +103,10 @@ namespace GameCore.Networking
         private void TriggerAttack(Transform target, CombatProp prop, bool shield)
         {
             CombatGesture.Play(transform, prop, shield, target);
-            if (!IsSpawned)
-                Animator.SetTrigger(AttackAnimationFeedback.TriggerName);
-            else if (IsOwner)
-                SetTrigger(AttackAnimationFeedback.TriggerName);
+            // PresentSwingRpc already delivers the confirmed swing to every peer.
+            // Start the local transition at contact. Sending another trigger through
+            // NetworkAnimator can restart Attack partway through its anticipation.
+            Animator.SetTrigger(AttackAnimationFeedback.TriggerName);
         }
         public override void OnNetworkDespawn()
         {

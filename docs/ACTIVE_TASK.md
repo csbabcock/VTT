@@ -1,36 +1,33 @@
-# Shared player animations · 3F multiplayer verification
+# Shared player animations · 3F Windows playback
 
-2026-12-31 · main 94dd06c (3E pushed). 3F is local. Preserve unrelated staging.
-[Import audit](tasks/2026-12-30-animation-audit.md) and
-[earlier checkpoints](tasks/2026-12-30-checkpoints.md).
+Windows playback fixes follow c8447aa in MainMenu.unity and OwnerNetworkAnimator.cs.
+Preserve unrelated staging, every Base usage, approach and reversed return, sword/shield
+walk and run, old assets and host authority. Use equipment and action across every
+PlayerArmature. [Import audit](tasks/2026-12-30-animation-audit.md).
 
-## Protected scope
+## Reproduction and fixes
 
-Keep Base assets and usages, approach, reversed return, sword/shield walk and run,
-legacy override keys and old assets. Use equipment and action on every PlayerArmature.
-Keep host rules and RPC format unchanged.
+DM and five Windows clients over localhost using disposable party sheets.
+A five-second client stall overflowed 128 packets with WebSocket ProtocolError.
+1,024 passed client pause but lost all five during host pause. Set MainMenu transport
+to 4,096 packets with the same timeout. Both pauses passed with three enemies,
+matching state and reset. Earlier rejoin tests retained HP, spent slot and cell.
 
-## Verified
+One trident swing blended from Attack into Attack and rewound from 20% to 10%.
+A direct network crossfade skipped rapier anticipation and replayed turns.
+Use the existing server-confirmed swing RPC to trigger Attack locally at contact.
+No extra network trigger, RPC or game rule change.
 
-MPPM main DM host, one client with disposable JSON, host-owned PlayerArmature target.
-Called RequestAttack with real initiative, sheets and owner RPCs. Self, wrong weapon,
-spent action, wrong turn and range rejected without another attack. Both peers saw
-melee, bow, spell, hit and block feedback. A host Fire Bolt interrupted a client bow
-draw. Both attacks resolved once. Rejoin retained 145 HP, position and TridentShield.
-Client equipment changes used RequestSheetEdit.
+## Verification and gaps
 
-Fixed extra standing turns after attack facing transfer, including stale observer yaw.
-Fixed late release replay on observers and deferred controller changes during aimed
-gestures. At about 10 FPS, observed one release per peer for wand/shield Fire Bolt
-and empty-hand Ray of Frost. Switching from trident/shield to shortbow during a cast
-kept release and recovery intact. Full EditMode suite passed 736/736.
+All 736 EditMode tests passed. Temporary standalone instrumentation recorded
+every frame including blends on six peers for trident, rapier, shortbow and Fire
+Bolt. No repeated melee blend or extra turn. Warm observer at 480×360 averaged
+60 FPS. Owners still saw 57–90 ms frames around NetworkEarlyUpdate before
+strike or release. Profile that separately. Cold rendering can hitch. No WAN,
+physical multi-PC, full-screen UI or OS suspend verification.
 
-Final trident replay at 9.79 FPS reproduced stale root rotation from 90 to 0
-degrees. Both peers returned to 90 without another turn clip and agreed on 138 HP
-and action spent. Removed test save, seat and Verify3F scenario. Editor stopped.
-
-## Remaining scope
-
-Local two-peer Editor checks used direct gameplay APIs and clip/state sampling.
-No Windows build, WAN simulation, full-party session or exhaustive spell/UI pass.
-Review local changes before any cleanup.
+Probe, test processes and disposable saves removed. Local evidence in
+Logs/Windows3F/playback-results.csv and PlaybackRun. Clean Windows ZIP
+VTT-Windows-3F-fixed.zip in Logs/Windows3F booted from its release folder.
+All 338 archive files matched. Two warnings about mesh collisions and TMP.
