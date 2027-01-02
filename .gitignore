@@ -46,6 +46,13 @@ ExportedObj/
 *.csproj
 *.unityproj
 *.sln
+/*.slnx
+/*.slnx.meta
+*.Analyzers.gen.props
+*.Analyzers.gen.props.meta
+# Unity 7 regenerates these with the installed SDK and local Editor path.
+/NuGet.config
+/global.json
 *.suo
 *.tmp
 *.user

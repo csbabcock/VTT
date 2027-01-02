@@ -1,33 +1,9 @@
-# Shared player animations · 3F Windows playback
+# Unity 7 beta migration
 
-Windows playback fixes follow c8447aa in MainMenu.unity and OwnerNetworkAnimator.cs.
-Preserve unrelated staging, every Base usage, approach and reversed return, sword/shield
-walk and run, old assets and host authority. Use equipment and action across every
-PlayerArmature. [Import audit](tasks/2026-12-30-animation-audit.md).
+Branch upgrade/unity7-beta. Baseline 157fb36 (pre-unity7) captures 6000.7.0a6 on main. The separate backup/unity7-original-index branch retains staged animation imports missing from disk. [Previous Windows playback results](tasks/2027-01-01-windows-playback.md).
 
-## Reproduction and fixes
+7000.0.0b2 uses CoreCLR. Unity selected Netcode for GameObjects 3.2.1 with Entities and Transport 7.0.0. Visual Scripting 2.0.0-pre.2 fixes the C# 14 field conflict in 1.9.12. Pipeline 1.2.0 restored CLI access. GroundWeapon now has assembly visibility so Netcode can initialize its serializer. The wire fields are unchanged. Two unreferenced TMP surface shaders and their metadata moved intact to Legacy/Unity6.
 
-DM and five Windows clients over localhost using disposable party sheets.
-A five-second client stall overflowed 128 packets with WebSocket ProtocolError.
-1,024 passed client pause but lost all five during host pause. Set MainMenu transport
-to 4,096 packets with the same timeout. Both pauses passed with three enemies,
-matching state and reset. Earlier rejoin tests retained HP, spent slot and cell.
+[Clone cache recovery](CODEX_SETUP.md#unity-7-beta-on-windows) resolved incorrect Entities paths after Multiplayer Play Mode clones were created. Backups are under C:\VTT-Unity6-local-backup. Prefer standalone processes until the beta issue is resolved.
 
-One trident swing blended from Attack into Attack and rewound from 20% to 10%.
-A direct network crossfade skipped rapier anticipation and replayed turns.
-Use the existing server-confirmed swing RPC to trigger Attack locally at contact.
-No extra network trigger, RPC or game rule change.
-
-## Verification and gaps
-
-All 736 EditMode tests passed. Temporary standalone instrumentation recorded
-every frame including blends on six peers for trident, rapier, shortbow and Fire
-Bolt. No repeated melee blend or extra turn. Warm observer at 480×360 averaged
-60 FPS. Owners still saw 57–90 ms frames around NetworkEarlyUpdate before
-strike or release. Profile that separately. Cold rendering can hitch. No WAN,
-physical multi-PC, full-screen UI or OS suspend verification.
-
-Probe, test processes and disposable saves removed. Local evidence in
-Logs/Windows3F/playback-results.csv and PlaybackRun. Clean Windows ZIP
-VTT-Windows-3F-fixed.zip in Logs/Windows3F booted from its release folder.
-All 338 archive files matched. Two warnings about mesh collisions and TMP.
+Final live and isolated EditMode runs each passed 736/736. No project shader errors in the live Editor. An instrumented Windows CoreCLR build verified one localhost client, matching HP and cell, rejected client encounter toggle and replicated host toggle. Build preceded the Pipeline upgrade and shader archival. Local evidence in Logs/Unity7. Rebuild all peers together before group play. Six peers, WAN and a clean release build remain unverified on this beta.

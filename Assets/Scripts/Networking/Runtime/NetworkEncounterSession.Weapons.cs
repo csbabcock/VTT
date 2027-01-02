@@ -12,7 +12,8 @@ namespace GameCore.Networking
     public partial class NetworkEncounterSession
     {
         // Only public display data travels to observers. The host retains the source ID.
-        private struct GroundWeapon : INetworkSerializable, IEquatable<GroundWeapon>
+        // Netcode's generated serializer runs outside this class under CoreCLR.
+        internal struct GroundWeapon : INetworkSerializable, IEquatable<GroundWeapon>
         {
             public int Id;
             public Vector3 Position;

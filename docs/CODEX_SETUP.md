@@ -3,6 +3,19 @@
 Open Codex in this repository's root so it discovers `AGENTS.md` and `.agents/skills/`.
 The root instructions link to the project's existing architecture and delivery plan.
 
+## Unity 7 beta on Windows
+
+Use the Editor in [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt).
+The Windows player uses CoreCLR. For multiplayer checks use separate standalone
+processes while testing this beta. Multiplayer Play Mode clones can cause
+MSBuild to resolve Entities under `C:\PackageCache` on the next Editor launch.
+
+If that happens, check the first line of `Assets/Assembly-CSharp.gen.csproj`
+for a path through `Library\VP`. Close the project and its clones, then move
+the project's `Library\VP` and `Library\MSBuild` directories intact to a
+backup outside the project. The clone folders contain junctions to real
+assets. Reopen the project and let Unity regenerate its build files.
+
 ## Blender and Unity on Windows
 
 From the VTT root, ask Codex to use [Blender.ps1](../tools/Blender.ps1).
