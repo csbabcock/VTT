@@ -14,7 +14,7 @@ check using its Wi-Fi address. Cross-machine testing remains open.
 
 - **Verified** — Character resources, inventory, equipped longsword, self and ally Cure Wounds, and one chest transferring a torch into saved inventory. Host and client also showed the same melee damage and advanced turns with the attacker animator disabled.
 - **Verified locally** — DM and two clients observed matching Cure Wounds amounts, a melee miss and turn advancement after interrupted healing feedback.
-- **Next** — Repeat the [six-instance rehearsal](tasks/2026-12-27-f06-local.md) on separate PCs. The local DM and five clients passed permissions, torch contention, interrupted and clean reconnects. A rendered Windows DM and two clients completed three rounds on one PC with two enemies, ranged and melee attacks, healing, defeat and reset. See [active task](ACTIVE_TASK.md) for evidence and limits. Actual party and separate-PC checks remain open.
+- **Next** — Repeat the [six-instance rehearsal](tasks/2026-12-27-f06-local.md) on separate PCs. The local DM and five clients passed permissions, torch contention, interrupted and clean reconnects. A rendered Windows DM and two clients completed three rounds on one PC with two enemies, ranged and melee attacks, healing, defeat and reset. See [rehearsal notes](tasks/2026-12-30-checkpoints.md) for evidence and limits. Actual party and separate-PC checks remain open.
 
 Rules decision (confirmed): Rowan keeps the Artificer class and Cartographer subclass from the supplied published Eberron: Forge of the Artificer sheet. This is the sole revised-rules exception. Everything else uses 2014 rules, including spells, feats, equipment and general combat. Exported 2024 labels outside the retained class/subclass mechanics are provenance only, not selected rules. This supersedes the earlier discretionary mixed-edition policy.
 
@@ -200,9 +200,9 @@ Defer until the first release is accepted unless user reprioritizes:
 
 ## Execution handoff
 
-Planning is complete in [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md). F-01 passed on 2026-12-12 (compile and 267/267 EditMode tests); see [ACTIVE_TASK](ACTIVE_TASK.md).
-F-02-D1 packaged ruleset repair passed (271 EditMode tests and Windows startup). F-03 is next; user owns remaining multiplayer verification. All gameplay rows remain unverified; planning completion
-is not gameplay completion. S-01a performs fixture normalization and content mapping
+See the [implementation plan](IMPLEMENTATION_PLAN.md), [F-01 baseline](tasks/2026-12-12-f01-baseline-passed.md)
+and [F-02 packaging results](tasks/2026-12-12-f02-d1-packaging.md). Use the dated
+priority at the top for current sequencing. S-01a performs fixture normalization and content mapping
 before the affected class/spell slices. Missing content receives a targeted follow-up,
 not another broad scope questionnaire.
 

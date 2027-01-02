@@ -72,6 +72,7 @@ MonoBehaviour:
   m_Version: 1.1.0
   m_Material: {fileID: -5528842084169962942}
   m_SourceFontFileGUID: 7464c7f3b7a29c44cb8de64c935e7fc6
+  m_ShowObsoleteProperties: 0
   m_fontAssetCreationEditorSettings:
     sourceFontFileGUID: 7464c7f3b7a29c44cb8de64c935e7fc6
     faceIndex: 0
@@ -210,7 +211,7 @@ Texture2D:
   m_ColorSpace: 1
   m_PlatformBlob: 
   image data: 1
-  _typelessdata: cd
+  _typelessdata: 00
   m_StreamData:
     serializedVersion: 2
     offset: 0

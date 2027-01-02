@@ -1,16 +1,11 @@
 ---
 name: vtt-check-in
-description: Review the VTT repository's current progress, local changes, architecture, validation evidence, and next first-playable task. Use for project check-ins, resuming after a break, or requests for what to work on next; not for implementing a feature.
+description: Read-only VTT status, architecture and next-task review on request. Use the active handoff for ordinary implementation resumes.
 ---
 
 # VTT check-in
 
-Work from the VTT repository root, identified by `AGENTS.md`, `Assets`, and `ProjectSettings`.
-
-1. Read the root `AGENTS.md`, `docs/AI_ASSISTANT_GUIDE.md`, `docs/ARCHITECTURE_STANDARDS.md`, `docs/FIRST_PLAYABLE.md`, the active roadmap priority, and the most recent health notes. Consult `README.md` for product context. Read optional `DECISIONS.md` and `TASKS.md` only if present.
-2. Inspect `git status --short`, relevant diffs, and recent commits. Distinguish committed features, local work, and planned work. Do not discard or modify changes during a check-in.
-3. Inspect the source and tests relevant to the current milestone. Evaluate clear ownership, UI MVP boundaries, host/server validation, and existing assembly boundaries. Report concrete issues with file references rather than generic architecture advice.
-4. Separate dated test/build evidence from verification performed now. A read-only check-in does not start Unity, run builds, or change files unless requested. If a fresh test run is requested, follow `docs/CODEX_SETUP.md` and record its actual result, including startup failures.
-5. Give a concise progress summary, worktree state, architecture findings, test/build unknowns, and up to three next tasks ordered by the first-playable plan. Prefer one small actionable next step. Preserve manual DM adjudication as an acceptable path for unsupported rules.
-
-If the user also requests a saved handoff, update only the relevant documentation with observed facts and the date; otherwise return the check-in in chat.
+1. From the VTT root use AGENTS.md once. Check git status --short, recent commits and relevant diffs. Separate committed, local and planned work.
+2. Read docs/ACTIVE_TASK.md, the top priority in docs/ROADMAP.md and relevant gates in docs/FIRST_PLAYABLE.md. Search docs/PROJECT_HEALTH.md by topic and date. Inspect only relevant architecture sections, source and tests. Check ownership, MVP, assemblies and host validation where applicable.
+3. Report progress, evidence dates, unknowns and concrete risks with file references. Recommend one next action, up to three if useful. Preserve all six release gates even when manual DM corrections are available.
+4. Leave files and Unity untouched unless specifically asked for a saved handoff or fresh checks. Follow docs/CODEX_SETUP.md for requested tests. Distinguish startup failures from assertion failures.

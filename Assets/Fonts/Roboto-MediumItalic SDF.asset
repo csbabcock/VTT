@@ -97,7 +97,7 @@ Texture2D:
   m_ColorSpace: 1
   m_PlatformBlob: 
   image data: 1
-  _typelessdata: cd
+  _typelessdata: 00
   m_StreamData:
     serializedVersion: 2
     offset: 0
@@ -118,6 +118,7 @@ MonoBehaviour:
   m_Version: 1.1.0
   m_Material: {fileID: -4027715650010448373}
   m_SourceFontFileGUID: e59e2a34c6cfb204fa9f7b81ef1dc942
+  m_ShowObsoleteProperties: 0
   m_fontAssetCreationEditorSettings:
     sourceFontFileGUID: e59e2a34c6cfb204fa9f7b81ef1dc942
     faceIndex: 0

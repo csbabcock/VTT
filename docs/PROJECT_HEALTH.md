@@ -50,7 +50,7 @@ Host and one MPPM owner agreed on Paladin spends, DM corrections,
 off-turn and unconscious rejection, short recharge without a Hit Die and
 long-rest recovery. Bard and Fighter counters have EditMode coverage only.
 Session tracking covers expenditure and recharge. Effects, costs and
-multiclass resolution remain open. See [handoff](ACTIVE_TASK.md).
+multiclass resolution remain open. See [handoff](tasks/2026-12-30-checkpoints.md).
 
 ## S-04a rest recovery — 2026-12-18
 
@@ -67,7 +67,7 @@ Unity 6000.7.0a6 passed 440/440 EditMode tests (Logs/S04c-edit.json).
 Playground host and one MPPM client verified turn eligibility, duplicate
 rejection, DM corrections and blocked grid moves, Dash and unarmed attacks
 while dying, stable, dead or manually unconscious. Recovery restored movement
-and Dash. See [active handoff](ACTIVE_TASK.md) for limits and evidence.
+and Dash. See [historical notes](tasks/2026-12-30-checkpoints.md) for limits and evidence.
 
 ## S-04a zero-HP outcomes — 2026-12-17
 
@@ -84,7 +84,7 @@ JSON or combat transport. Pins and templates unchanged.
 Roll timing remains manually requested; stabilization/revival are adjudicated
 outcomes, without skill/spell/resource automation. Full unconscious condition
 mechanics, rest recovery, latency, standalone and disconnect checks remain open.
-See [active handoff](ACTIVE_TASK.md). Temporary scenario removed; Editor stopped.
+See [historical notes](tasks/2026-12-30-checkpoints.md). Temporary scenario removed; Editor stopped.
 
 
 ## S-04a combat edits - 2026-12-16
@@ -137,7 +137,7 @@ fixtures distinguish source snapshot from release target. Fixture JSON and PDF
 hashes were checked on 2026-12-13; this is source normalization evidence, not
 gameplay validation. The per-entry rules-source/disposition/evidence map is still
 pending, along with targeted spellbook and loadout reconciliations. See
-`docs/ACTIVE_TASK.md`.
+[source mapping](tasks/2026-12-15-s01a-source-mapping.md).
 
 ## S-02a character creation and persistence - 2026-12-13
 
@@ -149,7 +149,7 @@ and was removed afterward. `RulesetContentService` parses the 47 DnD5e backgroun
 text sources; the build processor includes them in StreamingAssets. The standalone
 Windows build has not yet verified this new text inclusion. Runtime write failure,
 F-05 host integration, and live multiplayer remain unverified. See
-[ACTIVE_TASK](ACTIVE_TASK.md) and [CAPABILITY_MAP](CAPABILITY_MAP.md).
+[historical notes](tasks/2026-12-13-s02a-character-creation.md) and [CAPABILITY_MAP](CAPABILITY_MAP.md).
 
 During the visual review, recompiling while Play mode was active caused one
 `MainMenuPresenter.Initialize` NullReferenceException and two Netcode shutdown
@@ -164,7 +164,7 @@ All 75 catalog files match source hashes; hidden standalone startup uses package
 paths without missing-root/load errors. Evidence: Logs/F-02-D1; build:
 Builds/F-02-D1/VTT.exe. Skill/rule/spell source catalogs remain empty;
 missing-folder warnings for the first three are content gaps. Multiplayer testing
-belongs to the user and remains unverified. See [ACTIVE_TASK](ACTIVE_TASK.md).
+belongs to the user and remains unverified. See [historical notes](tasks/2026-12-12-f02-d1-packaging.md).
 
 
 ## F-02 partial smoke - 2026-12-12
@@ -174,7 +174,7 @@ Standalone main menu and Playground hosting were observed; host bound to
 127.0.0.1:7777. Client joining, replicated position/turn/HP and remote PCs remain
 unverified. Remote checks deferred by user; desktop automation stopped before join.
 Startup exposed missing packaged ruleset catalogs (RulesetContentService default
-path); see [ACTIVE_TASK](ACTIVE_TASK.md) for reproduction and bounded follow-up.
+path); see [historical notes](tasks/2026-12-12-f02-local-smoke.md) for reproduction and bounded follow-up.
 Build-generated changes to 20 font/rendering assets were restored to pre-build
 hashes. No gameplay source changed. Evidence: Logs/F-02-20261212 (ignored/local).
 
@@ -186,7 +186,7 @@ local changes preserved. Fresh incremental compilation succeeded; full unfiltere
 EditMode suite passed: 267 total, 267 passed, 0 failed/skipped/inconclusive.
 CLI and Editor exited 0; run 06:34:20-06:35:11 -05:00.
 Evidence: `Logs/F-01-20261212-1136/editor.log` and `editmode-results.xml` (local,
-ignored). See [ACTIVE_TASK](ACTIVE_TASK.md) for command and non-blocking diagnostics.
+ignored). See [historical notes](tasks/2026-12-12-f01-baseline-passed.md) for command and non-blocking diagnostics.
 Unity's generated font serialization was restored to its exact pre-run hash.
 No gameplay fixes, engine/package upgrades, Windows build or host/client verification.
 The older review below remains historical; this baseline does not refresh its
@@ -250,62 +250,11 @@ Major domains:
 
 ## Check-In Procedure
 
-Use this procedure whenever returning after a break.
+Use [vtt-check-in](../.agents/skills/vtt-check-in/SKILL.md) for requested reviews.
+Entries are historical and may appear out of order. Use the [roadmap](ROADMAP.md)
+for current priorities.
 
-1. Read project memory:
-
-```text
-README.md
-docs/AI_ASSISTANT_GUIDE.md
-docs/PROJECT_HEALTH.md
-docs/ROADMAP.md
-docs/ARCHITECTURE_STANDARDS.md
-DECISIONS.md
-TASKS.md
-```
-
-2. Inspect local state:
-
-```powershell
-git status --short
-rg --files Assets -g "*.asmdef"
-rg --files Assets\Tests\EditMode -g "*Tests.cs"
-rg "TODO|FIXME|HACK|NotImplemented" Assets docs README.md CONTEXT.md DECISIONS.md TASKS.md -g "*.cs" -g "*.md"
-```
-
-3. Inspect the target area before editing:
-
-```powershell
-rg "namespace GameCore.Combat|class .*Attack|interface IAttack" Assets\Scripts\Combat Assets\Tests\EditMode -g "*.cs"
-```
-
-Replace the query and folders with the domain being changed.
-
-4. Verify:
-
-- Run the smallest relevant EditMode tests first.
-- Run the full EditMode suite before considering a broad refactor complete.
-- Use PlayMode or manual Unity validation for scene/lifecycle/networking behavior.
-
-## Health Check Output Format
-
-When asked for a project health check, return:
-
-```text
-Current progress:
-Git state:
-Architecture health:
-Roadmap position:
-Tests/builds verified:
-Unknowns:
-Risks:
-Recommended next 3 tasks:
-Files to read before coding:
-```
-
-Do not say tests pass unless they were actually run in the current session.
-
-## Immediate Recommendations
+## Historical recommendations
 
 1. Establish a fresh test baseline.
 2. Finish character creation persistence and refresh flow.

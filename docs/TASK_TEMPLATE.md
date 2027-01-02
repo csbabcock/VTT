@@ -1,34 +1,11 @@
-# Active task: <short title>
+# <one task> — <status, date, baseline and relevant local changes>
 
-- Status: planned / in progress / blocked / complete
-- Updated: <date/time and timezone>
-- Baseline: <commit; relevant dirty files; unrelated changes to preserve>
+- Expected outcome and latest user corrections
+- Relevant paths and symbols, current implementation
+- Repeatable scenario, roles or view, expected and observed behavior
+- Latest command, revision, date, result or artifact, remaining gaps
+- Failed attempts worth avoiding and why
+- One next action and how to verify it
 
-## Goal and acceptance
-
-<Observable user outcome and a short completion checklist.>
-
-## Constraints and user corrections
-
-<Latest accepted behavior, scope limits and decisions with short rationale.>
-
-## Relevant files and entry points
-
-<Paths and symbols needed for the next step; links to applicable guidance.>
-
-## Current state
-
-<Implemented versus planned; current diff scope; do not imply committed or verified.>
-
-## Reproduction and validation
-
-<Repeatable setup/actions/expected result. Last command, date, outcome and artifact path.
-Specify which code revision or working-tree state was checked and what remains unverified.>
-
-## Attempts worth remembering
-
-<Only consequential failed/rejected approaches, observed outcomes and why not to repeat.>
-
-## Exact next action
-
-<One executable next step, followed by its verification. Include any actual blocker.>
+Replace this text. Aim for 250 words and stay within 600. Move useful old
+checkpoints to tasks/ before switching. Run ./tools/TestHarness.ps1 from the root.

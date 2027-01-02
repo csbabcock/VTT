@@ -3,6 +3,32 @@
 Open Codex in this repository's root so it discovers `AGENTS.md` and `.agents/skills/`.
 The root instructions link to the project's existing architecture and delivery plan.
 
+## Blender and Unity on Windows
+
+From the VTT root, ask Codex to use [Blender.ps1](../tools/Blender.ps1).
+Run `Status` first. If disconnected, use `Open` to start a dedicated window.
+An ordinary Blender window stays independent. Set `BLENDER_EXE` to override
+automatic discovery under Program Files.
+
+```powershell
+./tools/Blender.ps1 Status
+./tools/Blender.ps1 Open -File (Get-ChildItem Assets/Animations -Recurse -Filter UAL2.blend).FullName
+./tools/Blender.ps1 Run -Code 'print(bpy.data.actions.keys())'
+unity status --format json
+```
+
+Omit `-File` for a fresh scene. Use `Inspect -File <path>` for a separate
+background read of a saved file. The [live script](../tools/BlenderLive.py)
+accepts trusted Python through `%LOCALAPPDATA%\VTT\BlenderLive` with your
+account's permissions. It stays active across file changes until you close
+that window. Check the current file before editing. Embedded scripts are
+disabled at launch. No network listener or permanent add-on is needed.
+
+Live edits stay in Blender until saved or exported. For UAL2, Unity imports
+the individual clips from the companion `Unity/UAL2.fbx`. Saving the source
+does not update that FBX. Verify exports with Unity CLI using
+`--project-path C:\VTT` and preserve existing asset metadata.
+
 ## Official Unity plugin
 
 Install once per machine/account from a terminal:

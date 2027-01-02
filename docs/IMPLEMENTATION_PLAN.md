@@ -1,6 +1,6 @@
 # First-encounter implementation plan
 
-Planning complete for execution, 2026-12-11. First task: F-01. The current delivery direction below takes precedence over the original order and acceptance checklist, not a claim that features work. [ROADMAP](ROADMAP.md) retains parent IDs; [coverage catalog](PARTY_FEATURE_COVERAGE.md) retains every supplied sheet entry. No item in that catalog disappears merely because a representative scenario below does not name it.
+Planning complete for execution, 2026-12-11. Original first task: F-01. The current delivery direction below takes precedence over the original order and acceptance checklist, not a claim that features work. [ROADMAP](ROADMAP.md) retains parent IDs; [coverage catalog](PARTY_FEATURE_COVERAGE.md) retains every supplied sheet entry. No item in that catalog disappears merely because a representative scenario below does not name it.
 
 ## Current delivery direction (2026-12-27)
 
@@ -137,4 +137,4 @@ For each slice, update ACTIVE_TASK with the smallest current behavior, source en
 
 Content follow-ups are limited to missing spellbook selections, newer-only option mapping and fixture/loadout reconciliation. Hardware/address constraints are collected during F-02. These do not reopen settled rules, leveling, preparation or homebrew decisions and do not delay F-01. Record an affected slice as blocked if it needs a real table decision; continue independent authorized work.
 
-F-01 execution instructions are in [ACTIVE_TASK](ACTIVE_TASK.md). No gameplay work or tests were performed while writing this plan.
+See the [F-01 baseline](tasks/2026-12-12-f01-baseline-passed.md). No gameplay work or tests were performed while writing this plan.

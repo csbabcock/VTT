@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2353a4298d163014d8ef200cbffa9d12, type: 3}
+  m_Name: Fire Bolt
+  m_EditorClassIdentifier: GameCore::GameCore.Content.SpellContentDefinition
+  id: fire.bolt
+  displayName: Fire Bolt
+  description: "You hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn\u2019t being worn or carried.\r\n\r\nCantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+  level: 0
+  school: Evocation
+  targeting: 2
+  rangeFeet: 120
+  requiresAttackRoll: 1
+  requiresSavingThrow: 0
+  savingThrowAbility: 
+  damageDice: 1
+  damageDie: 10
+  damageType: Fire
+  presentation: {fileID: 0}
